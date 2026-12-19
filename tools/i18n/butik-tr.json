@@ -1,40 +1,36 @@
 {
  "store": {
   "name": "Roller Coaster Builder: Idle",
-  "subtitle": "Oto yıkama fabrikanı kur",
-  "promo": "Arabalar kırmızı ışıkta bekler ve salonlarından geçer. Yıkayıcı ve cilacı işe al, daha hızlı makineler satın al ve kasabanın en büyük oto yıkamasını kur.",
-  "description": "Glimmersby'ye hoş geldin! Bengt Amca, köy yolunun kenarındaki küçük bir oto yıkamanın anahtarlarını sana verdi: bir salon, bir kova ve süngeriyle Majken. Çamurlu kamyonetler, ralli arabaları, dondurma arabaları, hatta bir itfaiye aracı yolda sıraya giriyor. Burayı koca bir oto yıkama fabrikasına dönüştür.\n\nARABALAR SALONLARINDAN GEÇER\nHer araba kırmızı ışıkta durur ve salon boşalınca içeri girer. Yıkama salonunda köpüklenip ovulur, sonra durulanır, kurutulur, parlatılır, cilalanır ve en sonunda içi süpürülür; çıkarken de kioskta ödeme yapar. Her yeni salon, her arabanın daha çok ödemesini sağlar.\n\nYIKAYICI VE CİLACI İŞE AL\nBaşta her şey elle yapılır. Yıkayıcı, cilacı ve temizlikçi işe al, her salona en fazla üç kişi, ve yan yana nasıl ovaladıklarını izle. Yardım etmek için bir arabaya dokun.\n\nMAKİNELER DAHA HIZLI\nBasınçlı kemerler, dönen fırçalar, üfleyiciler, cila robotları ve bir seramik robotu her salonu kat kat hızlandırır. Kaç araba yıkayacağını en yavaş salon belirler; darboğazı bul ve çöz.\n\nOTO YIKAMANIN ÇEVRESİNİ KUR\nBüyük tabela daha çok müşteri getirir, kafeli bekleme salonu onları daha sabırlı yapar, personel odası herkesi daha hızlı çalıştırır ve 2. şerit her salondan iki kat araba geçirir.\n\nKASABADA BEŞ YER\nMutlu müşteriler yıldız verir, yıldızlar da yeni yerler açar: Kasaba Meydanı, Liman, Ralli Pisti ve Lüks Cadde, her birinde yeni arabalar ve daha yüksek fiyatlar. Sen yokken de oto yıkamaların kazanmaya devam eder.\n\nARABA KİTABI'NI TAMAMLA\nMinik Hatchback'ten Limuzin'e 15 özgün araba. Her dolu sayfa bir ödül verir. Her gün özel bir araba gelir ve üç kat ücret öder.\n\nHER GÜN BİR HEDİYE\nHafta boyunca büyüyen ödüllerle günlük hediye, günlük hedefler ve hoşgörülü bir seri.\n\nARKADAŞLARINLA OYNA\nAltı haneli arkadaş kodunu paylaş ve haftalık sıralamada bu hafta en çok arabayı kimin yıkadığını gör. Hesap yok, sohbet yok.\n\nSıcak, elde çizilmiş piksel grafikler, neşeli garaj müziği ve bir kahve molasına sığan kısa oyunlar.\n\nÜcretsiz oyna; reklam yok, enerji sayacı yok, takip yok. Her şey araba yıkayarak kazanılan parayla alınabilir; satın alımlar sadece yolu kısaltır. İsteğe bağlı satın alımlar: Başlangıç Paketi, Altın Köpük, Ekstra Yıkama Hattı, Lüks Garaj, Oto Yıkama Kralı paketi ve Para Kovası.\n\n15 dil: İngilizce, İsveççe, Almanca, Fransızca, İspanyolca, İtalyanca, Portekizce, Felemenkçe, Danca, Norveççe, Fince, Lehçe, Türkçe, Endonezce ve Malayca.",
-  "keywords": "oto yıkama,araba yıkama,fabrika,idle,simülasyon,işletme,patron,araba,makine,personel,köpük",
-  "whatsNew": "Oto yıkama açıldı! Glimmersby'ye hoş geldin."
+  "subtitle": "Hız treni ve lunapark kur",
+  "promo": "Paslı bir iskeleyi kıyının en güzel lunaparkına çevir. Oyuncaklar ve standlar yap, sıradaki minik ziyaretçileri izle ve yıldızlarla yeni bölgeler aç.",
+  "description": "Brightpier'a hoş geldin! İskelenin ucunda, sadece eski atlıkarıncanın hâlâ döndüğü paslı küçük bir lunapark miras aldın. Mavi şapkalı park kedisi Pip sana görevler verir. Onu kıyının en güzel lunaparkına dönüştür.\n\nHER YERDE MİNİK ZİYARETÇİLER\nYüzlerce küçük piksel ziyaretçi kapıdan girer, bir oyuncak seçer, sıraya girer, biner ve bilet parasını öder. Hız treninde çığlık atar, kütük kayığında ıslanır, tuvalete ihtiyaç duyar ve bazen dondurmasını düşürür. Neşelendirmek için bir ziyaretçiye dokun.\n\nOYUNCAK VE STAND YAP\nBir Dondurma Standı ve Çay Fincanları ile başla, sonra Dönme Dolap, Tombala, Pamuk Şeker, Hız Treni ve çok daha fazlasını ekle. Her oyuncağın on seviyesi var: daha yüksek bilet fiyatı, daha hızlı turlar ve daha çok yer.\n\nPERSONEL TUT\nSüpürgeciler yolları temiz tutar, tamirciler bozulan oyuncakları kendi başına onarır ve park maskotu sıradakileri neşelendirir.\n\nYILDIZLAR YENİ BÖLGELER AÇAR\nÜstteki çubuk, sıradaki yıldız için tam olarak neyin gerektiğini gösterir. Yıldızlar yeni oyuncakların kilidini açar, üç yıldız da iskele haritasındaki sıradaki bölgeyi açar: kütük kayıklı Orman Vadisi, hayalet evli Ürkütücü Tepe, roket turlu Uzay Limanı ve Kristal Koy.\n\nKASA SATMAYA DEVAM EDER\nSen yokken parkın 8 saate kadar bilet satar, diğer bölgelerin de kazanmaya devam eder. Akşam havai fişeklerini yak, bir saat çift gelir kazan.\n\nHER GÜN YENİ BİR GÖREV\nPip her gün sana üç park görevi verir, günlük hediye hafta boyunca büyür ve haftada bir kaçırılan gün affedilir. Her hafta toplanacak temalı bir oyuncak gelir: Cadılar Bayramı Gecesi, Yaz Festivali, Kış Işıkları ve Bahar Fuarı.\n\nARKADAŞLARLA OYNA\nAltı haneli arkadaş kodunu paylaş ve haftalık en iyiler listesinde bu hafta kimin parkının en çok gezinti verdiğini gör. Hesap yok, sohbet yok.\n\nSıcak, elle yapılmış piksel sanat, neşeli deniz kenarı müziği ve kahve molasına sığan kısa oyunlar.\n\nOynaması ücretsiz, reklam yok, enerji sayacı yok, takip yok. Her bölgeye ve neredeyse her oyuncağa altın ve zamanla ulaşılır; satın almalar sadece daha hızlı ve daha güzel yapar. İsteğe bağlı satın almalar: Büyük Açılış Paketi, Elmas Kesesi, Ejderha Treni, Altın Kasa, Elmas Kasası ve Park Patronu paketi.\n\n15 dil: İngilizce, İsveççe, Almanca, Fransızca, İspanyolca, İtalyanca, Portekizce, Felemenkçe, Danca, Norveççe, Fince, Lehçe, Türkçe, Endonezce ve Malayca.",
+  "keywords": "lunapark,tycoon,eğlence parkı,park kurma,karnaval,simülasyon,yönetim,oyuncak,piksel,çocuk oyunu",
+  "whatsNew": "Park açıldı! Brightpier'a hoş geldin."
  },
  "iap": {
   "startpaket": [
-   "Başlangıç Paketi",
-   "5000 para, bir yıkayıcı ve basınçlı kemer"
+   "Büyük Açılış Paketi",
+   "150 elmas, altın çark, 24 sa çift gelir"
   ],
-  "myntficka": [
-   "Para Kovası",
-   "10 dk fabrika geliri, en az 3.000"
+  "ficka": [
+   "Elmas Kesesi",
+   "İnşaatları bitirmek için 80 elmas"
   ],
-  "lyxbox": [
-   "Lüks Garaj",
-   "Neon, damalı zemin, ralli müziği"
+  "drake": [
+   "Ejderha Treni",
+   "Her bölgede bir ejderha treni"
   ],
-  "extragata": [
-   "Ekstra Yıkama Hattı",
-   "Her salonda 2. şerit: iki kat araba"
+  "guldkassa": [
+   "Altın Kasa",
+   "Sonsuza dek çift bilet geliri"
   ],
-  "gyllene": [
-   "Altın Köpük",
-   "Her arabadan iki kat para"
+  "valv": [
+   "Elmas Kasası",
+   "1.200 elmas"
   ],
-  "allt": [
-   "Oto Yıkama Kralı",
-   "Altın Köpük, 2. şerit, Lüks Garaj, 100.000"
-  ],
-  "personalpaket": [
-   "Yıldız personel",
-   "3 yıldız çalışan, %50 daha hızlı"
+  "mogul": [
+   "Park Patronu",
+   "Altın Kasa, Ejderha, 1.500 elmas, bölgeler"
   ]
  }
 }

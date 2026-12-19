@@ -1,339 +1,311 @@
 [
  {
-  "en": "Country Road",
-  "sv": "Landsvägen"
+  "en": "Brightpier",
+  "sv": "Brightpier"
  },
  {
-  "en": "Town Square",
-  "sv": "Centrum"
+  "en": "Forest Dell",
+  "sv": "Skogsdalen"
  },
  {
-  "en": "Harbour",
-  "sv": "Hamnen"
+  "en": "Spooky Hill",
+  "sv": "Spökkullen"
  },
  {
-  "en": "Rally Track",
-  "sv": "Rallybanan"
+  "en": "Space Harbour",
+  "sv": "Rymdhamnen"
  },
  {
-  "en": "Luxury Lane",
-  "sv": "Lyxgatan"
+  "en": "Crystal Cove",
+  "sv": "Kristallviken"
  },
  {
-  "en": "Muddy Pickup",
-  "sv": "Lerig pickup"
+  "en": "Carousel",
+  "sv": "Karusell"
  },
  {
-  "en": "Family Wagon",
-  "sv": "Familjekombi"
+  "en": "Painted horses go round and round.",
+  "sv": "Målade hästar som snurrar runt."
  },
  {
-  "en": "Tiny Hatch",
-  "sv": "Liten halvkombi"
+  "en": "Ice Cream Stand",
+  "sv": "Glasstånd"
  },
  {
-  "en": "Town Taxi",
-  "sv": "Stadstaxi"
+  "en": "Hungry visitors love a cone. Some drop it.",
+  "sv": "Hungriga besökare älskar en strut. Några tappar den."
  },
  {
-  "en": "Minibus",
-  "sv": "Minibuss"
+  "en": "Teacups",
+  "sv": "Tekoppar"
  },
  {
-  "en": "Bakery Van",
-  "sv": "Bagarbil"
+  "en": "Spinning cups. Riders come off a little green.",
+  "sv": "Snurrande koppar. Åkarna blir lite gröna."
  },
  {
-  "en": "Harbour Truck",
-  "sv": "Hamnlastbil"
+  "en": "Popcorn Cart",
+  "sv": "Popcornvagn"
  },
  {
-  "en": "Fish Van",
-  "sv": "Fiskbil"
+  "en": "Warm, salty popcorn for hungry visitors.",
+  "sv": "Varma, salta popcorn till hungriga besökare."
  },
  {
-  "en": "Rally Car",
-  "sv": "Rallybil"
+  "en": "Toilets",
+  "sv": "Toaletter"
  },
  {
-  "en": "Dune Buggy",
-  "sv": "Sandbuggy"
+  "en": "Without toilets, visitors go home grumpy.",
+  "sv": "Utan toaletter går besökarna hem sura."
  },
  {
-  "en": "Limousine",
-  "sv": "Limousin"
+  "en": "Ferris Wheel",
+  "sv": "Pariserhjul"
  },
  {
-  "en": "Sports Car",
-  "sv": "Sportbil"
+  "en": "A slow ride with a view over the sea.",
+  "sv": "En lugn tur med utsikt över havet."
  },
  {
-  "en": "Ice Cream Van",
-  "sv": "Glassbil"
+  "en": "Tombola",
+  "sv": "Tombola"
  },
  {
-  "en": "Vintage Car",
-  "sv": "Veteranbil"
+  "en": "Spin the wheel and win a teddy bear.",
+  "sv": "Snurra hjulet och vinn en nalle."
  },
  {
-  "en": "Fire Engine",
-  "sv": "Brandbil"
+  "en": "Candy Floss",
+  "sv": "Sockervadd"
  },
  {
-  "en": "Country and town",
-  "sv": "Landet och stan"
+  "en": "Pink clouds of sugar on a stick.",
+  "sv": "Rosa sockermoln på en pinne."
  },
  {
-  "en": "Harbour, rally and luxury",
-  "sv": "Hamn, rally och lyx"
+  "en": "Roller Coaster",
+  "sv": "Bergbana"
  },
  {
-  "en": "Special cars",
-  "sv": "Specialbilar"
+  "en": "Hills, drops and a lot of screaming.",
+  "sv": "Backar, fall och väldigt mycket skrik."
  },
  {
-  "en": "Wash Hall",
-  "sv": "Tvätthallen"
+  "en": "Bumper Cars",
+  "sv": "Radiobilar"
  },
  {
-  "en": "Foam and scrub off the mud.",
-  "sv": "Skum och skrubba bort leran."
+  "en": "Bump, spin and laugh. The pier's favourite.",
+  "sv": "Krocka, snurra och skratta. Pirens favorit."
  },
  {
-  "en": "Pressure arch",
-  "sv": "Högtrycksbåge"
+  "en": "Log Flume",
+  "sv": "Stockrännan"
  },
  {
-  "en": "Rotating brushes",
-  "sv": "Roterande borstar"
+  "en": "A log boat and one big splash.",
+  "sv": "En stockbåt och ett stort plask."
  },
  {
-  "en": "Brush tunnel",
-  "sv": "Borsttunnel"
+  "en": "Ghost House",
+  "sv": "Spökhus"
  },
  {
-  "en": "Rinse Hall",
-  "sv": "Sköljhallen"
+  "en": "Creaking doors and a friendly ghost.",
+  "sv": "Knarrande dörrar och ett snällt spöke."
  },
  {
-  "en": "Rinse away the foam. Cars pay more.",
-  "sv": "Skölj bort skummet. Bilarna betalar mer."
+  "en": "Rocket Ride",
+  "sv": "Rymdraket"
  },
  {
-  "en": "Rinse arch",
-  "sv": "Sköljbåge"
+  "en": "Little rockets that fly round a tower.",
+  "sv": "Små raketer som flyger runt ett torn."
  },
  {
-  "en": "Side jets",
-  "sv": "Sidomunstycken"
+  "en": "Crystal Swings",
+  "sv": "Kristallgungorna"
  },
  {
-  "en": "Rain wall",
-  "sv": "Regnvägg"
+  "en": "Swings that fly out in a shining circle.",
+  "sv": "Gungor som flyger ut i en glittrande ring."
  },
  {
-  "en": "Dry Hall",
-  "sv": "Torkhallen"
+  "en": "Dragon Coaster",
+  "sv": "Drakbergbanan"
  },
  {
-  "en": "Towels first, big blowers later.",
-  "sv": "Handdukar först, stora fläktar sedan."
+  "en": "Your own dragon coaster with its own roar. +25% happiness in the zone.",
+  "sv": "En egen drakbergbana med eget vrål. +25 % glädje i zonen."
  },
  {
-  "en": "Blowers",
-  "sv": "Fläktar"
+  "en": "Pumpkin Stand",
+  "sv": "Pumpastånd"
  },
  {
-  "en": "Dryer arch",
-  "sv": "Torkbåge"
+  "en": "Halloween Night: pumpkin pie and lanterns.",
+  "sv": "Halloweenkväll: pumpapaj och lyktor."
  },
  {
-  "en": "Hot air tunnel",
-  "sv": "Varmluftstunnel"
+  "en": "Lemonade Stand",
+  "sv": "Lemonadstånd"
  },
  {
-  "en": "Polish Shop",
-  "sv": "Putshallen"
+  "en": "Summer Festival: cold lemonade with ice.",
+  "sv": "Sommarfestival: kall lemonad med is."
  },
  {
-  "en": "Polishers make every car shine.",
-  "sv": "Putsarna får varje bil att glänsa."
+  "en": "Cocoa Hut",
+  "sv": "Kakaostuga"
  },
  {
-  "en": "Polishing machine",
-  "sv": "Polermaskin"
+  "en": "Winter Lights: hot cocoa and marshmallows.",
+  "sv": "Vinterljus: varm kakao med marshmallows."
  },
  {
-  "en": "Polishing arms",
-  "sv": "Polerarmar"
+  "en": "Balloon Stand",
+  "sv": "Ballongstånd"
  },
  {
-  "en": "Polishing robot",
-  "sv": "Polerrobot"
+  "en": "Spring Fair: a balloon for every child.",
+  "sv": "Vårmarknad: en ballong till varje barn."
  },
  {
-  "en": "Wax Hall",
-  "sv": "Vaxhallen"
+  "en": "Halloween Night",
+  "sv": "Halloweenkväll"
  },
  {
-  "en": "A coat of wax. Customers love it.",
-  "sv": "Ett lager vax. Kunderna älskar det."
+  "en": "Summer Festival",
+  "sv": "Sommarfestival"
  },
  {
-  "en": "Wax sprayer",
-  "sv": "Vaxspruta"
+  "en": "Winter Lights",
+  "sv": "Vinterljus"
  },
  {
-  "en": "Wax arch",
-  "sv": "Vaxbåge"
+  "en": "Spring Fair",
+  "sv": "Vårmarknad"
  },
  {
-  "en": "Ceramic robot",
-  "sv": "Keramikrobot"
+  "en": "Sweeper",
+  "sv": "Sopare"
  },
  {
-  "en": "Interior",
-  "sv": "Interiören"
+  "en": "Picks up litter so visitors stay happy.",
+  "sv": "Plockar skräp så att besökarna håller sig glada."
  },
  {
-  "en": "Vacuum and wipe inside the car.",
-  "sv": "Dammsug och torka inuti bilen."
+  "en": "Mechanic",
+  "sv": "Mekaniker"
  },
  {
-  "en": "Big vacuum",
-  "sv": "Industridammsugare"
+  "en": "Fixes broken rides by themselves.",
+  "sv": "Lagar trasiga åkattraktioner på egen hand."
  },
  {
-  "en": "Steam cleaner",
-  "sv": "Ångtvätt"
+  "en": "Mascot",
+  "sv": "Maskot"
  },
  {
-  "en": "Cleaning robot",
-  "sv": "Städrobot"
+  "en": "Waves at the queues: +10% happiness per mascot.",
+  "sv": "Vinkar åt köerna: +10 % glädje per maskot."
  },
  {
-  "en": "washer",
-  "sv": "tvättare"
+  "en": "Give {0} rides and treats",
+  "sv": "Ge {0} turer och godsaker"
  },
  {
-  "en": "polisher",
-  "sv": "putsare"
+  "en": "Build or upgrade {0} times",
+  "sv": "Bygg eller uppgradera {0} gånger"
  },
  {
-  "en": "cleaner",
-  "sv": "städare"
+  "en": "Pick up {0} pieces of litter",
+  "sv": "Plocka upp {0} skräp"
  },
  {
-  "en": "Café",
-  "sv": "Kafé"
+  "en": "Fix {0} broken rides",
+  "sv": "Laga {0} trasiga åk"
  },
  {
-  "en": "Waiting room",
-  "sv": "Väntrum och kafé"
+  "en": "{0} happy visitors at the same time",
+  "sv": "{0} glada besökare samtidigt"
  },
  {
-  "en": "Customers wait 30% longer per level.",
-  "sv": "Kunderna väntar 30 % längre per nivå."
+  "en": "Earn {0} coins",
+  "sv": "Tjäna {0} mynt"
  },
  {
-  "en": "Sign",
-  "sv": "Skylt"
+  "en": "Tap {0} visitors to cheer them up",
+  "sv": "Tryck på {0} besökare och pigga upp dem"
  },
  {
-  "en": "Big sign",
-  "sv": "Reklamskylt"
+  "en": "Grand Opening Pack",
+  "sv": "Invigningspaketet"
  },
  {
-  "en": "+20% more customers per level.",
-  "sv": "+20 % fler kunder per nivå."
+  "en": "150 gems, a golden Ferris wheel and double income for 24 hours.",
+  "sv": "150 ädelstenar, ett guldpariserhjul och dubbel inkomst i 24 timmar."
  },
  {
-  "en": "Break room",
-  "sv": "Rast"
+  "en": "Gem Pouch",
+  "sv": "Ädelstensficka"
  },
  {
-  "en": "Staff room",
-  "sv": "Personalrum"
+  "en": "80 gems to finish builds right away.",
+  "sv": "80 ädelstenar som gör byggen klara direkt."
  },
  {
-  "en": "All staff work 10% faster per level.",
-  "sv": "All personal jobbar 10 % snabbare per nivå."
+  "en": "Your own dragon coaster in every zone, with its own roar. +25% happiness.",
+  "sv": "En egen drakbergbana i varje zon, med eget vrål. +25 % glädje."
  },
  {
-  "en": "Lane 2",
-  "sv": "Bana 2"
+  "en": "Golden Till",
+  "sv": "Guldkassan"
  },
  {
-  "en": "A second lane through every hall: twice as many cars.",
-  "sv": "En andra bana genom alla hallar: dubbelt så många bilar."
+  "en": "Double ticket income forever, also while you are away.",
+  "sv": "Dubbel biljettinkomst för alltid, även när du är borta."
  },
  {
-  "en": "Starter Pack",
-  "sv": "Startpaket"
+  "en": "Gem Vault",
+  "sv": "Ädelstensvalvet"
  },
  {
-  "en": "5,000 coins, an extra washer and a pressure arch in the Wash Hall.",
-  "sv": "5 000 mynt, en extra tvättare och en högtrycksbåge i Tvätthallen."
+  "en": "1,200 gems.",
+  "sv": "1 200 ädelstenar."
  },
  {
-  "en": "Coin Bucket",
-  "sv": "Myntspann"
+  "en": "Park Mogul",
+  "sv": "Parkmogulen"
  },
  {
-  "en": "3,000 coins for new halls and machines.",
-  "sv": "3 000 mynt till nya hallar och maskiner."
+  "en": "Everything: Golden Till, Dragon Coaster, 1,500 gems, all five zones open (star goals stay) and golden decorations and uniforms.",
+  "sv": "Allt: Guldkassan, Drakbergbanan, 1 500 ädelstenar, alla fem zoner öppna (stjärnkraven är kvar) och guldpynt och uniformer."
  },
  {
-  "en": "Deluxe Bay",
-  "sv": "Lyxboxen"
+  "en": "Welcome to Brightpier! I'm Pip. Only the old carousel still spins. Tap the empty plot and build an Ice Cream Stand. The coins are on me!",
+  "sv": "Välkommen till Brightpier! Jag heter Pip. Bara den gamla karusellen snurrar. Tryck på den tomma tomten och bygg ett glasstånd. Mynten bjuder jag på!"
  },
  {
-  "en": "Neon signs, checkered floors and rally music in every hall.",
-  "sv": "Neonskyltar, rutiga golv och rallymusik i alla hallar."
+  "en": "Visitors are coming! They queue, ride and pay for tickets. Tap a visitor to cheer them up. Save {0} coins for Teacups!",
+  "sv": "Besökarna kommer! De köar, åker och betalar biljett. Tryck på en besökare och pigga upp den. Spara {0} mynt till Tekopparna!"
  },
  {
-  "en": "Extra Wash Lane",
-  "sv": "Extra tvättgata"
+  "en": "You did it! Tap the plot above the carousel and build the Teacups.",
+  "sv": "Där har du dem! Tryck på tomten ovanför karusellen och bygg Tekopparna."
  },
  {
-  "en": "Lane 2 through every hall at every place: twice as many cars.",
-  "sv": "Bana 2 genom alla hallar på alla platser: dubbelt så många bilar."
+  "en": "Now let's fix up the old carousel. Tap it and upgrade it: higher ticket prices and soon more seats. Here are coins from me.",
+  "sv": "Nu fräschar vi upp den gamla karusellen. Tryck på den och uppgradera: dyrare biljetter och snart fler platser. Här är mynt från mig."
  },
  {
-  "en": "Golden Foam",
-  "sv": "Gyllene skum"
+  "en": "Tap Tasks to see what the next star needs.",
+  "sv": "Tryck på Uppdrag och se vad nästa stjärna kräver."
  },
  {
-  "en": "Double coins from every car, forever.",
-  "sv": "Dubbla mynt från alla bilar, för alltid."
- },
- {
-  "en": "Car Wash King",
-  "sv": "Biltvättskung"
- },
- {
-  "en": "Golden Foam, the Extra Wash Lane, the Deluxe Bay and 100,000 coins.",
-  "sv": "Gyllene skum, Extra tvättgata, Lyxboxen och 100 000 mynt."
- },
- {
-  "en": "Cars wait at the red light and drive in when the hall is free. Tap the car in the Wash Hall to help Majken scrub!",
-  "sv": "Bilarna väntar vid rödljuset och kör in när hallen är ledig. Tryck på bilen i Tvätthallen och hjälp Majken att skrubba!"
- },
- {
-  "en": "Nice! Build a Rinse Hall below. Every hall makes the cars pay more.",
-  "sv": "Snyggt! Bygg en Sköljhall nedanför. Varje hall gör att bilarna betalar mer."
- },
- {
-  "en": "Tap the Wash Hall and hire one more washer. Two scrub faster than one!",
-  "sv": "Tryck på Tvätthallen och anställ en tvättare till. Två skrubbar fortare än en!"
- },
- {
-  "en": "Machines are much faster than hands. Buy a Pressure arch!",
-  "sv": "Maskiner är mycket snabbare än händer. Köp en Högtrycksbåge!"
- },
- {
-  "en": "Reach today's goal to finish the day. Stars from happy customers open the next place: Town Square!",
-  "sv": "Nå dagens mål för att klara dagen. Stjärnor från nöjda kunder öppnar nästa plats: Centrum!"
+  "en": "Stars open new attractions. Three stars open the Forest Dell on the pier map! I also give you three tasks every day.",
+  "sv": "Stjärnor öppnar nya attraktioner. Tre stjärnor öppnar Skogsdalen på pirkartan! Jag ger dig också tre uppdrag varje dag."
  },
  {
   "en": "Next",
@@ -344,68 +316,56 @@
   "sv": "Hoppa över"
  },
  {
-  "en": "Day {0}",
-  "sv": "Dag {0}"
+  "en": "guide_hoppa",
+  "sv": "guide_nasta"
  },
  {
-  "en": "Bottleneck · {0} s",
-  "sv": "Flaskhals · {0} s"
+  "en": "TICKETS",
+  "sv": "BILJETTER"
  },
  {
-  "en": "Hire · {0}",
-  "sv": "Anställ · {0}"
+  "en": "Build here",
+  "sv": "Bygg här"
  },
  {
-  "en": "Machine · {0}",
-  "sv": "Maskin · {0}"
+  "en": "Tap to see it",
+  "sv": "Tryck och se den"
  },
  {
-  "en": "Cash desk",
-  "sv": "Kassan"
+  "en": "guldkassa",
+  "sv": "drake"
  },
  {
-  "en": "Tip +{0}",
-  "sv": "Dricks +{0}"
+  "en": "The {0} broke down! Tap it to fix it, or hire a mechanic.",
+  "sv": "{0} gick sönder! Tryck på den och laga, eller anställ en mekaniker."
  },
  {
-  "en": "A customer got tired of waiting and drove off!",
-  "sv": "En kund tröttnade på att vänta och åkte iväg!"
+  "en": "Oops, someone dropped their ice cream! Tap the litter to pick it up.",
+  "sv": "Hoppsan, någon tappade glassen! Tryck på skräpet och plocka upp det."
  },
  {
-  "en": "The queue is full and customers are leaving! Lane 2 washes twice as many cars.",
-  "sv": "Kön är full och kunderna åker iväg! Bana 2 tvättar dubbelt så många bilar."
+  "en": "A visitor needed a toilet and went home grumpy. Build Toilets!",
+  "sv": "En besökare behövde en toalett och gick hem sur. Bygg toaletter!"
  },
  {
-  "en": "Today's special car!",
-  "sv": "Dagens specialbil!"
+  "en": "A dragon coaster, right here on the pier!",
+  "sv": "En drakbergbana, här på piren!"
  },
  {
-  "en": "The {0} paid three times the price. Come back tomorrow for a new one!",
-  "sv": "{0} betalade tre gånger så mycket. I morgon kommer en ny!"
+  "en": "New to build: {0}.",
+  "sv": "Nytt att bygga: {0}."
  },
  {
-  "en": "New in the Car Book!",
-  "sv": "Ny i Bilboken!"
+  "en": "Visitors love your park!",
+  "sv": "Besökarna älskar din park!"
  },
  {
-  "en": "{0}: {1} of {2} cars collected.",
-  "sv": "{0}: {1} av {2} bilar samlade."
+  "en": "{0} can now be opened on the pier map!",
+  "sv": "{0} går nu att öppna på pirkartan!"
  },
  {
-  "en": "Car Book page complete!",
-  "sv": "En sida i Bilboken är full!"
- },
- {
-  "en": "You earned the Golden Brush: +20% tips from every car, forever.",
-  "sv": "Du fick Gyllene borsten: +20 % dricks från varje bil, för alltid."
- },
- {
-  "en": "{0} coins from the Car Book club!",
-  "sv": "{0} mynt från Bilboksklubben!"
- },
- {
-  "en": "A one-time offer for new car wash owners!",
-  "sv": "Ett engångserbjudande för nya biltvättsägare!"
+  "en": "A one-time offer for your grand opening!",
+  "sv": "Ett engångserbjudande till din invigning!"
  },
  {
   "en": "In the app",
@@ -428,52 +388,76 @@
   "sv": "Tack!"
  },
  {
-  "en": "{0} is yours. Enjoy your car wash!",
-  "sv": "{0} är din. Lycka till med biltvätten!"
+  "en": "{0} is yours. Enjoy your park!",
+  "sv": "{0} är din. Lycka till med parken!"
  },
  {
   "en": "No connection right now.",
   "sv": "Inget nät just nu."
  },
  {
-  "en": "The {0} is built! Cars pay more now.",
-  "sv": "{0} är byggd! Bilarna betalar mer nu."
+  "en": "Your till was full! The Golden Till doubles every ticket, also while you are away.",
+  "sv": "Kassan var full! Guldkassan dubblar varje biljett, även när du är borta."
  },
  {
-  "en": "{0} is hired and gets to work!",
-  "sv": "{0} är anställd och börjar jobba!"
+  "en": "{0} is open!",
+  "sv": "{0} har öppnat!"
  },
  {
-  "en": "{0} is in place. The hall is much faster now!",
-  "sv": "{0} är på plats. Hallen går mycket fortare nu!"
+  "en": "The builders start on the {0}. Ready in {1}.",
+  "sv": "Byggarna börjar på {0}. Klart om {1}."
  },
  {
-  "en": "{0} level {1}!",
-  "sv": "{0} nivå {1}!"
+  "en": "Don't want to wait {0}? Gems finish builds right away.",
+  "sv": "Vill du inte vänta {0}? Ädelstenar gör byggen klara direkt."
  },
  {
-  "en": "Not enough coins yet.",
-  "sv": "Inte tillräckligt med mynt än."
+  "en": "Level {0}! Tickets cost more now.",
+  "sv": "Nivå {0}! Biljetterna kostar mer nu."
  },
  {
-  "en": "Double coins from every car gets you to Lane 2 much faster.",
-  "sv": "Dubbla mynt från varje bil tar dig till Bana 2 mycket snabbare."
+  "en": "Done! The builders worked extra fast.",
+  "sv": "Klart! Byggarna jobbade extra fort."
+ },
+ {
+  "en": "{0} {1} starts working!",
+  "sv": "{0} {1} börjar jobba!"
  },
  {
   "en": "Welcome to {0}!",
   "sv": "Välkommen till {0}!"
  },
  {
-  "en": "New cars, bigger prices: {0} coins per wash. Your old car wash keeps earning money for you.",
-  "sv": "Nya bilar och högre priser: {0} mynt per tvätt. Din gamla biltvätt fortsätter att tjäna pengar åt dig."
+  "en": "A new part of the coast, with bigger tickets. Your old zones keep earning money for you.",
+  "sv": "En ny del av kusten, med dyrare biljetter. Dina gamla zoner fortsätter att tjäna pengar åt dig."
  },
  {
-  "en": "{0} coins and {1} stars!",
-  "sv": "{0} mynt och {1} stjärnor!"
+  "en": "The Dragon Coaster can be seen from the whole coast!",
+  "sv": "Drakbergbanan syns från hela kusten!"
  },
  {
-  "en": "{0} coins for the car wash!",
-  "sv": "{0} mynt till biltvätten!"
+  "en": "+{0} gems and {1} coins from Pip!",
+  "sv": "+{0} ädelstenar och {1} mynt från Pip!"
+ },
+ {
+  "en": "You need {0} more coins.",
+  "sv": "Du saknar {0} mynt."
+ },
+ {
+  "en": "Not enough coins yet.",
+  "sv": "Inte tillräckligt med mynt än."
+ },
+ {
+  "en": "Fireworks! Double income for one hour.",
+  "sv": "Fyrverkeri! Dubbel inkomst i en timme."
+ },
+ {
+  "en": "{0} coins and {1} gems!",
+  "sv": "{0} mynt och {1} ädelstenar!"
+ },
+ {
+  "en": "{0} coins for the park!",
+  "sv": "{0} mynt till parken!"
  },
  {
   "en": "Daily gift!",
@@ -516,52 +500,64 @@
   "sv": "Kompislistan är full."
  },
  {
-  "en": "Your car wash is open. Good luck!",
-  "sv": "Din biltvätt är öppen. Lycka till!"
+  "en": "From Pip",
+  "sv": "Från Pip"
  },
  {
-  "en": "Halls",
-  "sv": "Hallar"
+  "en": "Brightpier is open! Here are {0} coins to start with. Open the gift every day for more.",
+  "sv": "Brightpier har öppnat! Här är {0} mynt att börja med. Öppna gåvan varje dag för fler."
  },
  {
-  "en": "Around",
-  "sv": "Runtom"
+  "en": "Build",
+  "sv": "Bygg"
  },
  {
-  "en": "Places",
-  "sv": "Platser"
+  "en": "Staff",
+  "sv": "Personal"
  },
  {
-  "en": "Car Book",
-  "sv": "Bilboken"
+  "en": "Pier map",
+  "sv": "Pirkarta"
+ },
+ {
+  "en": "Tasks",
+  "sv": "Uppdrag"
+ },
+ {
+  "en": "+{0}/s",
+  "sv": "+{0}/s"
+ },
+ {
+  "en": "Queue: {0}",
+  "sv": "Kö: {0}"
+ },
+ {
+  "en": "Your park",
+  "sv": "Din park"
+ },
+ {
+  "en": "The park earns about {0} coins per second. {1} visitors are happy right now. The till keeps selling tickets for up to 8 hours while you are away.",
+  "sv": "Parken tjänar ungefär {0} mynt per sekund. {1} besökare är glada just nu. Kassan säljer biljetter i upp till 8 timmar medan du är borta."
  },
  {
   "en": "Gift",
   "sv": "Gåva"
  },
  {
+  "en": "Fireworks",
+  "sv": "Fyrverkeri"
+ },
+ {
   "en": "Friends",
   "sv": "Vänner"
  },
  {
-  "en": "Day {0}: {1}/{2} cars",
-  "sv": "Dag {0}: {1}/{2} bilar"
+  "en": "The next star is ready!",
+  "sv": "Nästa stjärna är klar!"
  },
  {
-  "en": "Today's goal",
-  "sv": "Dagens mål"
- },
- {
-  "en": "Wash {0} cars to finish day {1}. Each day gives coins and stars, and stars open the next place.",
-  "sv": "Tvätta {0} bilar för att klara dag {1}. Varje dag ger mynt och stjärnor, och stjärnor öppnar nästa plats."
- },
- {
-  "en": "Today's special car",
-  "sv": "Dagens specialbil"
- },
- {
-  "en": "Today a {0} comes to wash. It pays three times the price!",
-  "sv": "I dag kommer en {0} och vill bli tvättad. Den betalar tre gånger så mycket!"
+  "en": "5 stars! Open the next zone.",
+  "sv": "5 stjärnor! Öppna nästa zon."
  },
  {
   "en": "Shop",
@@ -576,136 +572,180 @@
   "sv": "Välkommen tillbaka!"
  },
  {
-  "en": "The muddy cars missed you! A welcome-back gift: {0} coins.",
-  "sv": "De leriga bilarna har saknat dig! En välkommen-tillbaka-gåva: {0} mynt."
+  "en": "The visitors missed you! A welcome-back gift: {0} coins and 10 gems.",
+  "sv": "Besökarna har saknat dig! En välkommen-tillbaka-gåva: {0} mynt och 10 ädelstenar."
  },
  {
-  "en": "Today's special car is waiting outside your car wash. It pays triple!",
-  "sv": "Dagens specialbil står och väntar utanför biltvätten. Den betalar trefaldigt!"
+  "en": "The carousel is spinning and the visitors are queuing. Your daily gift is waiting!",
+  "sv": "Karusellen snurrar och besökarna köar. Dagens gåva väntar!"
  },
  {
-  "en": "An old vintage car just rolled in. Your daily gift is waiting too!",
-  "sv": "En gammal veteranbil rullade just in. Dagens gåva väntar också!"
+  "en": "Pip found a gift by the ticket booth. Come and open it!",
+  "sv": "Pip hittade en gåva vid biljettkuren. Kom och öppna den!"
  },
  {
-  "en": "The ice cream van is covered in sprinkles and mud. Time for a wash?",
-  "sv": "Glassbilen är full av strössel och lera. Dags för en tvätt?"
+  "en": "The seagulls are back on the pier. So are the visitors. Your gift is waiting!",
+  "sv": "Måsarna är tillbaka på piren. Det är besökarna också. Gåvan väntar!"
  },
  {
-  "en": "Glimmersby is waking up, and the first muddy cars are queuing.",
-  "sv": "Glimmersby vaknar, och de första leriga bilarna köar redan."
+  "en": "A long queue at the Teacups today. Time to build something new?",
+  "sv": "Lång kö till Tekopparna i dag. Dags att bygga något nytt?"
  },
  {
-  "en": "The fire engine is back from a muddy job. Your daily gift is waiting!",
-  "sv": "Brandbilen är tillbaka från ett lerigt jobb. Dagens gåva väntar!"
+  "en": "The fireworks are ready to light. Double income for an hour!",
+  "sv": "Fyrverkeriet är redo att tändas. Dubbel inkomst i en timme!"
  },
  {
-  "en": "The till is full! {0} and the team washed {1} cars for you.",
-  "sv": "Kassan är full! {0} och gänget har tvättat {1} bilar åt dig."
+  "en": "The till is full! {0} coins of tickets are waiting in {1}.",
+  "sv": "Kassan är full! Biljetter för {0} mynt väntar i {1}."
  },
  {
-  "en": "The queue outside your car wash is getting long. A welcome-back gift is waiting!",
-  "sv": "Kön utanför biltvätten börjar bli lång. En välkommen-tillbaka-gåva väntar!"
+  "en": "The visitors miss their favourite park. A welcome-back gift is waiting!",
+  "sv": "Besökarna saknar sin favoritpark. En välkommen-tillbaka-gåva väntar!"
  },
  {
-  "en": "Muddy cars all over Glimmersby! Time to open the car wash again?",
-  "sv": "Leriga bilar i hela Glimmersby! Dags att öppna biltvätten igen?"
+  "en": "Pip is waiting at the gate. Time to open the park again?",
+  "sv": "Pip väntar vid grinden. Dags att öppna parken igen?"
  },
  {
-  "en": "Every car pays about {0} more when the {1} is built.",
-  "sv": "Varje bil betalar ungefär {0} mer när {1} är byggd."
+  "en": "gem",
+  "sv": "150"
  },
  {
-  "en": "Build the halls before it first.",
-  "sv": "Bygg hallarna före den först."
+  "en": "Gold wheel",
+  "sv": "Guldhjul"
  },
  {
-  "en": "Reach day {0} first.",
-  "sv": "Nå dag {0} först."
+  "en": "×2 24 h",
+  "sv": "×2 24 h"
  },
  {
-  "en": "Build · {0}",
-  "sv": "Bygg · {0}"
+  "en": "Build {0}",
+  "sv": "Bygg {0}"
  },
  {
-  "en": "Opens on day {0}",
-  "sv": "Öppnar dag {0}"
+  "en": "{0} attractions",
+  "sv": "{0} attraktioner"
  },
  {
-  "en": "{0} s per car",
-  "sv": "{0} s per bil"
+  "en": "{0} rides and treats",
+  "sv": "{0} turer och godsaker"
  },
  {
-  "en": "Bottleneck!",
-  "sv": "Flaskhals!"
+  "en": "{0} happy visitors at once",
+  "sv": "{0} glada besökare samtidigt"
  },
  {
-  "en": "Staff {0}/{1}",
-  "sv": "Personal {0}/{1}"
+  "en": "An attraction at level {0}",
+  "sv": "En attraktion på nivå {0}"
  },
  {
-  "en": "Full",
-  "sv": "Fullt"
+  "en": "{0} levels in total",
+  "sv": "{0} nivåer totalt"
  },
  {
-  "en": "Hire a {0}: the hall gets faster.",
-  "sv": "Anställ en {0}: hallen går fortare."
+  "en": "Level {0}",
+  "sv": "Nivå {0}"
  },
  {
-  "en": "Next: {0}, {1} times faster than by hand.",
-  "sv": "Nästa: {0}, {1} gånger snabbare än för hand."
+  "en": "max",
+  "sv": "max"
  },
  {
-  "en": "Machine",
-  "sv": "Maskin"
+  "en": "Ticket {0}",
+  "sv": "Biljett {0}"
  },
  {
-  "en": "By hand",
-  "sv": "För hand"
+  "en": "{0} riders",
+  "sv": "{0} åkare"
  },
  {
-  "en": "The best machine there is!",
-  "sv": "Den bästa maskinen som finns!"
+  "en": "+{0} joy",
+  "sv": "+{0} glädje"
  },
  {
-  "en": "Cars drive through the halls in order. Every hall makes them pay more; the slowest hall decides how many cars you wash.",
-  "sv": "Bilarna kör genom hallarna i tur och ordning. Varje hall gör att de betalar mer; den långsammaste hallen avgör hur många bilar du hinner."
+  "en": "In the queue: {0}",
+  "sv": "I kön: {0}"
  },
  {
-  "en": "A car pays {0} now",
-  "sv": "En bil betalar {0} nu"
+  "en": "Fix it",
+  "sv": "Laga den"
  },
  {
-  "en": "{0} s · {1} staff · {2}",
-  "sv": "{0} s · {1} pers. · {2}"
+  "en": "Next level: ticket {0} → {1}",
+  "sv": "Nästa nivå: biljett {0} → {1}"
  },
  {
-  "en": "by hand",
-  "sv": "för hand"
+  "en": ", one more seat",
+  "sv": ", en plats till"
  },
  {
-  "en": "Around the car wash",
-  "sv": "Runt biltvätten"
+  "en": "Upgrade · {0}",
+  "sv": "Uppgradera · {0}"
  },
  {
-  "en": "Owned",
-  "sv": "Köpt"
+  "en": "You need {0} more coins",
+  "sv": "Du saknar {0} mynt"
  },
  {
-  "en": "Max",
-  "sv": "Max"
+  "en": "Fully upgraded!",
+  "sv": "Fullt uppgraderad!"
  },
  {
-  "en": "Glimmersby",
-  "sv": "Glimmersby"
+  "en": "This week: {0}",
+  "sv": "Veckans tema: {0}"
  },
  {
-  "en": "Your other car washes earn {0} coins a minute.",
-  "sv": "Dina andra biltvättar tjänar {0} mynt i minuten."
+  "en": "Ticket {0} · {1} riders",
+  "sv": "Biljett {0} · {1} åkare"
  },
  {
-  "en": "{0} per wash",
-  "sv": "{0} per tvätt"
+  "en": "Built",
+  "sv": "Byggd"
+ },
+ {
+  "en": "1 star",
+  "sv": "1 stjärna"
+ },
+ {
+  "en": "{0} stars",
+  "sv": "{0} stjärnor"
+ },
+ {
+  "en": "The builders are at work. Ready in {0}.",
+  "sv": "Byggarna jobbar. Klart om {0}."
+ },
+ {
+  "en": "You have {0} gems",
+  "sv": "Du har {0} ädelstenar"
+ },
+ {
+  "en": "Finish now · {0}",
+  "sv": "Gör klart nu · {0}"
+ },
+ {
+  "en": "Gem Pouch · {0}",
+  "sv": "Ädelstensficka · {0}"
+ },
+ {
+  "en": "Wait",
+  "sv": "Vänta"
+ },
+ {
+  "en": "All hired",
+  "sv": "Alla anställda"
+ },
+ {
+  "en": "Hire · {0}",
+  "sv": "Anställ · {0}"
+ },
+ {
+  "en": "Litter on the paths: {0}",
+  "sv": "Skräp på stigarna: {0}"
+ },
+ {
+  "en": "{0}/s",
+  "sv": "{0}/s"
  },
  {
   "en": "You are here",
@@ -716,24 +756,60 @@
   "sv": "Åk dit"
  },
  {
-  "en": "Earn {0} more stars first.",
-  "sv": "Samla {0} stjärnor till först."
+  "en": "{0} stars in {1}",
+  "sv": "{0} stjärnor i {1}"
  },
  {
-  "en": "Full page: the Golden Brush (+20% tips).",
-  "sv": "Full sida: Gyllene borsten (+20 % dricks)."
+  "en": "Open",
+  "sv": "Öppna"
  },
  {
-  "en": "Full page: {0} coins.",
-  "sv": "Full sida: {0} mynt."
+  "en": "Reach {0} stars in {1} first.",
+  "sv": "Nå {0} stjärnor i {1} först."
  },
  {
-  "en": "Page complete! Reward collected.",
-  "sv": "Sidan är full! Belöningen är din."
+  "en": "In the fog…",
+  "sv": "I dimman …"
  },
  {
-  "en": "No subscriptions and no ads. Everything can be earned with coins from normal play; purchases only make the road shorter.",
-  "sv": "Inga prenumerationer och ingen reklam. Allt går att tjäna ihop med mynt från vanligt spel; köpen gör bara vägen kortare."
+  "en": "Collection: weekly themes",
+  "sv": "Samlingen: veckans teman"
+ },
+ {
+  "en": "Pip's tasks",
+  "sv": "Pips uppdrag"
+ },
+ {
+  "en": "Next star needs:",
+  "sv": "Nästa stjärna kräver:"
+ },
+ {
+  "en": "Five stars! The best park on the coast.",
+  "sv": "Fem stjärnor! Kustens finaste park."
+ },
+ {
+  "en": "Today's tasks",
+  "sv": "Dagens uppdrag"
+ },
+ {
+  "en": "Collect",
+  "sv": "Hämta"
+ },
+ {
+  "en": "All three: +10 gems extra.",
+  "sv": "Alla tre: +10 ädelstenar extra."
+ },
+ {
+  "en": "Daily gift is waiting!",
+  "sv": "Dagens gåva väntar!"
+ },
+ {
+  "en": "Daily gift: tomorrow",
+  "sv": "Dagens gåva: i morgon"
+ },
+ {
+  "en": "No subscriptions and no ads. Every zone and almost every attraction can be reached with coins and time; purchases only make it faster and prettier.",
+  "sv": "Inga prenumerationer och ingen reklam. Varje zon och nästan varje attraktion går att nå med mynt och tid; köpen gör det bara snabbare och vackrare."
  },
  {
   "en": "{0} left",
@@ -748,8 +824,8 @@
   "sv": "Populärast"
  },
  {
-  "en": "New",
-  "sv": "Nytt"
+  "en": "Owned",
+  "sv": "Köpt"
  },
  {
   "en": "Restore purchases",
@@ -760,12 +836,16 @@
   "sv": "Dagens gåva"
  },
  {
+  "en": "Day {0}",
+  "sv": "Dag {0}"
+ },
+ {
   "en": "Streak: {0} days · +{1}% coins",
   "sv": "Svit: {0} dagar · +{1} % mynt"
  },
  {
-  "en": "A new gift waits every day you open the car wash. A missed day is forgiven.",
-  "sv": "En ny gåva väntar varje dag du öppnar biltvätten. En missad dag förlåts."
+  "en": "A new gift waits every day you open the park. One missed day a week is forgiven.",
+  "sv": "En ny gåva väntar varje dag du öppnar parken. En missad dag i veckan förlåts."
  },
  {
   "en": "Take it",
@@ -776,48 +856,32 @@
   "sv": "Kom tillbaka i morgon"
  },
  {
-  "en": "You were away for {0} h {1} min. Your staff washed {2} cars.",
-  "sv": "Du var borta i {0} h {1} min. Personalen tvättade {2} bilar."
+  "en": "You were away for {0} h {1} min. The till kept selling tickets.",
+  "sv": "Du var borta i {0} h {1} min. Kassan sålde biljetter hela tiden."
  },
  {
-  "en": "You were away for {0} h {1} min.",
-  "sv": "Du var borta i {0} h {1} min."
- },
- {
-  "en": "Your other car washes earned {0}.",
-  "sv": "Dina andra biltvättar tjänade {0}."
+  "en": "Your other zones earned {0}.",
+  "sv": "Dina andra zoner tjänade {0}."
  },
  {
   "en": "The till is full!",
   "sv": "Kassan är full!"
  },
  {
-  "en": "Collect",
-  "sv": "Ta emot"
+  "en": "The till",
+  "sv": "Kassan"
  },
  {
-  "en": "Day {0} done!",
-  "sv": "Dag {0} klar!"
+  "en": "With the Golden Till: +{0}",
+  "sv": "Med Guldkassan: +{0}"
  },
  {
-  "en": "You washed {0} cars today. The town is talking about your car wash!",
-  "sv": "Du tvättade {0} bilar i dag. Hela stan pratar om din biltvätt!"
+  "en": "A new star!",
+  "sv": "En ny stjärna!"
  },
  {
-  "en": "+{0} stars",
-  "sv": "+{0} stjärnor"
- },
- {
-  "en": "Next goal: {0} cars",
-  "sv": "Nästa mål: {0} bilar"
- },
- {
-  "en": "Next day",
-  "sv": "Nästa dag"
- },
- {
-  "en": "Nice!",
-  "sv": "Toppen!"
+  "en": "Wonderful!",
+  "sv": "Underbart!"
  },
  {
   "en": "Your friend code",
@@ -832,12 +896,8 @@
   "sv": "Lägg till"
  },
  {
-  "en": "No friends yet. Share your code and see who washes the most cars this week.",
-  "sv": "Inga kompisar än. Dela din kod, så ser du vem som tvättar flest bilar den här veckan."
- },
- {
-  "en": "Place {0}",
-  "sv": "Plats {0}"
+  "en": "No friends yet. Share your code and see whose park gives the most rides this week.",
+  "sv": "Inga kompisar än. Dela din kod, så ser du vems park som ger flest turer den här veckan."
  },
  {
   "en": "Top list",
@@ -864,20 +924,20 @@
   "sv": "Veckans topplista"
  },
  {
-  "en": "Most cars washed this week.",
-  "sv": "Flest tvättade bilar den här veckan."
+  "en": "Most rides and treats given this week.",
+  "sv": "Flest turer och godsaker den här veckan."
  },
  {
   "en": "Loading…",
   "sv": "Hämtar …"
  },
  {
-  "en": "{0} cars",
-  "sv": "{0} bilar"
+  "en": "{0} rides",
+  "sv": "{0} turer"
  },
  {
-  "en": "Nobody is on the list this week yet. Wash a car and be first!",
-  "sv": "Ingen står på listan den här veckan än. Tvätta en bil och bli först!"
+  "en": "Nobody is on the list this week yet. Open the gates and be first!",
+  "sv": "Ingen står på listan den här veckan än. Öppna grindarna och bli först!"
  },
  {
   "en": "You: place {0} of {1}",
@@ -956,20 +1016,44 @@
   "sv": "Notiser?"
  },
  {
-  "en": "Want a note when the till is full and today's special car is waiting? Friends can also cheer you on.",
-  "sv": "Vill du få veta när kassan är full och dagens specialbil väntar? Kompisar kan också heja på dig."
+  "en": "Want a note when the till is full or a ride breaks down? Friends can also cheer you on.",
+  "sv": "Vill du få veta när kassan är full eller ett åk går sönder? Kompisar kan också heja på dig."
  },
  {
   "en": "Yes please",
   "sv": "Ja tack"
  },
  {
+  "en": "The sky is full of fireworks! Double income for {0} more.",
+  "sv": "Himlen är full av fyrverkerier! Dubbel inkomst i {0} till."
+ },
+ {
+  "en": "Light the evening fireworks: double income for one hour, also when you close the app.",
+  "sv": "Tänd kvällens fyrverkeri: dubbel inkomst i en timme, även när du stänger appen."
+ },
+ {
+  "en": "The next fireworks are ready in {0}.",
+  "sv": "Nästa fyrverkeri är redo om {0}."
+ },
+ {
+  "en": "Grand Opening bonus: ×2 for {0}.",
+  "sv": "Invigningsbonus: ×2 i {0}."
+ },
+ {
+  "en": "Light them!",
+  "sv": "Tänd det!"
+ },
+ {
   "en": "Reward!",
   "sv": "Belöning!"
  },
  {
-  "en": "Run a car wash with me in Roller Coaster Builder! Add my friend code {0} and let's see who washes the most cars this week.",
-  "sv": "Driv en biltvätt med mig i Roller Coaster Builder! Lägg till min kompiskod {0}, så ser vi vem som tvättar flest bilar den här veckan."
+  "en": "Nice!",
+  "sv": "Toppen!"
+ },
+ {
+  "en": "Build a theme park with me in Roller Coaster Builder! Add my friend code {0} and let's see whose park gives the most rides this week.",
+  "sv": "Bygg en nöjespark med mig i Roller Coaster Builder! Lägg till min kompiskod {0}, så ser vi vems park ger flest turer den här veckan."
  },
  {
   "en": "en",

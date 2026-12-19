@@ -1,40 +1,36 @@
 {
  "store": {
   "name": "Roller Coaster Builder: Idle",
-  "subtitle": "Zbuduj swoją fabrykę myjni",
-  "promo": "Auta czekają na czerwonym świetle i przejeżdżają przez twoje hale. Zatrudniaj myjących i polerujących, kupuj szybsze maszyny i zbuduj największą myjnię w mieście.",
-  "description": "Witaj w Glimmersby! Wujek Bengt dał ci klucze do małej myjni przy wiejskiej drodze: jedna hala, jedno wiadro i Majken z gąbką. Błotne pikapy, auta rajdowe, wozy z lodami, a nawet wóz strażacki stoją w kolejce na drodze. Rozbuduj ją w całą fabrykę myjni.\n\nAUTA JADĄ PRZEZ TWOJE HALE\nKażde auto zatrzymuje się na czerwonym świetle i wjeżdża, gdy hala jest wolna. W Hali mycia dostaje pianę i szorowanie, potem płukanie, suszenie, polerowanie, woskowanie, a na koniec odkurzanie wnętrza, i przy wyjeździe płaci w kiosku. Każda nowa hala sprawia, że każde auto płaci więcej.\n\nZATRUDNIJ MYJĄCYCH I POLERUJĄCYCH\nNa początku wszystko robi się ręcznie. Zatrudniaj myjących, polerujących i sprzątających, do trzech w każdej hali, i patrz, jak szorują ramię w ramię. Stuknij auto, żeby samemu pomóc.\n\nMASZYNY SĄ SZYBSZE\nŁuki ciśnieniowe, obrotowe szczotki, dmuchawy, roboty polerujące i robot ceramiczny sprawiają, że każda hala pracuje wielokrotnie szybciej. Najwolniejsza hala decyduje, ile aut umyjesz, więc znajdź wąskie gardło i je napraw.\n\nBUDUJ WOKÓŁ MYJNI\nDuży szyld przyciąga więcej klientów, poczekalnia z kawiarnią czyni ich cierpliwszymi, pokój socjalny sprawia, że wszyscy pracują szybciej, a Tor 2 przepuszcza dwa razy więcej aut przez każdą halę.\n\nPIĘĆ MIEJSC W MIEŚCIE\nZadowoleni klienci dają gwiazdki, a gwiazdki otwierają nowe miejsca: Rynek, Port, Tor rajdowy i Aleję Luksusu, każde z nowymi autami i wyższymi cenami. Twoje myjnie zarabiają dalej, gdy cię nie ma.\n\nZBIERAJ KSIĘGĘ AUT\n15 oryginalnych aut, od Małego hatchbacka po Limuzynę. Każda pełna strona daje nagrodę. Codziennie przyjeżdża specjalne auto, które płaci potrójną cenę.\n\nPREZENT CODZIENNIE\nCodzienny prezent z coraz większymi nagrodami w ciągu tygodnia, codzienne cele i wyrozumiała seria.\n\nGRAJ ZE ZNAJOMYMI\nWymień się sześciocyfrowym kodem znajomego i sprawdź w tygodniowym rankingu, kto umyje najwięcej aut. Bez kont, bez czatu.\n\nCiepła, ręcznie robiona grafika pikselowa, wesoła muzyka z warsztatu i krótkie sesje w sam raz na przerwę na kawę.\n\nGra za darmo, bez reklam, bez limitów energii i bez śledzenia. Wszystko można zdobyć monetami z mycia aut; zakupy tylko skracają drogę. Opcjonalne zakupy: Pakiet startowy, Złota piana, Dodatkowe stanowisko, Boks Deluxe, zestaw Król myjni i Wiadro monet.\n\n15 języków: angielski, szwedzki, niemiecki, francuski, hiszpański, włoski, portugalski, niderlandzki, duński, norweski, fiński, polski, turecki, indonezyjski i malajski.",
-  "keywords": "myjnia,samochodowa,fabryka,idle,symulator,biznes,menedżer,samochody,maszyny,firma,mycie,aut",
-  "whatsNew": "Myjnia jest otwarta! Witaj w Glimmersby."
+  "subtitle": "Buduj kolejki i park rozrywki",
+  "promo": "Zamień zardzewiałe molo w najlepszy park rozrywki na wybrzeżu. Buduj atrakcje i stragany, patrz na małych gości w kolejkach i otwieraj nowe strefy gwiazdkami.",
+  "description": "Witaj w Brightpier! Odziedziczyłeś zardzewiały, mały park rozrywki na końcu mola, gdzie kręci się już tylko stara karuzela. Kot parkowy Pip w niebieskiej czapce daje ci zadania. Rozbuduj go w najlepszy park rozrywki na wybrzeżu.\n\nMALI GOŚCIE WSZĘDZIE\nSetki małych pikselowych gości wchodzi przez bramę, wybiera atrakcję, staje w kolejce, jeździ i płaci za bilet. Krzyczą na kolejce górskiej, ochlapują się na spływie kłodą, szukają toalety i czasem upuszczają lody. Dotknij gościa, by go rozweselić.\n\nBUDUJ ATRAKCJE I STRAGANY\nZacznij od Budki z lodami i Filiżanek, potem dodaj Diabelski Młyn, Loterię, Watę cukrową, Kolejkę górską i wiele więcej. Każda atrakcja ma dziesięć poziomów: wyższe ceny biletów, szybsze przejazdy i więcej miejsc.\n\nZATRUDNIAJ PERSONEL\nZamiatacze dbają o czystość ścieżek, mechanicy sami naprawiają zepsute atrakcje, a maskotka parku rozwesela kolejki.\n\nGWIAZDKI OTWIERAJĄ NOWE STREFY\nPasek u góry zawsze pokazuje dokładnie, czego potrzeba na następną gwiazdkę. Gwiazdki odblokowują nowe atrakcje, a trzy gwiazdki otwierają następną strefę na mapie mola: Leśną Dolinę ze spływem kłodą, Upiorne Wzgórze z domem duchów, Kosmiczny Port z rakietami i Kryształową Zatokę.\n\nKASA SPRZEDAJE DALEJ\nTwój park sprzedaje bilety do 8 godzin, gdy cię nie ma, a pozostałe strefy też zarabiają. Odpal wieczorne fajerwerki, by mieć podwójny dochód przez godzinę.\n\nNOWE ZADANIE KAŻDEGO DNIA\nPip daje ci codziennie trzy zadania w parku, codzienny prezent rośnie w ciągu tygodnia, a jeden opuszczony dzień w tygodniu jest wybaczony. Każdy tydzień przynosi tematyczną atrakcję do zebrania: Noc Halloween, Letni Festyn, Zimowe Światła i Wiosenny Jarmark.\n\nGRAJ ZE ZNAJOMYMI\nWymień się sześciocyfrowym kodem znajomego i zobacz, czyj park da najwięcej przejazdów w tym tygodniu na tygodniowej liście najlepszych. Bez kont, bez czatu.\n\nCiepła, ręcznie robiona pikselowa grafika, wesoła muzyka znad morza i krótkie sesje na przerwę na kawę.\n\nDarmowa gra, bez reklam, bez liczników energii i bez śledzenia. Każdą strefę i prawie każdą atrakcję zdobędziesz za monety i czas; zakupy tylko przyspieszają i upiększają. Opcjonalne zakupy: Pakiet Wielkiego Otwarcia, Woreczek diamentów, Smocza kolejka, Złota kasa, Skarbiec diamentów i pakiet Magnat parku.\n\n15 języków: angielski, szwedzki, niemiecki, francuski, hiszpański, włoski, portugalski, holenderski, duński, norweski, fiński, polski, turecki, indonezyjski i malajski.",
+  "keywords": "park rozrywki,symulator,tycoon,wesołe miasteczko,zarządzanie,karuzela,atrakcje,pixel,gra dla dzieci",
+  "whatsNew": "Park jest otwarty! Witaj w Brightpier."
  },
  "iap": {
   "startpaket": [
-   "Pakiet startowy",
-   "5000 monet, myjący i łuk ciśnieniowy"
+   "Pakiet Wielkiego Otwarcia",
+   "150 diamentów, złote koło, 2x dochód 24 h"
   ],
-  "myntficka": [
-   "Wiadro monet",
-   "10 min przychodu fabryki, min. 3000"
+  "ficka": [
+   "Woreczek diamentów",
+   "80 diamentów na szybkie budowy"
   ],
-  "lyxbox": [
-   "Boks Deluxe",
-   "Neony, podłoga w kratę, muzyka rajdowa"
+  "drake": [
+   "Smocza kolejka",
+   "Smocza kolejka w każdej strefie"
   ],
-  "extragata": [
-   "Dodatkowe stanowisko",
-   "Tor 2 w każdej hali: dwa razy więcej aut"
+  "guldkassa": [
+   "Złota kasa",
+   "Podwójny dochód z biletów na zawsze"
   ],
-  "gyllene": [
-   "Złota piana",
-   "Podwójne monety z każdego auta"
+  "valv": [
+   "Skarbiec diamentów",
+   "1200 diamentów"
   ],
-  "allt": [
-   "Król myjni",
-   "Złota piana, Tor 2, Boks Deluxe, 100 000"
-  ],
-  "personalpaket": [
-   "Gwiazdy personelu",
-   "3 gwiazdy personelu, o 50% szybsze"
+  "mogul": [
+   "Magnat parku",
+   "Złota kasa, Smok, 1500 diamentów, strefy"
   ]
  }
 }

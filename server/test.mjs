@@ -72,7 +72,7 @@ try {
   check(!till.includes(C.kod), 'C får ingen push (tysta timmar 22–08 hos C)');
   check(!till.includes(D.kod), 'D får ingen push (ingen pushkod)');
   const tB = (d1.push || []).find((x) => x.kod === B.kod)?.text;
-  check(tB === 'Foggy Owl has washed 3 cars this week. Can you beat that?', `engelsk text till B: «${tB}»`);
+  check(tB === "Foggy Owl's park gave 3 rides this week. Can you beat that?", `engelsk text till B: «${tB}»`);
   const bl2 = await get(`/vanner?id=${B.id}&dag=${idag}`);
   const a2 = bl2.vanner.find((x) => x.kod === A.kod);
   check(a2 && a2.idag && a2.idag.stjarnor === 3 && a2.idag.tips === 2 && a2.idag.ledtradar === 7 && a2.idag.t > 0 && a2.streak === 5 && a2.rang === 2, 'B ser A:s resultat i dag (stjärnor, tips, ledtrådar, t) + streak och rang');

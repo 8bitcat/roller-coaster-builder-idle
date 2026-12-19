@@ -1,40 +1,36 @@
 {
  "store": {
   "name": "Roller Coaster Builder: Idle",
-  "subtitle": "Byg din bilvaskefabrik",
-  "promo": "Bilerne venter ved rødt lys og ruller gennem dine haller. Ansæt vaskere og pudsere, køb hurtigere maskiner og byg byens største bilvask.",
-  "description": "Velkommen til Glimmersby! Onkel Bengt har givet dig nøglerne til en lille bilvask ved landevejen: én hal, én spand og Majken med en svamp. Mudrede pickupper, rallybiler, isbiler og endda en brandbil holder i kø på vejen. Byg den op til en hel bilvaskefabrik.\n\nBILERNE RULLER GENNEM DINE HALLER\nHver bil holder ved rødt lys og kører ind, når hallen er fri. I Vaskehallen bliver den skummet og skrubbet, derefter skyllet, tørret, pudset, vokset og til sidst støvsuget indvendigt, og på vej ud betaler den i kiosken. Hver ny hal får hver bil til at betale mere.\n\nANSÆT VASKERE OG PUDSERE\nI begyndelsen klares alt i hånden. Ansæt vaskere, pudsere og rengørere, op til tre i hver hal, og se dem skrubbe side om side. Tryk på en bil for selv at give en hånd med.\n\nMASKINER GÅR HURTIGERE\nHøjtryksbuer, roterende børster, blæsere, polerrobotter og en keramikrobot gør hver hal mange gange hurtigere. Den langsomste hal bestemmer, hvor mange biler du vasker, så find flaskehalsen og ret den.\n\nBYG RUNDT OM BILVASKEN\nEt stort skilt giver flere kunder, venteværelset med café gør dem mere tålmodige, personalerummet får alle til at arbejde hurtigere, og Bane 2 sender dobbelt så mange biler gennem hver hal.\n\nFEM STEDER I BYEN\nGlade kunder giver stjerner, og stjerner åbner nye steder: Torvet, Havnen, Rallybanen og Luksusgaden, hver med nye biler og højere priser. Dine bilvaske tjener videre, mens du er væk.\n\nSAML BILBOGEN\n15 egne biler, fra Lille hatchback til Limousine. Hver fuld side giver en belønning. Hver dag kommer en særlig bil forbi og betaler tre gange prisen.\n\nEN GAVE HVER DAG\nEn daglig gave med større belønninger i løbet af ugen, daglige mål og en stime, der tilgiver en glemt dag.\n\nSPIL MED VENNER\nByt en sekscifret vennekode, og se på ugens topliste, hvem der vasker flest biler. Ingen konti, ingen chat.\n\nVarm, håndlavet pixelkunst, glad værkstedsmusik og korte spilsessioner, der passer til en kaffepause.\n\nGratis at spille, uden reklamer, uden energitimere og uden sporing. Alt kan tjenes med mønter fra bilvask; køb gør bare vejen kortere. Valgfrie køb: Startpakken, Gyldent skum, Ekstra vaskebane, Luksusboksen, pakken Bilvaskekonge og en Møntspand.\n\n15 sprog: engelsk, svensk, tysk, fransk, spansk, italiensk, portugisisk, hollandsk, dansk, norsk, finsk, polsk, tyrkisk, indonesisk og malajisk.",
-  "keywords": "bilvask,vaskehal,fabrik,idle,simulator,forretning,manager,biler,maskiner,personale,erhverv",
-  "whatsNew": "Bilvasken er åben! Velkommen til Glimmersby."
+  "subtitle": "Byg rutsjebaner & forlystelser",
+  "promo": "Gør en rusten mole til den fineste forlystelsespark på kysten. Byg forlystelser og boder, se små gæster stå i kø og skrige, og åbn nye zoner med stjerner.",
+  "description": "Velkommen til Brightpier! Du har arvet en rusten lille forlystelsespark yderst på en mole, hvor kun den gamle karrusel stadig kører. Pip, parkens kat med blå kasket, giver dig opgaverne. Byg den op til kystens fineste forlystelsespark.\n\nSMÅ GÆSTER OVERALT\nHundredvis af små pixelgæster går ind gennem porten, vælger en forlystelse, står i kø, kører og betaler for billetten. De skriger i rutsjebanen, bliver sprøjtet våde i tømmerrutsjen, skal på toilettet og taber nogle gange deres is. Tryk på en gæst for at gøre den glad.\n\nBYG FORLYSTELSER OG BODER\nStart med en isbod og Tekopper, og tilføj så et pariserhjul, en tombola, sukkerspin, rutsjebanen og mange flere. Hver forlystelse har ti niveauer: højere billetpriser, hurtigere ture og flere pladser.\n\nANSÆT PERSONALE\nFejere holder stierne rene, mekanikere reparerer ødelagte forlystelser helt selv, og parkens maskot gør køerne glade.\n\nSTJERNER ÅBNER NYE ZONER\nBjælken øverst viser altid præcis, hvad den næste stjerne kræver. Stjerner låser op for nye forlystelser, og tre stjerner åbner den næste zone på molokortet: Skovdalen med tømmerrutsjen, Spøgelsesbakken med et spøgelseshus, Rumhavnen med en raketkarrusel og Krystalbugten.\n\nKASSEN BLIVER VED MED AT SÆLGE\nDin park sælger billetter i op til 8 timer, mens du er væk, og dine andre zoner tjener også penge. Tænd aftenens fyrværkeri for dobbelt indtægt i en time.\n\nEN NY OPGAVE HVER DAG\nPip giver dig tre parkopgaver hver dag, en daglig gave vokser gennem ugen, og en glemt dag om ugen tilgives. Hver uge kommer en temaforlystelse at samle: Halloweennat, Sommerfest, Vinterlys og Forårsmarked.\n\nSPIL MED VENNER\nByt en sekscifret vennekode og se, hvis park giver flest ture i denne uge på den ugentlige topliste. Ingen konti, ingen chat.\n\nVarm, håndlavet pixelkunst, glad musik fra kysten og korte spil, der passer til en kaffepause.\n\nGratis at spille, uden reklamer, uden energitimere og uden sporing. Hver zone og næsten hver forlystelse kan nås med mønter og tid; køb gør det bare hurtigere og kønnere. Valgfrie køb: Åbningspakken, Ædelstenspose, Dragebanen, Guldkassen, Ædelstensvalvet og Parkmogul-pakken.\n\n15 sprog: engelsk, svensk, tysk, fransk, spansk, italiensk, portugisisk, hollandsk, dansk, norsk, finsk, polsk, tyrkisk, indonesisk og malajisk.",
+  "keywords": "forlystelsespark,tivoli,forlystelser,rutsjebane,park,bygge,simulator,manager,tycoon,pixel,idle",
+  "whatsNew": "Parken er åben! Velkommen til Brightpier."
  },
  "iap": {
   "startpaket": [
-   "Startpakke",
-   "5.000 mønter, en vasker og en højtryksbue"
+   "Åbningspakken",
+   "150 ædelsten, guldhjul, 2x indtjening 24 t"
   ],
-  "myntficka": [
-   "Møntspand",
-   "10 min af fabrikkens indtægt, mindst 3.000"
+  "ficka": [
+   "Ædelstenspose",
+   "80 ædelsten til færdige bygninger"
   ],
-  "lyxbox": [
-   "Luksusboksen",
-   "Neon, ternet gulv og rallymusik"
+  "drake": [
+   "Dragebane",
+   "En dragebane i hver zone"
   ],
-  "extragata": [
-   "Ekstra vaskebane",
-   "Bane 2 i hver hal: dobbelt så mange biler"
+  "guldkassa": [
+   "Guldkassen",
+   "Dobbelt billetindtægt for altid"
   ],
-  "gyllene": [
-   "Gyldent skum",
-   "Dobbelt mønter fra hver bil"
+  "valv": [
+   "Ædelstensvalvet",
+   "1.200 ædelsten"
   ],
-  "allt": [
-   "Bilvaskekonge",
-   "Gyldent skum, Bane 2, Luksusboksen, 100.000"
-  ],
-  "personalpaket": [
-   "Stjernepersonale",
-   "3 stjernemedarbejdere, 50 % hurtigere"
+  "mogul": [
+   "Parkmogulen",
+   "Guldkasse, Drage, 1.500 ædelsten, alle zoner"
   ]
  }
 }

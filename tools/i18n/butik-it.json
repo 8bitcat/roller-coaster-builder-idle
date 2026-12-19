@@ -1,40 +1,36 @@
 {
  "store": {
   "name": "Roller Coaster Builder: Idle",
-  "subtitle": "La tua fabbrica di lavaggio",
-  "promo": "Le auto aspettano al rosso e attraversano le tue sale. Assumi lavatori e lucidatori, compra macchine più veloci e crea il più grande autolavaggio della città.",
-  "description": "Benvenuto a Glimmersby! Zio Bengt ti ha dato le chiavi di un piccolo autolavaggio lungo la strada di campagna: una sala, un secchio e Majken con una spugna. Pick-up infangati, auto da rally, furgoni dei gelati e perfino un camion dei pompieri fanno la fila sulla strada. Trasformalo in una vera fabbrica di lavaggio.\n\nLE AUTO ATTRAVERSANO LE TUE SALE\nOgni auto si ferma al semaforo rosso ed entra quando la sala è libera. Nella Sala lavaggio viene insaponata e strofinata, poi risciacquata, asciugata, lucidata, cerata e infine aspirata all'interno, e all'uscita paga al chiosco. Ogni nuova sala fa pagare di più ogni auto.\n\nASSUMI LAVATORI E LUCIDATORI\nAll'inizio si fa tutto a mano. Assumi lavatori, lucidatori e pulitori, fino a tre per sala, e guardali strofinare fianco a fianco. Tocca un'auto per dare una mano anche tu.\n\nLE MACCHINE VANNO PIÙ VELOCI\nArchi ad alta pressione, spazzole rotanti, soffiatori, robot lucidatori e un robot ceramico rendono ogni sala molte volte più veloce. La sala più lenta decide quante auto lavi, quindi trova il collo di bottiglia e risolvilo.\n\nCOSTRUISCI INTORNO ALL'AUTOLAVAGGIO\nUna grande insegna porta più clienti, la sala d'attesa con il bar li rende più pazienti, la sala del personale fa lavorare tutti più in fretta e la Corsia 2 manda il doppio delle auto in ogni sala.\n\nCINQUE LUOGHI IN CITTÀ\nI clienti soddisfatti danno stelle, e le stelle aprono nuovi luoghi: la Piazza, il Porto, il Circuito rally e il Viale del lusso, ognuno con nuove auto e prezzi più alti. I tuoi autolavaggi continuano a guadagnare anche quando non ci sei.\n\nCOLLEZIONA L'ALBUM AUTO\n15 auto originali, dall'Utilitaria alla Limousine. Ogni pagina completa dà una ricompensa. Ogni giorno passa un'auto speciale che paga il triplo.\n\nUN REGALO OGNI GIORNO\nUn regalo giornaliero con premi sempre più grandi durante la settimana, obiettivi giornalieri e una serie che perdona.\n\nGIOCA CON GLI AMICI\nScambiatevi un codice amico di sei cifre e guardate chi lava più auto questa settimana nella classifica settimanale. Niente account, niente chat.\n\nPixel art calda fatta a mano, allegra musica da officina e partite brevi che stanno in una pausa caffè.\n\nGratis, senza pubblicità, senza timer dell'energia e senza tracciamento. Tutto si guadagna con le monete lavando auto; gli acquisti accorciano solo la strada. Acquisti facoltativi: il Pacchetto iniziale, la Schiuma d'oro, la Pista extra, il Box deluxe, il pacchetto Re dell'autolavaggio e un Secchio di monete.\n\n15 lingue: inglese, svedese, tedesco, francese, spagnolo, italiano, portoghese, olandese, danese, norvegese, finlandese, polacco, turco, indonesiano e malese.",
-  "keywords": "autolavaggio,lavaggio,fabbrica,idle,simulatore,gestione,auto,macchine,azienda,manager,impero",
-  "whatsNew": "L'autolavaggio è aperto! Benvenuto a Glimmersby."
+  "subtitle": "Costruisci montagne russe",
+  "promo": "Trasforma un molo arrugginito nel parco più bello della costa. Costruisci attrazioni e chioschi, guarda i piccoli visitatori in coda e apri nuove zone con le stelle.",
+  "keywords": "parco divertimenti,tycoon,luna park,giostre,gestionale,simulatore,montagne russe,pixel,carnevale",
+  "whatsNew": "Il parco è aperto! Benvenuto a Brightpier.",
+  "description": "Benvenuto a Brightpier! Hai ereditato un piccolo parco divertimenti arrugginito in fondo a un molo, dove gira ancora solo la vecchia giostra. Pip, il gatto del parco con il suo berretto blu, ti dà i compiti. Trasformalo nel parco divertimenti più bello della costa.\n\nTANTI PICCOLI VISITATORI\nCentinaia di piccoli visitatori pixel entrano dal cancello, scelgono un'attrazione, fanno la coda, salgono e pagano il biglietto. Urlano sulle montagne russe, si bagnano sui tronchi acquatici, hanno bisogno del bagno e a volte lasciano cadere il gelato. Tocca un visitatore per tirarlo su.\n\nCOSTRUISCI ATTRAZIONI E CHIOSCHI\nInizia con un Chiosco dei gelati e le Tazze rotanti, poi aggiungi una Ruota panoramica, una Ruota dei premi, lo Zucchero filato, le Montagne russe e molto altro. Ogni attrazione ha dieci livelli: biglietti più cari, giri più veloci e più posti.\n\nASSUMI PERSONALE\nGli spazzini tengono puliti i sentieri, i meccanici riparano da soli le attrazioni rotte e la mascotte del parco tira su il morale delle code.\n\nLE STELLE APRONO NUOVE ZONE\nLa barra in alto mostra sempre cosa serve alla prossima stella. Le stelle sbloccano nuove attrazioni e tre stelle aprono la zona successiva sulla mappa del molo: la Valletta Verde con i tronchi acquatici, la Collina Spettrale con una casa dei fantasmi, il Porto Spaziale con un giro dei razzi e la Baia di Cristallo.\n\nLA CASSA CONTINUA A VENDERE\nIl tuo parco vende biglietti fino a 8 ore mentre sei via e anche le altre zone continuano a guadagnare. Accendi i fuochi d'artificio della sera per avere il guadagno doppio per un'ora.\n\nUN NUOVO COMPITO OGNI GIORNO\nPip ti dà tre compiti del parco ogni giorno, un regalo giornaliero che cresce durante la settimana e un giorno saltato a settimana viene perdonato. Ogni settimana arriva un'attrazione a tema da collezionare: Notte di Halloween, Festa d'estate, Luci d'inverno e Fiera di primavera.\n\nGIOCA CON GLI AMICI\nScambia un codice amico di sei cifre e scopri quale parco offre più giri questa settimana nella classifica settimanale. Niente account, niente chat.\n\nPixel art calda fatta a mano, allegra musica di mare e sessioni brevi che stanno in una pausa caffè.\n\nGratis da giocare, senza pubblicità, senza timer di energia e senza tracciamento. Ogni zona e quasi ogni attrazione si raggiungono con monete e tempo; gli acquisti rendono tutto solo più veloce e più bello. Acquisti facoltativi: il Pacchetto Grande Apertura, il Sacchetto di gemme, il Drago sulle rotaie, la Cassa d'oro, il Forziere di gemme e il pacchetto Re del parco.\n\n15 lingue: inglese, svedese, tedesco, francese, spagnolo, italiano, portoghese, olandese, danese, norvegese, finlandese, polacco, turco, indonesiano e malese."
  },
  "iap": {
   "startpaket": [
-   "Pacchetto iniziale",
-   "5000 monete, un lavatore e arco a pressione"
+   "Pacchetto Grande Apertura",
+   "150 gemme, ruota d'oro, x2 per 24 h"
   ],
-  "myntficka": [
-   "Secchio di monete",
-   "10 min di incassi della fabbrica, min. 3.000"
+  "ficka": [
+   "Sacchetto di gemme",
+   "80 gemme per finire i lavori"
   ],
-  "lyxbox": [
-   "Box deluxe",
-   "Neon, pavimento a scacchi, musica rally"
+  "drake": [
+   "Drago sulle rotaie",
+   "Un drago in ogni zona"
   ],
-  "extragata": [
-   "Pista extra",
-   "Corsia 2 in ogni sala: il doppio delle auto"
+  "guldkassa": [
+   "Cassa d'oro",
+   "Biglietti doppi per sempre"
   ],
-  "gyllene": [
-   "Schiuma d'oro",
-   "Monete doppie da ogni auto"
+  "valv": [
+   "Forziere di gemme",
+   "1.200 gemme"
   ],
-  "allt": [
-   "Re dell'autolavaggio",
-   "Schiuma d'oro, Corsia 2, Box deluxe, 100.000"
-  ],
-  "personalpaket": [
-   "Personale stellare",
-   "3 dipendenti stellari, 50% più veloci"
+  "mogul": [
+   "Re del parco",
+   "Cassa, Drago, 1.500 gemme, zone"
   ]
  }
 }
