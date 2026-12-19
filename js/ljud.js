@@ -1,181 +1,185 @@
-// Roller Coaster Builder – ljudet. Allt går genom en WebAudio-graf: effekter → effektvolym → huvud, musik → musikvolym → huvud.
-// Ljudfiler (audio/sfx/<namn>.m4a, audio/music/<låt>.m4a) används när de finns i paketet; annars spelar en liten
-// syntes: korta toner för effekterna och en egen slinga per zon (bas, ackord och melodi) för musiken.
+// Roller Coaster Builder: Idle – ljudet. En WebAudio-graf: effekter → effektbuss, musik → musikbuss, båda → huvudvolym.
+// Finns en ljudfil i paketet (audio/sfx/<namn>.m4a, audio/music/<zon>.m4a) spelas den. Annars spelas parkens egen syntes:
+//  - effekterna är små klanger ur en tabell (kassaklocka, glada skrik, plask, drakvrål, fyrverkeri …)
+//  - musiken är en positivvals i 3/4-takt, som på ett gammalt tivoli: bas på ettan, ackord på tvåan och trean, och en
+//    melodi i åttondelar med en lätt vibrato. Varje zon har sin egen vals (piren, skogen, spökkullen, rymdhamnen).
 // iOS släpper fram ljudet först efter ett tryck, så grafen byggs i vacka().
 import { S, spara } from './lager.js';
 
-const EFFEKTER = ['tap', 'open', 'close', 'kassa', 'coins', 'skum', 'borste', 'skolj', 'flakt', 'vax', 'pling', 'shine', 'drive', 'brake',
-  'horn', 'tunnel', 'unlock', 'gift', 'levelup', 'build', 'cheer', 'page', 'skrik', 'vral', 'plask', 'laga', 'fyr', 'warn'];
-const SAMMA = { buy: 'kassa', kop: 'kassa', bygg: 'build', gava: 'gift', salt: 'coins' };
-// minsta tid mellan två likadana (kassan och skriken får inte smattra)
-const VILA = { coins: 0.15, kassa: 0.2, skum: 0.16, borste: 0.14, skolj: 0.12, flakt: 0.18, vax: 0.2, horn: 0.8, skrik: 1.2, vral: 2, plask: 1, fyr: 0.3 };
-const STYRKA = { tap: 0.55, coins: 0.6, kassa: 0.5, skum: 0.45, borste: 0.5, skolj: 0.4, flakt: 0.4, vax: 0.45, drive: 0.5, brake: 0.45, page: 0.6, skrik: 0.45, plask: 0.5 };
+// ---------- effekterna: [start s, längd s, vågform, från Hz, till Hz, styrka] ----------
+const KLANG = {
+  tap: [[0, 0.05, 'triangle', 700, 940, 1]],
+  open: [[0, 0.08, 'triangle', 420, 640, 1], [0.05, 0.06, 'sine', 900, 1100, 0.5]],
+  close: [[0, 0.08, 'triangle', 620, 400, 1]],
+  page: [[0, 0.09, 'triangle', 380, 720, 1]],
+  warn: [[0, 0.08, 'square', 330, 330, 0.8], [0.09, 0.12, 'square', 247, 247, 0.8]],
+  // kassaapparatens klocka och mynten
+  kassa: [[0, 0.05, 'square', 1046, 1046, 0.7], [0.06, 0.18, 'triangle', 1568, 1568, 1]],
+  coins: [[0, 0.05, 'triangle', 1250, 1850, 1], [0.06, 0.06, 'triangle', 1550, 2150, 0.9]],
+  pling: [[0, 0.12, 'triangle', 1318, 1318, 1], [0.08, 0.2, 'triangle', 1760, 1760, 0.9]],
+  shine: [[0, 0.3, 'triangle', 1046, 2093, 1], [0.12, 0.3, 'sine', 1568, 3136, 0.8]],
+  gift: [[0, 0.12, 'triangle', 523, 784, 1], [0.1, 0.25, 'triangle', 784, 1318, 1]],
+  // fanfarer: tre stigande toner
+  unlock: [[0, 0.07, 'square', 523, 523, 0.8], [0.08, 0.07, 'square', 659, 659, 0.8], [0.16, 0.14, 'square', 784, 784, 0.9]],
+  levelup: [[0, 0.08, 'square', 587, 587, 0.8], [0.08, 0.08, 'square', 740, 740, 0.8], [0.16, 0.2, 'square', 1175, 1175, 0.9]],
+  cheer: [[0, 0.2, 'triangle', 660, 990, 1], [0.15, 0.25, 'triangle', 880, 1320, 1], [0.3, 0.2, 'sine', 1320, 1760, 0.6]],
+  build: [[0, 0.07, 'square', 150, 95, 1], [0.12, 0.07, 'square', 170, 105, 1], [0.24, 0.07, 'square', 150, 95, 0.8]],
+  laga: [[0, 0.04, 'square', 880, 880, 0.8], [0.09, 0.04, 'square', 880, 880, 0.8], [0.18, 0.15, 'triangle', 1046, 1568, 1]],
+  // åkarna: glada skrik, plask i stockrännan, drakens vrål
+  skrik: [[0, 0.22, 'sawtooth', 900, 1500, 0.8], [0.05, 0.28, 'triangle', 1100, 1700, 0.8]],
+  plask: [[0, 0.18, 'sawtooth', 2200, 500, 0.8], [0.05, 0.25, 'sine', 800, 300, 0.8]],
+  vral: [[0, 0.5, 'sawtooth', 160, 90, 1], [0.05, 0.45, 'square', 120, 70, 0.8]],
+  // fyrverkeriet: en raket som stiger och slår ut
+  fyr: [[0, 0.35, 'sine', 400, 1600, 0.7], [0.38, 0.4, 'sawtooth', 300, 60, 1], [0.4, 0.3, 'triangle', 2000, 1200, 0.7]],
+};
+const ANDRA_NAMN = { buy: 'kassa', kop: 'kassa', bygg: 'build', gava: 'gift', salt: 'coins' };
+const PAUS = { coins: 0.15, kassa: 0.2, skrik: 1.2, vral: 2, plask: 1, fyr: 0.3 };   // minsta tid mellan två likadana
+const VOLYM = { tap: 0.55, coins: 0.6, kassa: 0.5, page: 0.6, skrik: 0.45, plask: 0.5 };
 
-const Ctx = window.AudioContext || window.webkitAudioContext;
-const ljud = { ctx: null, huvud: null, fx: null, mus: null, buffer: {}, spelat: {}, latar: {} };
+const AC = window.AudioContext || window.webkitAudioContext;
+const A = { ctx: null, huvud: null, fx: null, mus: null, filer: {}, senast: {}, latar: {} };
 
-async function hamta(url) {
+async function lasFil(url) {
   const svar = await fetch(url);
-  if (!svar.ok && svar.status !== 0) throw new Error('saknas');   // Capacitor svarar 0 på lokala filer
+  if (!svar.ok && svar.status !== 0) throw new Error('saknas');          // Capacitor svarar 0 på lokala filer
   const data = await svar.arrayBuffer();
   if (!data.byteLength) throw new Error('tom');
-  return new Promise((ok, fel) => ljud.ctx.decodeAudioData(data, ok, fel));
+  return new Promise((ok, fel) => A.ctx.decodeAudioData(data, ok, fel));
 }
 export function vacka() {
-  if (!Ctx) return;
-  if (!ljud.ctx) {
-    const c = new Ctx();
-    ljud.ctx = c;
-    ljud.huvud = c.createGain(); ljud.huvud.gain.value = 0.9; ljud.huvud.connect(c.destination);
-    ljud.fx = c.createGain(); ljud.fx.connect(ljud.huvud);
-    ljud.mus = c.createGain(); ljud.mus.gain.value = 0; ljud.mus.connect(ljud.huvud);
-    EFFEKTER.forEach((n) => hamta(`audio/sfx/${n}.m4a`).then((b) => { ljud.buffer[n] = b; }).catch(() => {}));
+  if (!AC) return;
+  if (!A.ctx) {
+    const c = (A.ctx = new AC());
+    A.huvud = c.createGain(); A.huvud.gain.value = 0.9; A.huvud.connect(c.destination);
+    A.fx = c.createGain(); A.fx.connect(A.huvud);
+    A.mus = c.createGain(); A.mus.gain.value = 0; A.mus.connect(A.huvud);
+    for (const n of Object.keys(KLANG)) lasFil(`audio/sfx/${n}.m4a`).then((b) => { A.filer[n] = b; }).catch(() => {});
   }
-  if (ljud.ctx.state === 'suspended') ljud.ctx.resume().catch(() => {});
-  if (mus.onskad && !mus.igang) musik(mus.onskad, true);
+  if (A.ctx.state === 'suspended') A.ctx.resume().catch(() => {});
+  if (orgel.vill && !orgel.spelar) musik(orgel.vill, true);
 }
 
+// en ton med kort attack och mjuk avklingning
+function ton(buss, vag, f0, f1, nar, langd, styrka, vibrato = 0) {
+  const c = A.ctx, o = c.createOscillator(), v = c.createGain();
+  o.type = vag;
+  o.frequency.setValueAtTime(f0, nar);
+  if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), nar + langd);
+  if (vibrato) {
+    const lfo = c.createOscillator(), djup = c.createGain();
+    lfo.frequency.value = 5.5; djup.gain.value = f0 * vibrato;
+    lfo.connect(djup); djup.connect(o.frequency); lfo.start(nar); lfo.stop(nar + langd + 0.05);
+  }
+  v.gain.setValueAtTime(0.0001, nar);
+  v.gain.exponentialRampToValueAtTime(Math.max(0.0002, styrka), nar + 0.012);
+  v.gain.exponentialRampToValueAtTime(0.0001, nar + langd);
+  o.connect(v); v.connect(buss);
+  o.start(nar); o.stop(nar + langd + 0.05);
+}
 export function spela(namn, o = {}) {
-  const c = ljud.ctx;
+  const c = A.ctx;
   if (!c || S.ljud.ljud <= 0) return;
-  const n = SAMMA[namn] || namn;
-  if (!EFFEKTER.includes(n)) return;
-  if (c.currentTime - (ljud.spelat[n] || -9) < (VILA[n] || 0.03)) return;
-  ljud.spelat[n] = c.currentTime;
-  const styrka = (o.vol == null ? 1 : o.vol) * (STYRKA[n] || 0.8) * S.ljud.ljud;
-  const buf = ljud.buffer[n];
-  if (!buf) { pip(n, styrka); return; }
-  const kalla = c.createBufferSource(), vol = c.createGain();
-  kalla.buffer = buf;
-  kalla.playbackRate.value = o.ton || 0.94 + Math.random() * 0.12;
-  vol.gain.value = styrka;
-  kalla.connect(vol); vol.connect(ljud.fx); kalla.start();
+  const n = ANDRA_NAMN[namn] || namn;
+  if (!KLANG[n]) return;
+  if (c.currentTime - (A.senast[n] ?? -9) < (PAUS[n] || 0.03)) return;
+  A.senast[n] = c.currentTime;
+  const styrka = (o.vol ?? 1) * (VOLYM[n] || 0.8) * S.ljud.ljud;
+  const fil = A.filer[n];
+  if (fil) {
+    const k = c.createBufferSource(), v = c.createGain();
+    k.buffer = fil; k.playbackRate.value = o.ton || 0.94 + Math.random() * 0.12; v.gain.value = styrka;
+    k.connect(v); v.connect(A.fx); k.start();
+    return;
+  }
+  const t0 = c.currentTime, faktor = o.ton || 1;
+  for (const [start, langd, vag, f0, f1, s] of KLANG[n]) ton(A.fx, vag, f0 * faktor, f1 * faktor, t0 + start, langd, 0.18 * styrka * s);
 }
 
-// ---------- syntesen för effekterna: [vågform, från Hz, till Hz, längd s, start s] ----------
-const PIP = {
-  tap: [['triangle', 660, 880, 0.05]], open: [['triangle', 440, 660, 0.09]], close: [['triangle', 600, 380, 0.08]],
-  kassa: [['square', 1046, 1046, 0.05], ['square', 1568, 1568, 0.16, 0.06]],
-  coins: [['triangle', 1200, 1800, 0.05], ['triangle', 1500, 2100, 0.06, 0.06]],
-  skum: [['sine', 900, 1400, 0.05], ['sine', 1200, 1700, 0.04, 0.06]], borste: [['sawtooth', 260, 180, 0.1]],
-  skolj: [['sawtooth', 1800, 1500, 0.1]], flakt: [['sawtooth', 400, 360, 0.14]], vax: [['triangle', 900, 1300, 0.08]],
-  pling: [['triangle', 1318, 1318, 0.12], ['triangle', 1760, 1760, 0.2, 0.08]],
-  shine: [['triangle', 1046, 2093, 0.3], ['sine', 1568, 3136, 0.3, 0.12]],
-  drive: [['sawtooth', 90, 160, 0.5]], brake: [['sawtooth', 300, 120, 0.15]],
-  horn: [['square', 392, 392, 0.12], ['square', 330, 330, 0.18, 0.14]],
-  tunnel: [['sawtooth', 120, 200, 0.6], ['sine', 600, 900, 0.4, 0.2]],
-  unlock: [['square', 523, 523, 0.07], ['square', 659, 659, 0.07, 0.08], ['square', 784, 784, 0.12, 0.16]],
-  gift: [['triangle', 520, 1040, 0.25]],
-  levelup: [['square', 523, 523, 0.08], ['square', 659, 659, 0.08, 0.08], ['square', 1046, 1046, 0.18, 0.16]],
-  build: [['square', 140, 90, 0.08], ['square', 160, 100, 0.08, 0.12]],
-  cheer: [['triangle', 660, 990, 0.2], ['triangle', 880, 1320, 0.25, 0.15]],
-  page: [['triangle', 400, 700, 0.1]],
-  warn: [['square', 330, 330, 0.08], ['square', 247, 247, 0.12, 0.09]],
-  // åkarnas glada skrik: två höga glidande toner
-  skrik: [['sawtooth', 900, 1500, 0.22], ['triangle', 1100, 1700, 0.28, 0.05]],
-  vral: [['sawtooth', 160, 90, 0.5], ['square', 120, 70, 0.45, 0.05]],
-  plask: [['sawtooth', 2200, 500, 0.18], ['sine', 800, 300, 0.25, 0.05]],
-  laga: [['square', 880, 880, 0.04], ['square', 880, 880, 0.04, 0.09], ['triangle', 1046, 1568, 0.15, 0.18]],
-  fyr: [['sine', 400, 1600, 0.35], ['sawtooth', 300, 60, 0.4, 0.38], ['triangle', 2000, 1200, 0.3, 0.4]],
+// ---------- musiken: positivvalsen ----------
+// En vals = åtta takter i 3/4. bas: en ton per takt (MIDI), ackord: tre toner per takt, melodi: sex åttondelar per takt
+// (0 = paus). vag = orgelpipans klang.
+const VALSER = {
+  // piren: C-dur, glad tivolivals
+  piren: { bpm: 168, vag: 'square', bas: [48, 43, 48, 43, 41, 43, 48, 43],
+    ackord: [[64, 67, 72], [62, 67, 71], [64, 67, 72], [62, 65, 71], [65, 69, 72], [62, 67, 71], [64, 67, 72], [62, 67, 71]],
+    melodi: [[76, 0, 79, 0, 84, 0], [83, 0, 79, 0, 74, 0], [76, 77, 79, 0, 84, 83], [81, 0, 79, 0, 0, 0],
+      [77, 0, 81, 0, 84, 0], [83, 0, 81, 0, 79, 0], [76, 0, 79, 0, 72, 0], [74, 0, 0, 0, 71, 0]] },
+  // skogen: F-dur, lugnare med flöjtklang
+  skog: { bpm: 138, vag: 'triangle', bas: [41, 36, 46, 41, 38, 43, 36, 41],
+    ackord: [[65, 69, 72], [64, 67, 70], [65, 70, 74], [65, 69, 72], [62, 65, 69], [62, 67, 70], [64, 67, 72], [65, 69, 72]],
+    melodi: [[72, 0, 77, 0, 76, 74], [72, 0, 0, 0, 70, 0], [74, 0, 77, 0, 82, 0], [81, 0, 77, 0, 0, 0],
+      [74, 0, 77, 0, 81, 0], [79, 0, 77, 0, 74, 0], [72, 0, 76, 0, 79, 0], [77, 0, 0, 0, 0, 0]] },
+  // spökkullen: d-moll, en kuslig men snäll orgel
+  spok: { bpm: 150, vag: 'square', bas: [38, 33, 38, 34, 31, 33, 38, 33],
+    ackord: [[62, 65, 69], [61, 64, 69], [62, 65, 69], [62, 65, 70], [62, 67, 70], [61, 64, 69], [62, 65, 69], [61, 64, 67]],
+    melodi: [[74, 0, 77, 0, 81, 0], [80, 0, 81, 0, 76, 0], [74, 0, 77, 0, 82, 81], [79, 0, 77, 0, 0, 0],
+      [79, 0, 82, 0, 86, 0], [85, 0, 81, 0, 76, 0], [77, 76, 74, 0, 73, 0], [74, 0, 0, 0, 0, 0]] },
+  // rymdhamnen: a-moll, snabb vals med blippande klang
+  rymd: { bpm: 180, vag: 'sine', bas: [45, 40, 41, 43, 45, 40, 41, 40],
+    ackord: [[64, 69, 72], [64, 68, 71], [65, 69, 72], [67, 71, 74], [64, 69, 72], [64, 68, 71], [65, 69, 72], [64, 68, 71]],
+    melodi: [[81, 84, 88, 0, 84, 0], [83, 0, 80, 0, 76, 0], [81, 0, 84, 0, 89, 88], [86, 0, 83, 0, 0, 0],
+      [81, 84, 88, 0, 93, 0], [92, 0, 88, 0, 83, 0], [84, 0, 81, 0, 77, 0], [76, 0, 0, 0, 0, 0]] },
 };
-function ton(mal, typ, f0, f1, langd, nar, styrka) {
-  const c = ljud.ctx, osc = c.createOscillator(), env = c.createGain();
-  osc.type = typ;
-  osc.frequency.setValueAtTime(f0, nar);
-  if (f1 !== f0) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f1), nar + langd);
-  env.gain.setValueAtTime(0.0001, nar);
-  env.gain.exponentialRampToValueAtTime(Math.max(0.0002, styrka), nar + 0.01);
-  env.gain.exponentialRampToValueAtTime(0.0001, nar + langd);
-  osc.connect(env); env.connect(mal);
-  osc.start(nar); osc.stop(nar + langd + 0.03);
-}
-function pip(n, styrka) {
-  const t0 = ljud.ctx.currentTime;
-  for (const [typ, a, b, d, s = 0] of PIP[n] || []) ton(ljud.fx, typ, a, b, d, t0 + s, 0.18 * styrka);
-}
-
-// ---------- musiken ----------
-// En låt är antingen en avkodad fil som loopas utan glapp, eller syntslingan som schemaläggs en takt i förväg.
-const mus = { onskad: null, igang: null, kalla: null, timer: null, nastaTakt: 0, takt: 0 };
-const MUSIKVOLYM = 0.55;
-function musikVolym(mal, tid = 1) {
-  const c = ljud.ctx, gn = ljud.mus.gain;
+const orgel = { vill: null, spelar: null, kalla: null, timer: null, nasta: 0, takt: 0 };
+const MUSIKSTYRKA = 0.55;
+const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+function tona(mal, tid = 1) {
+  const c = A.ctx, gn = A.mus.gain;
   gn.cancelScheduledValues(c.currentTime);
   gn.setValueAtTime(gn.value, c.currentTime);
   gn.linearRampToValueAtTime(mal, c.currentTime + tid);
 }
-function stoppaLat() {
-  if (mus.kalla) { try { mus.kalla.stop(); } catch { /* redan stoppad */ } mus.kalla = null; }
-  clearInterval(mus.timer); mus.timer = null;
+function tystaOrgeln() {
+  if (orgel.kalla) { try { orgel.kalla.stop(); } catch { /* redan stoppad */ } orgel.kalla = null; }
+  clearInterval(orgel.timer); orgel.timer = null;
 }
-export function musik(namn, tvinga = false) {
-  if (!tvinga && namn === mus.onskad && mus.igang === namn) return;
-  mus.onskad = namn;
-  if (!ljud.ctx) return;                      // startar vid första trycket
-  const starta = () => {
-    if (mus.onskad !== namn) return;
-    stoppaLat();
-    mus.igang = namn;
-    const buf = ljud.latar[namn];
-    if (buf) {
-      const k = ljud.ctx.createBufferSource();
-      k.buffer = buf; k.loop = true; k.connect(ljud.mus); k.start();
-      mus.kalla = k;
-    } else syntLat(namn);
-    musikVolym(S.ljud.musik * MUSIKVOLYM);
-  };
-  if (mus.igang && mus.igang !== namn) { musikVolym(0, 0.5); setTimeout(starta, 520); } else starta();
-  if (!(namn in ljud.latar)) {
-    ljud.latar[namn] = null;
-    hamta(`audio/music/${namn}.m4a`).then((b) => { ljud.latar[namn] = b; if (mus.igang === namn) musik(namn, true); }).catch(() => {});
-  }
-}
-// syntslingan: åtta takter i 4/4, en sextondel = ett steg. En slinga per zon: piren = C-dur vals-studs 112 bpm,
-// skog = F-dur 96 bpm, spök = d-moll 100 bpm, rymd = a-moll 120 bpm.
-const SLINGOR = {
-  piren: { bpm: 112, bas: [48, 48, 43, 43, 45, 45, 41, 43], ackord: [[60, 64, 67], [60, 64, 67], [55, 59, 62], [55, 59, 62], [57, 60, 64], [57, 60, 64], [53, 57, 60], [55, 59, 62]],
-    melodi: [72, 0, 76, 79, 0, 76, 72, 0, 74, 0, 77, 0, 76, 74, 72, 0] },
-  skog: { bpm: 96, bas: [41, 41, 46, 46, 43, 43, 48, 48], ackord: [[57, 60, 65], [57, 60, 65], [58, 62, 65], [58, 62, 65], [55, 58, 62], [55, 58, 62], [55, 60, 64], [55, 60, 64]],
-    melodi: [69, 0, 72, 0, 77, 0, 76, 74, 72, 0, 70, 0, 69, 0, 0, 0] },
-  spok: { bpm: 100, bas: [38, 38, 34, 34, 36, 36, 33, 33], ackord: [[53, 57, 62], [53, 57, 62], [53, 58, 62], [53, 58, 62], [52, 55, 60], [52, 55, 60], [52, 57, 61], [52, 57, 61]],
-    melodi: [74, 0, 77, 0, 81, 0, 80, 0, 77, 0, 74, 73, 74, 0, 0, 0] },
-  rymd: { bpm: 120, bas: [45, 45, 41, 41, 43, 43, 40, 40], ackord: [[57, 60, 64], [57, 60, 64], [53, 57, 60], [53, 57, 60], [55, 59, 62], [55, 59, 62], [52, 56, 59], [52, 56, 59]],
-    melodi: [81, 0, 76, 0, 84, 0, 83, 81, 79, 0, 76, 0, 77, 0, 76, 0] },
-};
-const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
-function syntLat(namn) {
-  const s = SLINGOR[namn] || SLINGOR.piren, c = ljud.ctx, sext = 60 / s.bpm / 4;
-  mus.takt = 0; mus.nastaTakt = c.currentTime + 0.05;
-  const schemalagg = () => {
-    while (mus.nastaTakt < c.currentTime + 0.6) {
-      const t0 = mus.nastaTakt, nr = mus.takt % 8;
-      for (let i = 0; i < 16; i++) {
-        const t = t0 + i * sext;
-        if (i % 4 === 0 || i === 6 || i === 14) ton(ljud.mus, 'triangle', hz(s.bas[nr]), hz(s.bas[nr]), sext * 1.6, t, 0.22);
-        if (i === 4 || i === 12) s.ackord[nr].forEach((m) => ton(ljud.mus, 'square', hz(m), hz(m), sext * 0.9, t, 0.035));
-        const mel = s.melodi[i];
-        if (mel && nr % 2 === 0) ton(ljud.mus, 'square', hz(mel), hz(mel), sext * 1.4, t, 0.05);
-        if (mel && nr % 2 === 1 && i < 8) ton(ljud.mus, 'square', hz(mel - 2), hz(mel - 2), sext * 1.4, t, 0.045);
-        if (i % 2 === 1) ton(ljud.mus, 'sine', 5200, 4000, 0.025, t, 0.02);          // hi-hat-ticket
-      }
-      mus.nastaTakt += sext * 16; mus.takt += 1;
+// valsen schemaläggs en dryg halv sekund i förväg, en takt i taget
+function spelaVals(namn) {
+  const V = VALSER[namn] || VALSER.piren, c = A.ctx, slag = 60 / V.bpm, attondel = slag / 2;
+  orgel.takt = 0; orgel.nasta = c.currentTime + 0.05;
+  const fyll = () => {
+    while (orgel.nasta < c.currentTime + 0.6) {
+      const t0 = orgel.nasta, nr = orgel.takt % 8;
+      ton(A.mus, 'triangle', hz(V.bas[nr]), hz(V.bas[nr]), t0, slag * 0.9, 0.24);                          // umm
+      for (const s of [1, 2]) V.ackord[nr].forEach((m) => ton(A.mus, 'square', hz(m), hz(m), t0 + s * slag, slag * 0.45, 0.03));   // pa, pa
+      V.melodi[nr].forEach((m, i) => { if (m) ton(A.mus, V.vag, hz(m), hz(m), t0 + i * attondel, attondel * 1.5, V.vag === 'sine' ? 0.07 : 0.05, 0.006); });
+      if (orgel.takt % 2 === 1) ton(A.mus, 'sine', 4800, 3600, t0 + 2 * slag, 0.03, 0.018);                  // triangeln
+      orgel.nasta += slag * 3; orgel.takt += 1;
     }
   };
-  schemalagg();
-  mus.timer = setInterval(schemalagg, 200);
+  fyll();
+  orgel.timer = setInterval(fyll, 200);
+}
+export function musik(namn, tvinga = false) {
+  if (!tvinga && namn === orgel.vill && orgel.spelar === namn) return;
+  orgel.vill = namn;
+  if (!A.ctx) return;                                    // startar vid första trycket
+  const borja = () => {
+    if (orgel.vill !== namn) return;
+    tystaOrgeln();
+    orgel.spelar = namn;
+    const fil = A.latar[namn];
+    if (fil) { const k = A.ctx.createBufferSource(); k.buffer = fil; k.loop = true; k.connect(A.mus); k.start(); orgel.kalla = k; } else spelaVals(namn);
+    tona(S.ljud.musik * MUSIKSTYRKA);
+  };
+  if (orgel.spelar && orgel.spelar !== namn) { tona(0, 0.5); setTimeout(borja, 520); } else borja();
+  if (!(namn in A.latar)) {
+    A.latar[namn] = null;
+    lasFil(`audio/music/${namn}.m4a`).then((b) => { A.latar[namn] = b; if (orgel.spelar === namn) musik(namn, true); }).catch(() => {});
+  }
 }
 export function vaxlaMusik() {
   S.ljud.musik = S.ljud.musik > 0 ? 0 : 0.7;
   spara();
-  if (!ljud.ctx) return;
-  if (S.ljud.musik > 0 && !mus.igang && mus.onskad) musik(mus.onskad, true);
-  else musikVolym(S.ljud.musik * MUSIKVOLYM, 0.3);
+  if (!A.ctx) return;
+  if (S.ljud.musik > 0 && !orgel.spelar && orgel.vill) musik(orgel.vill, true);
+  else tona(S.ljud.musik * MUSIKSTYRKA, 0.3);
 }
 export function vaxlaLjud() { S.ljud.ljud = S.ljud.ljud > 0 ? 0 : 1; spara(); spela('tap'); }
-// appen i bakgrunden: allt tyst (och syntslingan schemaläggs om när den kommer tillbaka)
+// appen i bakgrunden: allt tyst, och valsen schemaläggs om när appen kommer tillbaka
 export function tyst(av) {
-  const c = ljud.ctx;
+  const c = A.ctx;
   if (!c) return;
   if (av) { c.suspend().catch(() => {}); return; }
-  c.resume().then(() => { if (mus.timer) mus.nastaTakt = Math.max(mus.nastaTakt, c.currentTime + 0.05); }).catch(() => {});
+  c.resume().then(() => { if (orgel.timer) orgel.nasta = Math.max(orgel.nasta, c.currentTime + 0.05); }).catch(() => {});
 }

@@ -1,267 +1,285 @@
-// Roller Coaster Builder – ytan vi ritar på, färgerna, skyltarna, tangenterna och fingret.
-// En bildpunkt är alltid V.S × V.S skärmpixlar (Drömgården-stilen). Spelet står upp och är 200–250 bildpunkter brett.
-// Formspråket kommer från en nöjespark på en träpir:
-//  - rutorna är pergamentark på trä, med träskyltar som rubriker
-//  - knapparna är tjocka tangenter som vid en biljettlucka, med en mörk fot som trycks ner
+// Roller Coaster Builder: Idle – duken, paletten, skyltarna, knapparna och fingret.
+// En bildpunkt är alltid V.S × V.S skärmpixlar (Drömgården-stilen); spelet står upp och är cirka 206–340 bildpunkter brett.
+// Formspråket är nöjesparkens:
+//  - arken är pergament i en träram, och de stora har en röd och vit markis längs överkanten som ett stånd
+//  - rubrikerna är röda biljetter med hack i ändarna och en perforerad rad
+//  - knapparna är biljettluckans knappar med en mörk fot som trycks ner och två nitar
+//  - mätarna är indelade i fack som en slå-på-klockan-stolpe, och «något väntar» är en tänd glödlampa
 import { text, textW, wrap, LINE } from './font.js';
 
-// ---------- färgerna: varje material är en ramp från ljust till mörkt (ljuset kommer uppifrån vänster) ----------
-const RAMPER = {
-  plo: ['#b08a72', '#7a4f3a', '#5a3a2c', '#40281f', '#2a1c1e'],        // pirens mörka trä och skuggorna
-  gr: ['#fff8ec', '#f6e6cf', '#e8d2b0', '#d2b48a', '#a68660'],         // grädde och papp
-  gul: ['#fff0a0', '#f6d050', '#f2b33d', '#c8862a', '#8a5a20'],
-  ora: ['#ffbc8c', '#f08a50', '#d9643a', '#a8442c', '#702a22'],
-  filt: ['#9ad67e', '#62ac5e', '#448a4c', '#2e6a3c', '#1f4a2e'],       // gräs och gröna knappar
-  tra: ['#e8b878', '#c98e52', '#a46a3a', '#7c4a2a', '#56321e'],
-  sten: ['#d8d0c0', '#b0a898', '#8a8278', '#645e58', '#443e3c'],
-  bla: ['#c4ecf8', '#7ccbe6', '#4fb3d9', '#2f80b0', '#1e4c78'],         // emalj och vatten
-  rod: ['#ff9a84', '#e8604c', '#c23e3a', '#8c2636'],
-  pap: ['#fff4dc', '#f2e0b8', '#e0c890', '#c8a468', '#9c7a48'],     // pergament (Drömgårdens rutor)
+// ---------- paletten: varje material är fem toner från ljust till mörkt ----------
+const MATERIAL = {
+  plo: [0xb08a72, 0x7a4f3a, 0x5a3a2c, 0x40281f, 0x2a1c1e],   // pirens mörka trä
+  gr: [0xfff8ec, 0xf6e6cf, 0xe8d2b0, 0xd2b48a, 0xa68660],    // grädde
+  gul: [0xfff0a0, 0xf6d050, 0xf2b33d, 0xc8862a, 0x8a5a20],
+  ora: [0xffbc8c, 0xf08a50, 0xd9643a, 0xa8442c, 0x702a22],
+  filt: [0x9ad67e, 0x62ac5e, 0x448a4c, 0x2e6a3c, 0x1f4a2e],  // grönt
+  tra: [0xe8b878, 0xc98e52, 0xa46a3a, 0x7c4a2a, 0x56321e],
+  sten: [0xd8d0c0, 0xb0a898, 0x8a8278, 0x645e58, 0x443e3c],
+  bla: [0xc4ecf8, 0x7ccbe6, 0x4fb3d9, 0x2f80b0, 0x1e4c78],   // havet
+  rod: [0xff9a84, 0xe8604c, 0xc23e3a, 0x8c2636],
+  pap: [0xfff4dc, 0xf2e0b8, 0xe0c890, 0xc8a468, 0x9c7a48],   // pergament
 };
+const hexa = (n) => '#' + n.toString(16).padStart(6, '0');
 export const PAL = { kontur: '#2a1c1e', ink: '#3a2622', ink2: '#6e5248', ink3: '#9a8478', vit: '#fff8ec', vit1: '#f0e4cc', vit2: '#d8c8ac', skugga: 'rgba(30,26,20,0.30)' };
-for (const [namn, ramp] of Object.entries(RAMPER)) ramp.forEach((f, i) => { PAL[namn + i] = f; });
+Object.keys(MATERIAL).forEach((m) => MATERIAL[m].forEach((ton, i) => { PAL[m + i] = hexa(ton); }));
 
 export const cv = document.getElementById('spel');
 export const g = cv.getContext('2d');
 export const V = { W: 216, H: 440, S: 4, top: 0, bot: 0, kw: 216, kx: 0 };
 
-// ---------- skalan och telefonens kanter (notch och hemlinje) ----------
-const kantMatare = (() => {
-  let el = null;
-  return () => {
-    if (!el) {
-      el = document.createElement('div');
-      Object.assign(el.style, { position: 'fixed', left: '0', top: '0', width: '0', height: '0', visibility: 'hidden', paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' });
-      document.body.appendChild(el);
-    }
-    const st = getComputedStyle(el);
-    return [parseFloat(st.paddingTop) || 0, parseFloat(st.paddingBottom) || 0];
-  };
-})();
-function valjSkala(bredd, hojd) {
-  // så stor bildpunkt som möjligt med minst 206 i bredd och 400 i höjd; iPad får fler bildpunkter, inte större
+// ---------- skalan och skärmens säkra kanter ----------
+let matare = null;
+function sakraKanter() {
+  if (!matare) {
+    matare = document.createElement('div');
+    matare.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';
+    document.body.appendChild(matare);
+  }
+  const cs = getComputedStyle(matare);
+  return { uppe: parseFloat(cs.paddingTop) || 0, nere: parseFloat(cs.paddingBottom) || 0 };
+}
+// den största heltalsskalan som ger minst 206 bildpunkter i bredd och 400 i höjd (iPad får fler bildpunkter, inte större)
+function skalaFor(bredd, hojd) {
   let s = Math.max(1, Math.floor(bredd / 206));
-  for (; s > 1 && hojd / s < 400; s--);
-  for (; bredd / s > 340 && hojd / (s + 1) >= 400; s++);
+  while (s > 1 && hojd / s < 400) s--;
+  while (bredd / s > 340 && hojd / (s + 1) >= 400) s++;
   return s;
 }
 export function anpassa() {
-  const dpr = window.devicePixelRatio || 1;
-  const fysW = Math.round(innerWidth * dpr), fysH = Math.round(innerHeight * dpr), s = valjSkala(fysW, fysH);
-  Object.assign(V, { S: s, W: Math.ceil(fysW / s), H: Math.ceil(fysH / s) });
+  const dpr = window.devicePixelRatio || 1, bredd = Math.round(innerWidth * dpr), hojd = Math.round(innerHeight * dpr);
+  V.S = skalaFor(bredd, hojd); V.W = Math.ceil(bredd / V.S); V.H = Math.ceil(hojd / V.S);
   cv.width = V.W; cv.height = V.H;
-  Object.assign(cv.style, { width: `${V.W * s / dpr}px`, height: `${V.H * s / dpr}px` });
+  cv.style.width = `${(V.W * V.S) / dpr}px`; cv.style.height = `${(V.H * V.S) / dpr}px`;
   g.imageSmoothingEnabled = false;
-  let [uppe, nere] = kantMatare();
-  if (window.Capacitor?.isNativePlatform?.() && !uppe && innerHeight / innerWidth > 2) [uppe, nere] = [50, 30];
-  if (/[?&]notch/.test(location.search)) [uppe, nere] = [59, 34];
-  V.top = Math.ceil(uppe * dpr / s); V.bot = Math.ceil(nere * dpr / s);
+  let { uppe, nere } = sakraKanter();
+  const app = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform();
+  if (app && !uppe && innerHeight / innerWidth > 2) { uppe = 50; nere = 30; }
+  if (/[?&]notch/.test(location.search)) { uppe = 59; nere = 34; }
+  V.top = Math.ceil((uppe * dpr) / V.S); V.bot = Math.ceil((nere * dpr) / V.S);
   V.kw = Math.min(V.W, 250); V.kx = (V.W - V.kw) >> 1;
 }
 
-// ---------- grundverktyg ----------
+// ---------- att rita ----------
 export function rect(x, y, w, h, f) {
-  if (w > 0 && h > 0) { g.fillStyle = f; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+  if (w <= 0 || h <= 0) return;
+  g.fillStyle = f; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
 }
 export function px(x, y, f) { rect(x, y, 1, 1, f); }
 export function bild(c, x, y, spegel = false) {
   if (!c) return;
-  const bx = Math.round(x), by = Math.round(y);
-  if (spegel) { g.save(); g.translate(bx + c.width, by); g.scale(-1, 1); g.drawImage(c, 0, 0); g.restore(); } else g.drawImage(c, bx, by);
+  x = Math.round(x); y = Math.round(y);
+  if (!spegel) { g.drawImage(c, x, y); return; }
+  g.save(); g.translate(x + c.width, y); g.scale(-1, 1); g.drawImage(c, 0, 0); g.restore();
 }
-// rundad rektangel med hörn som är r bildpunkter avfasade (bara heltal, inga halvtoner)
-function rund(x, y, w, h, r, f) {
-  for (let i = 0; i < r; i++) rect(x + r - i, y + i, w - 2 * (r - i), 1, f), rect(x + r - i, y + h - 1 - i, w - 2 * (r - i), 1, f);
+// en platta med avfasade hörn: varje hörn tar bort en trappa med r steg
+function fasad(x, y, w, h, r, f) {
   rect(x, y + r, w, h - 2 * r, f);
+  for (let k = 1; k <= r; k++) { rect(x + k, y + r - k, w - 2 * k, 1, f); rect(x + k, y + h - r + k - 1, w - 2 * k, 1, f); }
 }
-const markSkuggor = {};
+const skuggBilder = new Map();
 export function skugga(cx, cy, rx, ry = Math.max(1, Math.round(rx * 0.4))) {
-  const nyckel = `${rx}/${ry}`;
-  const c = markSkuggor[nyckel] || (markSkuggor[nyckel] = (() => { const P = window.ARK.Pix(rx * 2 + 1, ry * 2 + 1); P.ellips(rx, ry, rx, ry, 0x1e1a14); return P.canvas(); })());
+  const k = rx * 100 + ry;
+  let c = skuggBilder.get(k);
+  if (!c) { const P = window.ARK.Pix(rx * 2 + 1, ry * 2 + 1); P.ellips(rx, ry, rx, ry, 0x1e1a14); c = P.canvas(); skuggBilder.set(k, c); }
   g.globalAlpha = 0.3; g.drawImage(c, Math.round(cx - rx), Math.round(cy - ry)); g.globalAlpha = 1;
 }
 
-// ---------- rutornas plåt: Drömgårdens pergament (brun kant, ljust papper, tunn inre ram med hörnprydnader) ----------
-// 'papp' pergament · 'plo' träskylt · 'mork' halvgenomskinlig remsa för korta meddelanden
-const KANT = '#6b4226';
+// ---------- arken: 'papp' pergament i träram · 'plo' träskylt · 'mork' remsa för korta meddelanden ----------
 export function panel(x, y, w, h, typ = 'papp') {
-  [x, y, w, h] = [x, y, w, h].map(Math.round);
+  x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
   if (typ === 'mork') {
-    g.globalAlpha = 0.9; rund(x, y, w, h, 2, PAL.tra4); g.globalAlpha = 1;
-    rect(x + 2, y, w - 4, 1, PAL.tra2);
+    g.globalAlpha = 0.92; fasad(x, y, w, h, 2, PAL.tra4); g.globalAlpha = 1;
+    rect(x + 2, y, w - 4, 1, PAL.tra2); rect(x + 2, y + h - 1, w - 4, 1, PAL.kontur);
     return;
   }
-  const P = typ === 'plo' ? [PAL.tra0, PAL.tra1, PAL.tra2, PAL.tra3, PAL.tra4] : [PAL.pap0, PAL.pap1, PAL.pap2, PAL.pap3, PAL.pap4];
-  rund(x, y + 2, w, h, 3, PAL.skugga);                        // markskugga under skylten
-  rund(x, y, w, h, 2, typ === 'plo' ? PAL.kontur : KANT);
-  rund(x + 1, y + 1, w - 2, h - 2, 1, P[1]);
-  rect(x + 2, y + 1, w - 4, 1, P[0]);                          // ljus överkant
-  rect(x + 1, y + 2, 1, h - 4, P[0]); rect(x + w - 2, y + 2, 1, h - 4, P[2]);
-  rect(x + 2, y + h - 3, w - 4, 1, P[2]); rect(x + 2, y + h - 2, w - 4, 1, P[3]);
-  if (typ === 'plo') { for (let yy = y + 7; yy < y + h - 4; yy += 7) rect(x + 2, yy, w - 4, 1, P[2]); return; }
-  if (h < 30 || w < 30) return;
-  const c = P[3], i = 4;
-  rect(x + i + 3, y + i, w - 2 * i - 6, 1, c); rect(x + i + 3, y + h - 2 - i, w - 2 * i - 6, 1, c);
-  rect(x + i, y + i + 3, 1, h - 2 * i - 7, c); rect(x + w - 1 - i, y + i + 3, 1, h - 2 * i - 7, c);
-  for (const [cx, cy, sx, sy] of [[x + i, y + i, 1, 1], [x + w - 1 - i, y + i, -1, 1], [x + i, y + h - 2 - i, 1, -1], [x + w - 1 - i, y + h - 2 - i, -1, -1]]) {
-    px(cx, cy, P[4]); px(cx + sx, cy, P[4]); px(cx, cy + sy, P[4]); px(cx + sx, cy + sy, P[4]);
-    px(cx + 3 * sx, cy + 2 * sy, c); px(cx + 2 * sx, cy + 3 * sy, c);
+  const tra = typ === 'plo';
+  const yta = tra ? PAL.tra1 : PAL.pap1, ljus = tra ? PAL.tra0 : PAL.pap0, mork = tra ? PAL.tra3 : PAL.pap3;
+  fasad(x - 1, y + 2, w + 2, h, 3, PAL.skugga);
+  fasad(x, y, w, h, 2, PAL.kontur);
+  // träramen
+  fasad(x + 1, y + 1, w - 2, h - 2, 1, tra ? PAL.tra2 : PAL.tra3);
+  rect(x + 2, y + 1, w - 4, 1, PAL.tra1);
+  // ytan
+  rect(x + 3, y + 3, w - 6, h - 6, yta);
+  rect(x + 3, y + 3, w - 6, 1, ljus); rect(x + 3, y + 3, 1, h - 6, ljus);
+  rect(x + 3, y + h - 4, w - 6, 1, mork); rect(x + w - 4, y + 4, 1, h - 7, mork);
+  if (tra) { for (let ry = y + 9; ry < y + h - 5; ry += 7) rect(x + 4, ry, w - 8, 1, PAL.tra2); return; }
+  // markisen längs överkanten på de stora arken: röda och vita fält med rundade flikar
+  if (typ !== 'skylt' && w >= 60 && h >= 60) {
+    const my = y + 3;
+    for (let mx = x + 3, n = 0; mx < x + w - 3; mx += 6, n++) {
+      const bw = Math.min(6, x + w - 3 - mx), f = n % 2 ? PAL.vit : PAL.rod1;
+      rect(mx, my, bw, 3, f); rect(mx + 1, my + 3, Math.max(0, bw - 2), 1, f);
+      rect(mx, my, bw, 1, n % 2 ? PAL.vit : PAL.rod0);
+      if (bw > 2) px(mx + 1, my + 4, n % 2 ? PAL.vit2 : PAL.rod2);
+    }
   }
+  // nitar i hörnen
+  if (w >= 30 && h >= 30) for (const [nx, ny] of [[x + 2, y + 2], [x + w - 3, y + 2], [x + 2, y + h - 3], [x + w - 3, y + h - 3]]) { px(nx, ny, PAL.gul1); }
 }
-// rubriken: en träskylt med grädde text (Drömgårdens «Vattenkanna»-skylt). Annan färg f ger en målad skylt.
+// rubriken: en röd biljett med hack i ändarna och en perforerad rad. Färgen f målar biljetten i en annan färg.
 export function band(cx, y, s, f) {
-  const w = textW(s) + 20, x = Math.round(cx - w / 2), h = 15;
-  const tra = !f || f === PAL.gul1;
-  rund(x, y + 2, w, h, 2, PAL.skugga);
-  rund(x, y, w, h, 2, PAL.kontur);
-  rund(x + 1, y + 1, w - 2, h - 2, 1, tra ? PAL.tra3 : f);
-  rect(x + 2, y + 1, w - 4, 1, tra ? PAL.tra2 : 'rgba(255,248,236,0.4)');
-  rect(x + 2, y + h - 3, w - 4, 1, tra ? PAL.tra4 : 'rgba(30,26,20,0.26)');
-  for (const sx of [x + 3, x + w - 5]) { px(sx, y + 7, PAL.tra4); px(sx, y + 6, PAL.tra1); }
-  text(g, s, cx, y + 4, { align: 'c', color: PAL.vit, shadow: PAL.tra4 });
+  const w = textW(s) + 22, x = Math.round(cx - w / 2), h = 15;
+  const yta = !f || f === PAL.gul1 ? PAL.rod2 : f;
+  fasad(x, y + 2, w, h, 1, PAL.skugga);
+  rect(x, y, w, h, PAL.kontur);
+  rect(x + 1, y + 1, w - 2, h - 2, yta);
+  rect(x + 1, y + 1, w - 2, 1, 'rgba(255,248,236,0.35)');
+  rect(x + 1, y + h - 2, w - 2, 1, 'rgba(42,28,30,0.30)');
+  // hacken: mörka halvcirklar i ändarna
+  rect(x, y + 5, 2, 5, PAL.kontur); px(x + 2, y + 6, PAL.kontur); px(x + 2, y + 7, PAL.kontur); px(x + 2, y + 8, PAL.kontur);
+  rect(x + w - 2, y + 5, 2, 5, PAL.kontur); px(x + w - 3, y + 6, PAL.kontur); px(x + w - 3, y + 7, PAL.kontur); px(x + w - 3, y + 8, PAL.kontur);
+  // perforeringen innanför hacken
+  for (let py = y + 2; py < y + h - 2; py += 2) { px(x + 6, py, 'rgba(255,248,236,0.45)'); px(x + w - 7, py, 'rgba(255,248,236,0.45)'); }
+  text(g, s, cx, y + 4, { align: 'c', color: PAL.vit, shadow: 'rgba(42,28,30,0.55)' });
 }
 
-// ---------- tangenterna ----------
-// varje färg: [ljus kant, yta, fot, textfärg]
-const TANGENT = {
+// ---------- knapparna ----------
+// [glans, yta, fot, text] för varje färg
+const KNAPPFARG = {
   gul: ['gul0', 'gul1', 'gul3', 'ink'], ora: ['ora0', 'ora2', 'ora4', 'vit'], gron: ['filt0', 'filt2', 'filt4', 'vit'],
   plo: ['plo0', 'plo1', 'plo3', 'vit'], bla: ['bla1', 'bla3', 'bla4', 'vit'], gra: ['sten1', 'sten2', 'sten4', 'vit2'],
   papp: ['vit', 'gr1', 'gr4', 'ink'], rod: ['rod0', 'rod2', 'rod3', 'vit'],
 };
-const tangentFarg = (namn) => (TANGENT[namn] || TANGENT.gul).map((k) => PAL[k]);
+function farger(namn) { const k = KNAPPFARG[namn] || KNAPPFARG.gul; return { glans: PAL[k[0]], yta: PAL[k[1]], fot: PAL[k[2]], text: PAL[k[3]] }; }
+// knappens kropp; nedtryckt sjunker den två bildpunkter och foten blir tunnare. Returnerar ytans överkant.
 export function platta(x, y, w, h, farg = 'gul', nere = false) {
-  const [kant, yta, fot] = tangentFarg(farg);
-  const fotH = nere ? 1 : 3, ty = Math.round(y) + (nere ? 2 : 0), tx = Math.round(x), th = h - 3;
-  rund(tx, ty, w, th + fotH, 2, PAL.kontur);
-  rund(tx + 1, ty + 1, w - 2, th + fotH - 2, 1, fot);
-  rund(tx + 1, ty + 1, w - 2, th - 2, 1, yta);
-  rect(tx + 2, ty + 1, w - 4, 1, kant);
-  if (w > 14) rect(tx + w - 5, ty + 2, 2, 1, kant);
-  return ty;
+  const F = farger(farg), x0 = Math.round(x), y0 = Math.round(y) + (nere ? 2 : 0), kropp = h - 3, fot = nere ? 1 : 3;
+  fasad(x0, y0, w, kropp + fot, 2, PAL.kontur);
+  fasad(x0 + 1, y0 + 1, w - 2, kropp + fot - 2, 1, F.fot);
+  fasad(x0 + 1, y0 + 1, w - 2, kropp - 2, 1, F.yta);
+  rect(x0 + 3, y0 + 1, w - 6, 1, F.glans);
+  if (w > 18 && kropp > 9) { px(x0 + 3, y0 + 3, F.glans); px(x0 + w - 4, y0 + 3, F.fot); }
+  return y0;
 }
 export function knappRita(x, y, w, h, s, o = {}) {
-  const farg = o.av ? 'gra' : o.farg || 'gul', tf = tangentFarg(farg)[3];
-  const ty = platta(x, y, w, h, farg, !!o.nere), mitt = ty + Math.round((h - 3 - 7) / 2) - 1;
-  const skugg = o.av ? null : 'rgba(30,26,20,0.26)';
-  if (!o.ikon) { if (s) text(g, s, x + w / 2, mitt, { align: 'c', color: o.av ? PAL.sten3 : tf, shadow: skugg }); return; }
-  const tw = s ? textW(s) + 3 : 0, ix = Math.round(x + (w - o.ikon.width - tw) / 2);
-  g.drawImage(o.ikon, ix, Math.round(ty + (h - 3 - o.ikon.height) / 2));
-  if (s) text(g, s, ix + o.ikon.width + 3, mitt, { color: tf, shadow: skugg });
+  const F = farger(o.av ? 'gra' : o.farg || 'gul');
+  const top = platta(x, y, w, h, o.av ? 'gra' : o.farg || 'gul', !!o.nere);
+  const ty = top + Math.round((h - 10) / 2) - 1, skugg = o.av ? null : 'rgba(30,26,20,0.26)', tf = o.av ? PAL.sten3 : F.text;
+  if (!o.ikon) { if (s) text(g, s, x + w / 2, ty, { align: 'c', color: tf, shadow: skugg }); return; }
+  const bredd = s ? textW(s) + 3 : 0, ix = Math.round(x + (w - o.ikon.width - bredd) / 2);
+  g.drawImage(o.ikon, ix, Math.round(top + (h - 3 - o.ikon.height) / 2));
+  if (s) text(g, s, ix + o.ikon.width + 3, ty, { color: tf, shadow: skugg });
 }
-// mätare: en tank som fylls, med en glansrand
+// en mätare i fack: fyllningen syns fack för fack med en ljus rand överst
 export function stapel(x, y, w, h, del, f = PAL.gul2, bak = PAL.plo4) {
+  x = Math.round(x); y = Math.round(y);
   rect(x, y, w, h, PAL.kontur);
   rect(x + 1, y + 1, w - 2, h - 2, bak);
-  const fyll = Math.round((w - 2) * Math.min(1, Math.max(0, del)));
-  if (fyll > 0) { rect(x + 1, y + 1, fyll, h - 2, f); rect(x + 1, y + 1, fyll, 1, 'rgba(255,248,236,0.35)'); }
+  const fyll = Math.round((w - 2) * Math.max(0, Math.min(1, del)));
+  if (fyll <= 0) return;
+  rect(x + 1, y + 1, fyll, h - 2, f);
+  rect(x + 1, y + 1, fyll, 1, 'rgba(255,248,236,0.4)');
+  if (w > 40 && h > 3) for (let k = x + 8; k < x + 1 + fyll; k += 8) rect(k, y + 1, 1, h - 2, 'rgba(42,28,30,0.18)');
 }
-// en liten varningslampa: något väntar
+// glödlampan som säger att något väntar
 export function prick(x, y) {
-  rund(x - 2, y - 2, 6, 6, 1, PAL.kontur);
-  rect(x - 1, y - 1, 4, 4, PAL.rod1); px(x - 1, y - 1, PAL.rod0); px(x, y - 1, PAL.rod0);
+  rect(x - 1, y - 2, 4, 1, PAL.kontur); rect(x - 2, y - 1, 6, 4, PAL.kontur); rect(x - 1, y + 3, 4, 1, PAL.kontur);
+  rect(x - 1, y - 1, 4, 4, PAL.rod1); rect(x, y - 1, 2, 1, PAL.rod0); px(x - 1, y, PAL.rod0);
+  px(x + 2, y + 2, PAL.rod2);
 }
 export function stycke(s, x, y, maxW, o = {}) {
-  const rader = wrap(s, maxW), lh = o.lh || LINE, cx = o.align === 'c' ? x + maxW / 2 : x;
-  for (let i = 0; i < rader.length; i++) text(g, rader[i], cx, y + i * lh, o);
-  return rader.length * lh;
+  const rader = wrap(s, maxW), radH = o.lh || LINE, mitt = o.align === 'c' ? x + maxW / 2 : x;
+  rader.forEach((r, i) => text(g, r, mitt, y + i * radH, o));
+  return rader.length * radH;
 }
 export { text, textW, wrap, LINE };
 export function skriv(s, x, y, o) { return text(g, s, x, y, o); }
 
 // ---------- fingret ----------
-// Ritkoden lämnar varje bildruta en lista med tryckytor. Ett tryck går till den yta som ritades sist under fingret,
-// och bara om fingret släpps på samma yta som det sattes ner på.
-const ytor = { aktiva: [], ritas: [] };
+// Varje bildruta lämnar ritkoden en lista med tryckytor. Ett tryck räknas på den yta som ritades sist under fingret,
+// och bara om fingret lyfts på samma yta som det sattes ner på (och inte drogs för att rulla).
+let ritas = [], aktiva = [];
 export const pek = { ner: false, x: 0, y: 0, x0: 0, y0: 0, t0: 0, zon: null, drag: false, blockerad: false, rullar: false };
-export function zon(id, x, y, w, h, gor, o = {}) { ytor.ritas.push({ id, x, y, w, h, gor, nyp: o.nyp ?? 4, ljud: o.ljud === undefined ? 'tap' : o.ljud }); }
-export function zonerKlara() { ytor.aktiva = ytor.ritas; ytor.ritas = []; }
-export function zonAntal() { return ytor.ritas.length; }
-// rullande listor: ytor från `fran` och framåt klipps mot fönstret [y0, y1)
+export function zon(id, x, y, w, h, gor, o = {}) {
+  ritas.push({ id, x, y, w, h, gor, nyp: o.nyp == null ? 4 : o.nyp, ljud: o.ljud === undefined ? 'tap' : o.ljud });
+}
+export function zonerKlara() { aktiva = ritas; ritas = []; }
+export const zonAntal = () => ritas.length;
+// ytorna från plats `fran` och framåt klipps mot det synliga fönstret [y0, y1) i en rullande lista
 export function klippZoner(fran, y0, y1) {
-  const fore = ytor.ritas.slice(0, fran), klippta = [];
-  for (const z of ytor.ritas.slice(fran)) {
-    const top = Math.max(z.y, y0), bot = Math.min(z.y + z.h, y1);
-    if (bot - top > 3) klippta.push(Object.assign({}, z, { y: top, h: bot - top, nyp: Math.min(z.nyp, 2) }));
+  const kvar = ritas.slice(0, fran);
+  for (const z of ritas.slice(fran)) {
+    const a = Math.max(z.y, y0), b = Math.min(z.y + z.h, y1);
+    if (b - a > 3) kvar.push({ ...z, y: a, h: b - a, nyp: Math.min(z.nyp, 2) });
   }
-  ytor.ritas = fore.concat(klippta);
+  ritas = kvar;
 }
-export function nyaZonerMed(pre) { return ytor.ritas.filter((z) => z.gor && z.id.startsWith(pre)); }
-// en yta som ritats i den här bildrutan, med eller utan handling (guiden letar efter arkets ram)
-export function ritadZon(id) { return ytor.ritas.find((z) => z.id === id) || null; }
-// guiden spärrar allt utom de utpekade ytorna
+export const nyaZonerMed = (pre) => ritas.filter((z) => z.gor && z.id.startsWith(pre));
+export const ritadZon = (id) => ritas.find((z) => z.id === id) || null;
+// guiden: en yta över allt som fångar trycken, och sedan bara de utpekade ytorna ovanpå
 export function baraZon(lista, ovrigt) {
-  ytor.ritas.push({ id: 'guide_block', x: -99, y: -99, w: 9999, h: 9999, gor: ovrigt, nyp: 0, ljud: null });
-  if (lista) ytor.ritas.push(...lista);
+  ritas.push({ id: 'guide_block', x: -99, y: -99, w: 9999, h: 9999, gor: ovrigt, nyp: 0, ljud: null });
+  if (lista) ritas.push(...lista);
 }
-export function harZon(id) { return ytor.aktiva.some((z) => z.id === id); }
+export const harZon = (id) => aktiva.some((z) => z.id === id);
 export function zonAv(id) {
-  const exakt = ytor.aktiva.find((z) => z.id === id);
-  if (exakt || !id.endsWith('*')) return exakt || null;
+  if (!id.endsWith('*')) return aktiva.find((z) => z.id === id) || null;
   const pre = id.slice(0, -1);
-  return ytor.aktiva.find((z) => z.id.startsWith(pre)) || null;
+  return aktiva.find((z) => z.id === pre) || aktiva.find((z) => z.id.startsWith(pre)) || null;
 }
-function ytaVid(x, y) {
-  for (let i = ytor.aktiva.length - 1; i >= 0; i--) {
-    const z = ytor.aktiva[i];
-    if (x >= z.x - z.nyp && y >= z.y - z.nyp && x < z.x + z.w + z.nyp && y < z.y + z.h + z.nyp) return z;
+function traff(x, y) {
+  for (let i = aktiva.length - 1; i >= 0; i--) {
+    const z = aktiva[i], n = z.nyp;
+    if (x >= z.x - n && x < z.x + z.w + n && y >= z.y - n && y < z.y + z.h + n) return z;
   }
   return null;
 }
-let senaste = null;
-export function senastTryckt() { return senaste; }
+let sistTryckt = null;
+export const senastTryckt = () => sistTryckt;
 export function pekskarm({ tryck, ljud, sparning }) {
-  const iSpel = (e) => { const b = cv.getBoundingClientRect(); return { x: (e.clientX - b.left) * V.W / b.width, y: (e.clientY - b.top) * V.H / b.height }; };
+  const punkt = (e) => { const r = cv.getBoundingClientRect(); return { x: ((e.clientX - r.left) * V.W) / r.width, y: ((e.clientY - r.top) * V.H) / r.height }; };
+  const meddela = (vad, p) => { if (sparning) sparning(vad, p); };
   cv.addEventListener('pointerdown', (e) => {
     e.preventDefault();
-    const p = iSpel(e);
-    Object.assign(pek, { ner: true, id: e.pointerId, x: p.x, y: p.y, x0: p.x, y0: p.y, t0: performance.now(), drag: false, rullar: false, zon: ytaVid(p.x, p.y) });
+    const p = punkt(e);
+    pek.ner = true; pek.id = e.pointerId; pek.x = pek.x0 = p.x; pek.y = pek.y0 = p.y; pek.t0 = performance.now();
+    pek.drag = false; pek.rullar = false; pek.zon = traff(p.x, p.y);
     try { cv.setPointerCapture(e.pointerId); } catch { /* äldre webbvy */ }
-    if (sparning) sparning('ner', p);
+    meddela('ner', p);
   }, { passive: false });
   cv.addEventListener('pointermove', (e) => {
-    if (!pek.ner || pek.id !== e.pointerId) return;
-    const p = iSpel(e);
+    if (!pek.ner || e.pointerId !== pek.id) return;
+    const p = punkt(e);
     pek.x = p.x; pek.y = p.y;
     if (!pek.drag && Math.hypot(p.x - pek.x0, p.y - pek.y0) > 6) pek.drag = true;
-    if (sparning) sparning('drag', p);
+    meddela('drag', p);
   });
   cv.addEventListener('pointerup', (e) => {
-    if (!pek.ner || pek.id !== e.pointerId) return;
-    const p = iSpel(e), start = pek.zon;
+    if (!pek.ner || e.pointerId !== pek.id) return;
+    const p = punkt(e), start = pek.zon;
     pek.ner = false; pek.zon = null; pek.drag = false;
-    if (sparning) sparning('upp', p);
-    const z = ytaVid(p.x, p.y);
+    meddela('upp', p);
+    const z = traff(p.x, p.y);
     if (!z || !start || z.id !== start.id || pek.blockerad || pek.rullar) return;
-    senaste = z.id;
+    sistTryckt = z.id;
     if (z.ljud && ljud) ljud(z.ljud);
     if (z.gor) z.gor();
     if (tryck) tryck(z.id);
   });
-  cv.addEventListener('pointercancel', (e) => { pek.ner = false; pek.zon = null; if (sparning) sparning('upp', iSpel(e)); });
+  cv.addEventListener('pointercancel', (e) => { pek.ner = false; pek.zon = null; meddela('upp', punkt(e)); });
 }
 
-// ---------- en tangent som ritas och blir en tryckyta; den skakar och blinkar rött när mynten inte räcker ----------
-let skakning = { id: null, t: 0 };
-export function skaka(id) { if (id) skakning = { id, t: performance.now() }; }
-const rodaIkoner = new WeakMap();
-function rodIkon(c) {
-  let r = rodaIkoner.get(c);
-  if (!r) {
-    r = document.createElement('canvas'); r.width = c.width; r.height = c.height;
-    const k = r.getContext('2d');
-    k.drawImage(c, 0, 0); k.globalCompositeOperation = 'source-atop'; k.globalAlpha = 0.7; k.fillStyle = PAL.rod2; k.fillRect(0, 0, c.width, c.height);
-    rodaIkoner.set(c, r);
-  }
+// ---------- knapp = ritad knapp + tryckyta; den skakar och ikonen blinkar röd när mynten inte räcker ----------
+let skak = { id: null, t: 0 };
+export function skaka(id) { if (id) skak = { id, t: performance.now() }; }
+const rodTonade = new WeakMap();
+function rodTonad(c) {
+  if (rodTonade.has(c)) return rodTonade.get(c);
+  const r = document.createElement('canvas');
+  r.width = c.width; r.height = c.height;
+  const k = r.getContext('2d');
+  k.drawImage(c, 0, 0); k.globalCompositeOperation = 'source-atop'; k.globalAlpha = 0.7; k.fillStyle = PAL.rod2; k.fillRect(0, 0, r.width, r.height);
+  rodTonade.set(c, r);
   return r;
 }
-const SKAK = [0, -2, 2, -2, 2, -1, 1, 0];
+const SKAKSTEG = [0, -2, 2, -2, 2, -1, 1, 0];
 export function knapp(id, x, y, w, h, s, gor, o = {}) {
-  const nere = pek.ner && pek.zon && pek.zon.id === id;
-  const a = skakning.id === id ? (performance.now() - skakning.t) / 400 : 1;
-  const opt = Object.assign({}, o, { nere });
+  const val = { ...o, nere: !!(pek.ner && pek.zon && pek.zon.id === id) };
+  const a = skak.id === id ? (performance.now() - skak.t) / 400 : 1;
   let dx = 0;
-  if (a < 1) { dx = SKAK[Math.floor(a * 8)] || 0; if (o.ikon && Math.floor(a * 6) % 2 === 0) opt.ikon = rodIkon(o.ikon); }
-  knappRita(x + dx, y, w, h, s, opt);
-  if (o.av && !o.tryckAv) return;
-  zon(id, x, y, w, h, gor, o);
+  if (a < 1) { dx = SKAKSTEG[Math.floor(a * 8)] || 0; if (o.ikon && Math.floor(a * 6) % 2 === 0) val.ikon = rodTonad(o.ikon); }
+  knappRita(x + dx, y, w, h, s, val);
+  if (!o.av || o.tryckAv) zon(id, x, y, w, h, gor, o);
 }
