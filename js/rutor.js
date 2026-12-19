@@ -324,10 +324,10 @@ const RUTA = {
     for (const u of upp) {
       bricka(r.ix - 2, y, r.iw + 4, 36, false, u.tagen ? PAL.sten2 : u.har >= u.mal ? PAL.filt2 : PAL.tra2);
       skriv(T(u.text, tal(u.mal)), r.ix + 4, y + 4, { color: u.tagen ? PAL.gr4 : ink });
-      stapel(r.ix + 4, y + 16, r.iw - 76, 5, u.har / u.mal, PAL.filt1, PAL.pap3);
+      stapel(r.ix + 4, y + 16, r.iw - 84, 5, u.har / u.mal, PAL.filt1, PAL.pap3);
       skriv(`${tal(u.har)}/${tal(u.mal)}`, r.ix + 4, y + 23, { color: ink2 });
       if (u.tagen) skriv('✓', r.ix + r.iw - 30, y + 12, { align: 'c', color: PAL.filt3 });
-      else if (u.har >= u.mal) knapp('upp_' + u.k, r.ix + r.iw - 64, y + 7, 62, 20, T(['Collect', 'Hämta']), () => H.taUppdrag && H.taUppdrag(u.k), { farg: 'gron', ikon: GR.ikon('gem'), ljud: null });
+      else if (u.har >= u.mal) knapp('upp_' + u.k, r.ix + r.iw - 76, y + 7, 74, 20, T(['Collect', 'Hämta']), () => H.taUppdrag && H.taUppdrag(u.k), { farg: 'gron', ikon: GR.ikon('gem'), ljud: null });
       else { bild(GR.ikon('gem'), r.ix + r.iw - 40, y + 10); skriv('+5', r.ix + r.iw - 26, y + 12, { color: PAL.bla4 }); }
       y += 40;
     }

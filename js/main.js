@@ -530,6 +530,8 @@ function saldoAttVisa() {
 function ritaMeddelande(nu) {
   const m = spel.meddelande;
   if (!m) return;
+  // medan ett ark är öppet väntar meddelandet (klockan står still), så att det inte ritas över arket
+  if (oppen()) { m.t = nu - Math.min(0.15, (nu - m.t) / 1000) * 1000; return; }
   const a = (nu - m.t) / 1000;
   if (a > m.d) { spel.meddelande = null; return; }
   const golv = V.H - V.bot - BORD_H - 20;
