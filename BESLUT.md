@@ -5,3 +5,6 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-19: «fråga inte
 - 2026-12-19 Namnet «Roller Coaster Builder: Idle» var ledigt och är reserverat i App Store Connect (Apple ID 6849683093, bundle io.eightbitcat.rollercoasterbuilderidle, App ID B3HAQNB4V8). DSA satt.
 - 2026-12-19 Grund: infrastrukturen kopieras från Roller Coaster Builder: Idle (Capacitor, canvas, kit.js, stats8, Fler spel, kompisserver, självuppdatering, StoreKit, 15 språk, bygget i WSL), som gick hela vägen till inskick i dag och själv bygger på Pixel Pizza-motorn. Spelet, grafiken, figurerna och texterna görs nya för nöjesparken på piren.
 - 2026-12-19 Grafikstil: pixel enligt konceptet (19 poäng mot 13 för low poly), alltså Drömgården-stilen med kit.js, 2×2-pixlar överallt.
+- 2026-12-20: Fasta tomter (10 per zon + veckans tematomt + drakens tomt) i stället för fritt stigritande. Konceptets «dra en ny stig» blev «öppna nästa rad tomter». Det är enklare att trycka på i telefonen och lättare att lära ut i guiden.
+- 2026-12-20: Zonerna är egna kartor (Pirkartan). De zoner man inte står i tjänar 25 % passivt.
+- 2026-12-20: Tekopparna kostar 70 mynt (inte 110) och fler besökare kommer i början, så att guidens tjäna-steg tar cirka 25 s.
