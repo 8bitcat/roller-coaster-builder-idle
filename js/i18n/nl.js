@@ -1,4 +1,4 @@
-// Car Wash Tycoon – Dutch. Key = English text, value = translation.
+// Roller Coaster Builder – Dutch. Key = English text, value = translation.
 export default {
   "#9cc8f4": "#9cc8f4",
   "#fff8ec": "#fff8ec",
@@ -205,7 +205,7 @@ export default {
   "More games": "Meer games",
   "Privacy": "Privacy",
   "Support": "Hulp",
-  "Car Wash Tycoon collects anonymous statistics (no name, no tracking) to make the game better.": "Car Wash Tycoon verzamelt anonieme statistieken (geen naam, geen tracking) om de game beter te maken.",
+  "Roller Coaster Builder collects anonymous statistics (no name, no tracking) to make the game better.": "Roller Coaster Builder verzamelt anonieme statistieken (geen naam, geen tracking) om de game beter te maken.",
   "Language": "Taal",
   "Special offer": "Speciale aanbieding",
   "Offer ends in {0}": "Aanbieding eindigt over {0}",
@@ -224,7 +224,7 @@ export default {
   "Lane {0}": "Baan {0}",
   "Waiting for customers…": "Wachten op klanten…",
   "Queue full!": "Rij vol!",
-  "Run a car wash with me in Car Wash Tycoon! Add my friend code {0} and let's see who washes the most cars this week.": "Run samen met mij een wasstraat in Car Wash Tycoon! Voeg mijn vriendcode {0} toe en kijk wie deze week de meeste auto's wast.",
+  "Run a car wash with me in Roller Coaster Builder! Add my friend code {0} and let's see who washes the most cars this week.": "Run samen met mij een wasstraat in Roller Coaster Builder! Voeg mijn vriendcode {0} toe en kijk wie deze week de meeste auto's wast.",
   "en": "English",
   "sv": "Svenska",
   "de": "Deutsch",

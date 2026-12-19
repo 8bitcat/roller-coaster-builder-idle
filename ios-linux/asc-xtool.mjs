@@ -6,7 +6,7 @@
 //   node ios-linux/asc-xtool.mjs uppladdning <buildUploadId>         status för en uppladdning
 //   node ios-linux/asc-xtool.mjs bygge <version> <bygge> [--vanta]   bygget i ASC: processingState (--vanta: tills VALID)
 //   node ios-linux/asc-xtool.mjs nasta                               nästa lediga byggnummer (bara siffran)
-//   --variant carwash (samma som ios-linux/variant.sh), eller --bundle … --app … (standard: carwash = Car Wash Tycoon)
+//   --variant coaster (samma som ios-linux/variant.sh), eller --bundle … --app … (standard: coaster = Roller Coaster Builder)
 // Körs med Windows-node (node.exe från WSL): nyckelsökvägarna nedan är Windows-sökvägar.
 import fs from 'fs';
 import os from 'os';
@@ -18,8 +18,8 @@ const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const DISTKEY = path.join(os.homedir(), '.secrets', 'apple-dist-8bitcat.key');
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args.splice(i, 2)[1] : d; };
-const VARIANTER = { carwash: ['io.eightbitcat.carwashtycoonpixelgarage', '6849529494'] };
-const VAR = opt('variant', 'carwash');
+const VARIANTER = { coaster: ['io.eightbitcat.rollercoasterbuilderidle', '6849683093'] };
+const VAR = opt('variant', 'coaster');
 if (!VARIANTER[VAR]) { console.error(`okänd variant ${VAR}`); process.exit(1); }
 const BUNDLE = opt('bundle', VARIANTER[VAR][0]);
 const APPID = opt('app', VARIANTER[VAR][1]);
@@ -69,7 +69,7 @@ async function signering(ut) {
   const bid = (await call('GET', `/v1/bundleIds?filter[identifier]=${BUNDLE}&limit=5`)).data.find((b) => b.attributes.identifier === BUNDLE);
   if (!bid) throw new Error(`inget App ID ${BUNDLE}`);
   // App ID:ts förmågor styr vad profilen tillåter: push (aps-environment i App.entitlements) och köp i appen.
-  // Utan PUSH_NOTIFICATIONS här avvisar Apple bygget med ITMS-90163 (Car Wash Tycoon bygge 1, 13 dec).
+  // Utan PUSH_NOTIFICATIONS här avvisar Apple bygget med ITMS-90163 (Roller Coaster Builder bygge 1, 13 dec).
   const har = new Set((await alla(`/v1/bundleIds/${bid.id}/bundleIdCapabilities`)).map((c) => c.attributes.capabilityType));
   for (const typ of ['PUSH_NOTIFICATIONS', 'IN_APP_PURCHASE']) {
     if (har.has(typ)) continue;

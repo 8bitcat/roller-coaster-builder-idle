@@ -1,4 +1,4 @@
-// Car Wash Tycoon – ytan vi ritar på, färgerna, skyltarna, tangenterna och fingret.
+// Roller Coaster Builder – ytan vi ritar på, färgerna, skyltarna, tangenterna och fingret.
 // En bildpunkt är alltid V.S × V.S skärmpixlar (Drömgården-stilen). Spelet står upp och är 200–250 bildpunkter brett.
 // Formspråket kommer från en biltvätt vid vägen:
 //  - rutorna är prisskyltar: vit plåt med en blå list överst och avrundade hörn

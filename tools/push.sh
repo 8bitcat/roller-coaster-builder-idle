@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pushar till 8bitcat/car-wash-tycoon-pixel-garage med 8bitcat-kontots gh-token, utan att byta aktivt gh-konto (andra sessioner
+# Pushar till 8bitcat/roller-coaster-builder-idle med 8bitcat-kontots gh-token, utan att byta aktivt gh-konto (andra sessioner
 # använder carlpalsson). Token skrivs aldrig ut.   bash tools/push.sh [git push-argument]
 cd "$(dirname "$0")/.."
 T=$(gh auth token -u 8bitcat) || exit 1

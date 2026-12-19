@@ -1,15 +1,15 @@
-// Car Wash Tycoon – ljudet. Allt går genom en WebAudio-graf: effekter → effektvolym → huvud, musik → musikvolym → huvud.
+// Roller Coaster Builder – ljudet. Allt går genom en WebAudio-graf: effekter → effektvolym → huvud, musik → musikvolym → huvud.
 // Ljudfiler (audio/sfx/<namn>.m4a, audio/music/<låt>.m4a) används när de finns i paketet; annars spelar en liten
-// syntes: korta toner för effekterna och en egen glad garageslinga (bas, ackord och melodi) för musiken.
+// syntes: korta toner för effekterna och en egen slinga per zon (bas, ackord och melodi) för musiken.
 // iOS släpper fram ljudet först efter ett tryck, så grafen byggs i vacka().
 import { S, spara } from './lager.js';
 
 const EFFEKTER = ['tap', 'open', 'close', 'kassa', 'coins', 'skum', 'borste', 'skolj', 'flakt', 'vax', 'pling', 'shine', 'drive', 'brake',
-  'horn', 'tunnel', 'unlock', 'gift', 'levelup', 'build', 'cheer', 'page'];
-const SAMMA = { buy: 'kassa', kop: 'kassa', warn: 'close', bygg: 'build', gava: 'gift', salt: 'coins' };
+  'horn', 'tunnel', 'unlock', 'gift', 'levelup', 'build', 'cheer', 'page', 'skrik', 'vral', 'plask', 'laga', 'fyr', 'warn'];
+const SAMMA = { buy: 'kassa', kop: 'kassa', bygg: 'build', gava: 'gift', salt: 'coins' };
 // minsta tid mellan två likadana (tvättljuden följer fingret och får inte smattra)
-const VILA = { coins: 0.15, kassa: 0.2, skum: 0.16, borste: 0.14, skolj: 0.12, flakt: 0.18, vax: 0.2, horn: 0.8 };
-const STYRKA = { tap: 0.55, coins: 0.6, kassa: 0.65, skum: 0.45, borste: 0.5, skolj: 0.4, flakt: 0.4, vax: 0.45, drive: 0.5, brake: 0.45, page: 0.6 };
+const VILA = { coins: 0.15, kassa: 0.2, skum: 0.16, borste: 0.14, skolj: 0.12, flakt: 0.18, vax: 0.2, horn: 0.8, skrik: 1.2, vral: 2, plask: 1, fyr: 0.3 };
+const STYRKA = { tap: 0.55, coins: 0.6, kassa: 0.5, skum: 0.45, borste: 0.5, skolj: 0.4, flakt: 0.4, vax: 0.45, drive: 0.5, brake: 0.45, page: 0.6, skrik: 0.45, plask: 0.5 };
 
 const Ctx = window.AudioContext || window.webkitAudioContext;
 const ljud = { ctx: null, huvud: null, fx: null, mus: null, buffer: {}, spelat: {}, latar: {} };
@@ -70,6 +70,13 @@ const PIP = {
   build: [['square', 140, 90, 0.08], ['square', 160, 100, 0.08, 0.12]],
   cheer: [['triangle', 660, 990, 0.2], ['triangle', 880, 1320, 0.25, 0.15]],
   page: [['triangle', 400, 700, 0.1]],
+  warn: [['square', 330, 330, 0.08], ['square', 247, 247, 0.12, 0.09]],
+  // åkarnas glada skrik: två höga glidande toner
+  skrik: [['sawtooth', 900, 1500, 0.22], ['triangle', 1100, 1700, 0.28, 0.05]],
+  vral: [['sawtooth', 160, 90, 0.5], ['square', 120, 70, 0.45, 0.05]],
+  plask: [['sawtooth', 2200, 500, 0.18], ['sine', 800, 300, 0.25, 0.05]],
+  laga: [['square', 880, 880, 0.04], ['square', 880, 880, 0.04, 0.09], ['triangle', 1046, 1568, 0.15, 0.18]],
+  fyr: [['sine', 400, 1600, 0.35], ['sawtooth', 300, 60, 0.4, 0.38], ['triangle', 2000, 1200, 0.3, 0.4]],
 };
 function ton(mal, typ, f0, f1, langd, nar, styrka) {
   const c = ljud.ctx, osc = c.createOscillator(), env = c.createGain();
@@ -123,8 +130,17 @@ export function musik(namn, tvinga = false) {
     hamta(`audio/music/${namn}.m4a`).then((b) => { ljud.latar[namn] = b; if (mus.igang === namn) musik(namn, true); }).catch(() => {});
   }
 }
-// syntslingan: åtta takter i 4/4, en sextondel = ett steg. Garage = G-dur 104 bpm, lyx = e-moll 128 bpm.
+// syntslingan: åtta takter i 4/4, en sextondel = ett steg. En slinga per zon: piren = C-dur vals-studs 112 bpm,
+// skog = F-dur 96 bpm, spök = d-moll 100 bpm, rymd = a-moll 120 bpm.
 const SLINGOR = {
+  piren: { bpm: 112, bas: [48, 48, 43, 43, 45, 45, 41, 43], ackord: [[60, 64, 67], [60, 64, 67], [55, 59, 62], [55, 59, 62], [57, 60, 64], [57, 60, 64], [53, 57, 60], [55, 59, 62]],
+    melodi: [72, 0, 76, 79, 0, 76, 72, 0, 74, 0, 77, 0, 76, 74, 72, 0] },
+  skog: { bpm: 96, bas: [41, 41, 46, 46, 43, 43, 48, 48], ackord: [[57, 60, 65], [57, 60, 65], [58, 62, 65], [58, 62, 65], [55, 58, 62], [55, 58, 62], [55, 60, 64], [55, 60, 64]],
+    melodi: [69, 0, 72, 0, 77, 0, 76, 74, 72, 0, 70, 0, 69, 0, 0, 0] },
+  spok: { bpm: 100, bas: [38, 38, 34, 34, 36, 36, 33, 33], ackord: [[53, 57, 62], [53, 57, 62], [53, 58, 62], [53, 58, 62], [52, 55, 60], [52, 55, 60], [52, 57, 61], [52, 57, 61]],
+    melodi: [74, 0, 77, 0, 81, 0, 80, 0, 77, 0, 74, 73, 74, 0, 0, 0] },
+  rymd: { bpm: 120, bas: [45, 45, 41, 41, 43, 43, 40, 40], ackord: [[57, 60, 64], [57, 60, 64], [53, 57, 60], [53, 57, 60], [55, 59, 62], [55, 59, 62], [52, 56, 59], [52, 56, 59]],
+    melodi: [81, 0, 76, 0, 84, 0, 83, 81, 79, 0, 76, 0, 77, 0, 76, 0] },
   garage: { bpm: 104, bas: [43, 43, 47, 50, 48, 48, 45, 50], ackord: [[55, 59, 62], [55, 59, 62], [59, 62, 66], [62, 66, 69], [60, 64, 67], [60, 64, 67], [57, 60, 64], [62, 66, 69]],
     melodi: [74, 0, 71, 74, 76, 0, 74, 0, 79, 0, 78, 76, 74, 0, 0, 0] },
   lyx: { bpm: 128, bas: [40, 40, 36, 38, 40, 40, 43, 42], ackord: [[52, 55, 59], [52, 55, 59], [48, 52, 55], [50, 54, 57], [52, 55, 59], [52, 55, 59], [55, 59, 62], [54, 57, 61]],
@@ -132,7 +148,7 @@ const SLINGOR = {
 };
 const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
 function syntLat(namn) {
-  const s = SLINGOR[namn] || SLINGOR.garage, c = ljud.ctx, sext = 60 / s.bpm / 4;
+  const s = SLINGOR[namn] || SLINGOR.piren, c = ljud.ctx, sext = 60 / s.bpm / 4;
   mus.takt = 0; mus.nastaTakt = c.currentTime + 0.05;
   const schemalagg = () => {
     while (mus.nastaTakt < c.currentTime + 0.6) {

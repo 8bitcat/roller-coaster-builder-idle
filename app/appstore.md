@@ -1,10 +1,10 @@
-# Car Wash Tycoon: Pixel Garage – den svenska App Store-sidan (sv)
+# Roller Coaster Builder: Idle – den svenska App Store-sidan (sv)
 
 Läses av `node app/tools/asc-app.mjs` (kodblocken under varje fet rubrik). Huvudspråket är engelska i `app/appstore-en.md`.
 
 **Name** (högst 30)
 ```
-Car Wash Tycoon: Pixel Garage
+Roller Coaster Builder: Idle
 ```
 
 **Subtitle** (högst 30)
@@ -64,10 +64,10 @@ Biltvätten är öppen! Välkommen till Glimmersby.
 
 **Support URL**
 ```
-https://8bitcat.github.io/car-wash-tycoon-pixel-garage/support.html
+https://8bitcat.github.io/roller-coaster-builder-idle/support.html
 ```
 
 **Marketing URL**
 ```
-https://8bitcat.github.io/car-wash-tycoon-pixel-garage/
+https://8bitcat.github.io/roller-coaster-builder-idle/
 ```

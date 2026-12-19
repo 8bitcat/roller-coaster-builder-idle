@@ -1,4 +1,4 @@
-// Car Wash Tycoons köp i App Store Connect via App Store Connect API – kopierad från Burrowbright 2026-12-19.
+// Roller Coaster Builders köp i App Store Connect via App Store Connect API – kopierad från Burrowbright 2026-12-19.
 // Priser i USD med USA som basland (Apple räknar om övriga länder), samma som js/data.js KOP (BESLUT.md 18 dec).
 // Alla länder utom Kina. Spelets sida: js/data.js (KOP) + js/shop.js. Namn och text: tools/i18n/butik-*.json.
 // Nyckelfilen läses bara här för att signera anropen – den skrivs aldrig ut. Verktyget skickar aldrig in något
@@ -14,7 +14,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR, '..', 'store');
-const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6849529494';   // Car Wash Tycoon: Pixel Garage
+const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6849683093';   // Roller Coaster Builder: Idle
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, 1242×2208 (node tools/storebilder.mjs iap)
 const REVIEW = "Open the shop with the Shop button (far right of the five buttons at the bottom of the shop screen); the coin counter at the top left also opens it. Starter Box (one-time, starter pack): 10,000 coins, one extra display case slot and a shiny album cover; it is also offered once after the first won duel, from the third session, for 72 hours. Coin Pocket (consumable): 2,500 coins. Coin Bag (consumable): 8,000 coins. Golden Shelf (one-time): a fourth, golden shelf in the shop that brings 50% more customers. Collector Binder (one-time): the album shows the rarity of missing cards, holographic card backs and 40,000 coins. Shop Owner (one-time): the Golden Shelf, double income from all sales forever, the tournament hall and 60,000 coins. Coin Chest (consumable): 100,000 coins. Coins are spent at the wholesaler (boxes of packs) and on shop upgrades. Card packs are only bought with in-game coins, never with real money, and the odds are shown before opening (Rare 70%, Shiny 22%, Legendary 8% for the last card). Everything can also be earned by playing. No ads, no loot boxes for money. Restore purchases is at the bottom of the shop and in Settings (gear, top right).";
@@ -49,7 +49,7 @@ async function alla(p) { const out = []; let next = p; while (next) { const j = 
 const tyst404 = (pr) => pr.catch((e) => { if (e.status === 404) return null; throw e; });
 
 // ---------- köpen (1.0, 2026-12-19; innehållet som i js/data.js KOP). Namn ≤ 30, beskrivning ≤ 45 tecken. ----------
-const PFX = 'io.eightbitcat.carwashtycoonpixelgarage.';
+const PFX = 'io.eightbitcat.rollercoasterbuilderidle.';
 const PRODUKTER = [
   { sku: PFX + 'startpaket', typ: 'NON_CONSUMABLE', usd: 1.99, loc: { 'en-US': ['Starter Pack', '5,000 coins, a washer and a pressure arch'], sv: ['Startpaket', '5 000 mynt, en tvättare och en båge'] } },
   { sku: PFX + 'myntficka', typ: 'CONSUMABLE', usd: 0.99, loc: { 'en-US': ['Coin Bucket', '10 min of factory income, at least 3,000'], sv: ['Myntspann', '10 min av fabrikens intäkt, minst 3 000'] } },

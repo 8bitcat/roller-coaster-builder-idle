@@ -1,4 +1,4 @@
-// Car Wash Tycoon – Norwegian Bokmål. Key = English text, value = translation.
+// Roller Coaster Builder – Norwegian Bokmål. Key = English text, value = translation.
 export default {
   "#9cc8f4": "#9cc8f4",
   "#fff8ec": "#fff8ec",
@@ -205,7 +205,7 @@ export default {
   "More games": "Flere spill",
   "Privacy": "Personvern",
   "Support": "Hjelp",
-  "Car Wash Tycoon collects anonymous statistics (no name, no tracking) to make the game better.": "Car Wash Tycoon samler inn anonym statistikk (ikke navn, ingen sporing) for å gjøre spillet bedre.",
+  "Roller Coaster Builder collects anonymous statistics (no name, no tracking) to make the game better.": "Roller Coaster Builder samler inn anonym statistikk (ikke navn, ingen sporing) for å gjøre spillet bedre.",
   "Language": "Språk",
   "Special offer": "Tilbud",
   "Offer ends in {0}": "Tilbudet slutter om {0}",
@@ -224,7 +224,7 @@ export default {
   "Lane {0}": "Bane {0}",
   "Waiting for customers…": "Venter på kunder…",
   "Queue full!": "Køen er full!",
-  "Run a car wash with me in Car Wash Tycoon! Add my friend code {0} and let's see who washes the most cars this week.": "Driv en bilvask med meg i Car Wash Tycoon! Legg til vennekoden min {0}, så ser vi hvem som vasker flest biler denne uka.",
+  "Run a car wash with me in Roller Coaster Builder! Add my friend code {0} and let's see who washes the most cars this week.": "Driv en bilvask med meg i Roller Coaster Builder! Legg til vennekoden min {0}, så ser vi hvem som vasker flest biler denne uka.",
   "en": "English",
   "sv": "Svenska",
   "de": "Deutsch",

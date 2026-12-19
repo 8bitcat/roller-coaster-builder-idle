@@ -1,16 +1,16 @@
-# Car Wash Tycoon – servern: kompisar via sexsiffrig kod, dagens resultat, kompispush och kom tillbaka-push.
+# Roller Coaster Builder – servern: kompisar via sexsiffrig kod, dagens resultat, kompispush och kom tillbaka-push.
 # Gratisnivån: Worker + en SQLite-Durable Object (larmet sköter kom tillbaka-pushen).
 # Driftsätt: bash tools/server-deploy.sh  (första gången med --secrets). Kontraktet står i README.md.
 # Hemligheter: APNS_KEY = Apples .p8 (teamnyckeln LSUKCX663J), TEST_NYCKEL = nyckeln för /test/*.
-name = "carwash"
+name = "coaster"
 main = "src/index.js"
 compatibility_date = "2026-09-01"
 workers_dev = true
-routes = [{ pattern = "carwash.8bitcat.io", custom_domain = true }]
+routes = [{ pattern = "coaster.8bitcat.io", custom_domain = true }]
 
 [vars]
 TEAM_ID = "GYTVJ3CTBJ"
-TOPIC = "io.eightbitcat.carwashtycoonpixelgarage"
+TOPIC = "io.eightbitcat.rollercoasterbuilderidle"
 APNS_KEY_ID = "LSUKCX663J"
 
 # kom tillbaka-push går på Durable Object-larmet (Hub.alarm var 20:e minut), inte på cron: kontot har nått

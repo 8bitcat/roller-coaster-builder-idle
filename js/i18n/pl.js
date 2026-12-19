@@ -1,4 +1,4 @@
-// Car Wash Tycoon – Polish. Key = English text, value = translation.
+// Roller Coaster Builder – Polish. Key = English text, value = translation.
 export default {
   "#9cc8f4": "#9cc8f4",
   "#fff8ec": "#fff8ec",
@@ -205,7 +205,7 @@ export default {
   "More games": "Więcej gier",
   "Privacy": "Prywatność",
   "Support": "Pomoc",
-  "Car Wash Tycoon collects anonymous statistics (no name, no tracking) to make the game better.": "Car Wash Tycoon zbiera anonimowe statystyki (bez imienia, bez śledzenia), aby ulepszać grę.",
+  "Roller Coaster Builder collects anonymous statistics (no name, no tracking) to make the game better.": "Roller Coaster Builder zbiera anonimowe statystyki (bez imienia, bez śledzenia), aby ulepszać grę.",
   "Language": "Język",
   "Special offer": "Oferta specjalna",
   "Offer ends in {0}": "Oferta kończy się za {0}",
@@ -224,7 +224,7 @@ export default {
   "Lane {0}": "Stanowisko {0}",
   "Waiting for customers…": "Czekanie na klientów…",
   "Queue full!": "Kolejka pełna!",
-  "Run a car wash with me in Car Wash Tycoon! Add my friend code {0} and let's see who washes the most cars this week.": "Prowadź ze mną myjnię w Car Wash Tycoon! Dodaj mój kod znajomego {0} i zobaczmy, kto umyje najwięcej aut w tym tygodniu.",
+  "Run a car wash with me in Roller Coaster Builder! Add my friend code {0} and let's see who washes the most cars this week.": "Prowadź ze mną myjnię w Roller Coaster Builder! Dodaj mój kod znajomego {0} i zobaczmy, kto umyje najwięcej aut w tym tygodniu.",
   "en": "English",
   "sv": "Svenska",
   "de": "Deutsch",

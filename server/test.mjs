@@ -1,14 +1,14 @@
-// Test av alla vägar mot den driftsatta servern (carwash.8bitcat.io) eller en lokal (QM_SERVER=http://127.0.0.1:8787
+// Test av alla vägar mot den driftsatta servern (coaster.8bitcat.io) eller en lokal (QM_SERVER=http://127.0.0.1:8787
 // med `npx wrangler dev`). Skapar låtsasinstallationer, provar kontraktet och städar bort dem med /bort.
 // Kompispushen torrkörs (inget skickas); en riktig push går till en påhittad pushkod, och Apple ska svara
 // BadDeviceToken (= nyckeln och JWT:n godtas, koden är okänd).
-// Testnyckeln läses ur C:/Users/palss/.secrets/carwash-test.txt (eller QM_TEST_NYCKEL) och skrivs aldrig ut.
+// Testnyckeln läses ur C:/Users/palss/.secrets/coaster-test.txt (eller QM_TEST_NYCKEL) och skrivs aldrig ut.
 //   node server/test.mjs
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 
-const URL_ = process.env.QM_SERVER || 'https://carwash.8bitcat.io';
-const nyckel = process.env.QM_TEST_NYCKEL || fs.readFileSync('C:/Users/palss/.secrets/carwash-test.txt', 'utf8').trim();
+const URL_ = process.env.QM_SERVER || 'https://coaster.8bitcat.io';
+const nyckel = process.env.QM_TEST_NYCKEL || fs.readFileSync('C:/Users/palss/.secrets/coaster-test.txt', 'utf8').trim();
 const post = async (p, body) => { const r = await fetch(URL_ + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); return { status: r.status, ...(await r.json().catch(() => ({}))) }; };
 const get = async (p) => { const r = await fetch(URL_ + p); return { status: r.status, ...(await r.json().catch(() => ({}))) }; };
 let fel = 0;
@@ -29,7 +29,7 @@ const ny = async (namn, sprak, tz, token) => {
 try {
   // ---- grunden ----
   const rot = await fetch(URL_ + '/');
-  check(rot.status === 200 && (await rot.text()).includes('Car Wash Tycoon'), 'GET / svarar 200 med en rad text');
+  check(rot.status === 200 && (await rot.text()).includes('Roller Coaster Builder'), 'GET / svarar 200 med en rad text');
   const A = await ny('Foggy Owl', 'sv', TZ_DAG, tok());
   const B = await ny('Amber Fox', 'en', TZ_DAG, tok());
   const C = await ny('Quiet Heron', 'en', TZ_NATT, tok());
@@ -128,12 +128,12 @@ try {
 
   // ---- landningssidan och CORS ----
   const ls = await fetch(`${URL_}/v/${A.kod}`), html = await ls.text();
-  check(ls.status === 200 && html.includes(`carwash://v/${A.kod}`) && html.includes('Open Car Wash Tycoon') && html.includes('https://apps.apple.com/app/id6849529494'), 'GET /v/<kod>: landningssida med knappen och App Store-länken');
+  check(ls.status === 200 && html.includes(`coaster://v/${A.kod}`) && html.includes('Open Roller Coaster Builder') && html.includes('https://apps.apple.com/app/id6849683093'), 'GET /v/<kod>: landningssida med knappen och App Store-länken');
   check((await fetch(`${URL_}/v/abc`)).status === 404, 'GET /v/<trasig kod> → 404');
   const o1 = await fetch(URL_ + '/reg', { method: 'OPTIONS', headers: { origin: 'capacitor://localhost', 'access-control-request-method': 'POST' } });
   check(o1.headers.get('access-control-allow-origin') === 'capacitor://localhost', 'CORS: capacitor://localhost släpps in');
-  const o2 = await fetch(`${URL_}/vanner?id=${A.id}`, { headers: { origin: 'https://carwash.8bitcat.io' } });
-  check(o2.headers.get('access-control-allow-origin') === 'https://carwash.8bitcat.io', 'CORS: https://carwash.8bitcat.io släpps in');
+  const o2 = await fetch(`${URL_}/vanner?id=${A.id}`, { headers: { origin: 'https://coaster.8bitcat.io' } });
+  check(o2.headers.get('access-control-allow-origin') === 'https://coaster.8bitcat.io', 'CORS: https://coaster.8bitcat.io släpps in');
   const o3 = await fetch(`${URL_}/vanner?id=${A.id}`, { headers: { origin: 'https://exempel.se' } });
   check(!o3.headers.get('access-control-allow-origin'), 'CORS: annan avsändare släpps inte in');
   check((await post('/finnsinte', { id: A.id })).status === 404, 'okänd adress → 404');

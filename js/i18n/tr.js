@@ -1,4 +1,4 @@
-// Car Wash Tycoon – Turkish. Key = English text, value = translation.
+// Roller Coaster Builder – Turkish. Key = English text, value = translation.
 export default {
   "#9cc8f4": "#9cc8f4",
   "#fff8ec": "#fff8ec",
@@ -205,7 +205,7 @@ export default {
   "More games": "Daha çok oyun",
   "Privacy": "Gizlilik",
   "Support": "Destek",
-  "Car Wash Tycoon collects anonymous statistics (no name, no tracking) to make the game better.": "Car Wash Tycoon, oyunu daha iyi yapmak için anonim istatistik toplar (isim yok, takip yok).",
+  "Roller Coaster Builder collects anonymous statistics (no name, no tracking) to make the game better.": "Roller Coaster Builder, oyunu daha iyi yapmak için anonim istatistik toplar (isim yok, takip yok).",
   "Language": "Dil",
   "Special offer": "Özel teklif",
   "Offer ends in {0}": "Teklifin bitmesine: {0}",
@@ -224,7 +224,7 @@ export default {
   "Lane {0}": "Hat {0}",
   "Waiting for customers…": "Müşteri bekleniyor…",
   "Queue full!": "Sıra dolu!",
-  "Run a car wash with me in Car Wash Tycoon! Add my friend code {0} and let's see who washes the most cars this week.": "Car Wash Tycoon'da benimle oto yıkama işlet! Arkadaş kodumu ekle: {0}. Bakalım bu hafta kim daha çok araba yıkayacak.",
+  "Run a car wash with me in Roller Coaster Builder! Add my friend code {0} and let's see who washes the most cars this week.": "Roller Coaster Builder'da benimle oto yıkama işlet! Arkadaş kodumu ekle: {0}. Bakalım bu hafta kim daha çok araba yıkayacak.",
   "en": "English",
   "sv": "Svenska",
   "de": "Deutsch",

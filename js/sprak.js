@@ -1,4 +1,4 @@
-// Car Wash Tycoon – språken. En text i spelet skrivs som paret [engelska, svenska] och slås upp med T(par, ...argument).
+// Roller Coaster Builder – språken. En text i spelet skrivs som paret [engelska, svenska] och slås upp med T(par, ...argument).
 // Övriga tretton språk är ordböcker i js/i18n/<kod>.js där nyckeln är den engelska texten. Saknas något visas
 // engelskan, och {0}, {1} … ersätts med argumenten. ?lang=<kod> i adressen väljer språk (prov och butiksbilder).
 // Pixeltypsnittet ritar bara latinska bokstäver, så alla språk är sådana.
@@ -7,7 +7,7 @@ export const SPRAKLISTA = [
   ['it', 'Italiano'], ['pt', 'Português'], ['nl', 'Nederlands'], ['da', 'Dansk'], ['nb', 'Norsk'],
   ['fi', 'Suomi'], ['pl', 'Polski'], ['tr', 'Türkçe'], ['id', 'Bahasa Indonesia'], ['ms', 'Bahasa Melayu'],
 ];
-const NYCKEL = 'carwash.sprak';
+const NYCKEL = 'coaster.sprak';
 const finns = (k) => SPRAKLISTA.some(([kod]) => kod === k);
 const ALIAS = { no: 'nb', nn: 'nb', in: 'id' };
 const forsok = (f) => { try { return f(); } catch { return null; } };

@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Lägger upp Car Wash Tycoon som SwiftPM-projekt för xtool i WSL
+# Lägger upp Roller Coaster Builder som SwiftPM-projekt för xtool i WSL
 # (~/xt/<APPNAMN>, se variant.sh). Mallen är ios-linux/mall/ (@BUNDLE@, @APPNAMN@ … byts här).
 # Före: på Windows i repot  cd app && npm ci && node build.mjs && npx cap sync ios
 # (bygg.sh gör allt i ordning).
-#   bash ios-linux/forbered.sh <version> <byggnummer> [carwash]      (t.ex. 1.0 1)
+#   bash ios-linux/forbered.sh <version> <byggnummer> [coaster]      (t.ex. 1.0 1)
 set -euo pipefail
 VERSION=${1:?version}
 BUILD=${2:?byggnummer}
 HAR=$(cd "$(dirname "$0")" && pwd)
-. "$HAR/variant.sh" "${3:-carwash}"
+. "$HAR/variant.sh" "${3:-coaster}"
 REPO=$(cd "$HAR/.." && pwd)
 APP="$REPO/app"
 UT="${UT:-$HOME/xt/$APPNAMN}"

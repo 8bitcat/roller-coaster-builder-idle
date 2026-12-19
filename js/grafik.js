@@ -1,4 +1,4 @@
-// Car Wash Tycoon – gemensam ritkod. Två delar:
+// Roller Coaster Builder – gemensam ritkod. Två delar:
 //  1) Skiss: ett rutnät där varje bildpunkt får ett material. När skissen renderas tonas varje material efter
 //     formen (ljust uppe/vänster, skugga nere/höger, skugga där en bakre del möter en främre) och får sel-out-kontur.
 //     Bilarna (bilar.js) ritas så.
@@ -226,3 +226,50 @@ export function ikon(namn) {
     return bild.canvas();
   });
 }
+
+// ---------- nöjesparkens ikoner ----------
+Object.assign(FARG, { v: 0xe0b8f0, V: 0xa874d0, x: 0x7a4ca8, i: 0xffd0e0, I: 0xf6a0c0, e: 0xa8e4f0, E: 0x3fa7a0, f: 0x2a706c });
+Object.assign(RUT, {
+  mynt: [ // ett guldmynt med ett C
+    '....oooo....', '..ooyyyyoo..', '.oyyYYYYYoo.', '.oyYYoOOYYo.', 'oyYYoYYYOYoO', 'oYYYoYYYYYoO',
+    'oYYYoYYYYYoO', 'oYYYoYYYOYoO', '.oYYYoOOYoO.', '.ooYYYYYooO.', '..OOooooOO..', '....OOOO....'],
+  gem: [ // en ädelsten
+    '............', '...eeeEE....', '..eeEEEEEf..', '.eeEEEEEEEf.', 'ffffffffffff', '.EeEEEEEEff.',
+    '..EeEEEEff..', '...EeEEff...', '....EEff....', '.....Ef.....', '............', '............'],
+  kvast: [ // soparens kvast
+    '.........T..', '........T...', '.......T....', '......T.....', '.....T......', '....T.......',
+    '...YYY......', '..YYYYo.....', '.YYYYoo.....', 'YYyYoo......', 'YoYoo.......', '.o.o........'],
+  nyckel: [ // skiftnyckel
+    '.........ss.', '........s..s', '........s.s.', '.......s.sS.', '......sSS...', '.....sSS....',
+    '....sSS.....', '...sSS......', '..sSS.......', '.sSS........', 'sSS.........', '.S..........'],
+  maskot: [ // björnmaskotens ansikte
+    '.YY......YY.', 'YyoY....YyoY', 'YoYYYYYYYYoY', '.YYYYYYYYYY.', '.YYkYYYYkYY.', '.YYYYYYYYYY.',
+    '.YYYwwwwYYY.', '.YYwwkkwwYY.', '.YYYwRRwYYY.', '..YYYYYYYY..', '...oooooo...', '............'],
+  karta: [ // pirkartan: en rulle med en pir och ett kryss
+    '............', '.tttttttttt.', 'tTccccccccTt', 'tTcnnnccRcTt', 'tTcnttnRcRTt', 'tTcnttnnRcTt',
+    'tTcnttnRcRTt', 'tTcnnnccccTt', 'tTccccccccTt', '.TTTTTTTTTT.', '............', '............'],
+  uppdrag: [ // ett anteckningsblock med bockar
+    '....SSSS....', '.ttSwwwwStt.', '.tccccccccu.', '.tcgcSSSScu.', '.tcGgccccu..', '.tccccccccu.',
+    '.tcgcSSSScu.', '.tcGgccccu..', '.tccccccccu.', '.tcRcSSScu..', '.uuuuuuuuuu.', '............'],
+  fyr: [ // ett fyrverkeri som slår ut
+    '.....y......', '..y..Y..y...', '...Y.y.Y....', '.....I......', 'yYy.IIIi.yYy', '.....I......',
+    '...Y...Y....', '..y..R..y...', '.....R......', '.....d......', '.....T......', '.....T......'],
+  wc: [
+    '............', 'NNNNNNNNNNNN', 'NbbbbNNIIINN', 'NbnnbNNIiIIN', 'NbbbbNNIIIIN', 'NbnnbNIIIIIN',
+    'NbnnbNNiNiNN', 'NbnnbNNiNiNN', 'NNNNNNNNNNNN', '............', '............', '............'],
+  biljett: [
+    '............', '............', 'RRRRRRRRRRR.', 'RwwwwRwwwwR.', 'RwddwRwwwwR.', '.wwwwRwddw..',
+    '.wwwwRwwww..', 'RwddwRwwwwR.', 'RwwwwRwwwwR.', 'RRRRRRRRRRR.', '............', '............'],
+  drake: [ // drakhuvud
+    '..y....y....', '..GG..GG....', '.GGGGGGGG...', 'GGgGGGGGGG..', 'GGwkGGGGGGGG', 'GGGGGGGGGGkG',
+    'GGGGGGGGGGGG', '.GGGhhhhhhh.', '.GhRRRR.....', '..hh.R......', '............', '............'],
+  glad: [ // en glad besökare
+    '...oooooo...', '..oyyyyyyo..', '.oyyyyyyyyo.', 'oyykyyyykyyo', 'oyyyyyyyyyyo', 'oyRyyyyyyRyo',
+    'oyyyyyyyyyyo', 'oyykyyyykyyo', '.oyykkkkyyo.', '..oyyyyyyo..', '...oooooo...', '............'],
+  karusell: [ // ett litet karuselltält
+    '.....u......', '.....RR.....', '....RwRw....', '...RwRwRw...', '..RwRwRwRw..', '.dddddddddd.',
+    '..o..o..o...', '..t..o..t...', '..o..t..o...', '.tttttttttt.', '.uuuuuuuuuu.', '............'],
+  pip: [ // Pips huvud med keps
+    '..NNNNNN....', '.NBBBBBNN...', 'NNNNNNNNNN..', '.oYYYYYYo...', 'oYkYYYYkYo..', 'oYYYYYYYYo..',
+    'oYYwRRwYYo..', '.oYwwwwYo...', '..oooooo....', '............', '............', '............'],
+});

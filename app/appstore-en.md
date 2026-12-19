@@ -1,11 +1,11 @@
-# Car Wash Tycoon: Pixel Garage – the English App Store page (en-US, primary language)
+# Roller Coaster Builder: Idle – the English App Store page (en-US, primary language)
 
 Read by `node app/tools/asc-app.mjs` (the code blocks under each bold heading). The Swedish page is `app/appstore.md`;
 the other 13 languages are in `tools/i18n/butik-<code>.json`. Written 2026-12-19 from KONCEPT.md and the finished game.
 
 **Name** (max 30)
 ```
-Car Wash Tycoon: Pixel Garage
+Roller Coaster Builder: Idle
 ```
 
 **Subtitle** (max 30)
@@ -65,12 +65,12 @@ The car wash is open! Welcome to Glimmersby.
 
 **Support URL**
 ```
-https://8bitcat.github.io/car-wash-tycoon-pixel-garage/support.html
+https://8bitcat.github.io/roller-coaster-builder-idle/support.html
 ```
 
 **Marketing URL**
 ```
-https://8bitcat.github.io/car-wash-tycoon-pixel-garage/
+https://8bitcat.github.io/roller-coaster-builder-idle/
 ```
 
 **Copyright**
@@ -88,7 +88,7 @@ https://8bitcat.github.io/car-wash-tycoon-pixel-garage/
 
 4) In-app purchases: the "Shop" button (far right at the bottom; the coin counter at the top also opens it). Starter Pack (non-consumable: 5,000 coins, an extra washer and a pressure arch in the Wash Hall; always in the shop, and offered once after day 1 is finished from the third session, valid 72 hours). Golden Foam (non-consumable: double coins from every car). Extra Wash Lane (non-consumable: Lane 2 through every hall at every place). Deluxe Bay (non-consumable, cosmetic: neon signs, checkered floor and rally music). Car Wash King (non-consumable bundle: Golden Foam, Extra Wash Lane, Deluxe Bay and 100,000 coins). Coin Bucket (consumable: 10 minutes of the factory's income, at least 3,000 coins). "Restore purchases" is in the Shop and in the Menu.
 
-5) Friends (optional, "Friends" button at the top right of the day goal bar): no accounts. Each install gets a random six-digit code and a nickname from a built-in list; players cannot type names or messages. Adding a friend's code shows the friend's place and cars washed this week. The weekly top list shows the built-in nicknames only. Data is stored on the game's own server carwash.8bitcat.io.
+5) Friends (optional, "Friends" button at the top right of the day goal bar): no accounts. Each install gets a random six-digit code and a nickname from a built-in list; players cannot type names or messages. Adding a friend's code shows the friend's place and cars washed this week. The weekly top list shows the built-in nicknames only. Data is stored on the game's own server coaster.8bitcat.io.
 
-6) Notifications: after the first finished day the game asks with its own explanation first, then Apple's prompt. Local reminders (the cash register is full after staff have washed for 8 hours, today's special car) at most twice a day, never at night. If allowed, the push token, language and time zone are sent to carwash.8bitcat.io, which can send "your friend washed 30 cars this week" and a reminder after 3, 7 and 14 days away. Turned off in the Menu.
+6) Notifications: after the first finished day the game asks with its own explanation first, then Apple's prompt. Local reminders (the cash register is full after staff have washed for 8 hours, today's special car) at most twice a day, never at night. If allowed, the push token, language and time zone are sent to coaster.8bitcat.io, which can send "your friend washed 30 cars this week" and a reminder after 3, 7 and 14 days away. Turned off in the Menu.
 ```

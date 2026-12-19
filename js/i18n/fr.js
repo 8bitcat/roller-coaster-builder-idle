@@ -1,4 +1,4 @@
-// Car Wash Tycoon – French. Key = English text, value = translation.
+// Roller Coaster Builder – French. Key = English text, value = translation.
 export default {
   "#9cc8f4": "#9cc8f4",
   "#fff8ec": "#fff8ec",
@@ -205,7 +205,7 @@ export default {
   "More games": "Plus de jeux",
   "Privacy": "Confidentialité",
   "Support": "Aide",
-  "Car Wash Tycoon collects anonymous statistics (no name, no tracking) to make the game better.": "Car Wash Tycoon collecte des statistiques anonymes (pas de nom, pas de pistage) pour améliorer le jeu.",
+  "Roller Coaster Builder collects anonymous statistics (no name, no tracking) to make the game better.": "Roller Coaster Builder collecte des statistiques anonymes (pas de nom, pas de pistage) pour améliorer le jeu.",
   "Language": "Langue",
   "Special offer": "Offre spéciale",
   "Offer ends in {0}": "L'offre se termine dans {0}",
@@ -224,7 +224,7 @@ export default {
   "Lane {0}": "Piste {0}",
   "Waiting for customers…": "En attente de clients…",
   "Queue full!": "File pleine!",
-  "Run a car wash with me in Car Wash Tycoon! Add my friend code {0} and let's see who washes the most cars this week.": "Gère une station de lavage avec moi dans Car Wash Tycoon! Ajoute mon code ami {0} et voyons qui lave le plus de voitures cette semaine.",
+  "Run a car wash with me in Roller Coaster Builder! Add my friend code {0} and let's see who washes the most cars this week.": "Gère une station de lavage avec moi dans Roller Coaster Builder! Ajoute mon code ami {0} et voyons qui lave le plus de voitures cette semaine.",
   "en": "en",
   "sv": "sv",
   "de": "de",

@@ -1,9 +1,9 @@
 {
-  "name": "car-wash-tycoon-pixel-garage",
+  "name": "roller-coaster-builder-idle",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Car Wash Tycoon (io.eightbitcat.carwashtycoonpixelgarage)",
+  "description": "Roller Coaster Builder (io.eightbitcat.rollercoasterbuilderidle)",
   "scripts": {
     "serve": "node tools/serve.mjs",
     "test": "node tools/guideprov.mjs sv"

@@ -1,4 +1,4 @@
-# App Privacy för Car Wash Tycoon i App Store Connect (inget officiellt API – går via Carls Apple
+# App Privacy för Roller Coaster Builder i App Store Connect (inget officiellt API – går via Carls Apple
 # ID-session, samma väg som imperium/app/tools/apple-privacy.rb och apple-webb.rb). Skickar ALDRIG ett lösenord: är
 # sessionen ute skriver skriptet SESSION_UTGANGEN och slutar – kör då /apple-inloggning (apple-inloggning.ps1 -Tyst).
 #   ruby app/tools/apple-privacy.rb [visa] [konsol]    visar det som står i App Store Connect nu
@@ -9,9 +9,9 @@
 # för att skicka notiser). Allt annat – sparningen, köpen – stannar på telefonen eller sköts av Apple.
 require 'spaceship'
 
-BUNDLE = 'io.eightbitcat.carwashtycoonpixelgarage'
-# Car Wash Tycoon (1.0, 2026-12-18): kompisfunktionen och veckans topplista skickar ett slumpat installations-id, smeknamn ur
-# spelets lista, stjärnor, svit och veckans tvättade bilar till carwash.8bitcat.io = User ID + Gameplay Content,
+BUNDLE = 'io.eightbitcat.rollercoasterbuilderidle'
+# Roller Coaster Builder (1.0, 2026-12-18): kompisfunktionen och veckans topplista skickar ett slumpat installations-id, smeknamn ur
+# spelets lista, stjärnor, svit och veckans tvättade bilar till coaster.8bitcat.io = User ID + Gameplay Content,
 # för appens funktion, inte kopplat till någon identitet (inga konton), ingen spårning. Apples serveraviseringar (ASN) ger
 # servern produkt, pris, land och transaktionsnummer för varje köp = Purchase History, för analys, inte kopplat till dig.
 # Statistiken läggs till med stats-server/tools/privacy-statistik.rb (körs EFTER satt, som ersätter allt).

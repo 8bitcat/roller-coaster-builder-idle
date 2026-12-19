@@ -1,11 +1,11 @@
 // Köpen i App Store (StoreKit 2 via @capgo/native-purchases, samma tillägg som Santa Surfer och Kurvkungen).
-// Produkterna skapas i App Store Connect med asc/asc-iap.mjs (id io.eightbitcat.carwashtycoonpixelgarage.<nyckel>).
+// Produkterna skapas i App Store Connect med asc/asc-iap.mjs (id io.eightbitcat.rollercoasterbuilderidle.<nyckel>).
 // Fyra engångsköp (går att återställa) och två förbrukningsköp med glimmer (G3: prisstegen). Webben har inga köp ("Finns i appen"). ?testkop=1 låtsas köpa (testerna).
 import { known } from './font.js';
 import { S, spara, geProdukt } from './lager.js';
 import { KOP } from './data.js';
 
-const PFX = 'io.eightbitcat.carwashtycoonpixelgarage.';
+const PFX = 'io.eightbitcat.rollercoasterbuilderidle.';
 const TEST = (() => { try { return new URLSearchParams(location.search).has('testkop'); } catch { return false; } })();
 const plug = () => { try { return window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.NativePurchases || null : null; } catch { return null; } };
 export const canBuy = () => !!plug() || TEST;

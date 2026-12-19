@@ -8,7 +8,7 @@ const pg = await br.newPage({ viewport: { width: 390, height: 844 }, deviceScale
 pg.on('pageerror', (e) => console.log('FEL', e.message));
 await pg.route('**/*8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
 const lang = process.argv[2] || 'sv';
-await pg.addInitScript(() => localStorage.setItem('carwash.spar', JSON.stringify({
+await pg.addInitScript(() => localStorage.setItem('coaster.spar', JSON.stringify({
   v: 1, guide: { klar: true, steg: null }, mynt: 3000, tvattade: 120, dag: { n: 5, bilar: 3 }, sessioner: 5,
   gava: { i: 1, sista: new Date().toISOString().slice(0, 10) }, erbj: { startSedd: true },
   fab: { 0: { h: { tvatt: { folk: ['Majken', 'Ines', 'Omar'], m: 1 }, skolj: { folk: ['Sigge'], m: 1 }, tork: { folk: ['Kalle'], m: 0 } }, o: {} } },

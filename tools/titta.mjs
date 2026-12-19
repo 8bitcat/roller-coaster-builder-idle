@@ -10,7 +10,7 @@ pg.on('pageerror', (e) => console.log('FEL', e.message, (e.stack || '').split('\
 pg.on('console', (m) => { if (m.type() === 'error' && !/Failed to load/.test(m.text())) console.log('KONSOL', m.text()); });
 await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
 await pg.route('**/appar.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
-await pg.route('**/carwash.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
+await pg.route('**/coaster.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
 if (forst) await pg.addInitScript(forst);
 await pg.goto(`http://127.0.0.1:${port}/?lang=sv&notch=1`);
 await pg.waitForTimeout(sek * 1000);

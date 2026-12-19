@@ -9,8 +9,8 @@ const fel = [];
 pg.on('pageerror', (e) => { fel.push(e.message); console.log('FEL', e.message, (e.stack || '').split('\n').slice(1, 3).join(' | ')); });
 await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
 await pg.route('**/appar.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
-await pg.route('**/carwash.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
-await pg.addInitScript(() => localStorage.setItem('carwash.spar', JSON.stringify({
+await pg.route('**/coaster.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
+await pg.addInitScript(() => localStorage.setItem('coaster.spar', JSON.stringify({
   v: 1, guide: { klar: true, steg: null }, mynt: 12000, tvattade: 40, dag: { n: 4, bilar: 3 }, bok: { sedan: 3, kombi: 2, taxi: 1 },
   fab: { 0: { h: { tvatt: { folk: ['Majken', 'Bengt'], m: 1 }, skolj: { folk: ['Sigge'], m: 0 }, tork: { folk: ['Kalle'], m: 0 } }, o: { skylt: 1 } } },
 })));

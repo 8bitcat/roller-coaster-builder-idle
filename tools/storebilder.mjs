@@ -47,9 +47,9 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
   pg.on('pageerror', (e) => fel.push(`${lang} ${enh}: ${e.message}`));
   await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
   await pg.route('**/appar.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
-  await pg.route('**/carwash.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"kod":"482915","vanner":[]}' }));
+  await pg.route('**/coaster.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"kod":"482915","vanner":[]}' }));
   const plats = process.env.PLATS ? +process.env.PLATS : 2;
-  await pg.addInitScript((s) => { if (!sessionStorage.getItem('lagd')) { localStorage.setItem('carwash.spar', JSON.stringify(s)); sessionStorage.setItem('lagd', '1'); } }, spar(plats));
+  await pg.addInitScript((s) => { if (!sessionStorage.getItem('lagd')) { localStorage.setItem('coaster.spar', JSON.stringify(s)); sessionStorage.setItem('lagd', '1'); } }, spar(plats));
   await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}${enh.startsWith('iphone') || IAP ? '&notch=1' : ''}`);
   await pg.waitForFunction(() => !!window.__G && !!window.__zon, null, { timeout: 20000 });
   const ev = (f, a) => pg.evaluate(f, a);

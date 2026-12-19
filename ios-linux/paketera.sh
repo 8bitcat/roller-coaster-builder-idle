@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Gör xtools .app till en App Store-ipa: asset-katalog (accord i stället för actool), Info.plist-nycklar som Xcode
 # sätter (DT*), App Store-profil, entitlements och signering med distributionscertifikatet (rcodesign).
-#   bash ios-linux/paketera.sh <signmapp med cert.der + profil.mobileprovision> <privat nyckel (PEM)> [carwash]
-# Skriver ~/xt/ut/<APPNAMN>.ipa (variant.sh; Car Wash Tycoon). Nyckeln läses bara av rcodesign,
+#   bash ios-linux/paketera.sh <signmapp med cert.der + profil.mobileprovision> <privat nyckel (PEM)> [coaster]
+# Skriver ~/xt/ut/<APPNAMN>.ipa (variant.sh; Roller Coaster Builder). Nyckeln läses bara av rcodesign,
 # skrivs aldrig ut eller kopieras. accord och rcodesign ligger i ~/bin (PATH via env.sh).
 set -euo pipefail
 SIGN=${1:?signmapp}
 NYCKEL=${2:?nyckel}
 HAR=$(cd "$(dirname "$0")" && pwd)
-. "$HAR/variant.sh" "${3:-carwash}"
+. "$HAR/variant.sh" "${3:-coaster}"
 REPO=$(cd "$HAR/.." && pwd)
 PROJ="${PROJ:-$HOME/xt/$APPNAMN}"
 UT="${UTMAPP:-$HOME/xt/ut-$APPNAMN}"  # en utmapp per app (två byggen samtidigt)
@@ -80,7 +80,7 @@ ent.update({
     'beta-reports-active': True,
 })
 saknas = [k for k in ent if k not in pe]
-if saknas:  # ITMS-90163 (Car Wash Tycoon 13 dec): stoppa här i stället för att Apple avvisar bygget
+if saknas:  # ITMS-90163 (Roller Coaster Builder 13 dec): stoppa här i stället för att Apple avvisar bygget
     sys.exit('STOPP: profilen tillåter inte ' + ', '.join(saknas) + ' – slå på kapabiliteten på app-id:t och skapa om profilen '
              '(aps-environment = PUSH_NOTIFICATIONS), eller ta bort nyckeln ur App.entitlements. Se APPLE-FEL.md.')
 plistlib.dump(ent, open(sys.argv[3], 'wb'), fmt=plistlib.FMT_XML)

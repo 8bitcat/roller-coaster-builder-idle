@@ -1,4 +1,4 @@
-// Car Wash Tycoon – Finnish. Key = English text, value = translation.
+// Roller Coaster Builder – Finnish. Key = English text, value = translation.
 export default {
   "#9cc8f4": "#9cc8f4",
   "#fff8ec": "#fff8ec",
@@ -205,7 +205,7 @@ export default {
   "More games": "Lisää pelejä",
   "Privacy": "Tietosuoja",
   "Support": "Tuki",
-  "Car Wash Tycoon collects anonymous statistics (no name, no tracking) to make the game better.": "Car Wash Tycoon kerää nimetöntä tilastoa (ei nimeä, ei seurantaa) pelin parantamiseksi.",
+  "Roller Coaster Builder collects anonymous statistics (no name, no tracking) to make the game better.": "Roller Coaster Builder kerää nimetöntä tilastoa (ei nimeä, ei seurantaa) pelin parantamiseksi.",
   "Language": "Kieli",
   "Special offer": "Erikoistarjous",
   "Offer ends in {0}": "Tarjous päättyy: {0}",
@@ -224,7 +224,7 @@ export default {
   "Lane {0}": "Kaista {0}",
   "Waiting for customers…": "Odotetaan asiakkaita…",
   "Queue full!": "Jono täynnä!",
-  "Run a car wash with me in Car Wash Tycoon! Add my friend code {0} and let's see who washes the most cars this week.": "Pyöritä autopesulaa kanssani Car Wash Tycoonissa! Lisää kaverikoodini {0}, niin katsotaan, kuka pesee eniten autoja tällä viikolla.",
+  "Run a car wash with me in Roller Coaster Builder! Add my friend code {0} and let's see who washes the most cars this week.": "Pyöritä autopesulaa kanssani Roller Coaster Builderissa! Lisää kaverikoodini {0}, niin katsotaan, kuka pesee eniten autoja tällä viikolla.",
   "en": "English",
   "sv": "Svenska",
   "de": "Deutsch",

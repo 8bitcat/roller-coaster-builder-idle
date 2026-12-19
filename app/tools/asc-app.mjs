@@ -1,4 +1,4 @@
-// Car Wash Tycoon i App Store Connect via App Store Connect API – kopierad från combhollow-hive 2026-12-18 och anpassad:
+// Roller Coaster Builder i App Store Connect via App Store Connect API – kopierad från combhollow-hive 2026-12-18 och anpassad:
 // stående skärmbilder iPhone 6,9" + 6,5" + iPad 13", kategori Games → Simulation, Casual. Texterna läses ur app/appstore-en.md (en-US, huvudspråk) och app/appstore.md (sv).
 //   node app/tools/asc-app.mjs koll        finns appen? versioner, språk, bygge, pris, granskning, åldersgräns
 //   node app/tools/asc-app.mjs info        kategorier, innehållsrättigheter, åldersgräns (inget känsligt → 4+), namn/undertitel/integritets-URL
@@ -10,7 +10,7 @@
 //   node app/tools/asc-app.mjs inskick     bara läsning: inskicken till App Review
 //   node app/tools/asc-app.mjs skicka      Add for Review – körs BARA när Carl sagt till
 //   --bundle <id>   annan app – bara för koll
-// App Privacy: stats-server/tools/privacy-statistik.rb io.eightbitcat.carwashtycoonpixelgarage lagg-till + app/tools/apple-privacy.rb.
+// App Privacy: stats-server/tools/privacy-statistik.rb io.eightbitcat.rollercoasterbuilderidle lagg-till + app/tools/apple-privacy.rb.
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
@@ -22,7 +22,7 @@ const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const PIXELCITY = '6818844405';
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
-const BUNDLE = opt('bundle', 'io.eightbitcat.carwashtycoonpixelgarage');
+const BUNDLE = opt('bundle', 'io.eightbitcat.rollercoasterbuilderidle');
 const cmd = args.find((a) => !a.startsWith('--') && a !== opt('bundle', '') && a !== opt('sprak', '') && a !== opt('version', '')) || 'koll';
 
 const key = fs.readFileSync(KEYFILE, 'utf8');
@@ -74,7 +74,7 @@ for (const [id, loc] of Object.entries(LOKAL)) {
 for (const T of Object.values(SPRAK)) { T.support ||= SPRAK['en-US'].support; T.marknad ||= SPRAK['en-US'].marknad; }
 // spelets språk per App Store-språk: skärmbilderna i app/store/skarmbilder/<en|sv>/
 const SPELSPRAK = { sv: 'sv', 'en-US': 'en', ...Object.fromEntries(Object.entries(LOKAL).map(([id, loc]) => [loc, id])) };
-const TEXT = { integritet: 'https://8bitcat.github.io/car-wash-tycoon-pixel-garage/privacy.html', copyright: SPRAK['en-US'].copyright || '2026 8bitcat', noter: SPRAK['en-US'].noter };
+const TEXT = { integritet: 'https://8bitcat.github.io/roller-coaster-builder-idle/privacy.html', copyright: SPRAK['en-US'].copyright || '2026 8bitcat', noter: SPRAK['en-US'].noter };
 const granser = [['namn', 30], ['undertitel', 30], ['promo', 170], ['beskrivning', 4000], ['nyckelord', 100], ['noter', 4000], ['nytt', 4000]];
 for (const [loc, T] of Object.entries(SPRAK)) for (const [k, max] of granser) if (T[k] && T[k].length > max) throw new Error(`${loc} ${k} är ${T[k].length} tecken (högst ${max})`);
 // exakt språk – pt-BR och pt-PT är olika lokaliseringar (förr matchades på språket före bindestrecket)
@@ -154,7 +154,7 @@ async function info() {
   // En ny app har null i alla fält, så typen avgörs av listorna (samma svar som Pixelcity har, 2026-11-25).
   // Ja/nej-frågorna → false, gradfrågorna → NONE. Okända fält med värde följer typen på värdet.
   const JANEJ = ['messagingAndChat', 'gambling', 'parentalControls', 'advertising', 'healthOrWellnessTopics', 'unrestrictedWebAccess', 'lootBox', 'socialMedia', 'ageAssurance', 'userGeneratedContent', 'socialMediaAgeRestricted', 'sharedLocation', 'datingAndRelationships'];
-  // Car Wash Tycoon: inget våld och inga slumpade köp (alla köp har ett fast innehåll), så lootBox = false. Ingen chatt,
+  // Roller Coaster Builder: inget våld och inga slumpade köp (alla köp har ett fast innehåll), så lootBox = false. Ingen chatt,
   // inget konto. Vännerna har bara slumpade smeknamn och en kod, ingen text som spelarna skriver.
   const GRAD = ['sexualContentGraphicAndNudity', 'horrorOrFearThemes', 'violenceRealisticProlongedGraphicOrSadistic', 'matureOrSuggestiveThemes', 'violenceCartoonOrFantasy', 'medicalOrTreatmentInformation', 'alcoholTobaccoOrDrugUseOrReferences', 'gamblingSimulated', 'violenceRealistic', 'profanityOrCrudeHumor', 'contests', 'gunsOrOtherWeapons', 'sexualContentOrNudity'];
   for (const k of JANEJ) ny[k] = false;
@@ -411,7 +411,7 @@ async function inskick() {
 
 // App Store Server Notifications V2 → vår server (G6, köp och återbetalningar loggas i server/src/index.js /asn)
 async function asn() {
-  const app = await appen(), u = 'https://carwash.8bitcat.io/asn';
+  const app = await appen(), u = 'https://coaster.8bitcat.io/asn';
   const p = await call('PATCH', `/v1/apps/${app.id}`, { data: { type: 'apps', id: app.id, attributes: { subscriptionStatusUrl: u, subscriptionStatusUrlVersion: 'V2', subscriptionStatusUrlForSandbox: u, subscriptionStatusUrlVersionForSandbox: 'V2' } } });
   const a = p?.data?.attributes || {}; if (!a.subscriptionStatusUrl) console.log(JSON.stringify(p).slice(0, 600));
   console.log(`✓ serveraviseringar: ${a.subscriptionStatusUrl} (${a.subscriptionStatusUrlVersion}), sandlåda ${a.subscriptionStatusUrlForSandbox}`);

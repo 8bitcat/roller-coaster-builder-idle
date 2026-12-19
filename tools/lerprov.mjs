@@ -8,7 +8,7 @@ async function kor(lerig) {
   pg.on('pageerror', (e) => console.log('FEL', e.message));
   await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
   await pg.route('**/appar.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
-  await pg.route('**/carwash.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
+  await pg.route('**/coaster.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
   // hitta en dag den här veckan som är (eller inte är) lerdag, och ställ klockan dit
   await pg.goto(`http://127.0.0.1:${port}/?lang=sv&notch=1`);
   const dag = await pg.evaluate(async (lerig) => {
@@ -17,7 +17,7 @@ async function kor(lerig) {
     for (let k = 0; k < 7; k++) { const d = new Date(mon); d.setDate(mon.getDate() + k); if (l.lerdag(d.getTime()) === lerig) return d.getTime(); }
   }, lerig);
   await pg.clock.install({ time: dag });
-  await pg.addInitScript(() => localStorage.setItem('carwash.spar', JSON.stringify({
+  await pg.addInitScript(() => localStorage.setItem('coaster.spar', JSON.stringify({
     v: 1, guide: { klar: true, steg: null }, mynt: 2000, tvattade: 80, dag: { n: 4, bilar: 3 }, sessioner: 5,
     gava: { i: 1, sista: new Date().toISOString().slice(0, 10) }, erbj: { startSedd: true },
     fab: { 0: { h: { tvatt: { folk: ['Majken', 'Bengt', 'Sigge'], m: 2 }, skolj: { folk: ['Sigge'], m: 2 } }, o: { skylt: 1 } } },

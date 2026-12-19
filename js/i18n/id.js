@@ -1,4 +1,4 @@
-// Car Wash Tycoon – Indonesian. Key = English text, value = translation.
+// Roller Coaster Builder – Indonesian. Key = English text, value = translation.
 export default {
   "#9cc8f4": "#9cc8f4",
   "#fff8ec": "#fff8ec",
@@ -205,7 +205,7 @@ export default {
   "More games": "Game lain",
   "Privacy": "Privasi",
   "Support": "Bantuan",
-  "Car Wash Tycoon collects anonymous statistics (no name, no tracking) to make the game better.": "Car Wash Tycoon mengumpulkan statistik anonim (tanpa nama, tanpa pelacakan) untuk membuat game lebih baik.",
+  "Roller Coaster Builder collects anonymous statistics (no name, no tracking) to make the game better.": "Roller Coaster Builder mengumpulkan statistik anonim (tanpa nama, tanpa pelacakan) untuk membuat game lebih baik.",
   "Language": "Bahasa",
   "Special offer": "Penawaran spesial",
   "Offer ends in {0}": "Penawaran berakhir dalam {0}",
@@ -224,7 +224,7 @@ export default {
   "Lane {0}": "Jalur {0}",
   "Waiting for customers…": "Menunggu pelanggan…",
   "Queue full!": "Antrean penuh!",
-  "Run a car wash with me in Car Wash Tycoon! Add my friend code {0} and let's see who washes the most cars this week.": "Ayo kelola cuci mobil bersamaku di Car Wash Tycoon! Tambahkan kode temanku {0} dan kita lihat siapa yang mencuci mobil terbanyak minggu ini.",
+  "Run a car wash with me in Roller Coaster Builder! Add my friend code {0} and let's see who washes the most cars this week.": "Ayo kelola cuci mobil bersamaku di Roller Coaster Builder! Tambahkan kode temanku {0} dan kita lihat siapa yang mencuci mobil terbanyak minggu ini.",
   "en": "English",
   "sv": "Svenska",
   "de": "Deutsch",

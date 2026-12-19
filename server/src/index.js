@@ -1,4 +1,4 @@
-// Car Wash Tycoon – servern (Cloudflare Worker + en SQLite-Durable Object + en cron, gratisnivån).
+// Roller Coaster Builder – servern (Cloudflare Worker + en SQLite-Durable Object + en cron, gratisnivån).
 // Kompisar via sexsiffrig kod, dagens resultat, kompispush och kom tillbaka-push. Inget konto, ingen inloggning.
 // Hela kontraktet står i README.md. Kort:
 //   POST /reg       {id, namn, sprak, tz, token?, rang?, streak?}            → {kod}
@@ -18,8 +18,8 @@
 // Hemligheter: APNS_KEY (Apples .p8), TEST_NYCKEL. Variabler: TEAM_ID, APNS_KEY_ID, TOPIC.
 import { DurableObject } from 'cloudflare:workers';
 
-const APPSTORE = 'https://apps.apple.com/app/id6849529494';
-const TILLATNA = new Set(['capacitor://localhost', 'https://carwash.8bitcat.io']);
+const APPSTORE = 'https://apps.apple.com/app/id6849683093';
+const TILLATNA = new Set(['capacitor://localhost', 'https://coaster.8bitcat.io']);
 const LOKALT = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/; // utveckling i webbläsaren
 function cors(req) {
   const o = req.headers.get('origin') || '';
@@ -37,7 +37,7 @@ const MAX_VANNER = 30, INNE = 5 * MIN;
 const TB1 = 3 * DAG, TB2 = 7 * DAG, TB3 = 14 * DAG, GLOM = 180 * DAG;
 const PER_VARV = 40; // gratisnivån: högst 50 utgående anrop per körning
 
-const TITEL = 'Car Wash Tycoon';
+const TITEL = 'Roller Coaster Builder';
 const SPRAK = new Set(['en', 'sv', 'de', 'fr', 'es', 'it', 'pt', 'nl', 'da', 'nb', 'fi', 'pl', 'tr', 'id', 'ms']);
 const TEXT = {
   van: {
@@ -180,15 +180,15 @@ async function tillbaka(env, nu) {
 
 function landning(kod) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="apple-itunes-app" content="app-id=6849529494"><meta name="robots" content="noindex"><title>Car Wash Tycoon</title>
+<meta name="apple-itunes-app" content="app-id=6849683093"><meta name="robots" content="noindex"><title>Roller Coaster Builder</title>
 <style>html,body{height:100%;margin:0}body{background:#2a1c1e;color:#fff8ec;font:17px/1.5 Georgia,'Times New Roman',serif;display:flex;align-items:center;justify-content:center;text-align:center}
 main{padding:32px 24px;max-width:360px}h1{font-size:28px;margin:0 0 8px;letter-spacing:.5px}p{margin:0 0 20px;color:#d9c7a8}
 .kod{font:700 34px/1 ui-monospace,Menlo,monospace;letter-spacing:6px;color:#4fb3d9;margin:0 0 28px}
 a.knapp{display:block;background:#4fb3d9;color:#2a2233;text-decoration:none;font-weight:700;padding:15px 20px;border-radius:12px;margin:0 0 18px}
 a.lank{color:#e8c48a;font-size:15px}</style></head><body><main>
-<h1>Car Wash Tycoon</h1><p>A friend wants you to dig with them under the meadow of Car Wash Tycoon.</p>
+<h1>Roller Coaster Builder</h1><p>A friend wants you to dig with them under the meadow of Roller Coaster Builder.</p>
 <div class="kod">${kod}</div>
-<a class="knapp" href="carwash://v/${kod}">Open Car Wash Tycoon</a>
+<a class="knapp" href="coaster://v/${kod}">Open Roller Coaster Builder</a>
 <a class="lank" href="${APPSTORE}">Don't have the game? Get it on the App Store</a>
 </main></body></html>`;
 }
@@ -201,7 +201,7 @@ export default {
     const hub = hubOf(env), nu = Date.now();
 
     if (req.method === 'GET' || req.method === 'HEAD') {
-      if (sok === '/') return new Response('Car Wash Tycoon – the car wash is open.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
+      if (sok === '/') return new Response('Roller Coaster Builder – the car wash is open.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
       if (sok.startsWith('/v/')) {
         const kod = sok.slice(3);
         if (!KOD_RE.test(kod)) return new Response('Not found\n', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });

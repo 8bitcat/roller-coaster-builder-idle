@@ -1,4 +1,4 @@
-// Car Wash Tycoon – fabriken: kartan uppifrån och bilarnas väg genom den.
+// Roller Coaster Builder – fabriken: kartan uppifrån och bilarnas väg genom den.
 // Bilarna kommer på gatan överst, svänger ner i infarten och köar. Vid rödljuset framför Tvätthallen väntar de tills
 // hallen är ledig; sedan kör de genom hallarna en i taget (varje hall tar en bil per bana), stannar vid rödljuset
 // framför nästa hall om den är upptagen, betalar i kassan och kör ut på gatan längst ner.

@@ -1,5 +1,5 @@
-// Car Wash Tycoon – kompisar och dagens resultat mot carwash.8bitcat.io (kontraktet: server/README.md).
-// Inga beroenden utöver fetch och localStorage (nycklar med prefixet «carwash.»). Ritar ingenting.
+// Roller Coaster Builder – kompisar och dagens resultat mot coaster.8bitcat.io (kontraktet: server/README.md).
+// Inga beroenden utöver fetch och localStorage (nycklar med prefixet «coaster.»). Ritar ingenting.
 // Varje anrop har 4 s tidsgräns och kastar aldrig: utan nät blir svaret null eller { ok:false, fel:'nat' },
 // och spelet fungerar som vanligt.
 //
@@ -16,10 +16,10 @@
 //   await vanner.rapportera({ dag, stjarnor, tips, ledtradar, streak, rang }) → { ok }
 //                                    (utan nät sparas resultatet och skickas vid nästa reg())
 //   await vanner.topp(dag?)          veckotopplistan för dagens dykning (eller senast hämtade, cachad:true)
-//   vanner.delaLank()                https://carwash.8bitcat.io/v/<kod>, eller null utan kod
-//   vanner.kodUrLank(text)           sex siffror ur «carwash://v/123456», en https-länk eller inskriven text, annars null
-export const SERVER = 'https://carwash.8bitcat.io';
-const P = 'carwash.', TID = 4000;
+//   vanner.delaLank()                https://coaster.8bitcat.io/v/<kod>, eller null utan kod
+//   vanner.kodUrLank(text)           sex siffror ur «coaster://v/123456», en https-länk eller inskriven text, annars null
+export const SERVER = 'https://coaster.8bitcat.io';
+const P = 'coaster.', TID = 4000;
 
 // localStorage kan saknas eller vara spärrat: då lever värdena bara i minnet
 const minne = {};

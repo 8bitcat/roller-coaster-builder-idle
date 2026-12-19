@@ -1,6 +1,6 @@
-# Car Wash Tycoon – servern
+# Roller Coaster Builder – servern
 
-`https://carwash.8bitcat.io` · Cloudflare Worker `carwash` + en SQLite-Durable Object (`Hub`) + en cron.
+`https://coaster.8bitcat.io` · Cloudflare Worker `coaster` + en SQLite-Durable Object (`Hub`) + en cron.
 Gratisnivån, ingen kostnad. Koden: [src/index.js](src/index.js). Klienten: [../js/vanner.js](../js/vanner.js).
 
 Servern gör tre saker: kompisar via sexsiffrig kod, dagens resultat (så att kompisar kan jämföra) och push
@@ -8,7 +8,7 @@ Servern gör tre saker: kompisar via sexsiffrig kod, dagens resultat (så att ko
 
 ## Kontraktet
 
-JSON in och ut. CORS släpper in `capacitor://localhost`, `https://carwash.8bitcat.io` och `http://localhost[:port]`
+JSON in och ut. CORS släpper in `capacitor://localhost`, `https://coaster.8bitcat.io` och `http://localhost[:port]`
 (utveckling). Fel svarar `{ ok:false, fel:'…' }`. Klienten ska tåla att servern inte svarar.
 
 | Väg | In | Ut |
@@ -20,7 +20,7 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://carwash.8bitc
 | `POST /dag` | `{ id, dag, stjarnor, tips, ledtradar, streak, rang }` | `{ ok }` |
 | `GET /pott?id=&vecka=` | | `{ ok, vecka, slut, topp:[{ plats, namn, lager, jag }] (topp 3), min:{ plats, lager } \| null }` – veckopotten (rapporten s7), ur tabellen `veckopoang` (sparas i tio veckor) |
 | `POST /bort` | `{ id }` | `{ ok }` – tar bort allt om installationen |
-| `GET /v/<kod>` | | landningssida (mörkblå) med «Open Car Wash Tycoon» → `carwash://v/<kod>` + App Store-länk |
+| `GET /v/<kod>` | | landningssida (mörkblå) med «Open Roller Coaster Builder» → `coaster://v/<kod>` + App Store-länk |
 | `GET /` | | 200, en rad text |
 
 - **`id`** är installationens slumpade uuid (16–64 tecken, `0-9A-Za-z-`). Den som har id:t är spelaren, så det
@@ -37,7 +37,7 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://carwash.8bitc
 - **`/van`** gör relationen ömsesidig. `fel:'kod'` = koden finns inte, `'egen'` = din egen kod, `'full'` = någon av
   er har redan 30 kompisar, `'id'` = du har inte anropat `/reg` än.
 - **`/vanner`** – varje kompis: `{ kod, namn, rang, streak, idag, inne }`.
-  - `idag` = `{ stjarnor, tips, ledtradar, t }` om kompisen spelat dagens is för dagen `dag` (i Car Wash Tycoon är `tips` närmaste avståndet till mitten i px, 99 = ingen sten i boet, och `ledtradar` antal försök), annars `null`.
+  - `idag` = `{ stjarnor, tips, ledtradar, t }` om kompisen spelat dagens is för dagen `dag` (i Roller Coaster Builder är `tips` närmaste avståndet till mitten i px, 99 = ingen sten i boet, och `ledtradar` antal försök), annars `null`.
     `t` är när resultatet kom in (ms). Utelämnas `dag` används dagens datum i din tidszon.
   - `inne` = hördes av de senaste 5 minuterna.
   - Okänt id → `{ ok:false, fel:'id', kod:null, vanner:[] }`.
@@ -47,7 +47,7 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://carwash.8bitc
 
 ## Push
 
-Pushens data: `{ djup: 'dagens', typ: 'van' | 'tillbaka' }`, titel «Car Wash Tycoon». Språk efter mottagaren.
+Pushens data: `{ djup: 'dagens', typ: 'van' | 'tillbaka' }`, titel «Roller Coaster Builder». Språk efter mottagaren.
 
 - **Kompispush** (vid `/dag`): till kompisar som har pushkod och inte spelat dagens is.
   «{namn} mended {stjarnor} things in their workshop today. Customers are waiting at yours too!» / «{namn} lagade {stjarnor} saker i sin verkstad i
@@ -86,12 +86,12 @@ Appen behöver också `aps-environment = production` i `App.entitlements` och `@
 ## Testa
 
 ```bash
-node server/test.mjs                                    # mot https://carwash.8bitcat.io
+node server/test.mjs                                    # mot https://coaster.8bitcat.io
 QM_SERVER=http://127.0.0.1:8787 QM_TEST_NYCKEL=… node server/test.mjs   # mot `npx wrangler dev` (TEST_NYCKEL i .dev.vars)
 ```
 
 Testet skapar låtsasinstallationer, provar alla vägar och städar bort dem med `/bort`. Kompispushen och cronens
-plan torrkörs med testnyckeln (`C:\Users\palss\.secrets\carwash-test.txt`): `POST /dag` med `{ nyckel, torr:true }`
+plan torrkörs med testnyckeln (`C:\Users\palss\.secrets\coaster-test.txt`): `POST /dag` med `{ nyckel, torr:true }`
 svarar med vilka som skulle fått push och texten, och `POST /test/tillbaka { nyckel, nu, koder:[…] }` kör cronens
 plan vid tiden `nu` för de uppräknade koderna. `POST /test/skicka { nyckel, token }` skickar en riktig push; med en
 påhittad kod ska Apple svara `BadDeviceToken`, vilket visar att nyckeln och JWT:n godtas.

@@ -7,7 +7,7 @@ const pg = await br.newPage({ viewport: { width: 390, height: 844 }, deviceScale
 pg.on('pageerror', (e) => console.log('FEL', e.message));
 await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
 await pg.route('**/appar.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
-await pg.route('**/carwash.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
+await pg.route('**/coaster.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
 const lang = process.argv[2] || 'sv';
 const fore = {
   v: 1, guide: { klar: true, steg: null }, mynt: 420000, intakt: 1500000, tvattade: 3000, dag: { n: 30, bilar: 3 }, sessioner: 40, plats: 4, platser: [0, 1, 2, 3, 4], stj: [60, 160, 340, 640, 100],
@@ -15,7 +15,7 @@ const fore = {
   gava: { i: 1, sista: new Date().toISOString().slice(0, 10) }, erbj: { startSedd: true },
   fab: { 0: { h: { tvatt: { folk: ['Majken', 'Ines', 'Omar'], m: 3 } }, o: {} }, 4: { h: { tvatt: { folk: ['Lisa'], m: 1 } }, o: {} } },
 };
-await pg.addInitScript((f) => { if (!sessionStorage.getItem('satt')) { localStorage.setItem('carwash.spar', JSON.stringify(f)); sessionStorage.setItem('satt', '1'); } }, fore);
+await pg.addInitScript((f) => { if (!sessionStorage.getItem('satt')) { localStorage.setItem('coaster.spar', JSON.stringify(f)); sessionStorage.setItem('satt', '1'); } }, fore);
 await pg.goto(`http://127.0.0.1:${port}/?lang=${lang}&notch=1`);
 await pg.waitForTimeout(1500);
 const tryck = async (id) => {

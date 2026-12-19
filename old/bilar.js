@@ -1,4 +1,4 @@
-// Car Wash Tycoon – bilarna, ritade i kod i Drömgården-stilen (Skiss: material per pixel, ljus uppifrån vänster,
+// Roller Coaster Builder – bilarna, ritade i kod i Drömgården-stilen (Skiss: material per pixel, ljus uppifrån vänster,
 // sel-out-kontur). Sedda från sidan med fronten åt höger. Samma ritfunktion ger både den stora bilen i tvättboxen och
 // de små bilarna i kön och på gatorna: formen är beskriven i andelar av längden, så varje storlek ritas för sig i hela
 // bildpunkter (ingen skalning av pixlar).

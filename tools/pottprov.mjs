@@ -8,7 +8,7 @@ pg.on('pageerror', (e) => console.log('FEL', e.message));
 const anrop = [];
 await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
 await pg.route('**/appar.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
-await pg.route('**/carwash.8bitcat.io/**', (r) => {
+await pg.route('**/coaster.8bitcat.io/**', (r) => {
   const u = new URL(r.request().url()); anrop.push(u.pathname + u.search.replace(/id=[^&]+/, 'id=…'));
   const j = (o) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(o) });
   if (u.pathname === '/pott') return j({ ok: true, vecka: u.searchParams.get('vecka'), slut: true, topp: [{ plats: 1, namn: 'Bubbly Otter', lager: 210 }, { plats: 2, namn: 'Du', lager: 140, jag: true }, { plats: 3, namn: 'Shiny Fox', lager: 95 }], min: { plats: 2, lager: 140 } });
@@ -16,7 +16,7 @@ await pg.route('**/carwash.8bitcat.io/**', (r) => {
   return j({ ok: true, kod: '123456', vanner: [] });
 });
 const lang = process.argv[2] || 'sv';
-await pg.addInitScript(() => localStorage.setItem('carwash.spar', JSON.stringify({
+await pg.addInitScript(() => localStorage.setItem('coaster.spar', JSON.stringify({
   v: 1, guide: { klar: true, steg: null }, mynt: 3000, tvattade: 120, dag: { n: 5, bilar: 3 }, sessioner: 5,
   gava: { i: 1, sista: new Date().toISOString().slice(0, 10) }, erbj: { startSedd: true }, dekor: { fontan: 1, flagga: 1 },
   fab: { 0: { h: { tvatt: { folk: ['Majken'], m: 1 } }, o: {} } },
