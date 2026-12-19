@@ -93,6 +93,8 @@ function konfetti(r, t) {
     g.globalAlpha = 1 - a; rect(bx, by, 2, 2, F[i % 5]); g.globalAlpha = 1;
   }
 }
+// en rad som inte får plats kortas med en punkt på slutet
+const kort = (s, w) => { if (textW(s) <= w) return s; while (s.length > 3 && textW(s + '.') > w) s = s.slice(0, -1); return s.trimEnd() + '.'; };
 const pris$ = (k) => (H.pris && H.pris(k)) || KOP[k].usd;
 const KOPIKON = { startpaket: 'gava', ficka: 'gem', drake: 'drake', guldkassa: 'mynt', valv: 'gem', mogul: 'stjarna' };
 const kopIkon = (k) => GR.ikon(KOPIKON[k] || 'mynt');
@@ -127,8 +129,8 @@ export function kravText(k) {
 function kravRad(x, y, w, k, z) {
   const l = kravLage(k, z, P.glada), ok = l.har >= l.mal;
   bild(GR.ikon(ok ? 'bock' : KRAVIKON[k.typ]), x, y);
-  skriv(kravText(k), x + 15, y + 1, { color: ok ? PAL.filt3 : ink });
   const s = k.typ === 'har' ? (ok ? '✓' : '') : `${tal(Math.min(l.har, l.mal))}/${tal(l.mal)}`;
+  skriv(kort(kravText(k), w - 19 - textW(s)), x + 15, y + 1, { color: ok ? PAL.filt3 : ink });
   if (s) skriv(s, x + w, y + 1, { align: 'r', color: ok ? PAL.filt3 : ink2 });
   if (k.typ !== 'har') stapel(x + 15, y + 10, w - 15, 4, l.har / l.mal, ok ? PAL.filt1 : PAL.gul2, PAL.pap3);
   return 17;
@@ -323,7 +325,7 @@ const RUTA = {
     skriv(T(['Today\'s tasks', 'Dagens uppdrag']), r.ix, y, { color: ink }); y += 12;
     for (const u of upp) {
       bricka(r.ix - 2, y, r.iw + 4, 36, false, u.tagen ? PAL.sten2 : u.har >= u.mal ? PAL.filt2 : PAL.tra2);
-      skriv(T(u.text, tal(u.mal)), r.ix + 4, y + 4, { color: u.tagen ? PAL.gr4 : ink });
+      skriv(kort(T(u.text, tal(u.mal)), r.iw - (u.tagen || u.har < u.mal ? 50 : 84)), r.ix + 4, y + 4, { color: u.tagen ? PAL.gr4 : ink });
       stapel(r.ix + 4, y + 16, r.iw - 84, 5, u.har / u.mal, PAL.filt1, PAL.pap3);
       skriv(`${tal(u.har)}/${tal(u.mal)}`, r.ix + 4, y + 23, { color: ink2 });
       if (u.tagen) skriv('✓', r.ix + r.iw - 30, y + 12, { align: 'c', color: PAL.filt3 });

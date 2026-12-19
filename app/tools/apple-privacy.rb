@@ -11,7 +11,7 @@ require 'spaceship'
 
 BUNDLE = 'io.eightbitcat.rollercoasterbuilderidle'
 # Roller Coaster Builder (1.0, 2026-12-18): kompisfunktionen och veckans topplista skickar ett slumpat installations-id, smeknamn ur
-# spelets lista, stjärnor, svit och veckans tvättade bilar till coaster.8bitcat.io = User ID + Gameplay Content,
+# spelets lista, stjärnor, svit och veckans turer till coaster.8bitcat.io = User ID + Gameplay Content,
 # för appens funktion, inte kopplat till någon identitet (inga konton), ingen spårning. Apples serveraviseringar (ASN) ger
 # servern produkt, pris, land och transaktionsnummer för varje köp = Purchase History, för analys, inte kopplat till dig.
 # Statistiken läggs till med stats-server/tools/privacy-statistik.rb (körs EFTER satt, som ersätter allt).

@@ -111,7 +111,7 @@ karta.kartHandelser({
 
 // ---------- stjärnorna ----------
 function kollaStjarna() {
-  if (oppen() || guide.guideAktiv() || !lager.stjarnaKlar(S.zon, P.glada)) return;
+  if (oppen() || guide.guideAktiv() || window.__ingenStj || !lager.stjarnaKlar(S.zon, P.glada)) return;
   const res = lager.geStjarna();
   if (!res) return;
   mat(`stjarna_${S.zon}_${res.n}`); ljud.spela('cheer'); karta.fest();
@@ -574,7 +574,7 @@ if (lager.nySpelare) mat('ny_spelare');
   for (let i = 0; i < 8; i++) park.uppdatera(0.5);
   for (let i = 0; i < Math.min(12, lager.besokPerSek() * 20); i++) { const b = park.nyBesokare(); b.y = 250 + Math.random() * 280; b.x = 106 + Math.random() * 12; b.vag = []; b.fas = 'val'; }
 })();
-Object.assign(window, { __visa: visa, __stang: stang, __V: V, __zon: skarm.zonAv, __guide: () => guide.guideSteg(), __sim: (sek) => { for (let i = 0; i < sek * 30; i++) park.uppdatera(1 / 30); } });
+Object.assign(window, { __visa: visa, __stang: stang, __V: V, __zon: skarm.zonAv, __guide: () => guide.guideSteg(), __sim: (sek) => { for (let i = 0; i < sek * 30; i++) park.uppdatera(1 / 30); }, __byt: (i) => { if (lager.bytZon(i)) byttZon(); } });
 
 // ---------- bildrutan ----------
 let sistaRuta = performance.now(), guideVisat = '', stjT = 0;
