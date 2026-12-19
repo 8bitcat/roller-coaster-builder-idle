@@ -1,0 +1,40 @@
+{
+ "store": {
+  "name": "Car Wash Tycoon: Pixel Garage",
+  "subtitle": "Zbuduj swoją fabrykę myjni",
+  "promo": "Auta czekają na czerwonym świetle i przejeżdżają przez twoje hale. Zatrudniaj myjących i polerujących, kupuj szybsze maszyny i zbuduj największą myjnię w mieście.",
+  "description": "Witaj w Glimmersby! Wujek Bengt dał ci klucze do małej myjni przy wiejskiej drodze: jedna hala, jedno wiadro i Majken z gąbką. Błotne pikapy, auta rajdowe, wozy z lodami, a nawet wóz strażacki stoją w kolejce na drodze. Rozbuduj ją w całą fabrykę myjni.\n\nAUTA JADĄ PRZEZ TWOJE HALE\nKażde auto zatrzymuje się na czerwonym świetle i wjeżdża, gdy hala jest wolna. W Hali mycia dostaje pianę i szorowanie, potem płukanie, suszenie, polerowanie, woskowanie, a na koniec odkurzanie wnętrza, i przy wyjeździe płaci w kiosku. Każda nowa hala sprawia, że każde auto płaci więcej.\n\nZATRUDNIJ MYJĄCYCH I POLERUJĄCYCH\nNa początku wszystko robi się ręcznie. Zatrudniaj myjących, polerujących i sprzątających, do trzech w każdej hali, i patrz, jak szorują ramię w ramię. Stuknij auto, żeby samemu pomóc.\n\nMASZYNY SĄ SZYBSZE\nŁuki ciśnieniowe, obrotowe szczotki, dmuchawy, roboty polerujące i robot ceramiczny sprawiają, że każda hala pracuje wielokrotnie szybciej. Najwolniejsza hala decyduje, ile aut umyjesz, więc znajdź wąskie gardło i je napraw.\n\nBUDUJ WOKÓŁ MYJNI\nDuży szyld przyciąga więcej klientów, poczekalnia z kawiarnią czyni ich cierpliwszymi, pokój socjalny sprawia, że wszyscy pracują szybciej, a Tor 2 przepuszcza dwa razy więcej aut przez każdą halę.\n\nPIĘĆ MIEJSC W MIEŚCIE\nZadowoleni klienci dają gwiazdki, a gwiazdki otwierają nowe miejsca: Rynek, Port, Tor rajdowy i Aleję Luksusu, każde z nowymi autami i wyższymi cenami. Twoje myjnie zarabiają dalej, gdy cię nie ma.\n\nZBIERAJ KSIĘGĘ AUT\n15 oryginalnych aut, od Małego hatchbacka po Limuzynę. Każda pełna strona daje nagrodę. Codziennie przyjeżdża specjalne auto, które płaci potrójną cenę.\n\nPREZENT CODZIENNIE\nCodzienny prezent z coraz większymi nagrodami w ciągu tygodnia, codzienne cele i wyrozumiała seria.\n\nGRAJ ZE ZNAJOMYMI\nWymień się sześciocyfrowym kodem znajomego i sprawdź w tygodniowym rankingu, kto umyje najwięcej aut. Bez kont, bez czatu.\n\nCiepła, ręcznie robiona grafika pikselowa, wesoła muzyka z warsztatu i krótkie sesje w sam raz na przerwę na kawę.\n\nGra za darmo, bez reklam, bez limitów energii i bez śledzenia. Wszystko można zdobyć monetami z mycia aut; zakupy tylko skracają drogę. Opcjonalne zakupy: Pakiet startowy, Złota piana, Dodatkowe stanowisko, Boks Deluxe, zestaw Król myjni i Wiadro monet.\n\n15 języków: angielski, szwedzki, niemiecki, francuski, hiszpański, włoski, portugalski, niderlandzki, duński, norweski, fiński, polski, turecki, indonezyjski i malajski.",
+  "keywords": "myjnia,samochodowa,fabryka,idle,symulator,biznes,menedżer,samochody,maszyny,firma,mycie,aut",
+  "whatsNew": "Myjnia jest otwarta! Witaj w Glimmersby."
+ },
+ "iap": {
+  "startpaket": [
+   "Pakiet startowy",
+   "5000 monet, myjący i łuk ciśnieniowy"
+  ],
+  "myntficka": [
+   "Wiadro monet",
+   "10 min przychodu fabryki, min. 3000"
+  ],
+  "lyxbox": [
+   "Boks Deluxe",
+   "Neony, podłoga w kratę, muzyka rajdowa"
+  ],
+  "extragata": [
+   "Dodatkowe stanowisko",
+   "Tor 2 w każdej hali: dwa razy więcej aut"
+  ],
+  "gyllene": [
+   "Złota piana",
+   "Podwójne monety z każdego auta"
+  ],
+  "allt": [
+   "Król myjni",
+   "Złota piana, Tor 2, Boks Deluxe, 100 000"
+  ],
+  "personalpaket": [
+   "Gwiazdy personelu",
+   "3 gwiazdy personelu, o 50% szybsze"
+  ]
+ }
+}

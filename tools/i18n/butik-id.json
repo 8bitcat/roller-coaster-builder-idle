@@ -1,0 +1,40 @@
+{
+ "store": {
+  "name": "Car Wash Tycoon: Pixel Garage",
+  "subtitle": "Bangun pabrik cuci mobilmu",
+  "promo": "Mobil menunggu di lampu merah lalu melaju melewati ruang-ruangmu. Rekrut pencuci dan pemoles, beli mesin yang lebih cepat, dan bangun cuci mobil terbesar di kota.",
+  "description": "Selamat datang di Glimmersby! Paman Bengt menyerahkan kunci tempat cuci mobil kecil di tepi jalan desa kepadamu: satu ruang, satu ember, dan Majken dengan spons. Pikap berlumpur, mobil reli, mobil es krim, bahkan mobil pemadam kebakaran mengantre di jalan. Kembangkan tempat itu menjadi pabrik cuci mobil yang lengkap.\n\nMOBIL MELAJU MELEWATI RUANG-RUANGMU\nSetiap mobil berhenti di lampu merah dan masuk saat ruangnya kosong. Di Ruang Cuci mobil diberi busa dan digosok, lalu dibilas, dikeringkan, dipoles, dilapisi lilin, dan terakhir bagian dalamnya disedot, lalu membayar di kios saat keluar. Setiap ruang baru membuat setiap mobil membayar lebih.\n\nREKRUT PENCUCI DAN PEMOLES\nAwalnya semua dikerjakan dengan tangan. Rekrut pencuci, pemoles, dan pembersih, sampai tiga orang di setiap ruang, dan lihat mereka menggosok berdampingan. Ketuk mobil untuk ikut membantu.\n\nMESIN LEBIH CEPAT\nLengkung tekanan, sikat putar, peniup, robot poles, dan robot keramik membuat setiap ruang berkali-kali lebih cepat. Ruang paling lambat menentukan berapa mobil yang kamu cuci, jadi temukan hambatannya dan atasi.\n\nBANGUN DI SEKITAR CUCI MOBIL\nPapan nama besar mendatangkan lebih banyak pelanggan, ruang tunggu dan kafe membuat mereka lebih sabar, ruang staf membuat semua bekerja lebih cepat, dan Jalur 2 mengalirkan dua kali lebih banyak mobil melewati setiap ruang.\n\nLIMA TEMPAT DI KOTA\nPelanggan yang senang memberi bintang, dan bintang membuka tempat baru: Alun-Alun, Pelabuhan, Sirkuit Reli, dan Jalan Mewah, masing-masing dengan mobil baru dan harga lebih tinggi. Cuci mobilmu terus menghasilkan uang saat kamu pergi.\n\nKOLEKSI BUKU MOBIL\n15 mobil orisinal, dari Hatchback Mungil sampai Limusin. Setiap halaman penuh memberi hadiah. Setiap hari datang mobil spesial yang membayar tiga kali lipat.\n\nHADIAH SETIAP HARI\nHadiah harian dengan hadiah yang makin besar sepanjang minggu, target harian, dan hari beruntun yang pemaaf.\n\nMAIN BERSAMA TEMAN\nTukar kode teman enam digit dan lihat siapa yang mencuci mobil terbanyak minggu ini di peringkat mingguan. Tanpa akun, tanpa chat.\n\nSeni piksel hangat buatan tangan, musik garasi yang ceria, dan sesi singkat yang pas untuk rehat kopi.\n\nGratis dimainkan, tanpa iklan, tanpa batas energi, dan tanpa pelacakan. Semuanya bisa didapat dengan koin dari mencuci mobil; pembelian hanya mempersingkat jalan. Pembelian opsional: Paket Pemula, Busa Emas, Jalur Cuci Ekstra, Bilik Deluxe, paket Raja Cuci Mobil, dan Ember Koin.\n\n15 bahasa: Inggris, Swedia, Jerman, Prancis, Spanyol, Italia, Portugis, Belanda, Denmark, Norwegia, Finlandia, Polandia, Turki, Indonesia, dan Melayu.",
+  "keywords": "cuci mobil,pabrik,simulator,idle,bisnis,manajer,mobil,mesin,karyawan,usaha,salon mobil,busa",
+  "whatsNew": "Cuci mobil sudah buka! Selamat datang di Glimmersby."
+ },
+ "iap": {
+  "startpaket": [
+   "Paket Pemula",
+   "5000 koin, pencuci, dan lengkung tekanan"
+  ],
+  "myntficka": [
+   "Ember Koin",
+   "10 menit pendapatan pabrik, min. 3.000"
+  ],
+  "lyxbox": [
+   "Bilik Deluxe",
+   "Neon, lantai kotak-kotak, musik reli"
+  ],
+  "extragata": [
+   "Jalur Cuci Ekstra",
+   "Jalur 2 di setiap ruang: mobil dua kali lipat"
+  ],
+  "gyllene": [
+   "Busa Emas",
+   "Koin ganda dari setiap mobil"
+  ],
+  "allt": [
+   "Raja Cuci Mobil",
+   "Busa Emas, Jalur 2, Bilik Deluxe, 100.000"
+  ],
+  "personalpaket": [
+   "Staf bintang",
+   "3 staf bintang, 50% lebih cepat"
+  ]
+ }
+}

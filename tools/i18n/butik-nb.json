@@ -1,0 +1,40 @@
+{
+ "store": {
+  "name": "Car Wash Tycoon: Pixel Garage",
+  "subtitle": "Bygg din bilvaskfabrikk",
+  "promo": "Bilene venter på rødt lys og ruller gjennom hallene dine. Ansett vaskere og polerere, kjøp raskere maskiner og bygg byens største bilvask.",
+  "description": "Velkommen til Glimmersby! Onkel Bengt har gitt deg nøklene til en liten bilvask ved landeveien: én hall, én bøtte og Majken med en svamp. Gjørmete pickuper, rallybiler, isbiler og til og med en brannbil står i kø på veien. Bygg den ut til en hel bilvaskfabrikk.\n\nBILENE RULLER GJENNOM HALLENE DINE\nHver bil stopper på rødt lys og kjører inn når hallen er ledig. I Vaskehallen blir den skummet og skrubbet, så skylt, tørket, polert, vokset og til slutt støvsugd innvendig, og på vei ut betaler den i kiosken. Hver ny hall gjør at hver bil betaler mer.\n\nANSETT VASKERE OG POLERERE\nI starten gjøres alt for hånd. Ansett vaskere, polerere og renholdere, opptil tre i hver hall, og se dem skrubbe side om side. Trykk på en bil for å ta i et tak selv.\n\nMASKINER GÅR RASKERE\nHøytrykksbuer, roterende børster, vifter, polerroboter og en keramikkrobot gjør hver hall mange ganger raskere. Den tregeste hallen bestemmer hvor mange biler du vasker, så finn flaskehalsen og fiks den.\n\nBYGG RUNDT BILVASKEN\nEt reklameskilt gir flere kunder, venterommet med kafé gjør dem mer tålmodige, personalrommet får alle til å jobbe raskere, og Bane 2 sender dobbelt så mange biler gjennom hver hall.\n\nFEM STEDER I BYEN\nFornøyde kunder gir stjerner, og stjerner åpner nye steder: Sentrum, Havna, Rallybanen og Luksusgata, hver med nye biler og høyere priser. Bilvaskene dine tjener videre mens du er borte.\n\nSAMLE BILBOKA\n15 egne biler, fra Liten kombikupé til Limousin. Hver full side gir en belønning. Hver dag kommer en spesialbil innom og betaler tre ganger prisen.\n\nEN GAVE HVER DAG\nEn daglig gave med større belønninger utover uka, daglige mål og en rekke som tilgir en glemt dag.\n\nSPILL MED VENNER\nBytt en sekssifret vennekode og se på ukas toppliste hvem som vasker flest biler. Ingen kontoer, ingen chat.\n\nVarm, håndlaget pikselkunst, glad verkstedmusikk og korte økter som passer i en kaffepause.\n\nGratis å spille, uten reklame, uten energitimere og uten sporing. Alt kan tjenes med mynter fra bilvask; kjøp gjør bare veien kortere. Valgfrie kjøp: Startpakken, Gyllent skum, Ekstra vaskebane, Luksusboksen, pakken Bilvaskkonge og en Myntbøtte.\n\n15 språk: engelsk, svensk, tysk, fransk, spansk, italiensk, portugisisk, nederlandsk, dansk, norsk, finsk, polsk, tyrkisk, indonesisk og malayisk.",
+  "keywords": "bilvask,vaskehall,fabrikk,idle,simulator,bedrift,manager,biler,maskiner,ansatte,forretning",
+  "whatsNew": "Bilvasken er åpen! Velkommen til Glimmersby."
+ },
+ "iap": {
+  "startpaket": [
+   "Startpakke",
+   "5000 mynter, en vasker og en høytrykksbue"
+  ],
+  "myntficka": [
+   "Myntbøtte",
+   "10 min av fabrikkens inntekt, minst 3 000"
+  ],
+  "lyxbox": [
+   "Luksusboksen",
+   "Neon, rutete gulv og rallymusikk"
+  ],
+  "extragata": [
+   "Ekstra vaskebane",
+   "Bane 2 i hver hall: dobbelt så mange biler"
+  ],
+  "gyllene": [
+   "Gyllent skum",
+   "Dobbelt mynter fra hver bil"
+  ],
+  "allt": [
+   "Bilvaskkonge",
+   "Gyllent skum, Bane 2, Luksusboksen, 100 000"
+  ],
+  "personalpaket": [
+   "Stjernepersonale",
+   "3 stjerneansatte, 50 % raskere"
+  ]
+ }
+}

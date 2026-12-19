@@ -1,0 +1,14 @@
+{
+  "name": "car-wash-tycoon-pixel-garage",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Car Wash Tycoon (io.eightbitcat.carwashtycoonpixelgarage)",
+  "scripts": {
+    "serve": "node tools/serve.mjs",
+    "test": "node tools/guideprov.mjs sv"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}

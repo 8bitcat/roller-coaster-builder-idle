@@ -1,0 +1,302 @@
+[
+ {
+  "en": "Wash Hall",
+  "sv": "Tvätthallen"
+ },
+ {
+  "en": "Foam and scrub off the mud.",
+  "sv": "Skum och skrubba bort leran."
+ },
+ {
+  "en": "Pressure arch",
+  "sv": "Högtrycksbåge"
+ },
+ {
+  "en": "Brush tunnel",
+  "sv": "Borsttunnel"
+ },
+ {
+  "en": "Rinse Hall",
+  "sv": "Sköljhallen"
+ },
+ {
+  "en": "Rinse away the foam. Cars pay more.",
+  "sv": "Skölj bort skummet. Bilarna betalar mer."
+ },
+ {
+  "en": "Rinse arch",
+  "sv": "Sköljbåge"
+ },
+ {
+  "en": "Side jets",
+  "sv": "Sidomunstycken"
+ },
+ {
+  "en": "Rain wall",
+  "sv": "Regnvägg"
+ },
+ {
+  "en": "Dry Hall",
+  "sv": "Torkhallen"
+ },
+ {
+  "en": "Towels first, big blowers later.",
+  "sv": "Handdukar först, stora fläktar sedan."
+ },
+ {
+  "en": "Blowers",
+  "sv": "Fläktar"
+ },
+ {
+  "en": "Dryer arch",
+  "sv": "Torkbåge"
+ },
+ {
+  "en": "Hot air tunnel",
+  "sv": "Varmluftstunnel"
+ },
+ {
+  "en": "Polish Shop",
+  "sv": "Putshallen"
+ },
+ {
+  "en": "Polishers make every car shine.",
+  "sv": "Putsarna får varje bil att glänsa."
+ },
+ {
+  "en": "Polishing machine",
+  "sv": "Polermaskin"
+ },
+ {
+  "en": "Polishing arms",
+  "sv": "Polerarmar"
+ },
+ {
+  "en": "Polishing robot",
+  "sv": "Polerrobot"
+ },
+ {
+  "en": "Wax Hall",
+  "sv": "Vaxhallen"
+ },
+ {
+  "en": "A coat of wax. Customers love it.",
+  "sv": "Ett lager vax. Kunderna älskar det."
+ },
+ {
+  "en": "Wax sprayer",
+  "sv": "Vaxspruta"
+ },
+ {
+  "en": "Wax arch",
+  "sv": "Vaxbåge"
+ },
+ {
+  "en": "Ceramic robot",
+  "sv": "Keramikrobot"
+ },
+ {
+  "en": "Interior",
+  "sv": "Interiören"
+ },
+ {
+  "en": "Vacuum and wipe inside the car.",
+  "sv": "Dammsug och torka inuti bilen."
+ },
+ {
+  "en": "Big vacuum",
+  "sv": "Industridammsugare"
+ },
+ {
+  "en": "Steam cleaner",
+  "sv": "Ångtvätt"
+ },
+ {
+  "en": "Cleaning robot",
+  "sv": "Städrobot"
+ },
+ {
+  "en": "washer",
+  "sv": "tvättare"
+ },
+ {
+  "en": "polisher",
+  "sv": "putsare"
+ },
+ {
+  "en": "cleaner",
+  "sv": "städare"
+ },
+ {
+  "en": "Waiting room",
+  "sv": "Väntrum och kafé"
+ },
+ {
+  "en": "Customers wait 30% longer per level.",
+  "sv": "Kunderna väntar 30 % längre per nivå."
+ },
+ {
+  "en": "+20% more customers per level.",
+  "sv": "+20 % fler kunder per nivå."
+ },
+ {
+  "en": "Staff room",
+  "sv": "Personalrum"
+ },
+ {
+  "en": "All staff work 10% faster per level.",
+  "sv": "All personal jobbar 10 % snabbare per nivå."
+ },
+ {
+  "en": "Lane 2",
+  "sv": "Bana 2"
+ },
+ {
+  "en": "A second lane through every hall: twice as many cars.",
+  "sv": "En andra bana genom alla hallar: dubbelt så många bilar."
+ },
+ {
+  "en": "5,000 coins, an extra washer and a pressure arch in the Wash Hall.",
+  "sv": "5 000 mynt, en extra tvättare och en högtrycksbåge i Tvätthallen."
+ },
+ {
+  "en": "3,000 coins for new halls and machines.",
+  "sv": "3 000 mynt till nya hallar och maskiner."
+ },
+ {
+  "en": "Neon signs, checkered floors and rally music in every hall.",
+  "sv": "Neonskyltar, rutiga golv och rallymusik i alla hallar."
+ },
+ {
+  "en": "Lane 2 through every hall at every place: twice as many cars.",
+  "sv": "Bana 2 genom alla hallar på alla platser: dubbelt så många bilar."
+ },
+ {
+  "en": "Cars wait at the red light and drive in when the hall is free. Tap the car in the Wash Hall to help Majken scrub!",
+  "sv": "Bilarna väntar vid rödljuset och kör in när hallen är ledig. Tryck på bilen i Tvätthallen och hjälp Majken att skrubba!"
+ },
+ {
+  "en": "Nice! Build a Rinse Hall below. Every hall makes the cars pay more.",
+  "sv": "Snyggt! Bygg en Sköljhall nedanför. Varje hall gör att bilarna betalar mer."
+ },
+ {
+  "en": "Tap the Wash Hall and hire one more washer. Two scrub faster than one!",
+  "sv": "Tryck på Tvätthallen och anställ en tvättare till. Två skrubbar fortare än en!"
+ },
+ {
+  "en": "Machines are much faster than hands. Buy a Pressure arch!",
+  "sv": "Maskiner är mycket snabbare än händer. Köp en Högtrycksbåge!"
+ },
+ {
+  "en": "The queue is full and customers are leaving! Lane 2 washes twice as many cars.",
+  "sv": "Kön är full och kunderna åker iväg! Bana 2 tvättar dubbelt så många bilar."
+ },
+ {
+  "en": "You earned the Golden Brush: +20% tips from every car, forever.",
+  "sv": "Du fick Gyllene borsten: +20 % dricks från varje bil, för alltid."
+ },
+ {
+  "en": "erbjudande",
+  "sv": "butik"
+ },
+ {
+  "en": "The {0} is built! Cars pay more now.",
+  "sv": "{0} är byggd! Bilarna betalar mer nu."
+ },
+ {
+  "en": "{0} is hired and gets to work!",
+  "sv": "{0} är anställd och börjar jobba!"
+ },
+ {
+  "en": "{0} is in place. The hall is much faster now!",
+  "sv": "{0} är på plats. Hallen går mycket fortare nu!"
+ },
+ {
+  "en": "Double coins from every car gets you to Lane 2 much faster.",
+  "sv": "Dubbla mynt från varje bil tar dig till Bana 2 mycket snabbare."
+ },
+ {
+  "en": "Halls",
+  "sv": "Hallar"
+ },
+ {
+  "en": "Around",
+  "sv": "Runtom"
+ },
+ {
+  "en": "Every car pays about {0} more when the {1} is built.",
+  "sv": "Varje bil betalar ungefär {0} mer när {1} är byggd."
+ },
+ {
+  "en": "Build the halls before it first.",
+  "sv": "Bygg hallarna före den först."
+ },
+ {
+  "en": "Build · {0}",
+  "sv": "Bygg · {0}"
+ },
+ {
+  "en": "Opens on day {0}",
+  "sv": "Öppnar dag {0}"
+ },
+ {
+  "en": "{0} s per car",
+  "sv": "{0} s per bil"
+ },
+ {
+  "en": "Bottleneck!",
+  "sv": "Flaskhals!"
+ },
+ {
+  "en": "Staff {0}/{1}",
+  "sv": "Personal {0}/{1}"
+ },
+ {
+  "en": "Full",
+  "sv": "Fullt"
+ },
+ {
+  "en": "Hire a {0}: the hall gets faster.",
+  "sv": "Anställ en {0}: hallen går fortare."
+ },
+ {
+  "en": "Machine",
+  "sv": "Maskin"
+ },
+ {
+  "en": "By hand",
+  "sv": "För hand"
+ },
+ {
+  "en": "Next: {0}, {1} times faster than by hand.",
+  "sv": "Nästa: {0}, {1} gånger snabbare än för hand."
+ },
+ {
+  "en": "The best machine there is!",
+  "sv": "Den bästa maskinen som finns!"
+ },
+ {
+  "en": "Cars drive through the halls in order. Every hall makes them pay more; the slowest hall decides how many cars you wash.",
+  "sv": "Bilarna kör genom hallarna i tur och ordning. Varje hall gör att de betalar mer; den långsammaste hallen avgör hur många bilar du hinner."
+ },
+ {
+  "en": "A car pays {0} now",
+  "sv": "En bil betalar {0} nu"
+ },
+ {
+  "en": "{0} s · {1} staff · {2}",
+  "sv": "{0} s · {1} pers. · {2}"
+ },
+ {
+  "en": "by hand",
+  "sv": "för hand"
+ },
+ {
+  "en": "Around the car wash",
+  "sv": "Runt biltvätten"
+ },
+ {
+  "en": "Full page: the Golden Brush (+20% tips).",
+  "sv": "Full sida: Gyllene borsten (+20 % dricks)."
+ }
+]

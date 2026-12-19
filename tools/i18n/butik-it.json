@@ -1,0 +1,40 @@
+{
+ "store": {
+  "name": "Car Wash Tycoon: Pixel Garage",
+  "subtitle": "La tua fabbrica di lavaggio",
+  "promo": "Le auto aspettano al rosso e attraversano le tue sale. Assumi lavatori e lucidatori, compra macchine più veloci e crea il più grande autolavaggio della città.",
+  "description": "Benvenuto a Glimmersby! Zio Bengt ti ha dato le chiavi di un piccolo autolavaggio lungo la strada di campagna: una sala, un secchio e Majken con una spugna. Pick-up infangati, auto da rally, furgoni dei gelati e perfino un camion dei pompieri fanno la fila sulla strada. Trasformalo in una vera fabbrica di lavaggio.\n\nLE AUTO ATTRAVERSANO LE TUE SALE\nOgni auto si ferma al semaforo rosso ed entra quando la sala è libera. Nella Sala lavaggio viene insaponata e strofinata, poi risciacquata, asciugata, lucidata, cerata e infine aspirata all'interno, e all'uscita paga al chiosco. Ogni nuova sala fa pagare di più ogni auto.\n\nASSUMI LAVATORI E LUCIDATORI\nAll'inizio si fa tutto a mano. Assumi lavatori, lucidatori e pulitori, fino a tre per sala, e guardali strofinare fianco a fianco. Tocca un'auto per dare una mano anche tu.\n\nLE MACCHINE VANNO PIÙ VELOCI\nArchi ad alta pressione, spazzole rotanti, soffiatori, robot lucidatori e un robot ceramico rendono ogni sala molte volte più veloce. La sala più lenta decide quante auto lavi, quindi trova il collo di bottiglia e risolvilo.\n\nCOSTRUISCI INTORNO ALL'AUTOLAVAGGIO\nUna grande insegna porta più clienti, la sala d'attesa con il bar li rende più pazienti, la sala del personale fa lavorare tutti più in fretta e la Corsia 2 manda il doppio delle auto in ogni sala.\n\nCINQUE LUOGHI IN CITTÀ\nI clienti soddisfatti danno stelle, e le stelle aprono nuovi luoghi: la Piazza, il Porto, il Circuito rally e il Viale del lusso, ognuno con nuove auto e prezzi più alti. I tuoi autolavaggi continuano a guadagnare anche quando non ci sei.\n\nCOLLEZIONA L'ALBUM AUTO\n15 auto originali, dall'Utilitaria alla Limousine. Ogni pagina completa dà una ricompensa. Ogni giorno passa un'auto speciale che paga il triplo.\n\nUN REGALO OGNI GIORNO\nUn regalo giornaliero con premi sempre più grandi durante la settimana, obiettivi giornalieri e una serie che perdona.\n\nGIOCA CON GLI AMICI\nScambiatevi un codice amico di sei cifre e guardate chi lava più auto questa settimana nella classifica settimanale. Niente account, niente chat.\n\nPixel art calda fatta a mano, allegra musica da officina e partite brevi che stanno in una pausa caffè.\n\nGratis, senza pubblicità, senza timer dell'energia e senza tracciamento. Tutto si guadagna con le monete lavando auto; gli acquisti accorciano solo la strada. Acquisti facoltativi: il Pacchetto iniziale, la Schiuma d'oro, la Pista extra, il Box deluxe, il pacchetto Re dell'autolavaggio e un Secchio di monete.\n\n15 lingue: inglese, svedese, tedesco, francese, spagnolo, italiano, portoghese, olandese, danese, norvegese, finlandese, polacco, turco, indonesiano e malese.",
+  "keywords": "autolavaggio,lavaggio,fabbrica,idle,simulatore,gestione,auto,macchine,azienda,manager,impero",
+  "whatsNew": "L'autolavaggio è aperto! Benvenuto a Glimmersby."
+ },
+ "iap": {
+  "startpaket": [
+   "Pacchetto iniziale",
+   "5000 monete, un lavatore e arco a pressione"
+  ],
+  "myntficka": [
+   "Secchio di monete",
+   "10 min di incassi della fabbrica, min. 3.000"
+  ],
+  "lyxbox": [
+   "Box deluxe",
+   "Neon, pavimento a scacchi, musica rally"
+  ],
+  "extragata": [
+   "Pista extra",
+   "Corsia 2 in ogni sala: il doppio delle auto"
+  ],
+  "gyllene": [
+   "Schiuma d'oro",
+   "Monete doppie da ogni auto"
+  ],
+  "allt": [
+   "Re dell'autolavaggio",
+   "Schiuma d'oro, Corsia 2, Box deluxe, 100.000"
+  ],
+  "personalpaket": [
+   "Personale stellare",
+   "3 dipendenti stellari, 50% più veloci"
+  ]
+ }
+}
