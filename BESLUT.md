@@ -8,3 +8,4 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-19: «fråga inte
 - 2026-12-20: Fasta tomter (10 per zon + veckans tematomt + drakens tomt) i stället för fritt stigritande. Konceptets «dra en ny stig» blev «öppna nästa rad tomter». Det är enklare att trycka på i telefonen och lättare att lära ut i guiden.
 - 2026-12-20: Zonerna är egna kartor (Pirkartan). De zoner man inte står i tjänar 25 % passivt.
 - 2026-12-20: Tekopparna kostar 70 mynt (inte 110) och fler besökare kommer i början, så att guidens tjäna-steg tar cirka 25 s.
+- 2026-12-20: Musik och ljud i 1.0 är spelets egen syntes (en slinga per zon, egna effekter för skrik, plask, drakvrål och fyrverkeri), samma val som Car Wash. Hela GPU-kön stod pausad 20 dec, så AI-ljud (ACE-Step/Stable Audio) läggs i kön när den öppnar och kommer som självuppdatering.
