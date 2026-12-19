@@ -88,7 +88,7 @@ try {
   const G = await ny('Copper Hare', 'en', TZ_DAG);
   await post('/van', { id: G.id, kod: F.kod });
   const d5 = await post('/dag', { id: G.id, dag: idag, stjarnor: 3, tips: 1, ledtradar: 2, nyckel, torr: true });
-  check(d5.push?.[0]?.text === 'Copper Hare har tvättat 3 bilar den här veckan. Kan du slå det?', `svensk text till F: «${d5.push?.[0]?.text}»`);
+  check(d5.push?.[0]?.text === 'Copper Hares park har gett 3 turer den här veckan. Kan du slå det?', `svensk text till F: «${d5.push?.[0]?.text}»`);
   check((await post('/dag', { id: G.id, dag: idag, stjarnor: 3, tips: 1, ledtradar: 2 })).ok, '/dag utan testnyckel svarar { ok }');
 
   // ---- ta bort en kompis ----
@@ -110,7 +110,7 @@ try {
   check((await plan(nu + H)).length === 0, 'nyss sedd: ingen kom tillbaka-push');
   check((await plan(kl1730(3) + 5 * H)).length === 0, 'efter 3 dagar men 22:30 hos mottagaren: ingen push');
   const p3 = await plan(kl1730(3));
-  check(p3.length === 1 && p3[0].kod === F.kod && p3[0].steg === 1 && p3[0].text.includes('leriga bilarna'), `efter 3 dagar, 17:30: en push till F på svenska («${p3[0]?.text}»)`);
+  check(p3.length === 1 && p3[0].kod === F.kod && p3[0].steg === 1 && p3[0].text.includes('köar vid grinden'), `efter 3 dagar, 17:30: en push till F på svenska («${p3[0]?.text}»)`);
   check((await plan(kl1730(4))).length === 0, 'dagen efter: ingen ny push');
   const p7 = await plan(kl1730(7));
   check(p7.length === 1 && p7[0].kod === F.kod && p7[0].steg === 2, 'efter 7 dagar: den andra pushen');

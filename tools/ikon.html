@@ -3,90 +3,84 @@
 <script type="module">
 // Appikonen och startbilden ritas med spelets egna ritfunktioner (tools/ikon.mjs sparar dem).
 // Drömgården-stilen: ikonen är 64×64 bildpunkter som förstoras ×16 (startbilden ×32) med heltal och utan utjämning.
-// Motivet: Tvätthallen sedd uppifrån som i spelet. En röd bil på banan, fronten skummig och bakdelen skinande,
-// Majken och Bengt skrubbar på var sin sida och trafikljuset lyser grönt. Gräs runt hallen.
-import { bilOvan } from '../js/bilar.js';
-import { figur, FOLK } from '../js/figurer.js';
+// Motivet: en röd loopbana med ett gult tåg fullt av åkare med armarna i luften, på piren över havet, och parkkatten
+// Pip i blå keps som vinkar i förgrunden. Himlen och havet har platta toner och ingen kontur; banan och tåget har
+// sel-out-kontur. Ljuset kommer uppifrån vänster.
+import { pip } from '../js/figurer.js';
 const N = 64;
 const hash = (x, y, s = 0) => { let h = (Math.imul(x + s * 911, 374761393) + Math.imul(y, 668265263)) ^ 0x5bd1e995; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-function motiv() {
+const TRA = [0xc89060, 0xa46a3a, 0x7c4a2a, 0x5a3420];
+const ROD = [0xff9a84, 0xe8604c, 0xc23e3a, 0x8a2a2a];
+const GUL = [0xfff0a0, 0xf6d050, 0xd8a030, 0xa47020];
+function bakgrund() {
   const P = window.ARK.Pix(N, N);
-  // gräs (Drömgårdens ramp, platta fläckar och några strån)
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const f = hash(x >> 2, y >> 2, 1);
-    P.px(x, y, f < 0.3 ? 0x5fa040 : 0x6cb04a);
-    if (hash(x, y, 2) < 0.05) P.px(x, y, 0x8cc858);
+  // himlen i två platta band, ljusast nere vid horisonten
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) P.px(x, y, y < 20 ? 0x8ec4ee : 0xa8d4f4);
+  // solen uppe till vänster
+  P.ellips(9, 9, 5, 5, 0xf6d050); P.ellips(9, 9, 4, 4, 0xfff0a0); P.rect(7, 7, 2, 2, 0xfff8ec);
+  // moln (gräddvita, med ljusblå undersida)
+  const moln = (x, y, w) => { P.rect(x, y, w, 3, 0xfff8ec); P.rect(x + 2, y - 2, w - 5, 2, 0xfff8ec); P.rect(x + 1, y + 3, w - 2, 1, 0xd8ecfa); };
+  moln(44, 6, 14); moln(18, 17, 9);
+  // havet med ljusa krusningar
+  for (let y = 50; y < N; y++) for (let x = 0; x < N; x++) {
+    P.px(x, y, y < 54 ? 0x4ea8dc : 0x3e9ad0);
+    if (hash(x >> 1, y, 4) < 0.07) { P.px(x, y, 0x8ed0f0); }
   }
-  // hallens golv: ljusa kakelplattor 4×4 med fogar, väggar runt om
-  const hx = 5, hy = 9, hw = 54, hh = 55;
-  for (let y = hy; y < hy + hh; y++) for (let x = hx; x < hx + hw; x++) {
-    const fog = (x - hx) % 5 === 4 || (y - hy) % 5 === 4;
-    P.px(x, y, fog ? 0xc8ccc8 : ((x - hx) / 5 + (y - hy) / 5 | 0) % 2 ? 0xeef0ec : 0xe2e6e2);
+  // piren: plankor med fogar och stolpar ner i havet
+  for (let y = 43; y < 51; y++) for (let x = 0; x < N; x++) {
+    const fog = (y - 43) % 3 === 2, skarv = (x + (((y - 43) / 3) | 0) * 7) % 16 === 0;
+    P.px(x, y, y === 43 ? TRA[0] : fog || skarv ? TRA[2] : TRA[1]);
   }
-  // banan i mitten: grå betong och gula linjer
-  for (let y = hy; y < hy + hh; y++) for (let x = 19; x < 45; x++) P.px(x, y, x === 19 || x === 44 ? 0xf2b33d : hash(x, y, 3) < 0.08 ? 0x9a9e9a : 0xaeb2ae);
-  for (let x = 30; x < 34; x++) for (let y = 55; y < 58; y++) P.px(x, y, (x + y) % 2 ? 0x6e7270 : 0x8a8e8a);    // brunnen
-  // bakväggen: vit med blå list, öppen port med varningsränder
-  for (let x = hx - 1; x < hx + hw + 1; x++) { for (let y = 3; y < hy; y++) P.px(x, y, y === 3 ? 0xfff8ec : y < 6 ? 0xf0e4cc : 0xd8c8ac); P.px(x, 6, 0x4fb3d9); P.px(x, 7, 0x2f80b0); }
-  for (let x = 20; x < 44; x++) { P.px(x, 3, 0x2a1c1e); for (let y = 4; y < hy; y++) P.px(x, y, y === hy - 1 ? 0x8a8e8a : 0x6e7270); P.px(x, 3, ((x >> 1) % 2) ? 0xf6d050 : 0x2a1c1e); }
-  // sidoväggarna
-  for (let y = 3; y < N; y++) { P.px(hx - 1, y, 0xd8c8ac); P.px(hx + hw, y, 0xd8c8ac); }
-  // hylla med flaskor till höger, hink till vänster
-  for (let x = 47; x < 57; x++) { P.px(x, 11, 0xa46a3a); P.px(x, 12, 0x7c4a2a); }
-  [[48, 0xe8604c], [51, 0x4fb3d9], [54, 0xf6d050]].forEach(([x, c]) => { P.px(x, 9, c); P.px(x, 10, c); P.px(x + 1, 10, c); });
-  for (let x = 8; x < 12; x++) for (let y = 56; y < 60; y++) P.px(x, y, y === 56 ? 0xff9a84 : 0xc23e3a);
+  for (let x = 4; x < N; x += 12) { P.rect(x, 51, 2, 6, TRA[2]); P.rect(x, 51, 1, 6, TRA[1]); }
+  for (let x = 0; x < N; x++) P.px(x, 51, TRA[3]);
+  return P.canvas();
+}
+function bana() {
+  const P = window.ARK.Pix(N, N);
+  const cx = 41, cy = 22, R = 13;
+  // stöden: ett gitter av trä under loopen och stolpar under rakan
+  const ben = (x0, y0, x1, y1) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 0; i <= n; i++) { const x = Math.round(x0 + (x1 - x0) * i / n), y = Math.round(y0 + (y1 - y0) * i / n); P.px(x, y, TRA[2]); P.px(x + 1, y, TRA[1]); } };
+  ben(31, 28, 27, 42); ben(51, 28, 55, 42); ben(29, 35, 53, 35);
+  for (let x = 6; x < 30; x += 7) { P.rect(x, 40, 2, 3, TRA[2]); P.px(x, 40, TRA[1]); }
+  // loopen: yttre räl ljust röd, inre räl mörkröd, gräddvita sliprar emellan
+  for (let y = cy - R - 3; y <= cy + R + 3; y++) for (let x = cx - R - 3; x <= cx + R + 3; x++) {
+    const d = Math.hypot(x - cx, y - cy);
+    if (d > R + 1.6 || d < R - 1.6) continue;
+    const a = Math.atan2(y - cy, x - cx);
+    const slip = Math.abs(((a / (Math.PI * 2) * 22) % 1 + 1) % 1 - 0.5) < 0.18;
+    const ljus = (x - cx) + (y - cy) < 0;
+    P.px(x, y, d > R + 0.6 ? (ljus ? ROD[0] : ROD[1]) : d < R - 0.6 ? (ljus ? ROD[1] : ROD[2]) : slip ? 0xfff8ec : ROD[3]);
+  }
+  // rakan genom loopens fot, från vänster kant till höger
+  for (let x = 0; x < N; x++) { P.px(x, 37, ROD[0]); P.px(x, 38, x % 3 === 0 ? 0xfff8ec : ROD[3]); P.px(x, 39, ROD[2]); }
+  // tåget: tre gula vagnar på rakan, åkare med armarna i luften
+  const HAR = [0x5a3420, 0xf6d050, 0x2a1c1e, 0xe8604c, 0x7c4a2a, 0xc89060];
+  for (let v = 0; v < 3; v++) {
+    const vx = 5 + v * 9, vy = 32;
+    P.rect(vx, vy, 8, 5, GUL[1]); P.rect(vx, vy, 8, 1, GUL[0]); P.rect(vx, vy + 4, 8, 1, GUL[3]); P.rect(vx + 1, vy + 2, 6, 1, ROD[1]);
+    P.px(vx + 1, vy + 5, 0x443e3c); P.px(vx + 6, vy + 5, 0x443e3c);
+    // en åkare per vagn: huvud 3×3 med hår, armarna rakt upp
+    const hx = vx + 2, hy = vy - 4;
+    P.rect(hx, hy, 3, 3, 0xf0b890); P.rect(hx, hy, 3, 1, HAR[v * 2 % HAR.length]); P.px(hx + 1, hy + 1, 0x2a1c1e);
+    P.rect(hx - 2, hy - 3, 1, 4, 0xf0b890); P.rect(hx + 4, hy - 3, 1, 4, 0xf0b890);
+  }
+  // fronten på första vagnen (längst till höger) med en lampa
+  P.rect(30, 33, 2, 4, GUL[2]); P.px(31, 34, 0xfff8ec);
   P.kontur();
-
+  return P.canvas();
+}
+function motiv() {
   const k = document.createElement('canvas'); k.width = N; k.height = N; const g = k.getContext('2d');
-  g.drawImage(P.canvas(), 0, 0);
-  const skugga = (cx, cy, rx, ry) => { g.fillStyle = 'rgba(30,26,20,0.3)'; for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(1 - (y / (ry + 0.5)) ** 2)); g.fillRect(cx - w, cy + y, w * 2 + 1, 1); } };
-
-  // bilen: fronten nedåt, mitt på banan
-  const b = bilOvan(0, 'ner'), bx = 32 - (b.w >> 1), by = 14;
-  skugga(32, by + b.h - 2, (b.w >> 1) + 1, 2);
-  // bakdelen ren (gnistor), fronten skummig: skummet läggs bara på karossen (mask 1)
-  const bc = document.createElement('canvas'); bc.width = b.w; bc.height = b.h; const gc = bc.getContext('2d');
-  gc.drawImage(b.c, 0, 0);
-  for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) {
-    if (b.mask[y * b.w + x] !== 1) continue;
-    const del = y / b.h;
-    if (del < 0.5) continue;
-    const r = hash(x >> 1, y >> 1, 5) * 0.7 + hash(x, y, 6) * 0.3 + (del - 0.5) * 0.9;
-    if (r > 0.72) { gc.fillStyle = r > 0.9 && hash(x, y, 7) < 0.5 ? '#c4ecf8' : '#fff8ec'; gc.fillRect(x, y, 1, 1); }
-  }
-  g.drawImage(bc, bx, by);
-  // skumbubblor med blå kant runt fronten
-  const bubbla = (x, y, r) => {
-    for (let yy = -r; yy <= r; yy++) for (let xx = -r; xx <= r; xx++) {
-      const d = Math.hypot(xx, yy); if (d > r + 0.3) continue;
-      g.fillStyle = d > r - 0.7 ? '#7ccbe6' : (xx < 0 && yy < 0 ? '#ffffff' : '#fff8ec'); g.fillRect(x + xx, y + yy, 1, 1);
-    }
-  };
-  [[22, 42, 2], [42, 38, 2], [25, 50, 1], [40, 48, 1], [21, 33, 1], [43, 30, 1], [36, 56, 1]].forEach(([x, y, r]) => bubbla(x, y, r));
-  // gnistor över den rena bakdelen
-  const gn = (x, y, s, f) => { g.fillStyle = f; g.fillRect(x - s, y, s * 2 + 1, 1); g.fillRect(x, y - s, 1, s * 2 + 1); };
-  gn(27, 19, 2, '#fff8ec'); gn(38, 24, 1, '#fff0a0'); gn(35, 16, 1, '#fff8ec');
-
-  // Majken till vänster (vänd åt höger) och Bengt till höger (spegelvänd), båda skrubbar
-  const gubbe = (L, x, y, spegel, verktyg) => {
-    skugga(x + 8, y + 25, 5, 1);
-    const f = figur(L, 2, 1);
-    g.save();
-    if (spegel) { g.translate(x + 16, y); g.scale(-1, 1); g.drawImage(f, 0, 0); } else g.drawImage(f, x, y);
-    g.restore();
-    verktyg(spegel ? x - 1 : x + 13, y + 14);
-  };
-  const svamp = (x, y) => { g.fillStyle = '#2a1c1e'; g.fillRect(x - 1, y - 1, 5, 4); g.fillStyle = '#f6d050'; g.fillRect(x, y, 3, 2); g.fillStyle = '#fff0a0'; g.fillRect(x, y, 2, 1); };
-  const borste = (x, y) => { g.fillStyle = '#2a1c1e'; g.fillRect(x - 1, y - 1, 5, 4); g.fillStyle = '#4fb3d9'; g.fillRect(x, y, 3, 2); g.fillStyle = '#c4ecf8'; g.fillRect(x, y, 3, 1); };
-  gubbe(FOLK.majken, 4, 26, false, svamp);
-  gubbe(FOLK.bengt, 44, 30, true, borste);
-
-  // trafikljuset vid porten: grönt
-  const tx = 47, ty = 0;
-  g.fillStyle = '#2a1c1e'; g.fillRect(tx, ty, 6, 10); g.fillRect(tx + 2, ty + 10, 2, 3);
-  g.fillStyle = '#443e3c'; g.fillRect(tx + 1, ty + 1, 4, 8);
-  g.fillStyle = '#5a2a2a'; g.fillRect(tx + 2, ty + 2, 2, 2);
-  g.fillStyle = '#7cc05a'; g.fillRect(tx + 2, ty + 6, 2, 2); g.fillStyle = '#c8f0a0'; g.fillRect(tx + 2, ty + 6, 1, 1);
+  g.imageSmoothingEnabled = false;
+  g.drawImage(bakgrund(), 0, 0);
+  // markskugga under banan och Pip
+  const skugga = (cx, cy, rx) => { g.fillStyle = 'rgba(42,28,30,0.28)'; g.fillRect(cx - rx, cy, rx * 2, 1); g.fillRect(cx - rx + 1, cy + 1, rx * 2 - 2, 1); };
+  skugga(41, 43, 16); skugga(16, 43, 14);
+  g.drawImage(bana(), 0, 0);
+  // Pip vinkar i förgrunden (18×18, samma bildpunktsstorlek)
+  const p = pip(0, true);
+  skugga(10, 49, 6);
+  g.drawImage(p, 2, 33);
   return k;
 }
 function upp(src, skala, W, H, bg) {
@@ -97,7 +91,7 @@ function upp(src, skala, W, H, bg) {
   return k.toDataURL('image/png');
 }
 window.__ut = {
-  ikon: () => upp(motiv(), 16, 1024, 1024, '#6cb04a'),
-  splash: () => upp(motiv(), 32, 2732, 2732, '#6cb04a'),
+  ikon: () => upp(motiv(), 16, 1024, 1024, '#a8d4f4'),
+  splash: () => upp(motiv(), 32, 2732, 2732, '#a8d4f4'),
 };
 </script></body></html>

@@ -41,39 +41,39 @@ const TITEL = 'Roller Coaster Builder';
 const SPRAK = new Set(['en', 'sv', 'de', 'fr', 'es', 'it', 'pt', 'nl', 'da', 'nb', 'fi', 'pl', 'tr', 'id', 'ms']);
 const TEXT = {
   van: {
-    en: (n, t) => `${n} has washed ${t} cars this week. Can you beat that?`,
-    sv: (n, t) => `${n} har tvättat ${t} bilar den här veckan. Kan du slå det?`,
-    de: (n, t) => `${n} hat diese Woche ${t} Autos gewaschen. Schaffst du mehr?`,
-    fr: (n, t) => `${n} a lavé ${t} voitures cette semaine. Tu fais mieux ?`,
-    es: (n, t) => `${n} ha lavado ${t} coches esta semana. ¿Puedes superarlo?`,
-    it: (n, t) => `${n} ha lavato ${t} auto questa settimana. Riesci a fare di meglio?`,
-    pt: (n, t) => `${n} lavou ${t} carros nesta semana. Você consegue superar?`,
-    nl: (n, t) => `${n} heeft deze week ${t} auto's gewassen. Kun jij dat verslaan?`,
-    da: (n, t) => `${n} har vasket ${t} biler i denne uge. Kan du slå det?`,
-    nb: (n, t) => `${n} har vasket ${t} biler denne uken. Klarer du å slå det?`,
-    fi: (n, t) => `${n} on pessyt tällä viikolla ${t} autoa. Pystytkö parempaan?`,
-    pl: (n, t) => `${n}: ${t} umytych aut w tym tygodniu. Pobijesz to?`,
-    tr: (n, t) => `${n} bu hafta ${t} araba yıkadı. Geçebilir misin?`,
-    id: (n, t) => `${n} sudah mencuci ${t} mobil minggu ini. Bisa kalahkan?`,
-    ms: (n, t) => `${n} telah mencuci ${t} kereta minggu ini. Boleh kamu atasi?`,
+    en: (n, t) => `${n}'s park gave ${t} rides this week. Can you beat that?`,
+    sv: (n, t) => `${n}s park har gett ${t} turer den här veckan. Kan du slå det?`,
+    de: (n, t) => `Der Park von ${n} hatte diese Woche ${t} Fahrten. Schaffst du mehr?`,
+    fr: (n, t) => `Le parc de ${n} a offert ${t} tours cette semaine. Tu fais mieux ?`,
+    es: (n, t) => `El parque de ${n} ha dado ${t} viajes esta semana. ¿Puedes superarlo?`,
+    it: (n, t) => `Il parco di ${n} ha fatto ${t} giri questa settimana. Riesci a fare di meglio?`,
+    pt: (n, t) => `O parque de ${n} deu ${t} voltas nesta semana. Você consegue superar?`,
+    nl: (n, t) => `Het park van ${n} gaf deze week ${t} ritjes. Kun jij dat verslaan?`,
+    da: (n, t) => `${n}s park har givet ${t} ture i denne uge. Kan du slå det?`,
+    nb: (n, t) => `${n} sin park har gitt ${t} turer denne uken. Klarer du å slå det?`,
+    fi: (n, t) => `Pelaajan ${n} puisto antoi tällä viikolla ${t} kyytiä. Pystytkö parempaan?`,
+    pl: (n, t) => `Park gracza ${n}: ${t} przejażdżek w tym tygodniu. Pobijesz to?`,
+    tr: (n, t) => `${n} parkı bu hafta ${t} tur verdi. Geçebilir misin?`,
+    id: (n, t) => `Taman ${n} memberi ${t} wahana minggu ini. Bisa kalahkan?`,
+    ms: (n, t) => `Taman ${n} memberi ${t} tunggangan minggu ini. Boleh kamu atasi?`,
   },
   // «vi saknar dig» (grundregel 15): steg 1 efter 3 dagar, 2 efter 7, 3 efter 14. Spelet ger en välkommen-tillbaka-gåva.
   tillbaka: {
-    en: () => 'The muddy cars are lining up, and a welcome-back gift is waiting at your car wash!',
-    sv: () => 'De leriga bilarna står i kö, och en välkommen tillbaka-gåva väntar på din biltvätt!',
-    de: () => 'Die schlammigen Autos stehen Schlange, und in deiner Waschanlage wartet ein Willkommensgeschenk!',
-    fr: () => 'Les voitures boueuses font la queue, et un cadeau de retour t\'attend à ta station de lavage !',
-    es: () => 'Los coches embarrados hacen cola, ¡y te espera un regalo de bienvenida en tu lavadero!',
-    it: () => 'Le auto infangate sono in fila e un regalo di bentornato ti aspetta al tuo autolavaggio!',
-    pt: () => 'Os carros enlameados estão na fila, e um presente de volta espera no seu lava-rápido!',
-    nl: () => 'De modderige auto\'s staan in de rij, en er wacht een welkom-terug-cadeau bij je wasstraat!',
-    da: () => 'De mudrede biler står i kø, og en velkommen-tilbage-gave venter i din bilvask!',
-    nb: () => 'De gjørmete bilene står i kø, og en velkommen-tilbake-gave venter i bilvasken din!',
-    fi: () => 'Mutaiset autot jonottavat, ja tervetuliaislahja odottaa autopesulassasi!',
-    pl: () => 'Zabłocone auta czekają w kolejce, a w twojej myjni czeka prezent na powrót!',
-    tr: () => 'Çamurlu arabalar sırada, oto yıkamanda bir dönüş hediyesi bekliyor!',
-    id: () => 'Mobil-mobil berlumpur sudah antre, dan hadiah selamat datang kembali menunggu di cucian mobilmu!',
-    ms: () => 'Kereta berlumpur sedang beratur, dan hadiah selamat kembali menanti di cucian kereta kamu!',
+    en: () => 'The visitors are queuing at the gate, and a welcome-back gift is waiting in your park!',
+    sv: () => 'Besökarna köar vid grinden, och en välkommen tillbaka-gåva väntar i din park!',
+    de: () => 'Die Besucher stehen am Tor Schlange, und in deinem Park wartet ein Willkommensgeschenk!',
+    fr: () => 'Les visiteurs font la queue à l\'entrée, et un cadeau de retour t\'attend dans ton parc !',
+    es: () => 'Los visitantes hacen cola en la entrada, ¡y te espera un regalo de bienvenida en tu parque!',
+    it: () => 'I visitatori sono in fila al cancello e un regalo di bentornato ti aspetta nel tuo parco!',
+    pt: () => 'Os visitantes estão na fila do portão, e um presente de volta espera no seu parque!',
+    nl: () => 'De bezoekers staan in de rij bij de poort, en er wacht een welkom-terug-cadeau in je park!',
+    da: () => 'De besøgende står i kø ved porten, og en velkommen-tilbage-gave venter i din park!',
+    nb: () => 'Besøkende står i kø ved porten, og en velkommen-tilbake-gave venter i parken din!',
+    fi: () => 'Kävijät jonottavat portilla, ja tervetuliaislahja odottaa puistossasi!',
+    pl: () => 'Goście czekają w kolejce przy bramie, a w twoim parku czeka prezent na powrót!',
+    tr: () => 'Ziyaretçiler kapıda sırada, parkında bir dönüş hediyesi bekliyor!',
+    id: () => 'Pengunjung antre di gerbang, dan hadiah selamat datang kembali menunggu di tamanmu!',
+    ms: () => 'Pengunjung sedang beratur di pintu masuk, dan hadiah selamat kembali menanti di taman kamu!',
   },
 };
 const text = (typ, sprak, ...a) => (TEXT[typ][sprak] || TEXT[typ].en)(...a);
@@ -93,7 +93,7 @@ function asnLas(t) {
     produkt: s(tr.productId), trans: s(tr.transactionId), orig: s(tr.originalTransactionId), pris: Number.isFinite(+tr.price) ? +tr.price : null, valuta: s(tr.currency, 3), land: s(tr.storefront, 3) };
 }
 
-// ---------- tvätt av indata ----------
+// ---------- rensning av indata ----------
 const heltal = (v, min, max) => Math.max(min, Math.min(max, Math.round(+v || 0)));
 const namnRen = (v) => String(v ?? '').replace(/[^\p{L}\p{N} '.\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 24);
 function rangRen(v) {
@@ -201,7 +201,7 @@ export default {
     const hub = hubOf(env), nu = Date.now();
 
     if (req.method === 'GET' || req.method === 'HEAD') {
-      if (sok === '/') return new Response('Roller Coaster Builder – the car wash is open.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
+      if (sok === '/') return new Response('Roller Coaster Builder – the park is open.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
       if (sok.startsWith('/v/')) {
         const kod = sok.slice(3);
         if (!KOD_RE.test(kod)) return new Response('Not found\n', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
@@ -429,7 +429,7 @@ export class Hub extends DurableObject {
     const jag = this.jag(id, nu);
     if (!jag) return { ok: false, fel: 'id' };
     this.sql.exec('UPDATE spelare SET streak = COALESCE(?, streak), rang = COALESCE(?, rang) WHERE id = ?', p.streak, p.rang, id);
-    // veckans flest tvättade bilar (sedan totalt tvättade bilar): vid varje rapport, inte bara dagens första,
+    // veckans flest turer (sedan totalt antal turer): vid varje rapport, inte bara dagens första,
     // och sparat per vecka så att förra veckans topp 3 (veckopotten) går att räkna fram efteråt
     const v = veckaAv(p.dag);
     if (jag.vecka !== v || p.stjarnor > (jag.vlager || 0) || (p.stjarnor === jag.vlager && p.tips > (jag.vpoang || 0)))
