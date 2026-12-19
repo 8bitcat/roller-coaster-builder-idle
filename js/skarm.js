@@ -1,14 +1,13 @@
 // Roller Coaster Builder – ytan vi ritar på, färgerna, skyltarna, tangenterna och fingret.
 // En bildpunkt är alltid V.S × V.S skärmpixlar (Drömgården-stilen). Spelet står upp och är 200–250 bildpunkter brett.
-// Formspråket kommer från en biltvätt vid vägen:
-//  - rutorna är prisskyltar: vit plåt med en blå list överst och avrundade hörn
-//  - rubrikerna är gula registreringsskyltar med två skruvar
-//  - knapparna är tjocka tangenter som en kortläsare vid tvätthallen, med en mörk fot som trycks ner
+// Formspråket kommer från en nöjespark på en träpir:
+//  - rutorna är pergamentark på trä, med träskyltar som rubriker
+//  - knapparna är tjocka tangenter som vid en biljettlucka, med en mörk fot som trycks ner
 import { text, textW, wrap, LINE } from './font.js';
 
 // ---------- färgerna: varje material är en ramp från ljust till mörkt (ljuset kommer uppifrån vänster) ----------
 const RAMPER = {
-  plo: ['#b08a72', '#7a4f3a', '#5a3a2c', '#40281f', '#2a1c1e'],        // asfalt och garagebrunt
+  plo: ['#b08a72', '#7a4f3a', '#5a3a2c', '#40281f', '#2a1c1e'],        // pirens mörka trä och skuggorna
   gr: ['#fff8ec', '#f6e6cf', '#e8d2b0', '#d2b48a', '#a68660'],         // grädde och papp
   gul: ['#fff0a0', '#f6d050', '#f2b33d', '#c8862a', '#8a5a20'],
   ora: ['#ffbc8c', '#f08a50', '#d9643a', '#a8442c', '#702a22'],

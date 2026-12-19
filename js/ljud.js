@@ -7,7 +7,7 @@ import { S, spara } from './lager.js';
 const EFFEKTER = ['tap', 'open', 'close', 'kassa', 'coins', 'skum', 'borste', 'skolj', 'flakt', 'vax', 'pling', 'shine', 'drive', 'brake',
   'horn', 'tunnel', 'unlock', 'gift', 'levelup', 'build', 'cheer', 'page', 'skrik', 'vral', 'plask', 'laga', 'fyr', 'warn'];
 const SAMMA = { buy: 'kassa', kop: 'kassa', bygg: 'build', gava: 'gift', salt: 'coins' };
-// minsta tid mellan två likadana (tvättljuden följer fingret och får inte smattra)
+// minsta tid mellan två likadana (kassan och skriken får inte smattra)
 const VILA = { coins: 0.15, kassa: 0.2, skum: 0.16, borste: 0.14, skolj: 0.12, flakt: 0.18, vax: 0.2, horn: 0.8, skrik: 1.2, vral: 2, plask: 1, fyr: 0.3 };
 const STYRKA = { tap: 0.55, coins: 0.6, kassa: 0.5, skum: 0.45, borste: 0.5, skolj: 0.4, flakt: 0.4, vax: 0.45, drive: 0.5, brake: 0.45, page: 0.6, skrik: 0.45, plask: 0.5 };
 
@@ -141,10 +141,6 @@ const SLINGOR = {
     melodi: [74, 0, 77, 0, 81, 0, 80, 0, 77, 0, 74, 73, 74, 0, 0, 0] },
   rymd: { bpm: 120, bas: [45, 45, 41, 41, 43, 43, 40, 40], ackord: [[57, 60, 64], [57, 60, 64], [53, 57, 60], [53, 57, 60], [55, 59, 62], [55, 59, 62], [52, 56, 59], [52, 56, 59]],
     melodi: [81, 0, 76, 0, 84, 0, 83, 81, 79, 0, 76, 0, 77, 0, 76, 0] },
-  garage: { bpm: 104, bas: [43, 43, 47, 50, 48, 48, 45, 50], ackord: [[55, 59, 62], [55, 59, 62], [59, 62, 66], [62, 66, 69], [60, 64, 67], [60, 64, 67], [57, 60, 64], [62, 66, 69]],
-    melodi: [74, 0, 71, 74, 76, 0, 74, 0, 79, 0, 78, 76, 74, 0, 0, 0] },
-  lyx: { bpm: 128, bas: [40, 40, 36, 38, 40, 40, 43, 42], ackord: [[52, 55, 59], [52, 55, 59], [48, 52, 55], [50, 54, 57], [52, 55, 59], [52, 55, 59], [55, 59, 62], [54, 57, 61]],
-    melodi: [76, 0, 79, 0, 83, 81, 79, 0, 76, 0, 74, 76, 79, 0, 0, 0] },
 };
 const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
 function syntLat(namn) {
