@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galleri – parkens grafik</title>
+<style>
+  html, body { margin: 0; background: #2a1c1e; }
+  canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script src="../js/kit.js"></script>
+<script type="module">
+// Galleriet: ritar en grafikmodul ur js/gfx/ så som motorn gör det, på dagen och på natten, i flera bildrutor.
+//   ?mod=akA        modulen (mark, dekor, akA, akB, stand, folk)
+//   &skala=3        heltalsskala
+//   &t=0.5          tiden för första bildrutan (sekunder)
+//   &ramar=4&dt=0.2 antal bildrutor och tiden mellan dem
+//   &bara=karusell  bara ett motiv
+//   &spela=1        animera i stället för att stå still
+import { nattTon, glod, himmel } from '../js/natt.js';
+const q = new URLSearchParams(location.search);
+const MOD = q.get('mod') || 'akA', SK = +(q.get('skala') || 3), T0 = +(q.get('t') || 0.5), RAMAR = +(q.get('ramar') || 4), DT = +(q.get('dt') || 0.2);
+const BARA = q.get('bara'), SPELA = q.get('spela') === '1';
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+let mod = {}, mark = {};
+try { mod = await import(`../js/gfx/${MOD}.js`); } catch (e) { document.title = 'FEL ' + e.message; console.error(e); }
+try { mark = await import('../js/gfx/mark.js'); } catch { /* inte klar än */ }
+const NATT = himmel(0.8);   // mitt i natten
+
+function grasYta(x, y, w, h) {
+  const tx0 = Math.floor(x / 16), ty0 = Math.floor(y / 16);
+  for (let ty = 0; ty * 16 < h; ty++) for (let tx = 0; tx * 16 < w; tx++) {
+    const px = x + tx * 16, py = y + ty * 16;
+    if (mark.MARK && mark.MARK.gras) mark.MARK.gras(g, px, py, tx0 + tx, ty0 + ty);
+    else { g.fillStyle = (tx + ty) % 2 ? '#86c04a' : '#7cb846'; g.fillRect(px, py, 16, 16); }
+  }
+}
+function etikett(s, x, y) { g.save(); g.font = '7px monospace'; g.fillStyle = '#fff8ec'; g.fillText(s, x, y); g.restore(); }
+
+function ritaSprites(t) {
+  const S = mod.SPRITES || {};
+  const ids = Object.keys(S).filter((k) => !BARA || BARA.split(',').includes(k));
+  // mått
+  const celler = ids.map((id) => { const s = S[id], w = s.fot[0] * 16, h = s.fot[1] * 16 + (s.hojd || 0); return { id, s, w: w + 16, h: h + 12 }; });
+  const W = Math.max(200, ...celler.map((c) => 40 + c.w * (RAMAR + 1)));
+  const H = celler.reduce((a, c) => a + c.h * 2 + 14, 8);
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; cv.style.width = W * SK + 'px'; cv.style.height = H * SK + 'px'; }
+  g.imageSmoothingEnabled = false;
+  g.fillStyle = '#2a1c1e'; g.fillRect(0, 0, W, H);
+  let y = 8;
+  for (const c of celler) {
+    etikett(c.id + '  ' + c.s.fot.join('x') + ' h' + (c.s.hojd || 0), 4, y + 6);
+    if (c.s.ikon) { try { g.drawImage(c.s.ikon(), 4, y + 10); } catch (e) { console.error(c.id, 'ikon', e); } }
+    for (const natt of [0, 1]) {
+      const ry = y + 10 + natt * c.h;
+      const x0 = 34;
+      grasYta(x0, ry, c.w * (RAMAR + 1), c.h);
+      const ljus = [], lamp = [];
+      for (let i = 0; i <= RAMAR; i++) {
+        const tt = t + i * DT, trasig = i === RAMAR;
+        const L = { kor: trasig ? 0 : 1, fas: (tt * 0.25) % 1, trasig, natt: natt ? NATT.natt : 0, akare: 6, niva: 1, fro: 7 + i, full: i % 2 === 1, bygge: 0 };
+        const fx = x0 + i * c.w + 8, fy = ry + (c.s.hojd || 0) + 4;
+        try { c.s.rita(g, fx, fy, tt, L); } catch (e) { console.error(c.id, 'rita', e); }
+        if (natt) {
+          if (c.s.ljus) try { for (const l of c.s.ljus(tt, L) || []) ljus.push([fx + l[0], fy + l[1], l[2], l[3], l[4]]); } catch (e) { console.error(c.id, 'ljus', e); }
+          if (c.s.lampor) lamp.push(() => c.s.lampor(g, fx, fy, tt, L));
+        }
+      }
+      if (natt) {
+        g.save(); g.beginPath(); g.rect(x0, ry, c.w * (RAMAR + 1), c.h); g.clip();
+        nattTon(g, W, H, NATT.ton);
+        for (const l of ljus) glod(g, l[0], l[1], l[2], l[3], l[4] == null ? 1 : l[4]);
+        for (const f of lamp) { try { f(); } catch (e) { console.error('lampor', e); } }
+        g.restore();
+      }
+    }
+    y += c.h * 2 + 14;
+  }
+}
+function ritaEget(t) {
+  // modulens egen visning: galleri(g, t, { natt, nattTon, glod, ramar, dt }) → { w, h }
+  const W0 = +(q.get('w') || 360), H0 = +(q.get('h') || 300);
+  if (cv.width !== W0 || cv.height !== H0) { cv.width = W0; cv.height = H0; cv.style.width = W0 * SK + 'px'; cv.style.height = H0 * SK + 'px'; }
+  g.imageSmoothingEnabled = false;
+  g.fillStyle = '#2a1c1e'; g.fillRect(0, 0, W0, H0);
+  try { mod.galleri(g, t, { W: W0, H: H0, NATT, nattTon, glod, grasYta, etikett, ramar: RAMAR, dt: DT }); } catch (e) { console.error('galleri', e); }
+}
+const rita = (t) => (mod.galleri ? ritaEget(t) : ritaSprites(t));
+if (SPELA) { const s = performance.now(); const f = () => { rita(T0 + (performance.now() - s) / 1000); requestAnimationFrame(f); }; f(); }
+else rita(T0);
+window.__klar = true;
+</script>
+</body>
+</html>
