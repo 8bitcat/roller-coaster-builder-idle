@@ -9,3 +9,9 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-19: «fråga inte
 - 2026-12-20: Zonerna är egna kartor (Pirkartan). De zoner man inte står i tjänar 25 % passivt.
 - 2026-12-20: Tekopparna kostar 70 mynt (inte 110) och fler besökare kommer i början, så att guidens tjäna-steg tar cirka 25 s.
 - 2026-12-20: Musik och ljud i 1.0 är spelets egen syntes (en slinga per zon, egna effekter för skrik, plask, drakvrål och fyrverkeri), samma val som Car Wash. Hela GPU-kön stod pausad 20 dec, så AI-ljud (ACE-Step/Stable Audio) läggs i kön när den öppnar och kommer som självuppdatering.
+
+## 2026-12-20 – 1.0 (2) inskickad
+- Likhetskollen mot Car Wash låg på 40 %. Jag skrev om skärmens ritkod (markis, biljettrubriker, nitar), ikonerna, ljudet (positivvals i 3/4), språkfilen och guidens ritning (tivolilampor runt knappen). Nu 29 %. Typsnittet (font.js) är studions gemensamma och fick stå kvar.
+- Guidens skylt ritas utan markis, eftersom markisen täckte första textraden.
+- 6,5"-bilder laddas inte upp: 6,9" och iPad 13" räcker, Apple skalar ner.
+- Rekommenderat val: inskick med AFTER_APPROVAL och alla sex köp i samma reviewSubmission (d8a3e833). Namnet behålls (inte med i NAMNVAL.md).
