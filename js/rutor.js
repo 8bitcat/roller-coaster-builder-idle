@@ -3,9 +3,9 @@
 // handlingarna (H), så att modulerna inte importerar varandra i cirkel.
 import { g, V, PAL, rect, px, panel, band, knapp, zon, skriv, stycke, textW, wrap, LINE, stapel, pek, zonAntal, klippZoner, bild } from './skarm.js';
 import * as GR from './grafik.js';
-import { S, ager, klar, pris, turSek, kap, uppgrKost, skyndaKost, antal, folkKost, omradeAgt, omradeKan, gavaKlar, gavaMynt, svitNu, uppdragIdag,
+import { S, ager, klar, pris, turSek, kap, uppgrKost, skyndaKost, antal, folkKost, sokande, sokKost, omradeAgt, omradeKan, gavaKlar, gavaMynt, svitNu, uppdragIdag,
   fyrKvar, fyrOm, boostKvar, nastaKrav, kravLage } from './lager.js';
-import { KATALOG, OMRADEN, PERSONAL, PERSONAL_ORDNING, KOSTYMER, KOP, GAVOR, KOPORDNING, NIVA_MAX, RIV_TILLBAKA, NAMN } from './data.js';
+import { KATALOG, OMRADEN, PERSONAL, PERSONAL_ORDNING, KOSTYMER, KOP, GAVOR, KOPORDNING, NIVA_MAX, RIV_TILLBAKA, NAMN, SOK_KOST, omdome } from './data.js';
 import { hittaObj, harKo, koSlut } from './varld.js';
 import { koInfo } from './sim.js';
 import { P, attLage, parkLage } from './sim.js';
@@ -80,6 +80,21 @@ function rullaKlar(rr) {
   const lang = Math.max(12, Math.round(rr.h * rr.h / (rr.h + rr.max))), top = rr.y + Math.round((rr.h - lang) * rr.d.sy / rr.max);
   rect(rr.x + rr.w + 3, rr.y, 2, rr.h, PAL.gr2);
   rect(rr.x + rr.w + 3, top, 2, lang, PAL.tra3);
+}
+// en anställd eller sökande som liten figur (fötterna i x, y)
+function portratt(p, x, y, t) {
+  const F = GFX.FOLK; if (!F) return;
+  const L = { fro: p.fro ?? p.nr, dir: 0, gar: false, handling: null };
+  try { if (p.typ === 'maskot') F.maskot(g, x, y, t, p.kostym || 'bjorn', L); else F.personal(g, x, y, t, p.typ, L); } catch (e) { void e; }
+}
+const omdomeFarg = (s) => ((s[0] + s[1]) >= 9 ? PAL.gul1 : (s[0] + s[1]) >= 7 ? PAL.filt2 : (s[0] + s[1]) >= 5 ? PAL.bla1 : PAL.sten2);
+// fem små stjärnor (fyllda = färdigheten)
+function miniStjarnor(x, y, n) {
+  for (let i = 0; i < 5; i++) {
+    const sx = x + i * 9, f = i < n ? PAL.gul1 : PAL.pap3, k = i < n ? PAL.ora3 : PAL.pap3;
+    rect(sx + 2, y, 3, 7, k); rect(sx, y + 2, 7, 3, k);
+    rect(sx + 3, y + 1, 1, 5, f); rect(sx + 1, y + 3, 5, 1, f); rect(sx + 2, y + 2, 3, 3, f);
+  }
 }
 function bricka(x, y, w, h, markerad = false, list = PAL.tra2) {
   rect(x, y + 1, w, h - 1, PAL.gr2);
@@ -245,39 +260,74 @@ const RUTA = {
   },
 
   // personalen: städare, mekaniker och maskotar
-  personal(d) {
-    const radH = 48;
-    const r = ark(236, 40 + PERSONAL_ORDNING.length * (radH + 4) + 30, T(['Staff', 'Personal']));
-    let y = r.iy;
+  personal(d, t) {
+    // per roll: kortet med Anställ, och under det alla anställda som går att trycka på
+    const kortH = (k) => 30 + (antal(k) ? Math.ceil(antal(k) / 6) * 40 : 0);
+    const total = PERSONAL_ORDNING.reduce((a, k) => a + kortH(k) + 4, 0);
+    const r = ark(236, Math.min(total + 28, V.H - V.top - V.bot - 40), T(['Staff', 'Personal']));
+    const rr = rulla(r.ix - 2, r.iy - 4, r.iw + 4, r.h - 20, total);
+    let y = r.iy - 4 + rr.dy;
     for (const k of PERSONAL_ORDNING) {
-      const p = PERSONAL[k], n = antal(k), c = folkKost(k);
-      bricka(r.ix - 2, y, r.iw + 4, radH, false, n ? PAL.filt2 : PAL.tra2);
+      const p = PERSONAL[k], n = antal(k), c = folkKost(k), h = kortH(k);
+      bricka(r.ix - 2, y, r.iw + 4, h, false, n ? PAL.filt2 : PAL.tra2);
       bild(GR.ikon(p.ikon), r.ix + 4, y + 4);
       skriv(T(p.namn) + (n ? ` × ${n}` : ''), r.ix + 20, y + 5, { color: ink });
-      stycke(T(p.text), r.ix + 4, y + 18, r.iw - 84, { color: ink2 });
-      if (c == null) skriv(T(['Full team', 'Fullt lag']), r.ix + r.iw - 4, y + 20, { align: 'r', color: PAL.filt3 });
-      else knapp('anstall_' + k, r.ix + r.iw - 74, y + 14, 72, 22, tal(c), () => H.anstall && H.anstall(k, d.kostym), { farg: S.mynt >= c ? 'gron' : 'gra', ikon: GR.ikon('mynt'), ljud: null, tryckAv: true });
-      y += radH + 4;
+      skriv(kort(T(p.text), r.iw - 84), r.ix + 4, y + 18, { color: ink2 });
+      if (c == null) skriv(T(['Full team', 'Fullt lag']), r.ix + r.iw - 4, y + 10, { align: 'r', color: PAL.filt3 });
+      else knapp('anstall_' + k, r.ix + r.iw - 74, y + 4, 72, 22, T(['Hire', 'Anställ']), () => ovanpa('sok', { typ: k }), { farg: 'gron' });
+      let i = 0;
+      for (const a of S.personal.filter((q) => q.typ === k)) {
+        const cx = r.ix + 2 + (i % 6) * 36, cy = y + 30 + Math.floor(i / 6) * 40;
+        rect(cx, cy, 34, 38, PAL.pap1); rect(cx, cy + 37, 34, 1, PAL.pap3);
+        g.save(); g.beginPath(); g.rect(cx, cy, 34, 28); g.clip(); portratt(a, cx + 17, cy + 27, t); g.restore();
+        skriv(kort(a.namn, 33), cx + 17, cy + 29, { align: 'c', color: ink });
+        rect(cx + 2, cy + 2, 4, 4, omdomeFarg(a.s || [3, 3]));
+        zon('anst_' + a.nr, cx, cy, 34, 38, () => ovanpa('pers', { p: a }), { ljud: 'tap' });
+        i++;
+      }
+      y += h + 4;
     }
-    // vilken dräkt nästa maskot får
-    skriv(T(['Next mascot:', 'Nästa maskot:']), r.ix, y + 5, { color: ink2 });
-    let x = r.ix + textW(T(['Next mascot:', 'Nästa maskot:'])) + 6;
-    const val = d.kostym || KOSTYMER[antal('maskot') % 3].id;
-    for (const k of KOSTYMER) {
-      const s = T(k.namn), w = textW(s) + 12;
-      knapp('kostym_' + k.id, x, y, w, 18, s, () => { d.kostym = k.id; }, { farg: val === k.id ? 'bla' : 'papp' });
-      x += w + 3;
-    }
+    rullaKlar(rr);
   },
-  // en anställd
-  pers(d) {
-    const p = d.p;
-    const r = ark(206, 112, p.namn);
-    const vad = p.handling === 'sopar' ? T(['Sweeping up litter.', 'Sopar upp skräp.']) : p.handling === 'lagar' ? T(['Fixing a ride.', 'Lagar en attraktion.'])
-      : p.handling === 'tommer' ? T(['Emptying a bin.', 'Tömmer en papperskorg.']) : p.handling === 'ger' ? T(['Handing out a balloon!', 'Delar ut en ballong!'])
-        : T(['Walking around the park.', 'Går runt i parken.']);
-    stycke(T(PERSONAL[p.typ].namn) + '. ' + vad, r.ix, r.iy + 2, r.iw, { color: ink, align: 'c' });
-    knapp('sagupp', r.ix, r.y + r.h - 32, r.iw, 22, d.bek ? T(['Sure?', 'Säker?']) : T(['Let go', 'Säg upp']), () => { if (d.bek) { stang(); if (H.sagUpp) H.sagUpp(p.nr); } else d.bek = true; }, { farg: d.bek ? 'rod' : 'papp' });
+  // de sökande till en roll: välj en av tre, eller be om nya
+  sok(d, t) {
+    const k = d.typ, p = PERSONAL[k], lista = sokande(k);
+    const r = ark(236, 40 + lista.length * 58 + 30, T(['Applicants: {0}', 'Sökande: {0}'], T(p.namn)));
+    let y = r.iy - 2;
+    lista.forEach((a, i) => {
+      const c = sokKost(k, a), om = omdome(a.s);
+      bricka(r.ix - 2, y, r.iw + 4, 54, false, omdomeFarg(a.s));
+      rect(r.ix + 2, y + 3, 32, 46, PAL.pap1);
+      g.save(); g.beginPath(); g.rect(r.ix + 2, y + 3, 32, 46); g.clip(); portratt({ ...a, typ: k }, r.ix + 18, y + 40, t); g.restore();
+      skriv(a.namn, r.ix + 40, y + 4, { color: ink });
+      skriv(T(om.namn), r.ix + 40 + textW(a.namn) + 6, y + 4, { color: omdomeFarg(a.s) === PAL.filt2 ? PAL.filt3 : ink2 });
+      p.skill.forEach((f, j) => { skriv(T(f.namn), r.ix + 40, y + 17 + j * 11, { color: ink2 }); miniStjarnor(r.ix + 98, y + 17 + j * 11, a.s[j]); });
+      if (k === 'maskot' && a.kostym) skriv(T((KOSTYMER.find((x) => x.id === a.kostym) || KOSTYMER[0]).namn), r.ix + 40, y + 40, { color: ink2 });
+      if (c != null) knapp('sok_' + i, r.ix + r.iw - 66, y + 16, 64, 22, tal(c), () => H.anstall && H.anstall(k, i), { farg: S.mynt >= c ? 'gron' : 'gra', ikon: GR.ikon('mynt'), ljud: null, tryckAv: true });
+      y += 58;
+    });
+    knapp('nya_sok', r.ix, r.y + r.h - 30, r.iw, 20, T(['New applicants · {0}', 'Nya sökande · {0}'], tal(SOK_KOST)), () => H.nyaSok && H.nyaSok(k), { farg: S.mynt >= SOK_KOST ? 'papp' : 'gra', ikon: GR.ikon('mynt') });
+  },
+  // en anställd: färdigheterna, vad hen gör, var hen jobbar, flytta och säga upp
+  pers(d, t) {
+    const p = S.personal.find((x) => x.nr === d.p.nr) || d.p, live = P.personal.find((x) => x.nr === p.nr) || p;
+    const r = ark(216, 168, p.namn);
+    let y = r.iy;
+    rect(r.ix, y, 36, 50, PAL.pap1);
+    g.save(); g.beginPath(); g.rect(r.ix, y, 36, 50); g.clip(); portratt(live, r.ix + 18, y + 42, t); g.restore();
+    const s = p.s || [3, 3];
+    skriv(T(PERSONAL[p.typ].namn) + ' · ' + T(omdome(s).namn), r.ix + 44, y + 2, { color: ink });
+    PERSONAL[p.typ].skill.forEach((f, j) => { skriv(T(f.namn), r.ix + 44, y + 15 + j * 11, { color: ink2 }); miniStjarnor(r.ix + 104, y + 15 + j * 11, s[j]); });
+    const vad = live.handling === 'sopar' ? T(['Sweeping up litter.', 'Sopar upp skräp.']) : live.handling === 'lagar' ? T(['Fixing a ride.', 'Lagar en attraktion.'])
+      : live.handling === 'tommer' ? T(['Emptying a bin.', 'Tömmer en papperskorg.']) : live.handling === 'ger' ? T(['Handing out a balloon!', 'Delar ut en ballong!'])
+        : live.handling === 'vinkar' ? T(['Waving to the visitors.', 'Vinkar till besökarna.']) : T(['Walking around.', 'Går omkring.']);
+    skriv(vad, r.ix + 44, y + 39, { color: ink });
+    y += 56;
+    stycke(p.hem ? T(['Works around the spot where you put them.', 'Jobbar runt platsen där du ställde hen.']) : T(['Works all over the park. Move them to give them a spot.', 'Jobbar i hela parken. Flytta hen för att ge hen en plats.']), r.ix, y, r.iw, { color: ink2 });
+    const by = r.y + r.h - 32, halv = (r.iw >> 1) - 2;
+    knapp('flytta', r.ix, by, halv, 22, T(['Move', 'Flytta']), () => H.flytta && H.flytta(p), { farg: 'bla' });
+    knapp('sagupp', r.ix + halv + 4, by, halv, 22, d.bek ? T(['Sure?', 'Säker?']) : T(['Let go', 'Säg upp']), () => { if (d.bek) { stang(); if (H.sagUpp) H.sagUpp(p.nr); } else d.bek = true; }, { farg: d.bek ? 'rod' : 'papp' });
+    if (p.hem) knapp('visa_plats', r.ix, by - 24, r.iw, 20, T(['Show on the map', 'Visa på kartan']), () => H.visaPers && H.visaPers(live), { farg: 'papp' });
   },
 
   // marken: områdena runt parken som går att köpa

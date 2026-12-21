@@ -1,7 +1,7 @@
 // Roller Coaster Builder: Idle – det som sparas (localStorage) och ekonomin runt omkring: mynt, ädelstenar, kartan
 // (vägar och allt som står), marken, personalen, parkbetyget, Pips uppdrag, gåvan, fyrverkeriet och köpen.
 // Själva rutnätet (placera, riva, vägar, vägvisning) ligger i varld.js.
-import { KATALOG, OMRADEN, NIVA_MAX, NIVA_PRIS, NIVA_FART, NIVA_KOSTF, STJ_KRAV, STJ_BELONING, PERSONAL, NAMN, BORTA_MAX_H, BORTA_F,
+import { KATALOG, OMRADEN, NIVA_MAX, NIVA_PRIS, NIVA_FART, NIVA_KOSTF, STJ_KRAV, STJ_BELONING, PERSONAL, NAMN, SOK_ANTAL, SOK_KOST, BORTA_MAX_H, BORTA_F,
   FYR_TIMMAR, FYR_PAUS_H, UPPDRAG, UPPDRAG_GEM, UPPDRAG_ALLA_GEM, GAVOR, KOP, GEM_PER_MIN, KARTA, ENTRE } from './data.js';
 
 const NYCKEL = 'coaster.spar';
@@ -184,17 +184,41 @@ export function skynda(o) {
 
 // ---------- personalen ----------
 export const antal = (typ) => S.personal.filter((p) => p.typ === typ).length;
+// vad nästa anställda i rollen kostar i grunden (de sökandes pris räknas från det)
 export const folkKost = (typ) => { const c = PERSONAL[typ].kost[antal(typ)]; return c == null ? null : c; };
 export function nyttNamn() { const n = NAMN[S.namnNr % NAMN.length]; S.namnNr++; return n; }
-export function anstall(typ, kostym) {
-  const c = folkKost(typ);
+// de sökande till en roll: tre personer med olika färdigheter, sparade tills någon anställs eller man ber om nya
+export function sokande(typ) {
+  if (!S.sok) S.sok = {};
+  if (S.sok[typ]?.length) return S.sok[typ];
+  const kval = [0.85, 0.5, 0.2].sort(() => Math.random() - 0.5), tagna = new Set(S.personal.map((p) => p.namn));
+  const ut = [];
+  for (let i = 0; i < SOK_ANTAL; i++) {
+    const q = kval[i % kval.length], st = () => Math.max(1, Math.min(5, Math.round(1 + 4 * q + (Math.random() - 0.5) * 2.4)));
+    let namn = NAMN[(Math.random() * NAMN.length) | 0];
+    for (let k = 0; k < 20 && (tagna.has(namn) || ut.some((a) => a.namn === namn)); k++) namn = NAMN[(Math.random() * NAMN.length) | 0];
+    ut.push({ namn, fro: (Math.random() * 1e6) | 0, s: [st(), st()], kostym: typ === 'maskot' ? ['bjorn', 'kanin', 'katt'][(Math.random() * 3) | 0] : null });
+  }
+  S.sok[typ] = ut; spara();
+  return ut;
+}
+// en sökandes pris: bättre folk kostar mer (0,7–1,5 gånger grundpriset)
+export function sokKost(typ, a) { const c = folkKost(typ); return c == null ? null : Math.max(10, Math.round(c * (0.5 + 0.1 * (a.s[0] + a.s[1])) / 10) * 10); }
+export function nyaSokande(typ) { if (S.mynt < SOK_KOST) return false; S.mynt -= SOK_KOST; if (S.sok) delete S.sok[typ]; spara(); return true; }
+export function anstall(typ, i = 0) {
+  const a = sokande(typ)[i], c = a && sokKost(typ, a);
   if (c == null || S.mynt < c) return null;
   S.mynt -= c;
-  const p = { typ, namn: nyttNamn(), kostym: typ === 'maskot' ? (kostym || ['bjorn', 'kanin', 'katt'][antal('maskot') % 3]) : null, nr: (S.namnNr * 7919) % 100000 };
+  S.namnNr++;
+  const p = { typ, namn: a.namn, kostym: a.kostym, nr: (S.namnNr * 7919 + a.fro) % 1000000, fro: a.fro, s: a.s.slice(), hem: null };
   S.personal.push(p);
+  delete S.sok[typ];
   spara(true);
   return p;
 }
+// var den anställda jobbar: en vägruta (null = i hela parken)
+export function satHem(nr, x, y) { const p = S.personal.find((q) => q.nr === nr); if (!p) return false; p.hem = [x, y]; spara(true); return true; }
+export const skill = (p, k) => (p.s ? p.s[k] : 3);
 export function sagUpp(nr) { const i = S.personal.findIndex((p) => p.nr === nr); if (i < 0) return false; S.personal.splice(i, 1); spara(true); return true; }
 
 // ---------- parkbetyget ----------

@@ -126,13 +126,23 @@ export const GLAD_GRANS = 70;
 
 // ---------- personalen ----------
 export const PERSONAL = {
-  stadare: { namn: ['Sweeper', 'Städare'], text: ['Sweeps litter and empties the bins.', 'Sopar skräp och tömmer papperskorgarna.'], kost: [120, 300, 700, 1500, 3200, 6500, 12000, 22000], ikon: 'kvast' },
-  mekaniker: { namn: ['Mechanic', 'Mekaniker'], text: ['Inspects the rides and fixes them when they break.', 'Ser över åkattraktionerna och lagar dem när de går sönder.'], kost: [400, 1200, 3500, 9000, 20000, 45000], ikon: 'nyckel' },
-  maskot: { namn: ['Mascot', 'Maskot'], text: ['A costumed friend who hands out balloons.', 'En figur i dräkt som delar ut ballonger.'], kost: [800, 2400, 6000, 14000, 30000, 60000], ikon: 'maskot' },
+  stadare: { namn: ['Sweeper', 'Städare'], text: ['Sweeps litter and empties the bins.', 'Sopar skräp och tömmer papperskorgarna.'], kost: [120, 300, 700, 1500, 3200, 6500, 12000, 22000], ikon: 'kvast',
+    skill: [{ id: 'fart', namn: ['Speed', 'Fart'] }, { id: 'noggrann', namn: ['Thorough', 'Noggrann'] }] },
+  mekaniker: { namn: ['Mechanic', 'Mekaniker'], text: ['Inspects the rides and fixes them when they break.', 'Ser över åkattraktionerna och lagar dem när de går sönder.'], kost: [400, 1200, 3500, 9000, 20000, 45000], ikon: 'nyckel',
+    skill: [{ id: 'fart', namn: ['Speed', 'Fart'] }, { id: 'skicklig', namn: ['Skill', 'Skicklighet'] }] },
+  maskot: { namn: ['Mascot', 'Maskot'], text: ['A costumed friend who hands out balloons.', 'En figur i dräkt som delar ut ballonger.'], kost: [800, 2400, 6000, 14000, 30000, 60000], ikon: 'maskot',
+    skill: [{ id: 'charm', namn: ['Charm', 'Charm'] }, { id: 'givmild', namn: ['Generous', 'Givmild'] }] },
 };
 export const PERSONAL_ORDNING = ['stadare', 'mekaniker', 'maskot'];
+// de sökande: två färdigheter (1–5 stjärnor) som avgör vad de kostar och hur bra de jobbar
+export const SOK_ANTAL = 3, SOK_KOST = 50, PERS_RADIE = 7;   // nya sökande kostar 50 mynt; arbetsområdet är 7 rutor runt platsen
+export const OMDOME = [
+  { min: 9, namn: ['Superstar', 'Stjärna'] }, { min: 7, namn: ['Good', 'Bra'] }, { min: 5, namn: ['Okay', 'Okej'] }, { min: 0, namn: ['A bit slow', 'Lite slö'] },
+];
+export const omdome = (s) => OMDOME.find((o) => (s[0] + s[1]) >= o.min);
 export const KOSTYMER = [{ id: 'bjorn', namn: ['Bear', 'Björn'] }, { id: 'kanin', namn: ['Bunny', 'Kanin'] }, { id: 'katt', namn: ['Cat', 'Katt'] }];
-export const NAMN = ['Bo', 'Ada', 'Tim', 'Ines', 'Omar', 'Lova', 'Pelle', 'Saga', 'Ali', 'Greta', 'Nils', 'Tove', 'Juno', 'Vera', 'Otto', 'Elis'];
+export const NAMN = ['Bo', 'Ada', 'Tim', 'Ines', 'Omar', 'Lova', 'Pelle', 'Saga', 'Ali', 'Greta', 'Nils', 'Tove', 'Juno', 'Vera', 'Otto', 'Elis',
+  'Maja', 'Leo', 'Nora', 'Sam', 'Iris', 'Kalle', 'Mira', 'Arvid', 'Yara', 'Hugo', 'Selma', 'Teo', 'Alva', 'Max', 'Ebba', 'Viggo', 'Lea', 'Rut', 'Ivar', 'Sixten'];
 export const SLITAGE = 0.012;             // slitage per tur (1 = går sönder)
 export const LAGA_SEK = 4;                // mekanikern lagar
 export const LAGA_SJALV_SEK = 8;          // spelaren trycker själv

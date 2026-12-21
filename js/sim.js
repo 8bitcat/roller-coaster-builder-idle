@@ -1,7 +1,7 @@
 // Roller Coaster Builder: Idle – parken medan appen är öppen: besökarna (behov, val, köer, turer, skräp, ballonger),
 // attraktionernas turer och slitage, städarna, mekanikerna, maskotarna och dygnet. Allt i bildpunkter (en ruta = 16).
 import { KATALOG, GAST_MAX, GAST_BAS, GAST_PER_DRAG, FART, KO_MAX, BEHOV, SKRAP_GLAD, MORKT_GLAD, BALLONG_FLYG, GLAD_GRANS,
-  SLITAGE, LAGA_SEK, LAGA_SJALV_SEK, DYGN_SEK } from './data.js';
+  SLITAGE, LAGA_SEK, LAGA_SJALV_SEK, DYGN_SEK, PERS_RADIE } from './data.js';
 import { S, spara, klar, pris, turSek, kap, myntFaktor, dagRakna, ager } from './lager.js';
 import { W, H, arVag, objekt, harKo, koLinje, utgang, faltTill, faltEntre, avst, nastaSteg, vandra, atkomstRutor, ljusPa, finPa, varldVersion, hittaObj, iKarta } from './varld.js';
 import { himmel } from './natt.js';
@@ -293,27 +293,45 @@ function sokVag(x, y, mal, max = 600) {
 }
 function synkaPersonal() {
   const vill = S.personal;
-  for (const p of vill) if (!P.personal.some((q) => q.nr === p.nr)) P.personal.push({ ...p, x: mitt(15), y: mitt(H - 1), tx: 15, ty: H - 1, steg: [15, H - 1], vag: [], t: Math.random() * 9, dir: 1, gar: false, jobb: null, handling: null, hT: 0, ox: 0, oy: 0, giv: 0 });
+  for (const p of vill) {
+    const q = P.personal.find((x) => x.nr === p.nr);
+    if (!q) {
+      const [hx, hy] = p.hem && arVag(p.hem[0], p.hem[1]) ? p.hem : [15, H - 1];
+      P.personal.push({ ...p, x: mitt(hx), y: mitt(hy), tx: hx, ty: hy, steg: [hx, hy], vag: [], t: Math.random() * 9, dir: 0, gar: false, jobb: null, handling: null, hT: 0, ox: 0, oy: 0, giv: 0 });
+    } else { q.hem = p.hem; q.s = p.s; q.namn = p.namn; }
+  }
   P.personal = P.personal.filter((q) => vill.some((p) => p.nr === q.nr));
 }
+// flytta en anställd: hen står där man släppte hen och jobbar runt den platsen
+export function flyttaPersonal(nr, x, y) {
+  synkaPersonal();
+  const p = P.personal.find((q) => q.nr === nr); if (!p) return;
+  if (p.jobb) { const a = attLage(p.jobb); if (a.mek === p.nr) a.mek = null; p.jobb = null; }
+  p.hem = [x, y]; p.x = mitt(x); p.y = mitt(y); p.tx = x; p.ty = y; p.steg = [x, y]; p.vag = []; p.handling = null; p.hT = 0; p.fran = null; p.dir = 0; p.hopp = 0.5;
+}
+const sk = (p, k) => (p.s ? p.s[k] : 3);
+// inom arbetsområdet? (utan plats = hela parken)
+const iOmr = (p, x, y, r = PERS_RADIE) => !p.hem || Math.hypot(x - p.hem[0], y - p.hem[1]) <= r;
 function uppdateraPersonal(p, dt, nu, skrapRutor) {
   p.t += dt;
+  if (p.hopp > 0) p.hopp -= dt;
+  const fart = FART * (0.7 + 0.12 * sk(p, 0));   // städare och mekaniker: första färdigheten är farten
   if (p.hT > 0) { p.hT -= dt; p.gar = false; if (p.hT <= 0) avslutaHandling(p); return; }
   // gå längs den planerade vägen
   if (p.vag.length) {
-    if (gaSteg(p, dt, FART * (p.typ === 'mekaniker' ? 1.3 : 1.05))) { p.steg = p.vag.shift() || p.steg; if (!p.vag.length) framPersonal(p, nu, skrapRutor); }
+    if (gaSteg(p, dt, p.typ === 'maskot' ? FART * 0.9 : fart * (p.typ === 'mekaniker' ? 1.25 : 1.05))) { p.steg = p.vag.shift() || p.steg; if (!p.vag.length) framPersonal(p, nu, skrapRutor); }
     return;
   }
   // nytt jobb
   if (p.typ === 'stadare') {
-    const v = sokVag(p.tx, p.ty, (x, y) => skrapRutor.has(y * W + x) || objekt().some((o) => KATALOG[o.id]?.korg && (P.korgar.get(o.n) || 0) >= 5 && atkomstRutor(o).some(([ax, ay]) => ax === x && ay === y)));
+    const v = sokVag(p.tx, p.ty, (x, y) => iOmr(p, x, y) && (skrapRutor.has(y * W + x) || objekt().some((o) => KATALOG[o.id]?.korg && (P.korgar.get(o.n) || 0) >= 5 && atkomstRutor(o).some(([ax, ay]) => ax === x && ay === y))));
     if (v) { p.vag = v; p.steg = v.shift() || [p.tx, p.ty]; if (!v.length) framPersonal(p, nu, skrapRutor); return; }
   } else if (p.typ === 'mekaniker') {
     const trasiga = objekt().filter((o) => P.att.get(o.n)?.trasig && !(P.att.get(o.n).mek && P.att.get(o.n).mek !== p.nr) && P.att.get(o.n).laga <= 0);
     const slitna = objekt().filter((o) => KATALOG[o.id]?.kat === 'ak' && (P.att.get(o.n)?.slit || 0) > 0.55 && !P.att.get(o.n)?.trasig && !P.att.get(o.n)?.mek);
     for (const lista of [trasiga, slitna]) {
       const mal = new Map();
-      for (const o of lista) for (const [x, y] of atkomstRutor(o)) mal.set(y * W + x, o);
+      for (const o of lista) for (const [x, y] of atkomstRutor(o)) if (iOmr(p, x, y, PERS_RADIE + 3)) mal.set(y * W + x, o);
       if (!mal.size) continue;
       const v = sokVag(p.tx, p.ty, (x, y) => mal.has(y * W + x));
       if (v) { const sl = v.length ? v[v.length - 1] : [p.tx, p.ty]; p.jobb = mal.get(sl[1] * W + sl[0]); attLage(p.jobb).mek = p.nr; p.vag = v; p.steg = v.shift() || [p.tx, p.ty]; if (!v.length) framPersonal(p, nu, skrapRutor); return; }
@@ -323,9 +341,9 @@ function uppdateraPersonal(p, dt, nu, skrapRutor) {
     if (p.giv <= 0) {
       p.giv = slump(1.5, 3);
       const nara = P.gaster.filter((g) => !g.dold && Math.hypot(g.x - p.x, g.y - p.y) < 26);
-      for (const g of nara) { g.glad = Math.min(100, g.glad + 4); }
+      for (const g of nara) { g.glad = Math.min(100, g.glad + 1.5 + sk(p, 0)); }   // charm
       const mottagare = nara.find((g) => g.item !== 'ballong' && g.fas !== 'ko' && g.fas !== 'sitter');
-      if (mottagare && Math.random() < 0.6) {
+      if (mottagare && Math.random() < 0.25 + 0.1 * sk(p, 1)) {   // givmild
         mottagare.item = 'ballong'; mottagare.ballong = (Math.random() * 6) | 0; mottagare.glad = Math.min(100, mottagare.glad + 10); bubbla(mottagare, 'hjarta', 1.8);
         p.handling = 'ger'; p.hT = 0.9; p.dir = mottagare.x < p.x ? 2 : 3; S.ballonger++; dagRakna('ballong', 1); Hn.ballong?.(p, mottagare);
         return;
@@ -333,18 +351,26 @@ function uppdateraPersonal(p, dt, nu, skrapRutor) {
       if (nara.length && Math.random() < 0.4) { p.handling = 'vinkar'; p.hT = 1.2; p.dir = 0; return; }
     }
   }
-  // inget att göra: vandra längs vägarna
-  if (Math.abs(p.x - mitt(p.steg[0])) < 0.6 && Math.abs(p.y - mitt(p.steg[1])) < 0.6) { const s = vandra(p.tx, p.ty, p.fran); p.fran = [p.tx, p.ty]; if (s) p.steg = s; }
+  // inget att göra: vandra längs vägarna, och gå tillbaka till sin plats om man kommit för långt bort
+  if (p.hem && !iOmr(p, p.tx, p.ty) && arVag(p.hem[0], p.hem[1])) {
+    const v = sokVag(p.tx, p.ty, (x, y) => x === p.hem[0] && y === p.hem[1]);
+    if (v && v.length) { p.vag = v; p.steg = v.shift(); return; }
+  }
+  if (Math.abs(p.x - mitt(p.steg[0])) < 0.6 && Math.abs(p.y - mitt(p.steg[1])) < 0.6) {
+    let s = vandra(p.tx, p.ty, p.fran);
+    if (s && !iOmr(p, s[0], s[1])) s = p.fran && arVag(p.fran[0], p.fran[1]) ? p.fran : s;
+    p.fran = [p.tx, p.ty]; if (s) p.steg = s;
+  }
   gaSteg(p, dt, FART * 0.6);
 }
 function framPersonal(p, nu, skrapRutor) {
   if (p.typ === 'stadare') {
     const i = p.ty * W + p.tx;
-    if (skrapRutor.has(i)) { p.handling = 'sopar'; p.hT = 1.2; return; }
+    if (skrapRutor.has(i)) { p.handling = 'sopar'; p.hT = 2 - 0.3 * sk(p, 1); return; }   // noggrann sopar fortare
     const korg = objekt().find((o) => KATALOG[o.id]?.korg && atkomstRutor(o).some(([x, y]) => x === p.tx && y === p.ty) && (P.korgar.get(o.n) || 0) >= 5);
     if (korg) { p.handling = 'tommer'; p.hT = 1.5; p.korg = korg.n; }
   } else if (p.typ === 'mekaniker' && p.jobb) {
-    p.handling = 'lagar'; p.hT = attLage(p.jobb).trasig ? LAGA_SEK : 2;
+    p.handling = 'lagar'; p.hT = (attLage(p.jobb).trasig ? LAGA_SEK : 2) * (1.6 - 0.2 * sk(p, 1));   // skicklig lagar fortare
     p.dir = 1;
   }
 }

@@ -98,6 +98,11 @@ function kollaGuideMynt() {
   if (guide.guideSteg() === 'tekopp') S.mynt = Math.max(S.mynt, lager.byggKost('tekoppar')); if (guide.guideSteg() === 'tjana' && S.mynt >= lager.byggKost('tekoppar')) guide.guideHandelse('mynt_tekopp'); }
 
 // fingret på kartan
+// placera personal: dra figuren dit hen ska jobba och släpp på en väg
+function persLage(p) {
+  spel.meny = false; vy.satLage('pers', p.nr);
+  meddela(T(['Drag {0} to a path where they should work, and let go.', 'Dra {0} till en väg där hen ska jobba, och släpp.'], p.namn), PAL.gul0, { d: 4 });
+}
 function koLage(o) {
   spel.meny = false; vy.satLage('ko', o.n); ljud.spela('tap');
   meddela(varld.koSlut(o.ko) ? T(['Drag from the end of the queue to make it longer. Longer queue = more guests wait.', 'Dra från köns slut för att göra den längre. Längre kö = fler gäster kan vänta.']) : T(['No guests can line up: the queue doesn\'t reach a path. Drag from its end to a path.', 'Inga gäster kan ställa sig i kö: kön når ingen väg. Dra från köns slut fram till en väg.']), PAL.gul0, { d: 4 });
@@ -145,6 +150,15 @@ vy.vyHandelser({
     if (!drag) { ljud.spela('warn'); meddela(varld.koPa(tx, ty) || varld.objPa(tx, ty) || varld.arVag(tx, ty) ? T(['The queue grows from its end, next to the green squares.', 'Kön växer från sitt slut, vid de gröna rutorna.']) : varld.arAgd(tx, ty) ? T(['The queue grows from its end, next to the green squares.', 'Kön växer från sitt slut, vid de gröna rutorna.']) : T(['Buy this land first.', 'Köp den här marken först.']), PAL.ora0); }
   },
   koTryck(o) { koLage(o); },
+  slapp(x, y) {
+    const p = S.personal.find((q) => q.nr === LAGE.persNr); if (!p) { vy.satLage('titta'); return; }
+    if (!varld.arVag(x, y)) { ljud.spela('warn'); meddela(T(['Let go on a path. Staff walk on the paths.', 'Släpp på en väg. Personalen går på vägarna.']), PAL.ora0); return; }
+    lager.satHem(p.nr, x, y); sim.flyttaPersonal(p.nr, x, y);
+    ljud.spela('pling', { ton: 1.2 }); mat('personal_placerad');
+    meddela(T(['{0} works here now!', '{0} jobbar här nu!'], p.namn), PAL.gul0);
+    vy.satLage('titta');
+    guide.guideHandelse('placerad_personal');
+  },
   bekrafta: () => byggHar(),
   gast(q) { if (sim.pigga(q)) { ljud.spela('pling', { ton: 1.2 }); if (forsta('pigga')) mat('forsta_pigga'); } visa('gast', { q, tanke: TANKAR[sim.tanke(q)] }); },
   plocka(k) {
@@ -282,7 +296,7 @@ rutor.handlingar({
     else if (namn === 'fler') laddaFlerSpel();
     else if (namn === 'vanner') kompisar.lista(lager.idag()).then((svar) => { spel.kompisar = (svar && svar.vanner) || []; }).catch(() => {});
     else if (namn === 'topp') { spel.topplista = null; skickaVecka(); kompisar.topp(lager.idag()).then((t) => { spel.topplista = t || { topp: [], cachad: true }; }).catch(() => { spel.topplista = { topp: [], cachad: true }; }); }
-    if (namn === 'personal' && guide.guideSteg() === 'personal') S.mynt = Math.max(S.mynt, lager.folkKost('stadare') || 0);
+    if (namn === 'sok' && guide.guideSteg() === 'personal') S.mynt = Math.max(S.mynt, ...lager.sokande('stadare').map((a) => lager.sokKost('stadare', a) || 0));
   },
   stangd(namn, data) {
     if (namn === 'erbjudande' && data && data.k && !lager.ager(data.k)) mat('erbjudande_nej_' + data.k);
@@ -306,15 +320,18 @@ rutor.handlingar({
   koObj(o) { stang(); koLage(o); },
   rivObj(o) { const res = varld.riv(o.x, o.y); if (res) { ljud.spela('build'); meddela(T(['Removed. You got {0} coins back.', 'Riven. Du fick tillbaka {0} mynt.'], tal(res.tillbaka)), PAL.gul0); } },
   pigga(q) { if (sim.pigga(q)) ljud.spela('pling', { ton: 1.2 }); },
-  anstall(k, kostym) {
-    const c = lager.folkKost(k);
+  anstall(k, i) {
+    const a = lager.sokande(k)[i], c = a && lager.sokKost(k, a);
     if (c != null && S.mynt < c) return saknas(c);
-    const p = lager.anstall(k, kostym);
+    const p = lager.anstall(k, i);
     if (!p) return;
     ljud.spela('cheer'); mat(`anstall_${k}_${lager.antal(k)}`);
-    meddela(T(['{0} {1} starts working!', '{0} {1} börjar jobba!'], T(D.PERSONAL[k].namn), p.namn), PAL.gul0);
-    if (guide.guideSteg() === 'personal') stang();
+    R.ko.length = 0; stang();
+    persLage(p);
   },
+  nyaSok(k) { if (S.mynt < D.SOK_KOST) return saknas(D.SOK_KOST); if (lager.nyaSokande(k)) { ljud.spela('tap'); lager.sokande(k); } },
+  flytta(p) { R.ko.length = 0; stang(); persLage(p); },
+  visaPers(p) { R.ko.length = 0; stang(); vy.visaRuta(p.x / 16, p.y / 16); },
   sagUpp(nr) { if (lager.sagUpp(nr)) meddela(T(['Thanks for the work!', 'Tack för jobbet!']), PAL.gul0); },
   kopMark(id) {
     const o = D.OMRADEN.find((x) => x.id === id);
@@ -665,6 +682,12 @@ function ritaLageBar(t, y) {
     skriv(T(['Queue · {0} squares · {1} each', 'Kö · {0} rutor · {1} st'], n, tal(D.VAG_KOST)), 26, y + 7, { color: PAL.vit, shadow: PAL.tra4 });
     skriv(nar ? T(['Reaches the path', 'Når vägen']) : T(['Drag to a path', 'Dra fram till en väg']), 26, y + 18, { color: nar ? PAL.gul0 : PAL.ora0, shadow: PAL.tra4 });
     knapp('ko_klar', V.W - klarW - 4, y + 5, klarW, 22, T(['Done', 'Klar']), () => { vy.satLage('titta'); }, { farg: 'gron' });
+  } else if (LAGE.typ === 'pers') {
+    const p = S.personal.find((q) => q.nr === LAGE.persNr);
+    bild(ikon(D.PERSONAL[p ? p.typ : 'stadare'].ikon), 6, y + 10);
+    skriv(T(['Drag {0} to a path', 'Dra {0} till en väg'], p ? p.namn : ''), 26, y + 7, { color: PAL.vit, shadow: PAL.tra4 });
+    skriv(T(['and let go where they should work', 'och släpp där hen ska jobba']), 26, y + 18, { color: PAL.gul0, shadow: PAL.tra4 });
+    if (!guide.guideAktiv()) knapp('pers_klar', V.W - klarW - 4, y + 5, klarW, 22, T(['Later', 'Senare']), () => { vy.satLage('titta'); }, { farg: 'papp' });
   } else if (LAGE.typ === 'placera') {
     const d = D.KATALOG[LAGE.id], k = vy.spokeLage();
     const ic = rutor.motivIkon(LAGE.id);

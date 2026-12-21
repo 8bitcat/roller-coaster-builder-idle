@@ -81,7 +81,10 @@ try {
   await bygg('tekoppar', 20, 28); await shot('tekoppar');
   if (await ev(() => !!window.__zon('meny_stang'))) await tryck('meny_stang');
   await tryck('nav_personal'); await shot('personal');
-  await tryck('anstall_stadare', 500);
+  await tryck('anstall_stadare', 500); await shot('sokande');
+  await tryck('sok_0', 500);
+  await draRutor([[15, 31], [15, 30], [15, 29]]);
+  console.log('  städaren', JSON.stringify(await ev(() => window.__S.personal.map((p) => ({ namn: p.namn, s: p.s, hem: p.hem }))), ), 'läge', await ev(() => window.__L.typ));
   await logg('efter städare');
   await tryck('guide_nasta');
   await tryck('nav_uppdrag'); await shot('uppdrag');
@@ -126,7 +129,7 @@ try {
   await tryck('kat_dekor');
   for (const [id, x, y] of [['lykta', 14, 26], ['lykta', 16, 26], ['lykta', 14, 31], ['korg', 16, 31], ['bank', 14, 24], ['slinga', 16, 24], ['blommor', 13, 26], ['trad', 9, 28], ['korsbar', 10, 28]]) await bygg(id, x, y);
   await tryck('placera_av'); await tryck('meny_stang');
-  await ev(() => { for (const o of window.__S.karta.obj) o.klar = 0; window.__lager.anstall('mekaniker'); window.__lager.anstall('maskot', 'bjorn'); window.__lager.anstall('maskot', 'kanin'); });
+  await ev(() => { for (const o of window.__S.karta.obj) o.klar = 0; window.__lager.anstall('mekaniker', 0); window.__lager.anstall('maskot', 0); window.__lager.anstall('maskot', 1); window.__lager.anstall('stadare', 2); });
   await logg('park byggd');
   await ev(() => window.__vy.visaRuta(15.5, 28.5, true));
   await ev(() => window.__sim(40));
@@ -138,8 +141,8 @@ try {
   await ev(() => window.__vy.visaRuta(15.5, 34, true));
   await shot('park-natt-entre');
   await ev(() => { window.__S.dygn = 0.2; window.__sim(20); });
-  for (const [namn, data] of [['personal'], ['mark'], ['uppdrag'], ['butik'], ['obj', { n: 2 }]]) {
-    await ev(([a, b]) => window.__visa(a, b || {}), [namn, data]);
+  for (const [namn, data] of [['personal'], ['sok', { typ: 'mekaniker' }], ['pers', { p: { nr: -1 } }], ['mark'], ['uppdrag'], ['butik'], ['obj', { n: 2 }]]) {
+    await ev(([a, b]) => { if (a === 'pers') b = { p: window.__S.personal[0] }; window.__visa(a, b || {}); }, [namn, data]);
     await shot('ruta-' + namn);
     await ev(() => window.__stang()); await pg.waitForTimeout(250);
   }

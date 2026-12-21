@@ -3,7 +3,7 @@
 // med lampor och ljuspölar, byggförhandsvisningen och fingret på kartan (titta, lägga väg, riva, placera).
 // Grafiken kommer från js/gfx/ (Fable, Drömgården-stilen). Saknas en modul ritas enkla lådor.
 import { g, V, pek, zon } from './skarm.js';
-import { KATALOG, OMRADEN, KARTA } from './data.js';
+import { KATALOG, OMRADEN, KARTA, PERS_RADIE } from './data.js';
 import { S, klar, turSek } from './lager.js';
 import { W, H, arVag, arAgd, objPa, objekt, vagMask, varldVersion, kanPlacera, kanVag, iKarta, koPa, harKo, koMask, koSlut, startKo, ingang, kanKo, hittaObj } from './varld.js';
 import { P, attLage } from './sim.js';
@@ -55,6 +55,7 @@ export const vyHandelser = (h) => { H_ = h; };
 export function satLage(typ, id = null) {
   LAGE.typ = typ; LAGE.id = id; LAGE.rivMal = null;
   if (typ === 'ko') LAGE.koN = id;
+  if (typ === 'pers') { LAGE.persNr = id; LAGE.drag = null; }
   if (typ === 'placera') {
     const d = KATALOG[id], [cx, cy] = [KAM.x + KAM.vw / 2, KAM.y + KAM.vh * 0.5];
     LAGE.gx = Math.round(cx / RUTA - d.fot[0] / 2); LAGE.gy = Math.round(cy / RUTA - d.fot[1] / 2);
@@ -65,6 +66,18 @@ export function satLage(typ, id = null) {
 let malade = null;   // rutan som senast fick väg medan fingret drogs
 function styr(dt) {
   const inne = iVyn(pek.x0, pek.y0);
+  // placera personal: håll fingret där hen ska jobba och släpp
+  if (LAGE.typ === 'pers') {
+    if (pek.ner && inne && !H_.blockerad?.()) {
+      LAGE.drag = rutaUnder(pek.x, pek.y); LAGE.dragPx = [pek.x, pek.y]; pek.rullar = true;
+      const kant = 18;
+      if (pek.x < KAM.vx + kant) KAM.x -= 120 * dt; if (pek.x > KAM.vx + KAM.vw - kant) KAM.x += 120 * dt;
+      if (pek.y < KAM.vy + kant) KAM.y -= 120 * dt; if (pek.y > KAM.vy + KAM.vh - kant) KAM.y += 120 * dt;
+      begr();
+      return;
+    }
+    if (!pek.ner && LAGE.drag) { const [x, y] = LAGE.drag; LAGE.drag = null; H_.slapp?.(x, y); }
+  }
   const malar = (LAGE.typ === 'vag' || LAGE.typ === 'riv' || LAGE.typ === 'ko') && pek.ner && inne && !H_.blockerad?.();
   if (malar && pek.drag) {
     pek.rullar = true;
@@ -91,6 +104,7 @@ function tryck() {
   if (LAGE.typ === 'vag') { H_.vag?.(tx, ty, false); return; }
   if (LAGE.typ === 'riv') { H_.riv?.(tx, ty, false); return; }
   if (LAGE.typ === 'ko') { H_.ko?.(tx, ty, false); return; }
+  if (LAGE.typ === 'pers') return;   // släppet sköts i styr()
   if (LAGE.typ === 'placera') {
     const d = KATALOG[LAGE.id], nx = tx - Math.floor((d.fot[0] - 1) / 2), ny = ty - Math.floor((d.fot[1] - 1) / 2);
     if (nx === LAGE.gx && ny === LAGE.gy) { H_.bekrafta?.(); return; }
@@ -213,8 +227,14 @@ function ritaGast(q, sx, sy, t) {
 function ritaPersonal(p, sx, sy, t) {
   const F = GFX.FOLK;
   if (!F) { g.fillStyle = p.typ === 'stadare' ? '#4c8a36' : p.typ === 'mekaniker' ? '#3d6cb8' : '#c98e52'; g.fillRect(sx - 4, sy - 16, 8, 16); return; }
-  const L = { fro: p.nr, dir: p.dir, gar: p.gar, handling: p.handling, natt: P.natt };
+  const L = { fro: p.fro ?? p.nr, dir: p.dir, gar: p.gar, handling: p.handling, natt: P.natt };
   if (p.typ === 'maskot') F.maskot(g, sx, sy, p.t, p.kostym || 'bjorn', L); else F.personal(g, sx, sy, p.t, p.typ, L);
+  // ett litet märke över huvudet så att personalen syns bland besökarna (hoppar när hen just placerats)
+  const hy = sy - (p.typ === 'maskot' ? 30 : 25) - (p.hopp > 0 ? Math.round(Math.abs(Math.sin(p.hopp * 12)) * 3) : 0);
+  const f = p.typ === 'stadare' ? '#86c04a' : p.typ === 'mekaniker' ? '#5a8ee0' : '#f6a050';
+  g.fillStyle = '#2a1c1e'; g.fillRect(sx - 2, hy - 1, 5, 5); g.fillRect(sx - 1, hy - 2, 3, 7); g.fillRect(sx - 3, hy, 7, 3);
+  g.fillStyle = f; g.fillRect(sx - 1, hy, 3, 3); g.fillRect(sx - 2, hy + 1, 5, 1); g.fillRect(sx, hy - 1, 1, 5);
+  g.fillStyle = '#fff8ec'; g.fillRect(sx - 1, hy, 1, 1);
 }
 
 // ---------- en bildruta av parken ----------
@@ -271,6 +291,7 @@ export function rita(t, dt) {
   for (const e of lista) e.f();
   // köerna: pilen vid ingången, skylten där kön inte når en väg, och nästa möjliga ruta i köläget
   if (LAGE.typ === 'ko') ritaKoLage(ox, oy, t);
+  if (LAGE.typ === 'pers') ritaPersLage(ox, oy, t);
   for (const o of objekt()) { const r = skyltRuta(o); if (r) skyltLista.push([ox + r[0] * RUTA + 8, oy + r[1] * RUTA + 2]); }
   // förhandsvisningen
   if (LAGE.typ === 'placera') ritaSpoke(ox, oy, t);
@@ -330,6 +351,28 @@ function rutnat(ox, oy) {
   }
 }
 const skyltLista = [];
+// placera personal: arbetsområdet runt platsen lyser, och figuren hänger under fingret
+function ritaPersLage(ox, oy, t) {
+  const p = P.personal.find((q) => q.nr === LAGE.persNr) || S.personal.find((q) => q.nr === LAGE.persNr);
+  if (!p) return;
+  const mitt = LAGE.drag || p.hem;
+  if (mitt) {
+    const ok = arVag(mitt[0], mitt[1]);
+    g.globalAlpha = ok ? 0.3 : 0.2; g.fillStyle = ok ? '#a8d65a' : '#e8604c';
+    for (let y = mitt[1] - PERS_RADIE; y <= mitt[1] + PERS_RADIE; y++) for (let x = mitt[0] - PERS_RADIE; x <= mitt[0] + PERS_RADIE; x++) {
+      if (!arVag(x, y) || Math.hypot(x - mitt[0], y - mitt[1]) > PERS_RADIE) continue;
+      g.fillRect(ox + x * RUTA, oy + y * RUTA, RUTA, RUTA);
+    }
+    g.globalAlpha = 0.6 + 0.3 * Math.sin(t * 6); g.fillStyle = ok ? '#fff8ec' : '#e8604c';
+    const x0 = ox + mitt[0] * RUTA, y0 = oy + mitt[1] * RUTA;
+    g.fillRect(x0, y0, RUTA, 1); g.fillRect(x0, y0 + RUTA - 1, RUTA, 1); g.fillRect(x0, y0, 1, RUTA); g.fillRect(x0 + RUTA - 1, y0, 1, RUTA);
+    g.globalAlpha = 1;
+  }
+  if (LAGE.drag && LAGE.dragPx) {
+    const L = { ...p, dir: 0, gar: true, handling: null, t: t * 1.5 };
+    ritaPersonal(L, Math.round(LAGE.dragPx[0]), Math.round(LAGE.dragPx[1]) - 6, t);
+  }
+}
 function ritaKoLage(ox, oy, t) {
   const o = hittaObj(LAGE.koN); if (!o) return;
   const blink = 0.35 + 0.2 * Math.sin(t * 6);
