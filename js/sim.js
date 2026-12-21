@@ -79,7 +79,7 @@ function valj(g, nu) {
     const b = narmast(objekt().filter((o) => KATALOG[o.id]?.sitt && attLage(o).sitter.length < 2).map((o) => ({ o, d: har(o) })).filter((x) => x.d >= 0));
     if (b) return ga(g, b.o);
   }
-  const lista = kandidater((d, o) => (d.kat === 'ak' || d.kat === 'spel' || d.ger === 'ballong' || (d.ger === 'mat' && g.hunger > 35) || (d.ger === 'dricka' && g.torst > 35)) && o.n !== g.senast);
+  const lista = kandidater((d, o) => (d.kat === 'ak' || d.kat === 'spel' || d.ger === 'ballong' || (d.ger === 'souvenir' && g.item !== 'souvenir') || (d.ger === 'mat' && g.hunger > 35) || (d.ger === 'dricka' && g.torst > 35)) && o.n !== g.senast);
   if (!lista.length) { g.vanta = slump(1, 3); g.akt -= 0.5; return null; }
   const vikt = lista.map((x) => (KATALOG[x.o.id].drag || 0.3) * (1 + 0.1 * x.o.niva) / (1 + attLage(x.o).ko.length * 0.4) / (1 + x.d * 0.04));
   let r = Math.random() * vikt.reduce((a, v) => a + v, 0);
@@ -121,13 +121,13 @@ function uppdateraGast(g, dt, nu, skrapRutor) {
   if (g.hunger > 90 || g.torst > 90) g.glad -= dt * 0.8;
   g.glad = Math.max(0, Math.min(100, g.glad));
   // det man har i handen: äts upp, och sedan hamnar papperet i en korg eller på marken
-  if (g.item && g.item !== 'ballong' && g.item !== 'nalle') {
+  if (g.item && g.item !== 'ballong' && g.item !== 'nalle' && g.item !== 'souvenir') {
     g.itemT -= dt;
     if (g.item === 'glass' && !g.tappat && Math.random() < dt * 0.02) { g.tappat = true; slangSkrap(g, 'glass', true); }
     else if (g.itemT <= 0) slangSkrap(g, g.item === 'glass' ? 'strut' : g.item === 'dricka' ? 'burk' : g.item === 'popcorn' ? 'strut' : 'papper');
   }
   if (g.item === 'ballong' && Math.random() < dt * BALLONG_FLYG) { P.flyg.push({ x: g.x + 3, y: g.y - 26, t: 0, farg: g.ballong }); g.item = null; g.glad -= 5; bubbla(g, 'ledsen', 2); }
-  if (g.item === 'nalle' && (g.itemT -= dt) < -40) g.item = null;
+  if ((g.item === 'nalle' || g.item === 'souvenir') && (g.itemT -= dt) < -40) g.item = null;
   // rörelsen
   if (g.fas === 'in') { if (gaSteg(g, dt)) { g.fas = 'val'; } return; }
   if (g.fas === 'val') { if (g.vanta > 0) { g.vanta -= dt; vandraLite(g, dt); return; } valj(g, nu); return; }
@@ -257,7 +257,9 @@ function turKlar(o, a, d) {
     else if (d.kat === 'ak' && Math.random() < 0.5) bubbla(g, 'glad', 1.6);
     if (d.ger === 'wc') g.wc = 0;
     if (d.ger === 'mat') { g.hunger = 0; g.item = d.item; g.itemT = slump(6, 10); g.tappat = false; }
-    if (d.ger === 'dricka') { g.torst = 0; g.item = 'dricka'; g.itemT = slump(5, 8); }
+    if (d.ger === 'dricka') { g.torst = 0; g.item = d.item || 'dricka'; g.itemT = slump(5, 8); }
+    if (d.pigg) g.trott = Math.max(0, g.trott - 50);
+    if (d.ger === 'souvenir') { g.item = 'souvenir'; g.itemT = 0; bubbla(g, 'hjarta', 2); }
     if (d.ger === 'ballong') { g.item = 'ballong'; g.ballong = (Math.random() * 6) | 0; S.ballonger++; dagRakna('ballong', 1); }
     if (d.ger === 'pris') { if (Math.random() < 0.4) { g.item = 'nalle'; g.itemT = 0; bubbla(g, 'hjarta', 2); } else bubbla(g, Math.random() < 0.5 ? 'glad' : 'pengar', 1.6); }
     // ut på vägen igen vid åtkomstrutan

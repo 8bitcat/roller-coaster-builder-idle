@@ -4,8 +4,9 @@
 import { g, V, PAL, rect, px, panel, band, knapp, zon, skriv, stycke, textW, wrap, LINE, stapel, pek, zonAntal, klippZoner, bild } from './skarm.js';
 import * as GR from './grafik.js';
 import { S, ager, klar, pris, turSek, kap, uppgrKost, skyndaKost, antal, folkKost, sokande, sokKost, omradeAgt, omradeKan, gavaKlar, gavaMynt, svitNu, uppdragIdag,
-  fyrKvar, fyrOm, boostKvar, nastaKrav, kravLage } from './lager.js';
-import { KATALOG, OMRADEN, PERSONAL, PERSONAL_ORDNING, KOSTYMER, KOP, GAVOR, KOPORDNING, NIVA_MAX, RIV_TILLBAKA, NAMN, SOK_KOST, omdome } from './data.js';
+  fyrKvar, fyrOm, boostKvar, nastaKrav, kravLage, forskar, forskPlatser, forskLage, kvarAttForska, skyndaForskKost } from './lager.js';
+import { KATALOG, OMRADEN, PERSONAL, PERSONAL_ORDNING, KOSTYMER, KOP, GAVOR, KOPORDNING, NIVA_MAX, RIV_TILLBAKA, NAMN, SOK_KOST, omdome,
+  behoverForsk, forskKost, forskTid, FORSK_PLATSER } from './data.js';
 import { hittaObj, harKo, koSlut } from './varld.js';
 import { koInfo } from './sim.js';
 import { P, attLage, parkLage } from './sim.js';
@@ -288,6 +289,75 @@ const RUTA = {
       y += h + 4;
     }
     rullaKlar(rr);
+  },
+  // labbet: det som forskas fram just nu (bänkarna) och allt som finns kvar att forska på, per sort
+  forsk(d, t) {
+    const nu = Date.now(), platser = forskPlatser(), maxP = FORSK_PLATSER[FORSK_PLATSER.length - 1], kvar = kvarAttForska();
+    const GRUPPER = [['ak', ['Rides', 'Åk']], ['stand', ['Food and shops', 'Mat och bodar']], ['spel', ['Games', 'Spel']], ['dekor', ['Park', 'Park']]];
+    const lista = [];
+    for (const [k, namn] of GRUPPER) {
+      const ids = kvar.filter((id) => KATALOG[id].kat === k || (k === 'stand' && KATALOG[id].kat === 'tjanst'))
+        .sort((a, b) => (KATALOG[a].stj - KATALOG[b].stj) || (KATALOG[a].kost - KATALOG[b].kost));
+      if (ids.length) { lista.push({ rubrik: T(namn) }); for (const id of ids) lista.push({ id }); }
+    }
+    const RAD = 32, RUB = 15, BANK = 28;
+    const total = lista.reduce((a, e) => a + (e.rubrik ? RUB : RAD), 0);
+    const r = ark(236, V.H - V.top - V.bot - 40, T(['Research lab', 'Forskningslabbet']));
+    const alla = Object.keys(KATALOG).filter(behoverForsk).length;
+    skriv(T(['Invented {0} of {1}', 'Uppfunnet {0} av {1}'], alla - kvar.length, alla), r.ix, r.iy - 4, { color: ink2 });
+    stapel(r.ix + 110, r.iy - 3, r.iw - 110, 6, (alla - kvar.length) / alla, PAL.filt1, PAL.pap3);
+    // bänkarna
+    let y = r.iy + 8;
+    for (let i = 0; i < maxP; i++) {
+      const f = S.forsk.pagar[i];
+      if (i >= platser) {
+        const n = FORSK_PLATSER.findIndex((v) => v > i);
+        bricka(r.ix - 2, y, r.iw + 4, BANK - 2, false, PAL.sten2);
+        bild(GR.ikon('las'), r.ix + 6, y + 7);
+        skriv(T(['Another bench at {0} stars', 'En bänk till vid {0} stjärnor'], n), r.ix + 24, y + 9, { color: ink2 });
+      } else if (f) {
+        const del = 1 - Math.max(0, f.klar - nu) / (f.tid * 1000), c = skyndaForskKost(f, nu), ik = motivIkon(f.id);
+        bricka(r.ix - 2, y, r.iw + 4, BANK - 2, false, PAL.filt2);
+        if (ik) bild(ik, r.ix + 1, y + 1);
+        skriv(kort(T(KATALOG[f.id].namn), r.iw - 100), r.ix + 30, y + 3, { color: ink });
+        stapel(r.ix + 30, y + 14, r.iw - 100, 6, del, PAL.filt1, PAL.pap3);
+        skriv(tidText((f.klar - nu) / 1000), r.ix + r.iw - 66, y + 14, { align: 'r', color: ink2 });
+        if (c) knapp('fsky_' + i, r.ix + r.iw - 60, y + 2, 58, 21, String(c), () => H.skyndaForsk && H.skyndaForsk(f.id), { farg: S.gem >= c ? 'bla' : 'gra', ikon: GR.ikon('gem'), ljud: null, tryckAv: true });
+      } else {
+        bricka(r.ix - 2, y, r.iw + 4, BANK - 2, false, PAL.gul2);
+        bild(GR.ikon('forska'), r.ix + 6, y + 7);
+        skriv(T(['Free bench: pick something below', 'Ledig bänk: välj något här under']), r.ix + 24, y + 9, { color: ink });
+      }
+      y += BANK;
+    }
+    // listan
+    const ly = y + 2, lh = r.y + r.h - 8 - ly;
+    if (d.fokus && d.sy == null) {
+      let off = 0;
+      for (const e of lista) { if (e.id === d.fokus) break; off += e.rubrik ? RUB : RAD; }
+      d.sy = Math.max(0, off - RUB);
+    }
+    if (!lista.length) { stycke(T(['You have invented everything! More is coming.', 'Du har uppfunnit allt! Mer kommer.']), r.ix, ly + 20, r.iw, { color: ink, align: 'c' }); return; }
+    const rr = rulla(r.ix - 2, ly, r.iw + 4, lh, total);
+    y = ly + rr.dy;
+    for (const e of lista) {
+      if (e.rubrik) { skriv(e.rubrik, r.ix, y + 5, { color: PAL.tra3 }); rect(r.ix + textW(e.rubrik) + 4, y + 8, r.iw - textW(e.rubrik) - 4, 1, PAL.pap3); y += RUB; continue; }
+      const id = e.id, df = KATALOG[id], l = forskLage(id), ik = motivIkon(id);
+      if (y + RAD > ly - 4 && y < ly + lh + 4) {
+        bricka(r.ix - 2, y, r.iw + 4, RAD - 3, id === d.fokus, l === 'stj' ? PAL.sten2 : l === 'pagar' ? PAL.filt2 : PAL.tra2);
+        if (ik) { if (l === 'stj') g.globalAlpha = 0.5; bild(ik, r.ix + 1, y + 2); g.globalAlpha = 1; }
+        skriv(kort(T(df.namn), r.iw - 100), r.ix + 30, y + 4, { color: ink });
+        bild(GR.ikon('mynt'), r.ix + 30, y + 14);
+        skriv(tal(forskKost(id)) + ' · ' + tidText(forskTid(id)), r.ix + 44, y + 16, { color: l === 'mynt' ? PAL.rod2 : ink2 });
+        const bx = r.ix + r.iw - 60;
+        if (l === 'pagar') skriv(T(['In the lab', 'I labbet']), bx + 30, y + 10, { align: 'c', color: PAL.filt3 });
+        else if (l === 'stj') { bild(GR.ikon('las'), bx + 8, y + 7); skriv(df.stj + '★', bx + 24, y + 10, { color: ink2 }); }
+        else knapp('forsk_' + id, bx, y + 3, 58, 21, T(['Research', 'Forska']), () => H.forska && H.forska(id), { farg: l === 'ok' ? 'gron' : 'gra', ljud: null, tryckAv: true });
+      }
+      y += RAD;
+    }
+    rullaKlar(rr);
+    void t;
   },
   // de sökande till en roll: välj en av tre, eller be om nya
   sok(d, t) {

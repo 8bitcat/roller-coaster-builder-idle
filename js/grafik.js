@@ -102,6 +102,9 @@ const IKON = {
   pip: [ // Pips huvud med blå keps
     '..NNNNNN....', '.NBBBBBNN...', 'NNNNNNNNNN..', '.oYYYYYYo...', 'oYkYYYYkYo..', 'oYYYYYYYYo..',
     'oYYwRRwYYo..', '.oYwwwwYo...', '..oooooo....', '............', '............', '............'],
+  forska: [ // labbets glaskolv med turkos dryck och bubblor
+    '....TTTT....', '....wccC..e.', '....wccC....', '...wcccCC.e.', '..wcccccCC..', '.wEeeEEEEEC.',
+    '.EeEEEEeEEf.', 'wEEEEEEEEEff', 'wEEeEEEEEEff', 'wEEEEEEeEEff', '.CffffffffC.', '............'],
   okand: [ // ett frågetecken om något namn saknas
     '............', '...wwwww....', '..ww...ww...', '.......ww...', '......ww....', '.....ww.....',
     '.....ww.....', '............', '.....ww.....', '.....ww.....', '............', '............'],

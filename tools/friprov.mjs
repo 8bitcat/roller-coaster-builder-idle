@@ -1,5 +1,5 @@
 // Röktest för den fria parken: node tools/friprov.mjs [sv|en] [bredd höjd dpr]
-// Spelar guiden som en ny spelare (väg, glasstånd, toalett, tjäna, tekoppar, städare, natten, uppdrag), bygger sedan en
+// Spelar guiden som en ny spelare (väg, glasstånd, toalett, tjäna, tekoppar, städare, natten, forskning, uppdrag), bygger sedan en
 // större park med pengar från testet, låter den gå över natten och tar skärmbilder. Avslutar med fel om konsolen visar fel.
 import { chromium } from 'playwright';
 import { startServer } from './serve.mjs';
@@ -87,9 +87,19 @@ try {
   console.log('  städaren', JSON.stringify(await ev(() => window.__S.personal.map((p) => ({ namn: p.namn, s: p.s, hem: p.hem }))), ), 'läge', await ev(() => window.__L.typ));
   await logg('efter städare');
   await tryck('guide_nasta');
+  // forskningen: öppna labbet, forska fram hoppborgen och låt den bli klar
+  await tryck('nav_forska'); await shot('forsk');
+  await ev(() => { window.__S.mynt += 1000; });
+  await tryck('forsk_hoppborg', 400); await shot('forsk-pagar');
+  console.log('  i labbet', JSON.stringify(await ev(() => window.__S.forsk.pagar)));
+  await tryck('guide_nasta');
+  await ev(() => { for (const f of window.__S.forsk.pagar) f.klar = Date.now(); });
   await tryck('nav_uppdrag'); await shot('uppdrag');
   await tryck('guide_nasta');
   for (let k = 0; k < 6 && (await ev(() => !!window.__R.namn)); k++) { await ev(() => window.__stang()); await pg.waitForTimeout(250); }
+  await pg.waitForTimeout(1500);
+  console.log('  uppfunnet hoppborg:', await ev(() => window.__lager.kand('hoppborg')), '| ruta', await ev(() => window.__R.namn));
+  if (await ev(() => window.__R.namn === 'beloning')) await shot('uppfunnen');
   await logg('guiden klar');
   // kön: tekopparnas kö når ingen väg, skylten står på köns slut. Tryck på den och dra kön fram till vägen.
   const koFore = await ev(() => { const o = window.__S.karta.obj.find((q) => q.id === 'tekoppar'); return { ko: o && o.ko, slut: o && window.__varld.koSlut(o.ko) }; });
@@ -106,7 +116,7 @@ try {
   await ev(() => window.__vy.visaRuta(18.5, 29.5, true)); await shot('ko-gaster');
   for (let k = 0; k < 6 && (await ev(() => !!window.__R.namn)); k++) { await ev(() => window.__stang()); await pg.waitForTimeout(250); }
   // en större park
-  await ev(() => { window.__S.mynt += 80000; window.__S.gem += 40; window.__S.stj = 3; if (!window.__S.karta.omr.includes('norr')) window.__S.karta.omr.push('norr'); window.__varld.lasVarld(); window.__lager.spara(true); });
+  await ev(() => { window.__S.mynt += 80000; window.__S.gem += 40; window.__S.stj = 3; window.__S.forsk.kand.push(...window.__lager.kvarAttForska()); if (!window.__S.karta.omr.includes('norr')) window.__S.karta.omr.push('norr'); window.__varld.lasVarld(); window.__lager.spara(true); });
   await tryck('nav_bygg'); await tryck('kat_vag');
   const vag = [];
   for (let y = 27; y >= 20; y--) vag.push([15, y]);
@@ -141,7 +151,9 @@ try {
   await ev(() => window.__vy.visaRuta(15.5, 34, true));
   await shot('park-natt-entre');
   await ev(() => { window.__S.dygn = 0.2; window.__sim(20); });
-  for (const [namn, data] of [['personal'], ['sok', { typ: 'mekaniker' }], ['pers', { p: { nr: -1 } }], ['mark'], ['uppdrag'], ['butik'], ['obj', { n: 2 }]]) {
+  await ev(() => { const bort = ['vildamusen', 'forsranning', 'gokart', 'pizza', 'skjutbana', 'klocktorn', 'raketer', 'flygmatta', 'lekplats', 'souvenir'];
+    window.__S.forsk.kand = window.__S.forsk.kand.filter((k) => !bort.includes(k)); window.__lager.startaForsk('gokart'); window.__lager.startaForsk('pizza'); });
+  for (const [namn, data] of [['personal'], ['sok', { typ: 'mekaniker' }], ['pers', { p: { nr: -1 } }], ['mark'], ['uppdrag'], ['butik'], ['forsk', { fokus: 'vildamusen' }], ['obj', { n: 2 }]]) {
     await ev(([a, b]) => { if (a === 'pers') b = { p: window.__S.personal[0] }; window.__visa(a, b || {}); }, [namn, data]);
     await shot('ruta-' + namn);
     await ev(() => window.__stang()); await pg.waitForTimeout(250);

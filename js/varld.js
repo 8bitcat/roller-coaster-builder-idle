@@ -1,7 +1,7 @@
 // Roller Coaster Builder: Idle – rutnätet: vägarna, allt som står i parken, marken som är köpt, och vägvisningen
 // (avståndsfält längs vägarna till varje byggnad och till entrén). Allt i rutor; en ruta = 16 bildpunkter.
 import { KATALOG, KARTA, OMRADEN, ENTRE, VAG_KOST, RIV_TILLBAKA } from './data.js';
-import { S, spara, dagRakna, stjLas, byggKost, byggTid, ager } from './lager.js';
+import { S, spara, dagRakna, kand, byggKost, byggTid, ager } from './lager.js';
 
 export const W = KARTA.W, H = KARTA.H;
 const N = W * H;
@@ -113,7 +113,7 @@ export function kanPlacera(id, x, y) {
   if (!d || d.kat === 'fast') return { ok: false, varfor: 'fast' };
   if (d.kop && !ager(d.kop)) return { ok: false, varfor: 'kop' };
   if (d.max && S.karta.obj.filter((o) => o.id === id).length >= d.max) return { ok: false, varfor: 'max' };
-  if (stjLas(id)) return { ok: false, varfor: 'stj' };
+  if (!kand(id)) return { ok: false, varfor: 'forsk' };
   for (let j = 0; j < d.fot[1]; j++) for (let i = 0; i < d.fot[0]; i++) {
     const xx = x + i, yy = y + j;
     if (!arAgd(xx, yy)) return { ok: false, varfor: 'mark' };

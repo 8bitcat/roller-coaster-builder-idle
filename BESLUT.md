@@ -26,3 +26,6 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-19: «fråga inte
 - Guiden: välkommen → bygg väg → glasskiosk → toalett → tjäna → tekoppar → anställ städare → natten → uppdrag.
 - Grafiken är ritad i kod av Fable (sex moduler i js/gfx, kontraktet i GRAFIK.md).
 - Kvar: översättning av nya texter till 13 språk, ekonomibalans över längre spel, likhetskoll före inskick.
+
+## 2026-12-21 – Apprapport (fem flikar)
+- Rapporten granskar den fria parken (fri-park 5a36817, kopia i git worktree C:/GamesProjects/rcb-rapport) med 60 förslag (u1–u9, m1–m14, a1–a12, s1–s16, p1–p9): https://kingensdator.taildec823.ts.net/rapport/roller-coaster-builder-idle/. Ingen kod ändrad. Största fynden: städare/mekaniker fastnar en ruta före jobbet (sim.js uppdateraPersonal), tekopparnas kö når ingen väg i guiden, trasiga åk lagas aldrig själva, byggmenyn saknar namn, 116 av 154 knappar under 44 pt, Parkmogulen lovar guldpynt som inte finns i fri-park.

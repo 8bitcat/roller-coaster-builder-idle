@@ -12,7 +12,7 @@ import { nattTon, glod } from './natt.js';
 const RUTA = 16, M = 4;                       // M = skogens bredd runt kartan, i rutor
 export const GFX = { SPR: {}, MARK: null, MENY: {}, FOLK: null, klar: false };
 export async function laddaGrafik() {
-  const moduler = ['mark', 'dekor', 'akA', 'akB', 'stand', 'folk'];
+  const moduler = ['mark', 'dekor', 'akA', 'akB', 'stand', 'folk', 'akC', 'akD', 'standB', 'dekorB'];
   const svar = await Promise.allSettled(moduler.map((m) => import(`./gfx/${m}.js`)));
   svar.forEach((s, i) => {
     if (s.status !== 'fulfilled') { console.warn('grafik saknas:', moduler[i], s.reason?.message); return; }

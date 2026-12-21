@@ -182,8 +182,8 @@ function kollaStjarna() {
   const res = lager.geStjarna();
   if (!res) return;
   mat(`stjarna_${res.n}`); ljud.spela('cheer'); fest();
-  const nya = Object.keys(D.KATALOG).filter((k) => D.KATALOG[k].stj === res.n).map(namnPa);
-  const text = nya.length ? T(['New to build: {0}.', 'Nytt att bygga: {0}.'], nya.join(', ')) : T(['Visitors love your park!', 'Besökarna älskar din park!']);
+  const nya = Object.keys(D.KATALOG).filter((k) => D.KATALOG[k].stj === res.n && !lager.kand(k)).map(namnPa);
+  const text = nya.length ? T(['New to research: {0}.', 'Nytt att forska fram: {0}.'], nya.slice(0, 6).join(', ') + (nya.length > 6 ? ' …' : '')) : T(['Visitors love your park!', 'Besökarna älskar din park!']);
   setTimeout(() => visa('stjarna', { n: res.n, mynt: res.mynt, gem: res.gem, text, sedan() {
     gladStund('stjarna', lager.speldagar());
     if (res.n === 1 && notiser.canAsk() && !S.sett.notisFragad) { S.sett.notisFragad = true; lager.spara(); visa('notis'); }
@@ -237,6 +237,20 @@ function saknas(c) {
   mat('mynt_saknas');
 }
 
+// en liten mätare på byggkortet medan något forskas fram
+function stapelLiten(x, y, w, del) { rect(x, y, w, 4, PAL.kontur); rect(x + 1, y + 1, w - 2, 2, PAL.pap3); rect(x + 1, y + 1, Math.round((w - 2) * Math.max(0, Math.min(1, del))), 2, PAL.filt1); }
+// det som blivit klart i labbet (även medan spelet var stängt)
+function kollaForskningNu() { kollaForskning(true); }
+function kollaForskning(direkt = false) {
+  if (guide.guideAktiv() && !direkt) return;
+  for (const id of lager.kollaForsk()) {
+    mat('forsk_klar');
+    ljud.spela('cheer');
+    visa('beloning', { bild: rutor.motivIkon(id) || ikon('forska'), titel: T(['Invented!', 'Uppfunnet!']), text: T(['{0} is ready. Find it in Build.', '{0} är klar. Du hittar den under Bygg.'], namnPa(id)), knapp: T(['Build it', 'Bygg den']),
+      sedan: () => { spel.meny = true; spel.kat = D.KATALOG[id].kat === 'tjanst' ? 'stand' : D.KATALOG[id].kat; spel.mrull = 0; } });
+  }
+}
+
 // ---------- att bygga ----------
 function oppnaMeny() { spel.meny = true; vy.satLage('titta'); mat('bygg_meny'); }
 function stangMeny() { spel.meny = false; vy.satLage('titta'); }
@@ -248,7 +262,7 @@ function valjKat(k) {
 function valjSak(id) {
   const d = D.KATALOG[id];
   if (d.kop && !lager.ager(d.kop)) { erbjud(d.kop, { skal: T(['A dragon coaster for your park!', 'En drakbergbana till din park!']) }); return; }
-  if (lager.stjLas(id)) { ljud.spela('warn'); meddela(T(['{0} needs {1} stars. Tap Tasks to see how.', '{0} kräver {1} stjärnor. Tryck på Uppdrag och se hur.'], namnPa(id), d.stj), PAL.ora0, { d: 3.5 }); return; }
+  if (!lager.kand(id)) { spel.meny = false; visa('forsk', { fokus: id }); return; }
   if (d.max && S.karta.obj.filter((o) => o.id === id).length >= d.max) { meddela(T(['You already have one.', 'Du har redan en.']), PAL.ora0); return; }
   // guiden ger mynten till sina byggen
   const steg = guide.guideSteg();
@@ -316,6 +330,14 @@ rutor.handlingar({
     if (o.niva === 5 || o.niva === 10) gladStund('niva', lager.speldagar());
   },
   skynda(o) { if (lager.skynda(o)) { ljud.spela('shine'); mat('skynda'); stang(); meddela(T(['Done! The builders worked extra fast.', 'Klart! Byggarna jobbade extra fort.']), PAL.gul0); } else { ljud.spela('warn'); visa('butik', { fran: 'skynda', markera: 'ficka' }); } },
+  forska(id) {
+    const l = lager.forskLage(id);
+    if (l === 'mynt') return saknas(D.forskKost(id));
+    if (l === 'full') { ljud.spela('warn'); meddela(T(['All lab benches are busy. More benches with more stars.', 'Alla labbänkar är upptagna. Fler bänkar med fler stjärnor.']), PAL.ora0, { d: 3.5 }); return; }
+    if (l === 'stj') { ljud.spela('warn'); meddela(T(['{0} needs {1} stars. Tap Tasks to see how.', '{0} kräver {1} stjärnor. Tryck på Uppdrag och se hur.'], namnPa(id), D.KATALOG[id].stj), PAL.ora0, { d: 3.5 }); return; }
+    if (lager.startaForsk(id)) { ljud.spela('pling'); mat('forsk_' + id); }
+  },
+  skyndaForsk(id) { if (lager.skyndaForsk(id)) { ljud.spela('shine'); mat('forsk_skynda'); stang(); kollaForskningNu(); } else { ljud.spela('warn'); visa('butik', { fran: 'skynda', markera: 'ficka' }); } },
   laga(o) { if (sim.laga(o)) { ljud.spela('laga'); mat('laga'); } },
   koObj(o) { stang(); koLage(o); },
   rivObj(o) { const res = varld.riv(o.x, o.y); if (res) { ljud.spela('build'); meddela(T(['Removed. You got {0} coins back.', 'Riven. Du fick tillbaka {0} mynt.'], tal(res.tillbaka)), PAL.gul0); } },
@@ -449,6 +471,7 @@ async function laddaFlerSpel() {
 const SKYLT_H = 28, RAD_H = 26, BORD_H = 44, MENY_H = 76, INFO_H = 14;
 const BORD = [
   { id: 'bygg', ikon: 'bygg', namn: ['Build', 'Bygg'], gor: () => oppnaMeny(), lampa: () => false },
+  { id: 'forska', ikon: 'forska', namn: ['Research', 'Forska'], gor: () => visa('forsk'), lampa: () => S.forsk.pagar.length < lager.forskPlatser() && lager.kvarAttForska().some((k) => lager.forskLage(k) === 'ok') },
   { id: 'personal', ikon: 'personal', namn: ['Staff', 'Personal'], gor: () => visa('personal'), lampa: () => D.PERSONAL_ORDNING.some((k) => { const c = lager.folkKost(k); return c != null && S.mynt >= c && lager.antal(k) === 0; }) },
   { id: 'mark', ikon: 'karta', namn: ['Land', 'Mark'], gor: () => visa('mark'), lampa: () => D.OMRADEN.some((o) => lager.omradeKan(o.id) && S.mynt >= o.kost) },
   { id: 'uppdrag', ikon: 'uppdrag', namn: ['Tasks', 'Uppdrag'], gor: () => visa('uppdrag'), lampa: () => lager.uppdragRedo() },
@@ -633,7 +656,7 @@ function ritaMeny(t, y) {
   knapp('meny_stang', V.W - stangW - 3, y + 4, stangW, 20, '', stangMeny, { farg: 'rod', ljud: 'close' });
   { const cx = V.W - stangW / 2 - 3, cy = y + 12; for (let i = -2; i <= 2; i++) { px(cx + i, cy + i, PAL.vit); px(cx + i, cy - i, PAL.vit); } }
   // sakerna
-  const lista = D.listaKat(spel.kat), kw = 40, ky = y + 29, kh = h - 32 - V.bot;
+  const lista = D.listaKat(spel.kat).sort((a, b) => (lager.kand(b) ? 1 : 0) - (lager.kand(a) ? 1 : 0)), kw = 40, ky = y + 29, kh = h - 32 - V.bot;
   const total = lista.length * (kw + 3);
   const max = Math.max(0, total - (V.W - 8));
   if (skarm.pek.ner && skarm.pek.drag && skarm.pek.y0 > ky && skarm.pek.y0 < ky + kh + 4) {
@@ -646,13 +669,18 @@ function ritaMeny(t, y) {
   lista.forEach((id, i) => {
     const d = D.KATALOG[id], x = 4 + i * (kw + 3) - Math.round(spel.mrull);
     if (x + kw < 0 || x > V.W) return;
-    const las = lager.stjLas(id), kopLas = d.kop && !lager.ager(d.kop), dyr = !las && !kopLas && S.mynt < d.kost;
+    const las = !lager.kand(id), kopLas = d.kop && !lager.ager(d.kop), dyr = !las && !kopLas && S.mynt < d.kost;
     rect(x, ky, kw, kh, PAL.kontur);
     rect(x + 1, ky + 1, kw - 2, kh - 2, las ? PAL.sten1 : PAL.pap1);
     rect(x + 1, ky + 1, kw - 2, 1, PAL.pap0);
     const ic = rutor.motivIkon(id, id === 'hjul' && S.sett.guldhjul && !S.karta.obj.some((o) => o.guld));
     if (ic) { if (las) g.globalAlpha = 0.45; bild(ic, x + Math.round((kw - ic.width) / 2), ky + 2); g.globalAlpha = 1; }
-    if (las) { bild(ikon('las'), x + kw - 13, ky + 2); skriv(d.stj + '★', x + kw / 2, ky + kh - 10, { align: 'c', color: PAL.ink2 }); }
+    if (las) {
+      const pag = lager.forskar(id);
+      bild(ikon(pag ? 'forska' : lager.stjLas(id) ? 'las' : 'forska'), x + kw - 13, ky + 2);
+      if (pag) stapelLiten(x + 4, ky + kh - 8, kw - 8, 1 - Math.max(0, pag.klar - Date.now()) / (pag.tid * 1000));
+      else skriv(lager.stjLas(id) ? d.stj + '★' : T(['Research', 'Forska']), x + kw / 2, ky + kh - 10, { align: 'c', color: PAL.ink2 });
+    }
     else if (kopLas) { rect(x + 2, ky + kh - 12, kw - 4, 10, PAL.filt2); skriv(butik.priceText ? (butik.priceText('drake') || D.KOP.drake.usd) : D.KOP.drake.usd, x + kw / 2, ky + kh - 10, { align: 'c', color: PAL.vit }); }
     else skriv(tal(d.kost), x + kw / 2, ky + kh - 10, { align: 'c', color: dyr ? PAL.rod2 : PAL.ink });
     zon('item_' + id, x, ky, kw, kh, () => valjSak(id));
@@ -807,7 +835,7 @@ function ruta(nu) {
   if (!pausad) sim.uppdatera(dt);
   raknaVecka();
   stjT += dt;
-  if (stjT > 1) { stjT = 0; kollaStjarna(); kollaGuideMynt(); }
+  if (stjT > 1) { stjT = 0; kollaStjarna(); kollaGuideMynt(); kollaForskning(); }
   const natt = P.natt > 0.5;
   if (natt !== varNatt) { varNatt = natt; spelaMusik(); if (natt && forsta('forsta_natt') && S.guide.klar) meddela(T(['Night falls and the lights come on. Dark paths make visitors uneasy: put up lamp posts!', 'Det blir natt och lamporna tänds. Mörka vägar gör besökarna oroliga: sätt ut lyktstolpar!']), PAL.bla0, { d: 5 }); }
   ritaAllt(t, pausad ? 0 : dt);

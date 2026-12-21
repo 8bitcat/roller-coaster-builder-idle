@@ -2,7 +2,8 @@
 // (vägar och allt som står), marken, personalen, parkbetyget, Pips uppdrag, gåvan, fyrverkeriet och köpen.
 // Själva rutnätet (placera, riva, vägar, vägvisning) ligger i varld.js.
 import { KATALOG, OMRADEN, NIVA_MAX, NIVA_PRIS, NIVA_FART, NIVA_KOSTF, STJ_KRAV, STJ_BELONING, PERSONAL, NAMN, SOK_ANTAL, SOK_KOST, BORTA_MAX_H, BORTA_F,
-  FYR_TIMMAR, FYR_PAUS_H, UPPDRAG, UPPDRAG_GEM, UPPDRAG_ALLA_GEM, GAVOR, KOP, GEM_PER_MIN, KARTA, ENTRE } from './data.js';
+  FYR_TIMMAR, FYR_PAUS_H, UPPDRAG, UPPDRAG_GEM, UPPDRAG_ALLA_GEM, GAVOR, KOP, GEM_PER_MIN, KARTA, ENTRE,
+  START_KAND, behoverForsk, forskKost, forskTid, FORSK_PLATSER } from './data.js';
 
 const NYCKEL = 'coaster.spar';
 const DAG = 864e5;
@@ -31,6 +32,7 @@ function ny() {
     v: 2, skapad: Date.now(), mynt: 400, gem: 0,
     karta: startKarta(),
     personal: [],
+    forsk: { kand: [...START_KAND], pagar: [] },
     stj: 0, turer: 0, intakt: 0, takt: 0, ballonger: 0,
     dygn: 0.12,
     dag: { d: '', turer: 0, bygg: 0, skrap: 0, laga: 0, glada: 0, mynt: 0, hjalp: 0, ballong: 0, klara: [], alla: false },
@@ -58,6 +60,9 @@ function lasIn() {
     if (s && s.v === 1) return franV1(s);
     if (s && s.v === 2) {
       const b = ny();
+      // forskningen kom senare: det som redan står i parken räknas som uppfunnet
+      if (!s.forsk) s.forsk = { kand: [...START_KAND], pagar: [] };
+      for (const o of s.karta?.obj || []) if (!s.forsk.kand.includes(o.id)) s.forsk.kand.push(o.id);
       for (const k of Object.keys(b)) if (s[k] === undefined) s[k] = b[k];
       for (const k of ['dag', 'gava', 'svit', 'kop', 'erbj', 'guide', 'ljud', 'sett']) s[k] = { ...b[k], ...(s[k] || {}) };
       return s;
@@ -179,6 +184,44 @@ export function skynda(o) {
   const c = skyndaKost(o);
   if (!c || S.gem < c) return false;
   S.gem -= c; o.klar = 0; spara(true);
+  return true;
+}
+
+// ---------- forskningen ----------
+export const kand = (id) => !behoverForsk(id) || S.forsk.kand.includes(id);
+export const forskPlatser = () => FORSK_PLATSER[Math.min(S.stj, FORSK_PLATSER.length - 1)];
+export const forskar = (id) => S.forsk.pagar.find((f) => f.id === id);
+export const kvarAttForska = () => Object.keys(KATALOG).filter((k) => !kand(k));
+// varför man inte kan börja forska på något just nu ('ok' = det går)
+export function forskLage(id) {
+  if (kand(id)) return 'kand';
+  if (forskar(id)) return 'pagar';
+  if (S.stj < (KATALOG[id].stj || 0)) return 'stj';
+  if (S.forsk.pagar.length >= forskPlatser()) return 'full';
+  if (S.mynt < forskKost(id)) return 'mynt';
+  return 'ok';
+}
+export function startaForsk(id) {
+  if (forskLage(id) !== 'ok') return false;
+  S.mynt -= forskKost(id);
+  S.forsk.pagar.push({ id, klar: Date.now() + forskTid(id) * 1000, tid: forskTid(id) });
+  spara(true);
+  return true;
+}
+// flyttar det som är klart till det uppfunna och ger tillbaka listan (tiden räknas från klockan, så det blir klart även när spelet är stängt)
+export function kollaForsk(nu = Date.now()) {
+  const klara = S.forsk.pagar.filter((f) => f.klar <= nu);
+  if (!klara.length) return [];
+  S.forsk.pagar = S.forsk.pagar.filter((f) => f.klar > nu);
+  for (const f of klara) if (!S.forsk.kand.includes(f.id)) S.forsk.kand.push(f.id);
+  spara(true);
+  return klara.map((f) => f.id);
+}
+export const skyndaForskKost = (f, nu = Date.now()) => skyndaKost(f, nu);
+export function skyndaForsk(id) {
+  const f = forskar(id), c = skyndaForskKost(f);
+  if (!c || S.gem < c) return false;
+  S.gem -= c; f.klar = Date.now(); spara(true);
   return true;
 }
 

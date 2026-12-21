@@ -3,7 +3,7 @@
 // som pekar på en knapp går vidare först när du trycker på just den. Ett steg som väntar på något i parken (mynten till
 // Tekopparna) visar bara bubblan och låter dig titta och trycka fritt. Bara förklarande steg har «Nästa».
 // Guiden kan hoppas över och startas igen från Menyn (Så spelar man).
-// Steg: välkommen, väg, glasstånd, toalett, tjäna, tekoppar, städare, natten och uppdragen.
+// Steg: välkommen, väg, glasstånd, toalett, tjäna, tekoppar, städare, natten, forskningen och uppdragen.
 import { g, V, PAL, rect, px, panel, stycke, knapp, nyaZonerMed, ritadZon, baraZon, wrap, LINE, bild } from './skarm.js';
 import { S, spara } from './lager.js';
 import { T } from './sprak.js';
@@ -20,6 +20,7 @@ const STEG = [
   { id: 'personal', delar: [{ var: 'spel', zon: ['nav_personal'] }, { var: 'personal', zon: ['anstall_stadare'] }, { var: 'sok', zon: ['sok_'] }, { var: 'spel', till: 'placerad_personal', fri: true }],
     text: ['Litter makes visitors sad. Tap Staff, Hire, and pick one of the Sweepers. More stars = faster work. Then drag them to a path and let go where they should work. The coins are on me!', 'Skräp gör besökarna ledsna. Tryck på Personal, Anställ och välj en av städarna. Fler stjärnor = snabbare jobb. Dra sedan städaren till en väg och släpp där hen ska jobba. Mynten bjuder jag på!'] },
   { id: 'natt', delar: [{ var: 'spel', fri: true, nasta: true }], text: ['When night falls, the lights come on. Dark paths scare visitors, so put up lamp posts. Mechanics fix broken rides, and mascots in costume hand out balloons!', 'När det blir natt tänds lamporna. Mörka vägar gör besökarna rädda, så sätt ut lyktstolpar. Mekaniker lagar trasiga åk, och maskotar i dräkt delar ut ballonger!'] },
+  { id: 'forska', delar: [{ var: 'spel', zon: ['nav_forska'] }, { var: 'forsk', fri: true, nasta: true }], text: ['There is much more to build! In the Research lab you invent new rides, stalls and games. It costs coins and takes a while, also while you are away.', 'Det finns mycket mer att bygga! I Forskningslabbet uppfinner du nya åk, stånd och spel. Det kostar mynt och tar en stund, även när du är borta.'] },
   { id: 'uppdrag', delar: [{ var: 'spel', zon: ['nav_uppdrag'] }, { var: 'uppdrag', fri: true, nasta: true }], text: ['Tap Tasks to see what the next star needs.', 'Tryck på Uppdrag och se vad nästa stjärna kräver.'] },
 ];
 // text för en del (en del kan ha egen text)
