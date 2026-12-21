@@ -190,6 +190,14 @@ export function riv(x, y) {
   return null;
 }
 
+// ångra en nylagd väg: rutan blir gräs igen och hela priset kommer tillbaka
+export function angraVag(x, y) {
+  if (!iKarta(x, y) || !vag[y * W + x] || arPort(x, y)) return 0;
+  vag[y * W + x] = 0; sparaVag(); version++; falt.clear();
+  S.mynt += VAG_KOST; spara();
+  return VAG_KOST;
+}
+
 // ---------- vägvisningen ----------
 // rutorna där besökarna står när de använder något: vägrutor intill fotytan, framsidan (nedanför) först
 export function atkomstRutor(o) {

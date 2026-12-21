@@ -49,11 +49,12 @@ export const iVyn = (sx, sy) => sx >= KAM.vx && sx < KAM.vx + KAM.vw && sy >= KA
 export const rutaUnder = (sx, sy) => { const [x, y] = tillKarta(sx, sy); return [Math.floor(x / RUTA), Math.floor(y / RUTA)]; };
 
 // ---------- läget: titta, väg, riv eller placera ----------
-export const LAGE = { typ: 'titta', id: null, gx: null, gy: null, markerad: null, rivMal: null, koN: null };
+// flytta = vägläget med ett finger som flyttar kartan i stället för att lägga väg
+export const LAGE = { typ: 'titta', id: null, gx: null, gy: null, markerad: null, rivMal: null, koN: null, flytta: false };
 let H_ = {};
 export const vyHandelser = (h) => { H_ = h; };
 export function satLage(typ, id = null) {
-  LAGE.typ = typ; LAGE.id = id; LAGE.rivMal = null;
+  LAGE.typ = typ; LAGE.id = id; LAGE.rivMal = null; LAGE.flytta = false;
   if (typ === 'ko') LAGE.koN = id;
   if (typ === 'pers') { LAGE.persNr = id; LAGE.drag = null; }
   if (typ === 'placera') {
@@ -66,6 +67,14 @@ export function satLage(typ, id = null) {
 let malade = null;   // rutan som senast fick väg medan fingret drogs
 function styr(dt) {
   const inne = iVyn(pek.x0, pek.y0);
+  // två fingrar flyttar alltid kartan, i alla lägen
+  if (pek.tva) {
+    if (pek.panX || pek.panY) { KAM.x -= pek.panX; KAM.y -= pek.panY; pek.panX = 0; pek.panY = 0; KAM.mal = null; }
+    KAM.x0 = null; KAM.y0 = null; LAGE.drag = null;
+    if (malade) { malade = null; H_.dragSlut?.(); }
+    begr();
+    return;
+  }
   // placera personal: håll fingret där hen ska jobba och släpp
   if (LAGE.typ === 'pers') {
     if (pek.ner && inne && !H_.blockerad?.()) {
@@ -78,7 +87,7 @@ function styr(dt) {
     }
     if (!pek.ner && LAGE.drag) { const [x, y] = LAGE.drag; LAGE.drag = null; H_.slapp?.(x, y); }
   }
-  const malar = (LAGE.typ === 'vag' || LAGE.typ === 'riv' || LAGE.typ === 'ko') && pek.ner && inne && !H_.blockerad?.();
+  const malar = ((LAGE.typ === 'vag' && !LAGE.flytta) || LAGE.typ === 'riv' || LAGE.typ === 'ko') && pek.ner && inne && !H_.blockerad?.();
   if (malar && pek.drag) {
     pek.rullar = true;
     const [tx, ty] = rutaUnder(pek.x, pek.y), k = tx + ',' + ty;
@@ -90,7 +99,7 @@ function styr(dt) {
     begr();
     return;
   }
-  if (!pek.ner) malade = null;
+  if (!pek.ner && malade) { malade = null; H_.dragSlut?.(); }
   if (!malar && pek.ner && pek.drag && inne && !H_.blockerad?.()) {
     if (KAM.x0 == null) { KAM.x0 = KAM.x; KAM.y0 = KAM.y; }
     KAM.x = KAM.x0 + (pek.x0 - pek.x); KAM.y = KAM.y0 + (pek.y0 - pek.y); KAM.mal = null; pek.rullar = true;
@@ -101,7 +110,7 @@ function styr(dt) {
 // ett tryck på kartan
 function tryck() {
   const sx = pek.x, sy = pek.y, [mx, my] = tillKarta(sx, sy), [tx, ty] = [Math.floor(mx / RUTA), Math.floor(my / RUTA)];
-  if (LAGE.typ === 'vag') { H_.vag?.(tx, ty, false); return; }
+  if (LAGE.typ === 'vag') { if (!LAGE.flytta) H_.vag?.(tx, ty, false); return; }
   if (LAGE.typ === 'riv') { H_.riv?.(tx, ty, false); return; }
   if (LAGE.typ === 'ko') { H_.ko?.(tx, ty, false); return; }
   if (LAGE.typ === 'pers') return;   // släppet sköts i styr()
@@ -344,7 +353,7 @@ function rutnat(ox, oy) {
   const x0 = Math.max(0, Math.floor(KAM.x / RUTA)), y0 = Math.max(0, Math.floor(KAM.y / RUTA));
   const x1 = Math.min(W, Math.ceil((KAM.x + KAM.vw) / RUTA)), y1 = Math.min(H, Math.ceil((KAM.y + KAM.vh) / RUTA));
   for (let ty = y0; ty < y1; ty++) for (let tx = x0; tx < x1; tx++) if (arAgd(tx, ty)) { g.fillRect(ox + tx * RUTA, oy + ty * RUTA, RUTA, 1); g.fillRect(ox + tx * RUTA, oy + ty * RUTA, 1, RUTA); }
-  if (LAGE.typ === 'vag' && pek.ner && iVyn(pek.x, pek.y)) {
+  if (LAGE.typ === 'vag' && !LAGE.flytta && !pek.tva && pek.ner && iVyn(pek.x, pek.y)) {
     const [tx, ty] = rutaUnder(pek.x, pek.y);
     g.fillStyle = kanVag(tx, ty) || arVag(tx, ty) ? 'rgba(168,214,90,0.45)' : 'rgba(232,96,76,0.45)';
     g.fillRect(ox + tx * RUTA, oy + ty * RUTA, RUTA, RUTA);

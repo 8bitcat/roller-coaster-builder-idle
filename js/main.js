@@ -50,7 +50,8 @@ lager.markeraDag();
 if (!S.sett.ab) { S.sett.ab = true; mat('ab_' + S.ab); lager.spara(); }
 
 const spel = { mynt: { flyger: [], iLuften: 0, visat: null, studs: 0 }, meddelande: null, kompisar: [], topplista: null, flerSpel: [], versionsrad: '', siffror: [], kassaT: 0, skrikT: 0,
-  meny: false, kat: 'ak', mrull: 0, mrull0: null, vagNu: 0, fyr: [], fest: [] };
+  meny: false, kat: 'ak', katFore: 'ak', mrull: 0, mrull0: null, vagNu: 0, fyr: [], fest: [],
+  drag: null, angra: [], senast: 0 };   // vägläget: rutorna i dragningen som pågår, dragningar att ångra, och hur många rutor den senaste fick
 Object.assign(window, { __G: spel, __S: S, __R: R, __P: P, __K: KAM, __L: LAGE });
 function oppnaLank(url) {
   const webb = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser;
@@ -115,6 +116,8 @@ vy.vyHandelser({
     if (S.mynt < D.VAG_KOST) { saknas(D.VAG_KOST); return; }
     if (varld.laggVag(tx, ty)) {
       ljud.spela('tap'); spel.vagNu++;
+      (spel.drag || (spel.drag = [])).push([tx, ty]);
+      if (!drag) vagDragKlar();
       if (spel.vagNu >= 3) guide.guideHandelse('vag3');
       if (spel.vagNu === 1) mat('vag_lagd');
     }
@@ -133,6 +136,7 @@ vy.vyHandelser({
     if (res) { ljud.spela('build'); if (res.tillbaka) siffra(tx * 16 + 8, ty * 16, '+' + tal(res.tillbaka)); }
   },
   flyttad() { ljud.spela('tap'); },
+  dragSlut() { vagDragKlar(); },
   // köläget: dra eller tryck intill köns slut för att göra den längre, tillbaka på sista rutan tar bort den
   ko(tx, ty, drag) {
     const o = varld.hittaObj(LAGE.koN); if (!o) return;
@@ -255,10 +259,26 @@ function kollaForskning(direkt = false) {
 function oppnaMeny() { spel.meny = true; vy.satLage('titta'); mat('bygg_meny'); }
 function stangMeny() { spel.meny = false; vy.satLage('titta'); }
 function valjKat(k) {
+  if (k === 'vag' && spel.kat !== 'vag' && spel.kat !== 'riv') spel.katFore = spel.kat;   // Klar i vägläget går tillbaka hit
   spel.kat = k; spel.mrull = 0;
-  if (k === 'vag') { vy.satLage('vag'); spel.vagNu = 0; spel.meny = false; return; }
+  if (k === 'vag') { vy.satLage('vag'); spel.vagNu = 0; spel.meny = false; spel.drag = null; spel.angra = []; spel.senast = 0; return; }
   if (k === 'riv') { vy.satLage('riv'); spel.meny = false; return; }
 }
+// vägläget: en dragning (eller ett tryck) är klar, och Ångra tar bort den senaste med hela priset tillbaka
+function vagDragKlar() {
+  if (spel.drag && spel.drag.length) { spel.angra.push(spel.drag); if (spel.angra.length > 20) spel.angra.shift(); spel.senast = spel.drag.length; }
+  spel.drag = null;
+}
+function angraVag() {
+  const d = spel.angra.pop();
+  if (!d) { ljud.spela('warn'); meddela(T(['Nothing to undo.', 'Inget att ångra.']), PAL.ora0); return; }
+  let tillbaka = 0;
+  for (const [x, y] of d.slice().reverse()) tillbaka += varld.angraVag(x, y);
+  spel.vagNu = Math.max(0, spel.vagNu - d.length); spel.senast = 0;
+  ljud.spela('tap'); mat('vag_angra');
+  if (tillbaka) siffra(d[0][0] * 16 + 8, d[0][1] * 16, '+' + tal(tillbaka));
+}
+function vagKlar() { vagDragKlar(); vy.satLage('titta'); spel.meny = true; spel.kat = spel.katFore || 'ak'; spel.mrull = 0; }
 function valjSak(id) {
   const d = D.KATALOG[id];
   if (d.kop && !lager.ager(d.kop)) { erbjud(d.kop, { skal: T(['A dragon coaster for your park!', 'En drakbergbana till din park!']) }); return; }
@@ -476,7 +496,10 @@ const BORD = [
   { id: 'mark', ikon: 'karta', namn: ['Land', 'Mark'], gor: () => visa('mark'), lampa: () => D.OMRADEN.some((o) => lager.omradeKan(o.id) && S.mynt >= o.kost) },
   { id: 'uppdrag', ikon: 'uppdrag', namn: ['Tasks', 'Uppdrag'], gor: () => visa('uppdrag'), lampa: () => lager.uppdragRedo() },
 ];
-const nedreH = () => (spel.meny ? menyH() : LAGE.typ !== 'titta' ? 34 : BORD_H);
+const KNAPP_H = () => Math.max(22, skarm.pt(44));
+// höjden på listen i väg- och placeringsläget: knapparna är 44 pt, med en rad text över eller under
+const lageH = () => (LAGE.typ === 'vag' ? 30 + KNAPP_H() : LAGE.typ === 'placera' ? 26 + KNAPP_H() : 34);
+const nedreH = () => (spel.meny ? menyH() : LAGE.typ !== 'titta' ? lageH() : BORD_H);
 function ritaAllt(t, dt) {
   const sy = V.top + SKYLT_H + RAD_H, bordY = V.H - V.bot - nedreH();
   rect(0, 0, V.W, V.H, PAL.plo4);
@@ -757,9 +780,17 @@ function ritaLageBar(t, y) {
   tra(0, y + 1, V.W, h - 1);
   const klarW = 58;
   if (LAGE.typ === 'vag') {
-    bild(menyIkon('vag'), 6, y + 8);
-    skriv(T(['Drag to lay paths · {0} each', 'Dra för att lägga väg · {0} st'], tal(D.VAG_KOST)), 26, y + 12, { color: PAL.vit, shadow: PAL.tra4 });
-    knapp('vag_klar', V.W - klarW - 4, y + 5, klarW, 22, T(['Done', 'Klar']), () => { vy.satLage('titta'); spel.meny = true; spel.kat = 'stand'; }, { farg: 'gron' });
+    // överst räknaren: vad dragningen kostar medan du drar (eller vad den senaste kostade)
+    const nu = spel.drag ? spel.drag.length : spel.senast, kh = KNAPP_H(), by = y + 15;
+    bild(menyIkon('vag'), 4, y + 1);
+    skriv(nu ? T(['{0} new tiles · {1} coins', '{0} nya rutor · {1} mynt'], nu, tal(nu * D.VAG_KOST)) : T(['Paths · {0} coins per tile', 'Väg · {0} mynt per ruta'], tal(D.VAG_KOST)), 23, y + 5, { color: nu ? PAL.gul0 : PAL.vit, shadow: PAL.tra4 });
+    // knapparna: flytta kartan / lägga väg, ångra och klar
+    const fs = LAGE.flytta ? T(['Lay path', 'Lägg väg']) : T(['Move map', 'Flytta karta']);
+    const fw = Math.min(Math.max(textW(T(['Lay path', 'Lägg väg'])), textW(T(['Move map', 'Flytta karta']))) + 24, Math.floor((V.W - 12) * 0.42)), aw = Math.min(textW(T(['Undo', 'Ångra'])) + 24, Math.floor((V.W - 12) * 0.3)), kw = V.W - 8 - fw - aw - 8;
+    knapp('vag_flytta', 4, by, fw, kh, fs, () => { LAGE.flytta = !LAGE.flytta; vagDragKlar(); }, { farg: LAGE.flytta ? 'gul' : 'bla', ikon: LAGE.flytta ? menyIkon('vag') : ikon('hand') });
+    knapp('vag_angra', 4 + fw + 4, by, aw, kh, T(['Undo', 'Ångra']), angraVag, { farg: 'papp', ikon: ikon('angra'), av: !spel.angra.length, tryckAv: true });
+    knapp('vag_klar', V.W - kw - 4, by, kw, kh, T(['Done', 'Klar']), vagKlar, { farg: 'gron' });
+    skriv(LAGE.flytta ? T(['Drag = move the map', 'Dra = flytta kartan']) : T(['Drag = lay path · two fingers = move', 'Dra = lägg väg · två fingrar = flytta']), V.W / 2, by + kh + 2, { align: 'c', color: PAL.vit1, shadow: PAL.tra4 });
   } else if (LAGE.typ === 'riv') {
     bild(menyIkon('riv'), 6, y + 8);
     skriv(T(['Tap what should go', 'Tryck på det som ska bort']), 26, y + 12, { color: PAL.vit, shadow: PAL.tra4 });

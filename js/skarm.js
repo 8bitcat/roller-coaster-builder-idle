@@ -194,7 +194,11 @@ export function skriv(s, x, y, o) { return text(g, s, x, y, o); }
 // Varje bildruta lämnar ritkoden en lista med tryckytor. Ett tryck räknas på den yta som ritades sist under fingret,
 // och bara om fingret lyfts på samma yta som det sattes ner på (och inte drogs för att rulla).
 let ritas = [], aktiva = [];
-export const pek = { ner: false, x: 0, y: 0, x0: 0, y0: 0, t0: 0, zon: null, drag: false, blockerad: false, rullar: false };
+// tva = två fingrar på skärmen: då flyttar de kartan (panX/panY = hur långt mittpunkten rört sig sedan förra bildrutan)
+export const pek = { ner: false, x: 0, y: 0, x0: 0, y0: 0, t0: 0, zon: null, drag: false, blockerad: false, rullar: false, tva: false, panX: 0, panY: 0 };
+const fingrar = new Map();
+let mittFore = null;
+function mittpunkt() { let x = 0, y = 0; for (const p of fingrar.values()) { x += p.x; y += p.y; } return [x / fingrar.size, y / fingrar.size, fingrar.size]; }
 export function zon(id, x, y, w, h, gor, o = {}) {
   ritas.push({ id, x, y, w, h, gor, nyp: o.nyp == null ? 4 : o.nyp, ljud: o.ljud === undefined ? 'tap' : o.ljud });
 }
@@ -237,12 +241,28 @@ export function pekskarm({ tryck, ljud, sparning }) {
   cv.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     const p = punkt(e);
+    if (!pek.ner) fingrar.clear();
+    fingrar.set(e.pointerId, p);
+    // ett finger till medan ett redan är nere: två fingrar flyttar kartan, och inget tryck räknas
+    if (pek.ner && fingrar.size >= 2) {
+      pek.tva = true; pek.rullar = true; mittFore = mittpunkt();
+      try { cv.setPointerCapture(e.pointerId); } catch { /* äldre webbvy */ }
+      return;
+    }
+    pek.tva = false; pek.panX = 0; pek.panY = 0;
     pek.ner = true; pek.id = e.pointerId; pek.x = pek.x0 = p.x; pek.y = pek.y0 = p.y; pek.t0 = performance.now();
     pek.drag = false; pek.rullar = false; pek.zon = traff(p.x, p.y);
     try { cv.setPointerCapture(e.pointerId); } catch { /* äldre webbvy */ }
     meddela('ner', p);
   }, { passive: false });
   cv.addEventListener('pointermove', (e) => {
+    if (fingrar.has(e.pointerId)) fingrar.set(e.pointerId, punkt(e));
+    if (pek.tva) {
+      const m = mittpunkt();
+      if (mittFore && mittFore[2] === m[2]) { pek.panX += m[0] - mittFore[0]; pek.panY += m[1] - mittFore[1]; }
+      mittFore = m;
+      return;
+    }
     if (!pek.ner || e.pointerId !== pek.id) return;
     const p = punkt(e);
     pek.x = p.x; pek.y = p.y;
@@ -250,6 +270,13 @@ export function pekskarm({ tryck, ljud, sparning }) {
     meddela('drag', p);
   });
   cv.addEventListener('pointerup', (e) => {
+    fingrar.delete(e.pointerId);
+    if (pek.tva) {
+      // två fingrar: släpps först när alla fingrar är uppe, och blir aldrig ett tryck
+      mittFore = fingrar.size ? mittpunkt() : null;
+      if (!fingrar.size) { pek.ner = false; pek.zon = null; pek.drag = false; pek.tva = false; meddela('upp', punkt(e)); }
+      return;
+    }
     if (!pek.ner || e.pointerId !== pek.id) return;
     const p = punkt(e), start = pek.zon;
     pek.ner = false; pek.zon = null; pek.drag = false;
@@ -261,7 +288,7 @@ export function pekskarm({ tryck, ljud, sparning }) {
     if (z.gor) z.gor();
     if (tryck) tryck(z.id);
   });
-  cv.addEventListener('pointercancel', (e) => { pek.ner = false; pek.zon = null; meddela('upp', punkt(e)); });
+  cv.addEventListener('pointercancel', (e) => { fingrar.delete(e.pointerId); if (fingrar.size) { mittFore = mittpunkt(); return; } pek.ner = false; pek.zon = null; pek.tva = false; mittFore = null; meddela('upp', punkt(e)); });
 }
 
 // ---------- knapp = ritad knapp + tryckyta; den skakar och ikonen blinkar röd när mynten inte räcker ----------
