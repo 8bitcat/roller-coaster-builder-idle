@@ -15,3 +15,14 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-19: «fråga inte
 - Guidens skylt ritas utan markis, eftersom markisen täckte första textraden.
 - 6,5"-bilder laddas inte upp: 6,9" och iPad 13" räcker, Apple skalar ner.
 - Rekommenderat val: inskick med AFTER_APPROVAL och alla sex köp i samma reviewSubmission (d8a3e833). Namnet behålls (inte med i NAMNVAL.md).
+
+## 2026-12-21 – Den fria parken (gren fri-park, inte släppt)
+- Carl bad om en egen parkbyggare: en ingång, fri väg och fria attraktioner i stället för fasta tomter och zoner. Det ersätter besluten 20 dec om fasta tomter och zonkartor.
+- Byggs på grenen `fri-park` så att 1.0 (2) hos App Review och master inte rörs. Släpps som nästa version (nytt bygge, eftersom motorn är ny).
+- Karta 32×40 rutor med en ingång nertill. Marken köps i fem steg (Mark). Väg kostar 10 mynt per ruta, rivning ger tillbaka halva priset.
+- Personal: städare (sopar, tömmer korgar), mekaniker (lagar, ser över) och maskotar i dräkt (björn, kanin, katt) som delar ut ballonger. Åkattraktioner slits och går sönder; utan mekaniker lagas de själva, långsamt.
+- Natt var sjätte minut. Mörka vägar gör besökarna oroliga, lyktstolpar och åkattraktionernas lampor lyser.
+- Gamla 1.0-sparfiler: mynt och diamanter följer med, plus 1 000 mynt och 20 diamanter i välkomstgåva.
+- Guiden: välkommen → bygg väg → glasskiosk → toalett → tjäna → tekoppar → anställ städare → natten → uppdrag.
+- Grafiken är ritad i kod av Fable (sex moduler i js/gfx, kontraktet i GRAFIK.md).
+- Kvar: översättning av nya texter till 13 språk, ekonomibalans över längre spel, likhetskoll före inskick.
