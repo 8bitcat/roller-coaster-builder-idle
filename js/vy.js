@@ -34,7 +34,11 @@ export function vy(top, bot) {
 }
 const minX = () => -M * RUTA + 8, maxX = () => W * RUTA + M * RUTA - 8 - KAM.vw;
 const minY = () => -M * RUTA + 8, maxY = () => H * RUTA + M * RUTA - 8 - KAM.vh;
-const begr = () => { KAM.x = Math.max(minX(), Math.min(Math.max(minX(), maxX()), KAM.x)); KAM.y = Math.max(minY(), Math.min(Math.max(minY(), maxY()), KAM.y)); };
+// är skärmen bredare/högre än kartan (datorn) står kartan i mitten och skogen fyller resten
+const begr = () => {
+  KAM.x = maxX() < minX() ? Math.round((W * RUTA - KAM.vw) / 2) : Math.max(minX(), Math.min(maxX(), KAM.x));
+  KAM.y = maxY() < minY() ? Math.round((H * RUTA - KAM.vh) / 2) : Math.max(minY(), Math.min(maxY(), KAM.y));
+};
 export function visaRuta(tx, ty, direkt = false) {
   const x = tx * RUTA - KAM.vw / 2, y = ty * RUTA - KAM.vh * 0.55;
   if (direkt) { KAM.x = x; KAM.y = y; begr(); KAM.mal = null; } else KAM.mal = [x, y];
@@ -147,6 +151,16 @@ function ritaMark() {
   }
   markV = varldVersion(); markOmr = S.karta.omr.join();
 }
+// skogen utanför kartan, som ett upprepat mönster (8×8 rutor)
+let skogP = null;
+function skogMonster() {
+  if (skogP) return skogP;
+  const c = document.createElement('canvas'); c.width = c.height = 8 * RUTA;
+  const k = c.getContext('2d'); k.imageSmoothingEnabled = false;
+  for (let ty = 0; ty < 8; ty++) for (let tx = 0; tx < 8; tx++) { if (GFX.MARK?.skog) GFX.MARK.skog(k, tx * RUTA, ty * RUTA, tx - 8, ty - 8, 0); else fyll(k, tx * RUTA, ty * RUTA, '#386c2e'); }
+  skogP = g.createPattern(c, 'repeat');
+  return skogP;
+}
 function fyll(k, x, y, f) { k.fillStyle = f; k.fillRect(x, y, RUTA, RUTA); }
 
 // ---------- figurerna ----------
@@ -174,6 +188,10 @@ export function rita(t, dt) {
   g.save();
   g.beginPath(); g.rect(KAM.vx, KAM.vy, KAM.vw, KAM.vh); g.clip();
   const ox = Math.round(KAM.vx - KAM.x), oy = Math.round(KAM.vy - KAM.y);
+  if (ox - M * RUTA > KAM.vx || oy - M * RUTA > KAM.vy || ox + (W + M) * RUTA < KAM.vx + KAM.vw || oy + (H + M) * RUTA < KAM.vy + KAM.vh) {
+    const p = skogMonster();
+    if (p) { p.setTransform(new DOMMatrix().translate(ox, oy)); g.fillStyle = p; g.fillRect(KAM.vx, KAM.vy, KAM.vw, KAM.vh); }
+  }
   g.drawImage(mark, ox - M * RUTA, oy - M * RUTA);
   // rutnätet i byggläget
   if (LAGE.typ !== 'titta') rutnat(ox, oy);
