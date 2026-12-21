@@ -15,6 +15,7 @@ await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '
 await pg.route('**/appar.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
 await pg.route('**/coaster.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
 fs.mkdirSync('shots', { recursive: true });
+for (const f of fs.readdirSync('shots')) if (f.startsWith(`fri-${lang}-`)) fs.rmSync('shots/' + f);
 await pg.addInitScript(() => { if (!sessionStorage.getItem('prov')) { localStorage.clear(); sessionStorage.setItem('prov', '1'); } });
 await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}&notch=1`);
 await pg.waitForFunction(() => window.__G && window.__zon && window.__vy, null, { timeout: 60000 });
@@ -65,6 +66,11 @@ async function bygg(id, tx, ty) {
 }
 try {
   await shot('start');
+  // «Hoppa över» frågar först: Fortsätt guiden ska ta tillbaka skylten utan att guiden slutar
+  await tryck('guide_hoppa'); await shot('hoppa-fraga');
+  if (!(await ev(() => !!window.__zon('guide_hoppa_ja'))) || (await guide()) !== 'valkommen') throw new Error('Hoppa över frågade inte först');
+  await tryck('guide_fortsatt');
+  if ((await guide()) !== 'valkommen') throw new Error('guiden slutade efter Fortsätt guiden');
   await tryck('guide_nasta');
   await tryck('nav_bygg'); await shot('meny');
   await tryck('kat_vag');
@@ -96,8 +102,12 @@ try {
   await tryck('forsk_hoppborg', 400); await shot('forsk-pagar');
   console.log('  i labbet', JSON.stringify(await ev(() => window.__S.forsk.pagar)));
   await tryck('guide_nasta');
-  // labbet står kvar öppet efter «Nästa»: stäng det med ✕ som en spelare, sedan pekar guiden på Uppdrag
-  if (await ev(() => window.__R.namn === 'forsk')) await tryck('stang');
+  // labbet står kvar öppet efter «Nästa»: guiden ska synas och peka på ✕. Stäng det som en spelare, sedan pekar guiden på Uppdrag
+  if (await ev(() => window.__R.namn === 'forsk')) {
+    await pg.waitForTimeout(300); await shot('forsk-stang');
+    if (!(await ev(() => !!window.__zon('guide_skylt')))) throw new Error('guiden syns inte medan labbet står öppet');
+    await tryck('stang');
+  }
   await ev(() => { for (const f of window.__S.forsk.pagar) f.klar = Date.now(); });
   await tryck('nav_uppdrag'); await shot('uppdrag');
   await tryck('guide_nasta');
