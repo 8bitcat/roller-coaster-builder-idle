@@ -1,0 +1,368 @@
+// Roller Coaster Builder: Idle – parken medan appen är öppen: besökarna (behov, val, köer, turer, skräp, ballonger),
+// attraktionernas turer och slitage, städarna, mekanikerna, maskotarna och dygnet. Allt i bildpunkter (en ruta = 16).
+import { KATALOG, GAST_MAX, GAST_BAS, GAST_PER_DRAG, FART, KO_MAX, BEHOV, SKRAP_GLAD, MORKT_GLAD, BALLONG_FLYG, GLAD_GRANS,
+  SLITAGE, LAGA_SEK, LAGA_SJALV_SEK, DYGN_SEK } from './data.js';
+import { S, spara, klar, pris, turSek, kap, myntFaktor, dagRakna, ager } from './lager.js';
+import { W, H, arVag, objekt, faltTill, faltEntre, avst, nastaSteg, vandra, atkomstRutor, ljusPa, finPa, varldVersion, hittaObj, iKarta } from './varld.js';
+import { himmel } from './natt.js';
+
+const RUTA = 16;
+export const P = { gaster: [], att: new Map(), skrap: [], korgar: new Map(), personal: [], flyg: [], tid: 0, nasta: 1, inkomst: [], glada: 0, paus: false, natt: 0, ton: 0xffffff };
+let Hn = {};
+export const simHandelser = (h) => { Hn = h; };
+const slump = (a, b) => a + Math.random() * (b - a);
+const mitt = (t) => t * RUTA + 8;
+let nr = 0;
+
+// attraktionens läge (kö, åkare, tur, slitage, trasig)
+export function attLage(o) {
+  let a = P.att.get(o.n);
+  if (!a) { a = { ko: [], aker: [], fas: 'vant', t: 0, vant: 0, slit: Math.random() * 0.2, trasig: false, laga: 0, mek: null, kunder: 0, sitter: [], fasT: 0 }; P.att.set(o.n, a); }
+  return a;
+}
+const anvandbar = (o, nu) => KATALOG[o.id] && KATALOG[o.id].kat !== 'dekor' && KATALOG[o.id].kat !== 'fast' && klar(o, nu);
+
+// ---------- besökarna ----------
+export function nyGast(o = {}) {
+  const port = faltEntre();
+  void port;
+  const g = { id: ++nr, x: mitt(15) + slump(-4, 4), y: H * RUTA + 10, tx: 15, ty: H, fro: (Math.random() * 1e9) | 0, dir: 1, gar: true, t: Math.random() * 9,
+    ox: Math.round(slump(-4, 4)), oy: Math.round(slump(-3, 3)),
+    hunger: slump(0, 40), torst: slump(0, 40), wc: slump(0, 30), trott: slump(0, 20), glad: slump(55, 70),
+    akt: 4 + ((Math.random() * 5) | 0), item: null, itemT: 0, ballong: 0, gron: 0, bubbla: null, mal: null, fas: 'in', steg: [15, H - 1], senast: 0, vanta: 0, pigg: 0, ...o };
+  P.gaster.push(g);
+  return g;
+}
+function bubbla(g, ik, sek = 2.2) { g.bubbla = { ik, t: sek }; }
+
+// välj vart besökaren ska: toalett, mat, dryck, bänk, eller något roligt. Ingen väg dit = något annat.
+function valj(g, nu) {
+  g.mal = null;
+  if (g.akt <= 0 || g.glad < 15) return hem(g);
+  const har = (o) => { const f = faltTill(o); return avst(f, g.tx, g.ty); };
+  const kandidater = (filter) => objekt().filter((o) => anvandbar(o, nu) && filter(KATALOG[o.id], o) && !attLage(o).trasig && attLage(o).ko.length < KO_MAX)
+    .map((o) => ({ o, d: har(o) })).filter((x) => x.d >= 0);
+  const narmast = (lista) => lista.sort((a, b) => a.d - b.d)[0];
+  if (g.wc > 70) {
+    const t = narmast(kandidater((d) => d.ger === 'wc'));
+    if (t) return ga(g, t.o);
+    if (g.wc > 95) { g.glad -= 20; bubbla(g, 'wc', 3); Hn.ingenWc?.(g); return hem(g); }
+    bubbla(g, 'wc', 2);
+  }
+  if (g.torst > 65) { const t = narmast(kandidater((d) => d.ger === 'dricka')); if (t) return ga(g, t.o); bubbla(g, 'torst', 2); }
+  if (g.hunger > 65) { const t = narmast(kandidater((d) => d.ger === 'mat')); if (t) return ga(g, t.o); bubbla(g, 'hunger', 2); }
+  if (g.trott > 70) {
+    const b = narmast(objekt().filter((o) => KATALOG[o.id]?.sitt && attLage(o).sitter.length < 2).map((o) => ({ o, d: har(o) })).filter((x) => x.d >= 0));
+    if (b) return ga(g, b.o);
+  }
+  const lista = kandidater((d, o) => (d.kat === 'ak' || d.kat === 'spel' || d.ger === 'ballong' || (d.ger === 'mat' && g.hunger > 35) || (d.ger === 'dricka' && g.torst > 35)) && o.n !== g.senast);
+  if (!lista.length) { g.vanta = slump(1, 3); g.akt -= 0.5; return null; }
+  const vikt = lista.map((x) => (KATALOG[x.o.id].drag || 0.3) * (1 + 0.1 * x.o.niva) / (1 + attLage(x.o).ko.length * 0.4) / (1 + x.d * 0.04));
+  let r = Math.random() * vikt.reduce((a, v) => a + v, 0);
+  for (let k = 0; k < lista.length; k++) { r -= vikt[k]; if (r <= 0) return ga(g, lista[k].o); }
+  return ga(g, lista[0].o);
+}
+function ga(g, o) { g.mal = o; g.fas = 'gar'; g.f = faltTill(o); g.fv = varldVersion(); return o; }
+function hem(g) { g.mal = null; g.fas = 'hem'; g.f = faltEntre(); g.fv = varldVersion(); bubbla(g, g.glad >= GLAD_GRANS ? 'glad' : g.glad < 30 ? 'arg' : 'trott', 2); }
+
+// gå mot rutan g.steg (rutans mitt + besökarens fil)
+function gaSteg(g, dt, fart = FART) {
+  const mx = mitt(g.steg[0]) + g.ox, my = mitt(g.steg[1]) + g.oy;
+  const dx = mx - g.x, dy = my - g.y, d = Math.hypot(dx, dy), v = fart * dt;
+  g.gar = d > 0.5;
+  if (Math.abs(dx) > Math.abs(dy)) g.dir = dx > 0 ? 3 : 2; else if (Math.abs(dy) > 0.3) g.dir = dy > 0 ? 0 : 1;
+  if (d <= v) { g.x = mx; g.y = my; g.tx = g.steg[0]; g.ty = g.steg[1]; return true; }
+  g.x += dx / d * v; g.y += dy / d * v;
+  return false;
+}
+// köplatsen k runt åtkomstrutan
+const KO_PLATS = [[0, 0], [-5, 2], [5, 2], [-5, -3], [5, -3], [0, 5], [-2, -5], [2, 5], [-6, 6], [6, 6], [0, -6]];
+
+function uppdateraGast(g, dt, nu, skrapRutor) {
+  g.t += dt;
+  if (g.bubbla && (g.bubbla.t -= dt) <= 0) g.bubbla = null;
+  if (g.gron > 0) g.gron = Math.max(0, g.gron - dt * 0.12);
+  if (g.pigg > 0) g.pigg -= dt;
+  if (g.fas === 'aker' || g.fas === 'anvander') return;
+  // behoven växer
+  g.hunger += dt * BEHOV.hunger; g.torst += dt * BEHOV.torst; g.wc += dt * BEHOV.wc; g.trott += dt * BEHOV.trott;
+  if (g.fas === 'sitter') { g.trott = Math.max(0, g.trott - dt * 20); g.glad = Math.min(100, g.glad + dt * 1.5); g.sittT -= dt; if (g.sittT <= 0) { const a = attLage(g.mal); a.sitter = a.sitter.filter((x) => x !== g); g.sitter = false; g.fas = 'val'; g.senast = g.mal.n; g.mal = null; } return; }
+  // skräp nära, mörka vägar och vackra saker
+  if (iKarta(g.tx, g.ty)) {
+    const smuts = skrapRutor.get(g.ty * W + g.tx) || 0;
+    if (smuts) { g.glad -= dt * SKRAP_GLAD * Math.min(3, smuts); if (Math.random() < dt * 0.15) bubbla(g, 'ledsen', 1.6); }
+    if (P.natt > 0.5) { if (!ljusPa(g.tx, g.ty)) { g.glad -= dt * MORKT_GLAD; if (Math.random() < dt * 0.05) bubbla(g, 'ledsen', 1.6); } else g.glad += dt * 0.25; }
+    const fin = finPa(g.tx, g.ty); if (fin) g.glad += dt * Math.min(8, fin) * 0.05;
+  }
+  if (g.hunger > 90 || g.torst > 90) g.glad -= dt * 0.8;
+  g.glad = Math.max(0, Math.min(100, g.glad));
+  // det man har i handen: äts upp, och sedan hamnar papperet i en korg eller på marken
+  if (g.item && g.item !== 'ballong' && g.item !== 'nalle') {
+    g.itemT -= dt;
+    if (g.item === 'glass' && !g.tappat && Math.random() < dt * 0.02) { g.tappat = true; slangSkrap(g, 'glass', true); }
+    else if (g.itemT <= 0) slangSkrap(g, g.item === 'glass' ? 'strut' : g.item === 'dricka' ? 'burk' : g.item === 'popcorn' ? 'strut' : 'papper');
+  }
+  if (g.item === 'ballong' && Math.random() < dt * BALLONG_FLYG) { P.flyg.push({ x: g.x + 3, y: g.y - 26, t: 0, farg: g.ballong }); g.item = null; g.glad -= 5; bubbla(g, 'ledsen', 2); }
+  if (g.item === 'nalle' && (g.itemT -= dt) < -40) g.item = null;
+  // rörelsen
+  if (g.fas === 'in') { if (gaSteg(g, dt)) { g.fas = 'val'; } return; }
+  if (g.fas === 'val') { if (g.vanta > 0) { g.vanta -= dt; vandraLite(g, dt); return; } valj(g, nu); return; }
+  if (g.fas === 'hem' || g.fas === 'gar') {
+    if (g.fv !== varldVersion()) { g.f = g.fas === 'hem' ? faltEntre() : g.mal && hittaObj(g.mal.n) ? faltTill(g.mal) : null; g.fv = varldVersion(); if (!g.f) { g.fas = 'val'; return; } }
+    if (!gaSteg(g, dt)) return;
+    // framme vid rutan: nästa steg eller framme vid målet
+    const d = avst(g.f, g.tx, g.ty);
+    if (d < 0) { // vägen försvann: vandra och välj om
+      if (g.fas === 'hem' && g.ty >= H - 1) { g.borta = true; return; }
+      g.fas = 'val'; g.vanta = 0.5; return;
+    }
+    if (d === 0) {
+      if (g.fas === 'hem') { g.steg = [g.tx, H + 1]; g.fas = 'ut'; return; }
+      return framme(g, nu);
+    }
+    g.steg = nastaSteg(g.f, g.tx, g.ty) || g.steg;
+    return;
+  }
+  if (g.fas === 'ut') { if (gaSteg(g, dt)) g.borta = true; return; }
+  if (g.fas === 'ko') {
+    const a = attLage(g.mal), k = a.ko.indexOf(g);
+    if (k < 0 || !hittaObj(g.mal.n)) { g.fas = 'val'; return; }
+    const p = KO_PLATS[Math.min(k, KO_PLATS.length - 1)], dx = mitt(g.ktx) + p[0] - g.x, dy = mitt(g.kty) + p[1] - g.y, d = Math.hypot(dx, dy);
+    if (d > 0.6) { const v = Math.min(d, FART * 0.6 * dt); g.x += dx / d * v; g.y += dy / d * v; g.gar = true; } else g.gar = false;
+    g.dir = 1;
+    g.koT += dt;
+    if (g.koT > 35) g.glad -= dt * 1.5;
+    if (g.glad < 10 || a.trasig) { a.ko.splice(k, 1); bubbla(g, a.trasig ? 'arg' : 'trott', 2.5); g.senast = g.mal.n; g.fas = 'val'; g.mal = null; Hn.gick?.(g); }
+  }
+}
+function vandraLite(g, dt) {
+  if (!g.steg || (Math.abs(g.x - mitt(g.steg[0]) - g.ox) < 0.6 && Math.abs(g.y - mitt(g.steg[1]) - g.oy) < 0.6)) {
+    const s = vandra(g.tx, g.ty, g.fran); g.fran = [g.tx, g.ty];
+    if (s) g.steg = s;
+  }
+  if (g.steg) gaSteg(g, dt, FART * 0.7);
+}
+function framme(g, nu) {
+  const o = g.mal;
+  if (!o || !hittaObj(o.n) || !klar(o, nu)) { g.fas = 'val'; return; }
+  const d = KATALOG[o.id], a = attLage(o);
+  if (d.sitt) {
+    if (a.sitter.length >= 2) { g.fas = 'val'; g.senast = o.n; return; }
+    a.sitter.push(g); g.fas = 'sitter'; g.sitter = true; g.sittT = slump(5, 9);
+    g.sx = o.x * RUTA + 4 + a.sitter.length * 4; g.sy = o.y * RUTA + 12; g.dir = 0;
+    return;
+  }
+  if (a.trasig || a.ko.length >= KO_MAX) { g.senast = o.n; g.fas = 'val'; bubbla(g, a.trasig ? 'arg' : 'trott', 1.8); return; }
+  a.ko.push(g); g.fas = 'ko'; g.koT = 0; g.ktx = g.tx; g.kty = g.ty;
+}
+// skräpet: i en korg inom 3 rutor om det finns plats, annars på marken
+function slangSkrap(g, typ, tappat = false) {
+  if (!tappat) g.item = null;
+  else { g.item = null; g.glad -= 6; bubbla(g, 'ledsen', 2); }
+  if (!tappat) {
+    let bast = null, bd = 99;
+    for (const o of objekt()) {
+      if (!KATALOG[o.id]?.korg) continue;
+      const d = Math.hypot(o.x - g.tx, o.y - g.ty), f = P.korgar.get(o.n) || 0;
+      if (d <= 3 && f < 8 && d < bd) { bd = d; bast = o; }
+    }
+    if (bast) { P.korgar.set(bast.n, (P.korgar.get(bast.n) || 0) + 1); return; }
+  }
+  if (P.skrap.length >= 80 || !arVag(g.tx, g.ty)) return;
+  P.skrap.push({ x: Math.round(g.x + slump(-3, 3)), y: Math.round(g.y + slump(0, 3)), tx: g.tx, ty: g.ty, typ });
+  Hn.skrap?.(g);
+}
+
+// ---------- attraktionerna ----------
+function uppdateraAtt(o, dt, nu) {
+  const d = KATALOG[o.id], a = attLage(o);
+  a.fasT += dt;
+  if (a.trasig) {
+    if (a.laga > 0) { a.laga -= dt; if (a.laga <= 0) { a.trasig = false; a.slit = 0; Hn.lagad?.(o, true); } }
+    return;
+  }
+  if (a.fas === 'kor') {
+    a.t -= dt;
+    if (a.t <= 0) turKlar(o, a, d);
+    return;
+  }
+  const framme = a.ko.filter((g, k) => k < kap(o) && Math.hypot(g.x - mitt(g.ktx) - KO_PLATS[Math.min(k, 10)][0], g.y - mitt(g.kty) - KO_PLATS[Math.min(k, 10)][1]) < 2);
+  if (!framme.length) { a.vant = 0; return; }
+  a.vant += dt;
+  if (d.kat !== 'ak' || framme.length >= kap(o) || a.vant > 3 || a.ko.length > framme.length) {
+    const n = d.kat === 'ak' ? Math.min(kap(o), framme.length) : 1;
+    a.aker = framme.slice(0, n);
+    a.ko = a.ko.filter((g) => !a.aker.includes(g));
+    for (const g of a.aker) { g.fas = d.kat === 'ak' ? 'aker' : 'anvander'; g.dold = d.kat === 'ak'; g.gar = false; g.dir = 1; }
+    a.fas = 'kor'; a.t = turSek(o); a.vant = 0; a.varv = 0;
+    const summa = Math.round(pris(o) * myntFaktor() * a.aker.length);
+    if (summa > 0) { P.inkomst[P.inkomst.length - 1][1] += summa / myntFaktor(); Hn.betalt?.(o, summa); }
+    dagRakna('turer', a.aker.length); S.turer += a.aker.length;
+  }
+}
+function turKlar(o, a, d) {
+  const gladF = (ager('drake') ? 1.25 : 1) * (1 + 0.05 * P.personal.filter((p) => p.typ === 'maskot').length);
+  for (const g of a.aker) {
+    g.dold = false;
+    g.glad = Math.min(100, g.glad + (d.glad || 0) * gladF * slump(0.8, 1.1));
+    g.akt -= 1; g.senast = o.n; g.fas = 'val'; g.vanta = slump(0.2, 1); g.mal = null;
+    if (d.intens > 0.3) { g.gron = Math.max(g.gron, d.intens); if (Math.random() < d.intens * 0.6) bubbla(g, 'yr', 2); }
+    else if (d.kat === 'ak' && Math.random() < 0.5) bubbla(g, 'glad', 1.6);
+    if (d.ger === 'wc') g.wc = 0;
+    if (d.ger === 'mat') { g.hunger = 0; g.item = d.item; g.itemT = slump(6, 10); g.tappat = false; }
+    if (d.ger === 'dricka') { g.torst = 0; g.item = 'dricka'; g.itemT = slump(5, 8); }
+    if (d.ger === 'ballong') { g.item = 'ballong'; g.ballong = (Math.random() * 6) | 0; S.ballonger++; dagRakna('ballong', 1); }
+    if (d.ger === 'pris') { if (Math.random() < 0.4) { g.item = 'nalle'; g.itemT = 0; bubbla(g, 'hjarta', 2); } else bubbla(g, Math.random() < 0.5 ? 'glad' : 'pengar', 1.6); }
+    // ut på vägen igen vid åtkomstrutan
+    if (d.kat === 'ak') { g.x = mitt(g.ktx) + g.ox; g.y = mitt(g.kty) + g.oy; }
+  }
+  if (d.kat === 'ak' && a.aker.length) Hn.skrik?.(o, a.aker.length);
+  a.aker = []; a.fas = 'vant';
+  if (d.kat === 'ak') {
+    a.slit += SLITAGE * (1 + d.intens);
+    if (S.guide.klar && Math.random() < Math.pow(Math.min(1.2, a.slit), 3) * 0.35) { a.trasig = true; a.mek = null; Hn.trasig?.(o); }
+  }
+}
+
+// ---------- personalen ----------
+// bredden-först längs vägarna från (x, y) till närmaste ruta där mal(x, y) är sann. Ger vägen dit (lista med rutor).
+function sokVag(x, y, mal, max = 600) {
+  if (!arVag(x, y)) return null;
+  const fr = new Int32Array(W * H).fill(-2), q = [y * W + x];
+  fr[y * W + x] = -1;
+  for (let a = 0; a < q.length && a < max; a++) {
+    const i = q[a], cx = i % W, cy = (i / W) | 0;
+    if (mal(cx, cy)) { const vag = []; let j = i; while (j >= 0) { vag.push([j % W, (j / W) | 0]); j = fr[j]; } return vag.reverse().slice(1); }
+    for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {
+      const nx = cx + dx, ny = cy + dy, ni = ny * W + nx;
+      if (arVag(nx, ny) && fr[ni] === -2) { fr[ni] = i; q.push(ni); }
+    }
+  }
+  return null;
+}
+function synkaPersonal() {
+  const vill = S.personal;
+  for (const p of vill) if (!P.personal.some((q) => q.nr === p.nr)) P.personal.push({ ...p, x: mitt(15), y: mitt(H - 1), tx: 15, ty: H - 1, steg: [15, H - 1], vag: [], t: Math.random() * 9, dir: 1, gar: false, jobb: null, handling: null, hT: 0, ox: 0, oy: 0, giv: 0 });
+  P.personal = P.personal.filter((q) => vill.some((p) => p.nr === q.nr));
+}
+function uppdateraPersonal(p, dt, nu, skrapRutor) {
+  p.t += dt;
+  if (p.hT > 0) { p.hT -= dt; p.gar = false; if (p.hT <= 0) avslutaHandling(p); return; }
+  // gå längs den planerade vägen
+  if (p.vag.length) {
+    if (gaSteg(p, dt, FART * (p.typ === 'mekaniker' ? 1.3 : 1.05))) { p.steg = p.vag.shift() || p.steg; if (!p.vag.length) framPersonal(p, nu, skrapRutor); }
+    return;
+  }
+  // nytt jobb
+  if (p.typ === 'stadare') {
+    const v = sokVag(p.tx, p.ty, (x, y) => skrapRutor.has(y * W + x) || objekt().some((o) => KATALOG[o.id]?.korg && (P.korgar.get(o.n) || 0) >= 5 && atkomstRutor(o).some(([ax, ay]) => ax === x && ay === y)));
+    if (v) { p.vag = v; p.steg = v.shift() || [p.tx, p.ty]; if (!v.length) framPersonal(p, nu, skrapRutor); return; }
+  } else if (p.typ === 'mekaniker') {
+    const trasiga = objekt().filter((o) => P.att.get(o.n)?.trasig && !(P.att.get(o.n).mek && P.att.get(o.n).mek !== p.nr) && P.att.get(o.n).laga <= 0);
+    const slitna = objekt().filter((o) => KATALOG[o.id]?.kat === 'ak' && (P.att.get(o.n)?.slit || 0) > 0.55 && !P.att.get(o.n)?.trasig && !P.att.get(o.n)?.mek);
+    for (const lista of [trasiga, slitna]) {
+      const mal = new Map();
+      for (const o of lista) for (const [x, y] of atkomstRutor(o)) mal.set(y * W + x, o);
+      if (!mal.size) continue;
+      const v = sokVag(p.tx, p.ty, (x, y) => mal.has(y * W + x));
+      if (v) { const sl = v.length ? v[v.length - 1] : [p.tx, p.ty]; p.jobb = mal.get(sl[1] * W + sl[0]); attLage(p.jobb).mek = p.nr; p.vag = v; p.steg = v.shift() || [p.tx, p.ty]; if (!v.length) framPersonal(p, nu, skrapRutor); return; }
+    }
+  } else if (p.typ === 'maskot') {
+    p.giv -= dt;
+    if (p.giv <= 0) {
+      p.giv = slump(1.5, 3);
+      const nara = P.gaster.filter((g) => !g.dold && Math.hypot(g.x - p.x, g.y - p.y) < 26);
+      for (const g of nara) { g.glad = Math.min(100, g.glad + 4); }
+      const mottagare = nara.find((g) => g.item !== 'ballong' && g.fas !== 'ko' && g.fas !== 'sitter');
+      if (mottagare && Math.random() < 0.6) {
+        mottagare.item = 'ballong'; mottagare.ballong = (Math.random() * 6) | 0; mottagare.glad = Math.min(100, mottagare.glad + 10); bubbla(mottagare, 'hjarta', 1.8);
+        p.handling = 'ger'; p.hT = 0.9; p.dir = mottagare.x < p.x ? 2 : 3; S.ballonger++; dagRakna('ballong', 1); Hn.ballong?.(p, mottagare);
+        return;
+      }
+      if (nara.length && Math.random() < 0.4) { p.handling = 'vinkar'; p.hT = 1.2; p.dir = 0; return; }
+    }
+  }
+  // inget att göra: vandra längs vägarna
+  if (Math.abs(p.x - mitt(p.steg[0])) < 0.6 && Math.abs(p.y - mitt(p.steg[1])) < 0.6) { const s = vandra(p.tx, p.ty, p.fran); p.fran = [p.tx, p.ty]; if (s) p.steg = s; }
+  gaSteg(p, dt, FART * 0.6);
+}
+function framPersonal(p, nu, skrapRutor) {
+  if (p.typ === 'stadare') {
+    const i = p.ty * W + p.tx;
+    if (skrapRutor.has(i)) { p.handling = 'sopar'; p.hT = 1.2; return; }
+    const korg = objekt().find((o) => KATALOG[o.id]?.korg && atkomstRutor(o).some(([x, y]) => x === p.tx && y === p.ty) && (P.korgar.get(o.n) || 0) >= 5);
+    if (korg) { p.handling = 'tommer'; p.hT = 1.5; p.korg = korg.n; }
+  } else if (p.typ === 'mekaniker' && p.jobb) {
+    p.handling = 'lagar'; p.hT = attLage(p.jobb).trasig ? LAGA_SEK : 2;
+    p.dir = 1;
+  }
+}
+function avslutaHandling(p) {
+  if (p.handling === 'sopar') { const n0 = P.skrap.length; P.skrap = P.skrap.filter((k) => !(k.tx === p.tx && k.ty === p.ty)); Hn.sopat?.(p, n0 - P.skrap.length); }
+  if (p.handling === 'tommer' && p.korg) { P.korgar.set(p.korg, 0); p.korg = null; }
+  if (p.handling === 'lagar' && p.jobb) {
+    const a = attLage(p.jobb);
+    if (a.trasig) { a.trasig = false; Hn.lagad?.(p.jobb, false); }
+    a.slit = 0; a.mek = null; p.jobb = null;
+  }
+  p.handling = null;
+}
+
+// ---------- en bildruta ----------
+export function uppdatera(dt) {
+  const nu = Date.now();
+  P.tid += dt;
+  S.dygn = ((S.dygn || 0) + dt / DYGN_SEK) % 1;
+  const h = himmel(S.dygn); P.natt = h.natt; P.ton = h.ton;
+  const sek = Math.floor(P.tid);
+  if (!P.inkomst.length || P.inkomst[P.inkomst.length - 1][0] !== sek) {
+    P.inkomst.push([sek, 0]); if (P.inkomst.length > 61) P.inkomst.shift();
+    const v = P.inkomst.slice(0, -1); if (v.length > 20) S.takt = v.reduce((a, x) => a + x[1], 0) / v.length;
+  }
+  // attraktioner som rivits: släpp kön
+  for (const [n, a] of P.att) if (!hittaObj(n)) { for (const g of [...a.ko, ...a.aker, ...a.sitter]) { g.dold = false; g.sitter = false; g.fas = 'val'; g.mal = null; } P.att.delete(n); }
+  // nya besökare genom entrén
+  const drag = objekt().reduce((s, o) => s + (anvandbar(o, nu) ? (KATALOG[o.id].drag || 0) * (1 + 0.06 * (o.niva - 1)) : 0), 0);
+  if (!P.paus && arVag(15, H - 1)) {
+    P.nasta -= dt;
+    if (P.nasta <= 0) {
+      const takt = (GAST_BAS + GAST_PER_DRAG * drag) * (0.8 + 0.1 * S.stj);
+      P.nasta = (1 / takt) * slump(0.6, 1.4);
+      if (P.gaster.length < GAST_MAX) nyGast();
+    }
+  }
+  const skrapRutor = new Map();
+  for (const k of P.skrap) skrapRutor.set(k.ty * W + k.tx, (skrapRutor.get(k.ty * W + k.tx) || 0) + 1);
+  let glada = 0;
+  for (const g of P.gaster) { uppdateraGast(g, dt, nu, skrapRutor); if (g.glad >= GLAD_GRANS) glada++; }
+  P.glada = glada;
+  dagRakna('glada', glada);
+  for (const o of objekt()) if (anvandbar(o, nu)) uppdateraAtt(o, dt, nu);
+  synkaPersonal();
+  for (const p of P.personal) uppdateraPersonal(p, dt, nu, skrapRutor);
+  for (const f of P.flyg) f.t += dt;
+  P.flyg = P.flyg.filter((f) => f.t < 6);
+  P.gaster = P.gaster.filter((g) => !g.borta);
+}
+
+// ---------- spelaren trycker ----------
+export function laga(o) { const a = attLage(o); if (!a.trasig || a.laga > 0) return false; a.laga = LAGA_SJALV_SEK; dagRakna('laga', 1); spara(); return true; }
+export function plocka(k) { const n = P.skrap.indexOf(k); if (n < 0) return false; P.skrap.splice(n, 1); dagRakna('skrap', 1); spara(); return true; }
+export function pigga(g) { if (!g || g.dold || g.pigg > 0 || g.fas === 'ut') return false; g.glad = Math.min(100, g.glad + 15); g.pigg = 6; bubbla(g, 'hjarta', 1.6); dagRakna('hjalp', 1); spara(); return true; }
+// vad besökaren tänker på just nu (när man trycker)
+export function tanke(g) {
+  if (g.wc > 70) return 'wc'; if (g.torst > 70) return 'torst'; if (g.hunger > 70) return 'hunger'; if (g.trott > 75) return 'trott';
+  if (g.gron > 0.4) return 'yr'; if (g.glad >= GLAD_GRANS) return 'glad'; if (g.glad < 30) return 'arg'; return 'hjarta';
+}
+// läget för stjärnkraven
+export function parkLage() {
+  const nu = Date.now(), ids = new Set(objekt().filter((o) => klar(o, nu)).map((o) => o.id));
+  return {
+    har: (id) => ids.has(id),
+    ak: objekt().filter((o) => KATALOG[o.id]?.kat === 'ak' && klar(o, nu)).length,
+    gaster: P.gaster.length,
+    gladaPct: P.gaster.length >= 10 ? Math.round(100 * P.glada / P.gaster.length) : 0,
+    lampor: objekt().filter((o) => KATALOG[o.id]?.lampa && o.id !== 'entre').length,
+  };
+}
+export const inkomstPerSek = () => { const v = P.inkomst.slice(-31, -1); return v.length ? v.reduce((a, x) => a + x[1], 0) / v.length * myntFaktor() : 0; };

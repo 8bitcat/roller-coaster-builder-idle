@@ -1,0 +1,136 @@
+// Röktest för den fria parken: node tools/friprov.mjs [sv|en] [bredd höjd dpr]
+// Spelar guiden som en ny spelare (väg, glasstånd, toalett, tjäna, tekoppar, städare, natten, uppdrag), bygger sedan en
+// större park med pengar från testet, låter den gå över natten och tar skärmbilder. Avslutar med fel om konsolen visar fel.
+import { chromium } from 'playwright';
+import { startServer } from './serve.mjs';
+import fs from 'node:fs';
+const lang = process.argv[2] || 'sv', W = +(process.argv[3] || 390), H = +(process.argv[4] || 844), D = +(process.argv[5] || 2);
+const srv = await startServer(0), PORT = srv.address().port;
+const br = await chromium.launch({ args: ['--use-angle=d3d11'] });
+const pg = await br.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: D, hasTouch: true });
+const errs = [];
+pg.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
+pg.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message + ' ' + (e.stack || '').split('\n').slice(1, 3).join(' | ')));
+await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
+await pg.route('**/appar.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
+await pg.route('**/coaster.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
+fs.mkdirSync('shots', { recursive: true });
+await pg.addInitScript(() => { if (!sessionStorage.getItem('prov')) { localStorage.clear(); sessionStorage.setItem('prov', '1'); } });
+await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}&notch=1`);
+await pg.waitForFunction(() => window.__G && window.__zon && window.__vy, null, { timeout: 60000 });
+const n = { i: 0 };
+const shot = async (name) => { await pg.waitForTimeout(350); await pg.screenshot({ path: `shots/fri-${lang}-${String(++n.i).padStart(2, '0')}-${name}.png` }); };
+const ev = (f, a) => pg.evaluate(f, a);
+const skala = () => ev(() => { const v = window.__V, r = document.getElementById('spel').getBoundingClientRect(); return [r.width / v.W, r.height / v.H]; });
+async function tryck(id, vanta = 300) {
+  for (let f = 0; f < 60; f++) {
+    const p = await ev((id) => { const z = window.__zon(id); if (!z) return null; const v = window.__V, r = document.getElementById('spel').getBoundingClientRect(); return [(z.x + z.w / 2) * r.width / v.W, (z.y + z.h / 2) * r.height / v.H]; }, id);
+    if (p) { await pg.mouse.click(p[0], p[1]); await pg.waitForTimeout(vanta); return true; }
+    await pg.waitForTimeout(100);
+  }
+  throw new Error('hittar inte ' + id + ' (guide ' + await ev(() => window.__guide()) + ')');
+}
+// skärmpunkten (CSS) för mitten av en ruta på kartan; kameran flyttas dit först
+async function rutaPunkt(tx, ty) {
+  const [sx, sy] = await ev(([tx, ty]) => { const [x, y] = window.__vy.tillSkarm(tx * 16 + 8, ty * 16 + 8); return [x, y]; }, [tx, ty]);
+  const [kx, ky] = await skala();
+  return [sx * kx, sy * ky];
+}
+const sikta = (tx, ty) => ev(([tx, ty]) => window.__vy.visaRuta(tx + 0.5, ty + 0.5, true), [tx, ty]);
+async function tryckRuta(tx, ty, vanta = 250) { await sikta(tx, ty); await pg.waitForTimeout(60); const [x, y] = await rutaPunkt(tx, ty); await pg.mouse.click(x, y); await pg.waitForTimeout(vanta); }
+async function draRutor(lista) {
+  { const m = lista[Math.floor(lista.length / 2)]; await sikta(m[0], m[1]); await pg.waitForTimeout(60); }
+  const [x0, y0] = await rutaPunkt(...lista[0]);
+  await pg.mouse.move(x0, y0); await pg.mouse.down();
+  for (const r of lista.slice(1)) { const [x, y] = await rutaPunkt(...r); await pg.mouse.move(x, y, { steps: 6 }); await pg.waitForTimeout(60); }
+  await pg.mouse.up(); await pg.waitForTimeout(200);
+}
+const guide = () => ev(() => window.__guide());
+const logg = async (s) => console.log(s, '| guide', await guide(), '| mynt', await ev(() => Math.round(window.__S.mynt)), '| gäster', await ev(() => window.__P.gaster.length), '| fel', errs.length);
+async function bygg(id, tx, ty) {
+  const lage = await ev(() => [window.__L.typ, window.__L.id]);
+  if (!(lage[0] === 'placera' && lage[1] === id)) {
+    if (lage[0] === 'placera') await tryck('placera_av');
+    await ev(() => { window.__G.mrull = 0; });
+    for (let k = 0; k < 8 && !(await ev((id) => !!window.__zon('item_' + id), id)); k++) { await ev(() => { window.__G.mrull += 80; }); await pg.waitForTimeout(80); }
+    await tryck('item_' + id, 300);
+  }
+  await tryckRuta(tx, ty);
+  const info = await ev(([id, tx, ty]) => ({ L: [window.__L.typ, window.__L.gx, window.__L.gy], k: window.__L.typ === 'placera' ? window.__varld.kanPlacera(id, window.__L.gx, window.__L.gy) : { ok: true } }), [id, tx, ty]);
+  if (!info.k.ok) { console.log('  bygg', id, tx, ty, JSON.stringify(info)); return; }
+  await tryck('bekrafta', 400);
+}
+try {
+  await shot('start');
+  await tryck('guide_nasta');
+  await tryck('nav_bygg'); await shot('meny');
+  await tryck('kat_vag');
+  await draRutor([[15, 31], [15, 30], [15, 29], [15, 28]]); await shot('vag');
+  await logg('efter väg');
+  await tryck('vag_klar');
+  await tryck('kat_stand');
+  await bygg('glass', 12, 31); await shot('glass');
+  await logg('efter glass');
+  await tryck('nav_bygg');
+  await bygg('toalett', 19, 31);
+  await logg('efter toa');
+  for (let k = 0; k < 160 && (await guide()) === 'tjana'; k++) await pg.waitForTimeout(500);
+  await shot('tjana');
+  await logg('efter tjäna');
+  await tryck('nav_bygg'); await tryck('kat_ak');
+  await bygg('tekoppar', 13, 29); await shot('tekoppar');
+  if (await ev(() => !!window.__zon('meny_stang'))) await tryck('meny_stang');
+  await tryck('nav_personal'); await shot('personal');
+  await tryck('anstall_stadare', 500);
+  await logg('efter städare');
+  await tryck('guide_nasta');
+  await tryck('nav_uppdrag'); await shot('uppdrag');
+  await tryck('guide_nasta');
+  for (let k = 0; k < 6 && (await ev(() => !!window.__R.namn)); k++) { await ev(() => window.__stang()); await pg.waitForTimeout(250); }
+  await logg('guiden klar');
+  // en större park
+  await ev(() => { window.__S.mynt += 80000; window.__S.gem += 40; window.__S.stj = 3; window.__lager.spara(true); });
+  await tryck('nav_bygg'); await tryck('kat_vag');
+  const vag = [];
+  for (let y = 27; y >= 22; y--) vag.push([15, y]);
+  await draRutor([[15, 28], ...vag]);
+  await draRutor([[15, 25], [14, 25], [13, 25], [12, 25], [11, 25], [10, 25], [9, 25]]);
+  await draRutor([[15, 25], [16, 25], [17, 25], [18, 25], [19, 25]]);
+  await draRutor([[19, 25], [20, 25], [21, 25], [22, 25]]);
+  await draRutor([[19, 32], [20, 32], [21, 32], [22, 32]]);
+  await tryck('vag_klar');
+  await tryck('kat_ak');
+  await bygg('hjul', 17, 23);
+  await bygg('kedjeflyg', 11, 23);
+  await bygg('radiobil', 20, 27);
+  await tryck('kat_spel');
+  await bygg('lyckohjul', 8, 24);
+  await bygg('ankdamm', 20, 24);
+  await tryck('kat_stand');
+  await bygg('popcorn', 16, 33);
+  await bygg('ballongstand', 21, 31);
+  await tryck('kat_dekor');
+  for (const [id, x, y] of [['lykta', 14, 26], ['lykta', 16, 26], ['lykta', 14, 31], ['korg', 16, 31], ['bank', 14, 24], ['slinga', 16, 24], ['blommor', 13, 26], ['trad', 9, 28], ['korsbar', 10, 28]]) await bygg(id, x, y);
+  await tryck('placera_av'); await tryck('meny_stang');
+  await ev(() => { for (const o of window.__S.karta.obj) o.klar = 0; window.__lager.anstall('mekaniker'); window.__lager.anstall('maskot', 'bjorn'); window.__lager.anstall('maskot', 'kanin'); });
+  await logg('park byggd');
+  await ev(() => window.__vy.visaRuta(15.5, 28.5, true));
+  await ev(() => window.__sim(40));
+  await shot('park-dag');
+  await ev(() => { window.__S.dygn = 0.6; window.__sim(3); });
+  await shot('park-skymning');
+  await ev(() => { window.__S.dygn = 0.76; window.__sim(3); });
+  await shot('park-natt');
+  await ev(() => window.__vy.visaRuta(15.5, 34, true));
+  await shot('park-natt-entre');
+  await ev(() => { window.__S.dygn = 0.2; window.__sim(20); });
+  for (const [namn, data] of [['personal'], ['mark'], ['uppdrag'], ['butik'], ['obj', { n: 2 }]]) {
+    await ev(([a, b]) => window.__visa(a, b || {}), [namn, data]);
+    await shot('ruta-' + namn);
+    await ev(() => window.__stang()); await pg.waitForTimeout(250);
+  }
+  await logg('slut');
+} catch (e) { console.log('STOPP', e.message); await shot('stopp'); }
+console.log(errs.length ? 'FEL:\n' + [...new Set(errs)].slice(0, 12).join('\n') : 'Inga fel');
+await br.close(); srv.close();
+process.exit(errs.length ? 1 : 0);

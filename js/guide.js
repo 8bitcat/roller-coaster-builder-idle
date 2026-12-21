@@ -3,20 +3,26 @@
 // som pekar på en knapp går vidare först när du trycker på just den. Ett steg som väntar på något i parken (mynten till
 // Tekopparna) visar bara bubblan och låter dig titta och trycka fritt. Bara förklarande steg har «Nästa».
 // Guiden kan hoppas över och startas igen från Menyn (Så spelar man).
-// Steg: bygg ett glasstånd, tjäna till Tekopparna, bygg dem, uppgradera karusellen, öppna Uppdrag och läs om stjärnorna.
+// Steg: välkommen, väg, glasstånd, toalett, tjäna, tekoppar, städare, natten och uppdragen.
 import { g, V, PAL, rect, px, panel, stycke, knapp, nyaZonerMed, ritadZon, baraZon, wrap, LINE, bild } from './skarm.js';
 import { S, spara } from './lager.js';
 import { T } from './sprak.js';
-import { pip } from './figurer.js';
+import { pipBild } from './rutor.js';
 
 const STEG = [
-  { id: 'bygg', delar: [{ var: 'spel', zon: ['tomt_1'] }, { var: 'bygg', zon: ['bygg_glass'] }], text: ['Welcome to Brightpier! I\'m Pip. Only the old carousel still spins. Tap the empty plot and build an Ice Cream Stand. The coins are on me!', 'Välkommen till Brightpier! Jag heter Pip. Bara den gamla karusellen snurrar. Tryck på den tomma tomten och bygg ett glasstånd. Mynten bjuder jag på!'] },
-  { id: 'tjana', delar: [{ var: 'spel', till: 'mynt_tekopp', fri: true }], text: ['Visitors are coming! They queue, ride and pay for tickets. Tap a visitor to cheer them up. Save {0} coins for Teacups!', 'Besökarna kommer! De köar, åker och betalar biljett. Tryck på en besökare och pigga upp den. Spara {0} mynt till Tekopparna!'] },
-  { id: 'tekopp', delar: [{ var: 'spel', zon: ['tomt_2'] }, { var: 'bygg', zon: ['bygg_tekopp'] }], text: ['You did it! Tap the plot above the carousel and build the Teacups.', 'Där har du dem! Tryck på tomten ovanför karusellen och bygg Tekopparna.'] },
-  { id: 'uppgr', delar: [{ var: 'spel', zon: ['tomt_0'] }, { var: 'tomt', zon: ['uppgr'] }], text: ['Now let\'s fix up the old carousel. Tap it and upgrade it: higher ticket prices and soon more seats. Here are coins from me.', 'Nu fräschar vi upp den gamla karusellen. Tryck på den och uppgradera: dyrare biljetter och snart fler platser. Här är mynt från mig.'] },
-  { id: 'uppdrag', delar: [{ var: 'spel', zon: ['nav_uppdrag'] }], text: ['Tap Tasks to see what the next star needs.', 'Tryck på Uppdrag och se vad nästa stjärna kräver.'] },
-  { id: 'stj', delar: [{ var: 'uppdrag', fri: true, nasta: true }], text: ['Stars open new attractions. Three stars open the Forest Dell on the pier map! I also give you three tasks every day.', 'Stjärnor öppnar nya attraktioner. Tre stjärnor öppnar Skogsdalen på pirkartan! Jag ger dig också tre uppdrag varje dag.'] },
+  { id: 'valkommen', delar: [{ var: 'spel', fri: true, nasta: true }], text: ['Welcome to Brightpier! I\'m Pip. This meadow is yours: you build the whole park yourself. Visitors come in through the entrance at the bottom.', 'Välkommen till Brightpier! Jag heter Pip. Ängen är din: du bygger hela parken själv. Besökarna kommer in genom entrén längst ner.'] },
+  { id: 'bygg', delar: [{ var: 'spel', zon: ['nav_bygg'] }], text: ['Tap Build.', 'Tryck på Bygg.'] },
+  { id: 'vag', delar: [{ var: 'spel', zon: ['kat_vag'] }, { var: 'spel', till: 'vag3', fri: true }], text: ['First a path. Tap Paths, then drag your finger from the path and lay three new tiles. Visitors only walk on paths.', 'Först en väg. Tryck på Vägar och dra sedan fingret från vägen och lägg tre nya rutor. Besökarna går bara på vägar.'] },
+  { id: 'glass', delar: [{ var: 'spel', zon: ['vag_klar'] }, { var: 'spel', zon: ['kat_stand'] }, { var: 'spel', zon: ['item_glass'] }, { var: 'spel', till: 'placerad_glass', fri: true }], text: ['Great! Now food. Tap Done, then Food and the Ice Cream Stand. Tap the grass next to a path and then Build. The counter faces down.', 'Snyggt! Nu mat. Tryck på Klar, sedan Mat och Glasstånd. Tryck på gräset bredvid en väg och sedan på Bygg. Disken vetter nedåt.'] },
+  { id: 'toa', delar: [{ var: 'spel', zon: ['nav_bygg'] }, { var: 'spel', zon: ['item_toalett'] }, { var: 'spel', till: 'placerad_toalett', fri: true }], text: ['Everyone needs a toilet sooner or later! Tap Build and the Toilets, and put them next to a path too.', 'Alla behöver en toalett förr eller senare! Tryck på Bygg och Toaletter, och ställ dem också bredvid en väg.'] },
+  { id: 'tjana', delar: [{ var: 'spel', till: 'mynt_tekopp', fri: true }], text: ['Visitors are coming! They eat, ride and pay. Tap a visitor to see what they think. Save {0} coins for the Teacups.', 'Besökarna kommer! De äter, åker och betalar. Tryck på en besökare och se vad den tänker. Spara {0} mynt till Tekopparna.'] },
+  { id: 'tekopp', delar: [{ var: 'spel', zon: ['nav_bygg'] }, { var: 'spel', zon: ['kat_ak'] }, { var: 'spel', zon: ['item_tekoppar'] }, { var: 'spel', till: 'placerad_tekoppar', fri: true }], text: ['Now a ride! Build, Rides, Teacups. Place them with the bottom edge against a path.', 'Nu en åkattraktion! Bygg, Åk, Tekoppar. Ställ dem med nederkanten mot en väg.'] },
+  { id: 'personal', delar: [{ var: 'spel', zon: ['nav_personal'] }, { var: 'personal', zon: ['anstall_stadare'] }], text: ['Litter makes visitors sad. Tap Staff and hire a Sweeper. The coins are on me!', 'Skräp gör besökarna ledsna. Tryck på Personal och anställ en städare. Mynten bjuder jag på!'] },
+  { id: 'natt', delar: [{ var: 'spel', fri: true, nasta: true }], text: ['When night falls, the lights come on. Dark paths scare visitors, so put up lamp posts. Mechanics fix broken rides, and mascots in costume hand out balloons!', 'När det blir natt tänds lamporna. Mörka vägar gör besökarna rädda, så sätt ut lyktstolpar. Mekaniker lagar trasiga åk, och maskotar i dräkt delar ut ballonger!'] },
+  { id: 'uppdrag', delar: [{ var: 'spel', zon: ['nav_uppdrag'] }, { var: 'uppdrag', fri: true, nasta: true }], text: ['Tap Tasks to see what the next star needs.', 'Tryck på Uppdrag och se vad nästa stjärna kräver.'] },
 ];
+// text för en del (en del kan ha egen text)
+
 
 let H = {};
 export function guideHandlingar(h) { H = h; }
@@ -68,7 +74,7 @@ function skylt(text, y, t, d, pekX = null, pekUpp = false) {
   const x = (V.W - w) >> 1;
   panel(x, y, w, h, 'skylt');   // pergament utan markis, så att texten får plats
   rect(x + 5, y + 5, 24, 24, PAL.kontur); rect(x + 6, y + 6, 22, 22, PAL.bla1); rect(x + 6, y + 6, 22, 1, PAL.bla0);
-  bild(pip(Math.floor(t * 2) % 2), x + 8, y + 8);
+  { const pb = pipBild(); g.drawImage(pb, 0, 0, pb.width, pb.height, x + 6, y + 6, 22, 22); }
   stycke(text, x + 33, y + 6, tb, { color: PAL.ink });
   if (pekX != null) {
     // en pil som gungar mot knappen
