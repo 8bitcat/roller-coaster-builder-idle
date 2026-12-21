@@ -15,7 +15,7 @@ function startKarta() {
   for (let x = 12; x <= 19; x++) satt(x, 32);
   const obj = [
     { n: 1, id: 'entre', x: ENTRE.x, y: ENTRE.y, niva: 1, klar: 0 },
-    { n: 2, id: 'karusell', x: 16, y: 29, niva: 1, klar: 0 },
+    { n: 2, id: 'karusell', x: 16, y: 27, niva: 1, klar: 0, ko: [[17, 30], [17, 31]] },
     { n: 3, id: 'bank', x: 14, y: 33, niva: 1, klar: 0 },
     { n: 4, id: 'lykta', x: 16, y: 34, niva: 1, klar: 0 },
     { n: 5, id: 'trad', x: 11, y: 30, niva: 1, klar: 0, fro: 3 },

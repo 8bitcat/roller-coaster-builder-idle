@@ -5,7 +5,7 @@ import { S, spara, dagRakna, stjLas, byggKost, byggTid, ager } from './lager.js'
 
 export const W = KARTA.W, H = KARTA.H;
 const N = W * H;
-const vag = new Uint8Array(N), agd = new Uint8Array(N), upptagen = new Int32Array(N), ljus = new Uint8Array(N), fin = new Uint8Array(N);
+const vag = new Uint8Array(N), agd = new Uint8Array(N), upptagen = new Int32Array(N), koRuta = new Int32Array(N), ljus = new Uint8Array(N), fin = new Uint8Array(N);
 let version = 0;
 const objNr = new Map();
 export const varldVersion = () => version;
@@ -14,6 +14,40 @@ export const iKarta = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
 export const arVag = (x, y) => iKarta(x, y) && vag[y * W + x] === 1;
 export const arAgd = (x, y) => iKarta(x, y) && agd[y * W + x] === 1;
 export const objPa = (x, y) => (iKarta(x, y) && upptagen[y * W + x] ? objNr.get(upptagen[y * W + x]) || null : null);
+// kön: åkattraktionerna har en kö-väg (o.ko = rutor från ingången och utåt). koPa ger attraktionen vars kö ligger på rutan.
+export const koPa = (x, y) => (iKarta(x, y) && koRuta[y * W + x] ? objNr.get(koRuta[y * W + x]) || null : null);
+export const harKo = (id) => KATALOG[id]?.kat === 'ak';
+export const KO_START = 2, KO_LANGST = 30;
+// ingången: rutan mitt under attraktionens framsida
+export function ingang(id, x, y) { const d = KATALOG[id]; return [x + Math.floor((d.fot[0] - 1) / 2), y + d.fot[1]]; }
+export function startKo(id, x, y) { const [ex, ey] = ingang(id, x, y); const ut = []; for (let k = 0; k < KO_START; k++) ut.push([ex, ey + k]); return ut; }
+const ledig = (x, y) => arAgd(x, y) && !vag[y * W + x] && !upptagen[y * W + x] && !koRuta[y * W + x];
+// vägrutan där kön börjar: en väg intill köns sista ruta (rakt fram först)
+export function koSlut(ko) {
+  if (!ko || !ko.length) return null;
+  const [x, y] = ko[ko.length - 1], [px, py] = ko.length > 1 ? ko[ko.length - 2] : [x, y - 1];
+  const fram = [x + (x - px), y + (y - py)];
+  for (const [xx, yy] of [fram, [x, y + 1], [x + 1, y], [x - 1, y], [x, y - 1]]) if (arVag(xx, yy)) return [xx, yy];
+  return null;
+}
+// köns grannar för ritningen: 1 upp, 2 höger, 4 ner, 8 vänster
+export function koMask(o, k) {
+  const ko = o.ko, [x, y] = ko[k], grann = [];
+  grann.push(k === 0 ? [x, y - 1] : ko[k - 1]);
+  if (k < ko.length - 1) grann.push(ko[k + 1]); else { const s = koSlut(ko); if (s) grann.push(s); }
+  let m = 0;
+  for (const [gx, gy] of grann) m |= gy < y ? 1 : gx > x ? 2 : gy > y ? 4 : gx < x ? 8 : 0;
+  return m;
+}
+// kön som en linje i bildpunkter: från ingången (vid attraktionen) genom rutornas mitt till vägen
+export function koLinje(o) {
+  const ko = o.ko || [], pts = [];
+  if (!ko.length) return pts;
+  pts.push([ko[0][0] * 16 + 8, ko[0][1] * 16 + 2]);
+  for (const [x, y] of ko) pts.push([x * 16 + 8, y * 16 + 9]);
+  const s = koSlut(ko); if (s) pts.push([s[0] * 16 + 8, s[1] * 16 + 9]);
+  return pts;
+}
 export const ljusPa = (x, y) => (iKarta(x, y) ? ljus[y * W + x] : 0);
 export const finPa = (x, y) => (iKarta(x, y) ? fin[y * W + x] : 0);
 export const objekt = () => S.karta.obj;
@@ -33,16 +67,22 @@ export function lasVarld() {
     const rr = Array.isArray(o.r[0]) ? o.r : [o.r];
     for (const [x0, y0, w, h] of rr) for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) agd[y * W + x] = 1;
   }
-  upptagen.fill(0); ljus.fill(0); fin.fill(0); objNr.clear();
+  upptagen.fill(0); koRuta.fill(0); ljus.fill(0); fin.fill(0); objNr.clear();
   for (const o of S.karta.obj) {
     objNr.set(o.n, o);
     const d = KATALOG[o.id];
     if (!d) continue;
+    if (harKo(o.id) && Array.isArray(o.ko)) for (const [x, y] of o.ko) if (iKarta(x, y)) koRuta[y * W + x] = o.n;
     for (let y = o.y; y < o.y + d.fot[1]; y++) for (let x = o.x; x < o.x + d.fot[0]; x++) if (iKarta(x, y) && !(o.id === 'entre' && arPort(x, y))) upptagen[y * W + x] = o.n;
     const cx = o.x + (d.fot[0] - 1) / 2, cy = o.y + (d.fot[1] - 1) / 2;
     if (d.lampa) stampla(ljus, cx, cy, d.lampa, 1);
     if (d.kat === 'ak' || d.kat === 'stand' || d.kat === 'spel') stampla(ljus, cx, cy, Math.max(d.fot[0], d.fot[1]) / 2 + 1.5, 1);
     if (d.fin) stampla(fin, cx, cy, 2.5, d.fin);
+  }
+  // äldre sparningar (före kön): attraktionen får de lediga rutorna framför ingången som kö
+  for (const o of S.karta.obj) if (harKo(o.id) && !Array.isArray(o.ko)) {
+    o.ko = [];
+    for (const [x, y] of startKo(o.id, o.x, o.y)) { if (!ledig(x, y)) break; o.ko.push([x, y]); koRuta[y * W + x] = o.n; }
   }
   version++;
   falt.clear();
@@ -57,7 +97,14 @@ function sparaVag() { let s = ''; for (let i = 0; i < N; i++) s += vag[i] ? '1' 
 
 // vägrutans grannar: 1 upp, 2 höger, 4 ner, 8 vänster (entrén räknas som väg nedåt från porten)
 export function vagMask(x, y) {
-  return (arVag(x, y - 1) ? 1 : 0) | (arVag(x + 1, y) ? 2 : 0) | (arVag(x, y + 1) || y === H - 1 ? 4 : 0) | (arVag(x - 1, y) ? 8 : 0);
+  const v = (xx, yy) => arVag(xx, yy) || koMotVag(xx, yy, x, y);
+  return (v(x, y - 1) ? 1 : 0) | (v(x + 1, y) ? 2 : 0) | (v(x, y + 1) || y === H - 1 ? 4 : 0) | (v(x - 1, y) ? 8 : 0);
+}
+// är (kx, ky) sista rutan i en kö som börjar på vägrutan (x, y)?
+function koMotVag(kx, ky, x, y) {
+  const o = koPa(kx, ky); if (!o) return false;
+  const l = o.ko[o.ko.length - 1]; if (l[0] !== kx || l[1] !== ky) return false;
+  const s = koSlut(o.ko); return !!s && s[0] === x && s[1] === y;
 }
 
 // ---------- placera, lägga väg, riva ----------
@@ -70,9 +117,14 @@ export function kanPlacera(id, x, y) {
   for (let j = 0; j < d.fot[1]; j++) for (let i = 0; i < d.fot[0]; i++) {
     const xx = x + i, yy = y + j;
     if (!arAgd(xx, yy)) return { ok: false, varfor: 'mark' };
-    if (vag[yy * W + xx] || upptagen[yy * W + xx]) return { ok: false, varfor: 'upptaget' };
+    if (vag[yy * W + xx] || upptagen[yy * W + xx] || koRuta[yy * W + xx]) return { ok: false, varfor: 'upptaget' };
+  }
+  if (harKo(id)) for (const [xx, yy] of startKo(id, x, y)) {
+    if (!arAgd(xx, yy)) return { ok: false, varfor: 'komark' };
+    if (!ledig(xx, yy)) return { ok: false, varfor: 'koplats' };
   }
   if (S.mynt < byggKost(id)) return { ok: false, varfor: 'mynt' };
+  if (harKo(id)) return { ok: true, vagOk: !!koSlut(startKo(id, x, y)), ko: true };
   return { ok: true, vagOk: d.kat === 'dekor' || atkomstRutor({ id, x, y }).length > 0 };
 }
 export function placera(id, x, y, fro) {
@@ -82,12 +134,35 @@ export function placera(id, x, y, fro) {
   const o = { n: S.karta.nr++, id, x, y, niva: 1, klar: tid ? Date.now() + tid * 1000 : 0 };
   if (fro != null) o.fro = fro; else if (d.kat === 'dekor') o.fro = (Math.random() * 1000) | 0;
   if (id === 'hjul' && S.sett.guldhjul && !S.karta.obj.some((q) => q.guld)) o.guld = true;
+  if (harKo(id)) o.ko = startKo(id, x, y);
   S.karta.obj.push(o);
   dagRakna('bygg', 1);
   lasVarld(); spara(true);
   return o;
 }
-export function kanVag(x, y) { return arAgd(x, y) && !vag[y * W + x] && !upptagen[y * W + x]; }
+export function kanVag(x, y) { return ledig(x, y); }
+// göra kön längre: nästa ruta ska ligga intill köns sista ruta (eller vara ingången om kön är tom)
+export function kanKo(o, x, y) {
+  if (!o || !harKo(o.id) || !ledig(x, y)) return false;
+  if ((o.ko || []).length >= KO_LANGST) return false;
+  if (!o.ko.length) { const [ex, ey] = ingang(o.id, o.x, o.y); return x === ex && y === ey; }
+  const [lx, ly] = o.ko[o.ko.length - 1];
+  return Math.abs(lx - x) + Math.abs(ly - y) === 1;
+}
+export function laggKo(o, x, y) {
+  if (!kanKo(o, x, y) || S.mynt < VAG_KOST) return false;
+  S.mynt -= VAG_KOST; o.ko.push([x, y]); lasVarld(); spara();
+  return true;
+}
+// ta bort kön från ruta k och utåt (rutorna ger tillbaka hälften)
+export function kortaKo(o, k) {
+  if (!o?.ko || k < 0 || k >= o.ko.length) return 0;
+  const bort = o.ko.length - k;
+  o.ko.length = k;
+  S.mynt += Math.round(VAG_KOST * RIV_TILLBAKA) * bort;
+  lasVarld(); spara();
+  return bort;
+}
 export function laggVag(x, y) {
   if (!kanVag(x, y) || S.mynt < VAG_KOST) return false;
   S.mynt -= VAG_KOST; vag[y * W + x] = 1; sparaVag(); version++; falt.clear(); spara();
@@ -96,6 +171,8 @@ export function laggVag(x, y) {
 // riv det som står på rutan (eller vägen). Ger tillbaka hälften. Entrén och vägen in genom den går inte att riva.
 export function riv(x, y) {
   if (!iKarta(x, y) || !arAgd(x, y)) return null;
+  const ko = koPa(x, y);
+  if (ko) { const k = ko.ko.findIndex(([a, b]) => a === x && b === y); const n = kortaKo(ko, k); return { ko: true, obj: ko, tillbaka: Math.round(VAG_KOST * RIV_TILLBAKA) * n }; }
   const o = objPa(x, y);
   if (o) {
     if (o.id === 'entre') return null;
@@ -118,6 +195,13 @@ export function riv(x, y) {
 export function atkomstRutor(o) {
   const d = KATALOG[o.id], ut = [];
   if (!d) return ut;
+  if (harKo(o.id)) { const s = koSlut(o.ko || startKo(o.id, o.x, o.y)); return s ? [s] : []; }
+  return runtOm(o);
+}
+// utgången från en åkattraktion: en väg intill den (inte kön), annars där kön börjar
+export function utgang(o) { const r = runtOm(o); return r.length ? r[(Math.random() * r.length) | 0] : koSlut(o.ko); }
+function runtOm(o) {
+  const d = KATALOG[o.id], ut = [];
   const [w, h] = d.fot;
   for (let i = 0; i < w; i++) if (arVag(o.x + i, o.y + h)) ut.push([o.x + i, o.y + h]);
   if (o.id === 'entre') return [[ENTRE.port, ENTRE.y]];

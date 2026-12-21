@@ -3,7 +3,7 @@
 import { KATALOG, GAST_MAX, GAST_BAS, GAST_PER_DRAG, FART, KO_MAX, BEHOV, SKRAP_GLAD, MORKT_GLAD, BALLONG_FLYG, GLAD_GRANS,
   SLITAGE, LAGA_SEK, LAGA_SJALV_SEK, DYGN_SEK } from './data.js';
 import { S, spara, klar, pris, turSek, kap, myntFaktor, dagRakna, ager } from './lager.js';
-import { W, H, arVag, objekt, faltTill, faltEntre, avst, nastaSteg, vandra, atkomstRutor, ljusPa, finPa, varldVersion, hittaObj, iKarta } from './varld.js';
+import { W, H, arVag, objekt, harKo, koLinje, utgang, faltTill, faltEntre, avst, nastaSteg, vandra, atkomstRutor, ljusPa, finPa, varldVersion, hittaObj, iKarta } from './varld.js';
 import { himmel } from './natt.js';
 
 const RUTA = 16;
@@ -20,6 +20,30 @@ export function attLage(o) {
   if (!a) { a = { ko: [], aker: [], fas: 'vant', t: 0, vant: 0, slit: Math.random() * 0.2, trasig: false, laga: 0, mek: null, kunder: 0, sitter: [], fasT: 0 }; P.att.set(o.n, a); }
   return a;
 }
+// kö-vägen som linje: punkter, sträckan fram till varje punkt och hur många som får plats (en per KO_AVST bildpunkter)
+const KO_AVST = 4.5, koC = new Map();
+export function koInfo(o) {
+  let c = koC.get(o.n);
+  if (c && c.v === varldVersion() && c.len === o.ko.length) return c;
+  const pts = koLinje(o), d = [0];
+  for (let i = 1; i < pts.length; i++) d.push(d[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const iKo = o.ko.length ? d[o.ko.length] : 0;   // fram till köns sista ruta (vägrutan räknas inte)
+  c = { v: varldVersion(), len: o.ko.length, pts, d, tot: d[d.length - 1] || 0, plats: o.ko.length ? Math.floor(iKo / KO_AVST) + 1 : 0 };
+  koC.set(o.n, c);
+  return c;
+}
+function punktPa(c, s) {
+  const { pts, d } = c;
+  if (!pts.length) return [0, 0, 1];
+  if (s <= 0) return [pts[0][0], pts[0][1], 1];
+  for (let i = 1; i < pts.length; i++) if (s <= d[i]) {
+    const f = (s - d[i - 1]) / (d[i] - d[i - 1] || 1), a = pts[i - 1], b = pts[i];
+    const dx = a[0] - b[0], dy = a[1] - b[1];   // blicken: mot attraktionen
+    return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 3 : 2) : dy > 0 ? 0 : 1];
+  }
+  const l = pts[pts.length - 1]; return [l[0], l[1], 1];
+}
+export const koMax = (o) => (harKo(o.id) ? koInfo(o).plats : KO_MAX);
 const anvandbar = (o, nu) => KATALOG[o.id] && KATALOG[o.id].kat !== 'dekor' && KATALOG[o.id].kat !== 'fast' && klar(o, nu);
 
 // ---------- besökarna ----------
@@ -40,7 +64,7 @@ function valj(g, nu) {
   g.mal = null;
   if (g.akt <= 0 || g.glad < 15) return hem(g);
   const har = (o) => { const f = faltTill(o); return avst(f, g.tx, g.ty); };
-  const kandidater = (filter) => objekt().filter((o) => anvandbar(o, nu) && filter(KATALOG[o.id], o) && !attLage(o).trasig && attLage(o).ko.length < KO_MAX)
+  const kandidater = (filter) => objekt().filter((o) => anvandbar(o, nu) && filter(KATALOG[o.id], o) && !attLage(o).trasig && attLage(o).ko.length < koMax(o))
     .map((o) => ({ o, d: har(o) })).filter((x) => x.d >= 0);
   const narmast = (lista) => lista.sort((a, b) => a.d - b.d)[0];
   if (g.wc > 70) {
@@ -124,6 +148,28 @@ function uppdateraGast(g, dt, nu, skrapRutor) {
     return;
   }
   if (g.fas === 'ut') { if (gaSteg(g, dt)) g.borta = true; return; }
+  if (g.fas === 'koUt') { // lämnar kön baklänges, ut till vägen
+    const c = koInfo(g.mal);
+    g.koD = Math.min(c.tot, g.koD + FART * 0.8 * dt);
+    const [x, y] = punktPa(c, g.koD); g.x = x + g.ox * 0.3; g.y = y; g.gar = true; g.dir = 0;
+    if (g.koD >= c.tot - 0.1 || !c.pts.length) { g.fas = 'val'; g.mal = null; g.x = mitt(g.tx) + g.ox; g.y = mitt(g.ty) + g.oy; g.steg = [g.tx, g.ty]; }
+    return;
+  }
+  if (g.fas === 'ko' && g.mal && harKo(g.mal.id)) {
+    const o = g.mal, a = attLage(o), k = a.ko.indexOf(g);
+    if (k < 0 || !hittaObj(o.n)) { g.fas = 'val'; g.x = mitt(g.tx) + g.ox; g.y = mitt(g.ty) + g.oy; return; }
+    const c = koInfo(o);
+    if (!o.ko.length) { a.ko.splice(k, 1); g.fas = 'val'; g.mal = null; g.x = mitt(g.tx) + g.ox; g.y = mitt(g.ty) + g.oy; return; }
+    g.koD = Math.min(g.koD, c.tot);
+    const mal = k * KO_AVST, fore = g.koD;
+    if (g.koD > mal) g.koD = Math.max(mal, g.koD - FART * 0.6 * dt);
+    const [x, y, dir] = punktPa(c, g.koD);
+    g.x = x + (k % 2 ? 1 : -1) * 0.5; g.y = y; g.gar = g.koD < fore - 0.01; g.dir = dir;
+    g.koT += dt;
+    if (g.koT > 45) g.glad -= dt * 1.2;
+    if (g.glad < 10 || a.trasig || k >= c.plats + 2) { a.ko.splice(k, 1); bubbla(g, a.trasig ? 'arg' : 'trott', 2.5); g.senast = o.n; g.fas = 'koUt'; Hn.gick?.(g); }
+    return;
+  }
   if (g.fas === 'ko') {
     const a = attLage(g.mal), k = a.ko.indexOf(g);
     if (k < 0 || !hittaObj(g.mal.n)) { g.fas = 'val'; return; }
@@ -152,8 +198,9 @@ function framme(g, nu) {
     g.sx = o.x * RUTA + 4 + a.sitter.length * 4; g.sy = o.y * RUTA + 12; g.dir = 0;
     return;
   }
-  if (a.trasig || a.ko.length >= KO_MAX) { g.senast = o.n; g.fas = 'val'; bubbla(g, a.trasig ? 'arg' : 'trott', 1.8); return; }
+  if (a.trasig || a.ko.length >= koMax(o)) { g.senast = o.n; g.fas = 'val'; bubbla(g, a.trasig ? 'arg' : 'trott', 1.8); return; }
   a.ko.push(g); g.fas = 'ko'; g.koT = 0; g.ktx = g.tx; g.kty = g.ty;
+  if (harKo(o.id)) g.koD = koInfo(o).tot;
 }
 // skräpet: i en korg inom 3 rutor om det finns plats, annars på marken
 function slangSkrap(g, typ, tappat = false) {
@@ -186,7 +233,7 @@ function uppdateraAtt(o, dt, nu) {
     if (a.t <= 0) turKlar(o, a, d);
     return;
   }
-  const framme = a.ko.filter((g, k) => k < kap(o) && Math.hypot(g.x - mitt(g.ktx) - KO_PLATS[Math.min(k, 10)][0], g.y - mitt(g.kty) - KO_PLATS[Math.min(k, 10)][1]) < 2);
+  const framme = harKo(o.id) ? a.ko.filter((g, k) => k < kap(o) && Math.abs(g.koD - k * KO_AVST) < 1) : a.ko.filter((g, k) => k < kap(o) && Math.hypot(g.x - mitt(g.ktx) - KO_PLATS[Math.min(k, 10)][0], g.y - mitt(g.kty) - KO_PLATS[Math.min(k, 10)][1]) < 2);
   if (!framme.length) { a.vant = 0; return; }
   a.vant += dt;
   if (d.kat !== 'ak' || framme.length >= kap(o) || a.vant > 3 || a.ko.length > framme.length) {
@@ -214,7 +261,11 @@ function turKlar(o, a, d) {
     if (d.ger === 'ballong') { g.item = 'ballong'; g.ballong = (Math.random() * 6) | 0; S.ballonger++; dagRakna('ballong', 1); }
     if (d.ger === 'pris') { if (Math.random() < 0.4) { g.item = 'nalle'; g.itemT = 0; bubbla(g, 'hjarta', 2); } else bubbla(g, Math.random() < 0.5 ? 'glad' : 'pengar', 1.6); }
     // ut på vägen igen vid åtkomstrutan
-    if (d.kat === 'ak') { g.x = mitt(g.ktx) + g.ox; g.y = mitt(g.kty) + g.oy; }
+    if (d.kat === 'ak') {
+      const u = harKo(o.id) ? utgang(o) : null;
+      if (u) { g.tx = u[0]; g.ty = u[1]; }
+      g.x = mitt(g.tx) + g.ox; g.y = mitt(g.ty) + g.oy; g.steg = [g.tx, g.ty]; g.fran = null;
+    }
   }
   if (d.kat === 'ak' && a.aker.length) Hn.skrik?.(o, a.aker.length);
   a.aker = []; a.fas = 'vant';

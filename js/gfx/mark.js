@@ -423,6 +423,94 @@ export const MENY = {
   }),
 };
 
+// ---------------------------------------------------------------- köfållan
+// Gatsten i varmgrå sten (4 × 4, förskjuten 2 varannan rad: sömlöst) så att kön skiljer sig från gångvägens sandstensplattor.
+// På stängda sidor står svarvade stolpar med mässingsknopp och ett rött rep som hänger emellan.
+const KO0 = mix(R.sten[1], R.mork[0], 0.2);
+const KOFOG = mix(KO0, R.sten[3], 0.42);
+const KOSTEN = [KO0, mix(KO0, R.sten[0], 0.35), mix(KO0, R.sten[2], 0.3), mix(KO0, R.rosa[2], 0.14), KO0, mix(KO0, R.sten[0], 0.15)];
+function gatsten(x, y, v) {
+  const rad = y >> 2, xx = (x + (rad & 1 ? 2 : 0)) & 15, i = xx >> 2;
+  if ((y & 3) === 3 || (xx & 3) === 3) return KOFOG;
+  let c = KOSTEN[(hash(i + v * 5, rad, 29) * KOSTEN.length) | 0];
+  if ((y & 3) === 0) c = mix(c, R.sten[0], 0.28);                                   // ljus överkant
+  return c;
+}
+// en stolpe, 5 hög, med foten på raden gy. del: 0 = hel (2 bred), 1 = bara den ljusa halvan, 2 = bara den mörka halvan
+// (halvorna står i rutans kant och blir en hel stolpe ihop med grannrutans halva)
+function koStolpe(P, x, gy, del = 0) {
+  const y = gy - 4;
+  if (del !== 2) { P.px(x, y, R.gul[0]); P.px(x, y + 1, R.gul[2]); P.rect(x, y + 2, 1, 3, T[3]); }
+  if (del !== 1) { const xx = del === 0 ? x + 1 : x; P.px(xx, y, R.gul[1]); P.px(xx, y + 1, R.gul[3]); P.rect(xx, y + 2, 1, 3, T[4]); if (xx < 15) P.px(xx + 1, gy, mix(KO0, R.sten[4], 0.4)); }
+}
+// repet mellan två stolpar längs en över- eller underkant: fäst på raden y, hänger 1–2 punkter
+function koRep(P, x0, x1, y) {
+  const n = x1 - x0 + 1;
+  for (let i = 0; i < n; i++) {
+    const d = Math.min(i, n - 1 - i), dy = d === 0 ? 0 : d < 3 ? 1 : 2;
+    P.px(x0 + i, y + dy, d === 0 ? R.rod[0] : dy === 2 ? R.rod[2] : R.rod[1]);
+  }
+}
+function koBild(mask, v) {
+  return bildAv('ko' + mask + '_' + v, 16, 16, (P) => {
+    const m = mask & 15, N = !(m & 1), E = !(m & 2), S = !(m & 4), W = !(m & 8);
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      let c = gatsten(x, y, v);
+      // en smal kantsten på stängda sidor
+      if ((N && y === 0) || (W && x === 0)) c = R.sten[0];
+      else if ((S && y === 15) || (E && x === 15)) c = R.sten[3];
+      else if ((N && y === 1) || (W && x === 1)) c = mix(c, R.sten[3], 0.25);
+      P.px(x, y, c);
+    }
+    const vandrat = (gy) => {
+      // stolpar: hörn (2 breda) där sidan också är stängd, annars en halv stolpe i rutans kant
+      if (W) koStolpe(P, 1, gy); else koStolpe(P, 0, gy, 2);
+      if (E) koStolpe(P, 13, gy); else koStolpe(P, 15, gy, 1);
+      koRep(P, W ? 3 : 1, E ? 12 : 14, gy - 3);
+    };
+    const lodrat = (x, rx) => {
+      // sedd från sidan: stolpar var 8:e punkt och repet som en röd linje mellan dem
+      const nedre = S ? 15 : 13;
+      if (!N) { koStolpe(P, x, 5); P.px(rx, 0, R.rod[1]); }
+      if (!S) koStolpe(P, x, 13);
+      for (let y = 6; y <= nedre - 5; y++) P.px(rx, y, y === 6 ? R.rod[0] : y === nedre - 5 ? R.rod[2] : R.rod[1]);
+      if (!S) { P.px(rx, 14, R.rod[0]); P.px(rx, 15, R.rod[1]); }
+    };
+    if (N) vandrat(5);
+    if (W) lodrat(1, 1);
+    if (E) lodrat(13, 14);
+    if (S) vandrat(15);
+  }, { kontur: false });
+}
+// pilen in mot attraktionen (11 × 10 med kontur)
+const PIL = ['....#....', '...###...', '..#####..', '.#######.', '#########', '..#####..', '..#####..', '..#####..'];
+const pilBild = () => bildAv('koPil', 11, 10, (P) => {
+  PIL.forEach((rad, j) => [...rad].forEach((ch, i) => {
+    if (ch !== '#') return;
+    const hoger = rad[i + 1] !== '#', nere = !PIL[j + 1] || PIL[j + 1][i] !== '#';
+    P.px(1 + i, 1 + j, nere ? R.vitt[2] : hoger ? R.vitt[1] : R.vitt[0]);
+  }));
+});
+// skylten «här kan ingen stå i kö» (17 × 17 med kontur): en liten kö i en röd ring med ett streck över
+const ingenKoBild = () => bildAv('ingenKo', 17, 17, (P) => {
+  const cx = 8, cy = 8;
+  for (let dy = -7; dy <= 7; dy++) for (let dx = -7; dx <= 7; dx++) {
+    const d = Math.hypot(dx, dy);
+    if (d > 7.4) continue;
+    const s = dx + dy;
+    P.px(cx + dx, cy + dy, d > 5.4 ? (s < -4 ? R.rod[0] : s > 5 ? R.rod[2] : R.rod[1]) : (s > 4 ? R.vitt[1] : R.vitt[0]));
+  }
+  // två små gäster i kö: en längre fram och en bakom
+  // en liten gäst: runt huvud och kropp
+  P.rect(7, 3, 3, 3, R.mork[1]); P.px(7, 3, R.mork[0]); P.px(9, 5, R.mork[2]);
+  P.rect(7, 7, 3, 1, R.mork[1]); P.rect(6, 8, 5, 4, R.mork[1]); P.rect(6, 8, 1, 3, R.mork[0]); P.rect(10, 9, 1, 3, R.mork[2]); P.rect(7, 12, 3, 1, R.mork[2]);
+  // strecket, uppifrån vänster och ner till höger
+  for (let i = -4; i <= 4; i++) { P.px(cx + i, cy + i, R.rod[1]); P.px(cx + i + 1, cy + i, R.rod[1]); P.px(cx + i, cy + i + 1, R.rod[2]); }
+});
+const ingenKoRing = (r) => bildAv('ingenKoRing' + r, r * 2 + 1, r * 2 + 1, (P) => {
+  for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const d = Math.hypot(dx, dy); if (d <= r + 0.4 && d > r - 0.6) P.px(r + dx, r + dy, R.rod[0]); }
+}, { kontur: false });
+
 // ---------------------------------------------------------------- MARK
 const STAKET_O = { n: [0, -8], s: [0, 8], v: [-2, -6], o: [14, -6] };
 export const MARK = {
@@ -454,6 +542,24 @@ export const MARK = {
     const [dx, dy] = STAKET_O[sida] || STAKET_O.n;
     if (sida === 'n' || sida === 's') { g.globalAlpha = 0.2; punkt(g, x, y + dy + 10, 0x1e1a14, 16, 1); g.globalAlpha = 1; lagg(g, staketVag(), x + dx, y + dy); }
     else { g.globalAlpha = 0.2; punkt(g, x + dx + 3, y, 0x1e1a14, 1, 16); g.globalAlpha = 1; lagg(g, staketLod(), x + dx, y + dy); }
+  },
+  // En ruta köfålla. mask som för vag(): 1 upp, 2 höger, 4 ner, 8 vänster = den sidan är öppen (nästa del av kön,
+  // attraktionens ingång eller gångvägen som kön börjar vid). Alla andra sidor får stolpar och rött rep.
+  ko(g, x, y, mask, tx = 0, ty = 0) {
+    g.drawImage(koBild(mask & 15, hash(tx, ty, 37) < 0.5 ? 0 : 1), Math.round(x), Math.round(y));
+  },
+  // Pilen på den körutan som ligger mot attraktionen: pekar uppåt och guppar. (x, y) = rutans övre vänstra hörn.
+  koPil(g, x, y, t = 0) {
+    const d = Math.round(Math.sin(t * 5));
+    markskugga(g, x + 8, y + 14, 4 - (d < 0 ? 1 : 0), 1, 0.22);
+    lagg(g, pilBild(), x + 3, y + 3 + d);
+  },
+  // Varningen «här kan ingen stå i kö» (kön sitter inte ihop med en gångväg). (x, y) = skyltens mitt. Pulserar en gång i sekunden.
+  ingenKo(g, x, y, t = 0) {
+    const f = ((t % 1) + 1) % 1, upp = f < 0.16 ? 1 : 0;
+    x = Math.round(x); y = Math.round(y) - upp;
+    if (f < 0.4) { const r = f < 0.14 ? 9 : f < 0.27 ? 10 : 11; g.globalAlpha = f < 0.14 ? 0.85 : f < 0.27 ? 0.5 : 0.22; lagg(g, ingenKoRing(r), x - r, y - r); g.globalAlpha = 1; }
+    lagg(g, ingenKoBild(), x - 8, y - 8);
   },
   saljskylt(g, x, y) {
     markskugga(g, x + 8, y + 13, 5, 2);

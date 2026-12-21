@@ -98,6 +98,10 @@ function kollaGuideMynt() {
   if (guide.guideSteg() === 'tekopp') S.mynt = Math.max(S.mynt, lager.byggKost('tekoppar')); if (guide.guideSteg() === 'tjana' && S.mynt >= lager.byggKost('tekoppar')) guide.guideHandelse('mynt_tekopp'); }
 
 // fingret på kartan
+function koLage(o) {
+  spel.meny = false; vy.satLage('ko', o.n); ljud.spela('tap');
+  meddela(varld.koSlut(o.ko) ? T(['Drag from the end of the queue to make it longer. Longer queue = more guests wait.', 'Dra från köns slut för att göra den längre. Längre kö = fler gäster kan vänta.']) : T(['No guests can line up: the queue doesn\'t reach a path. Drag from its end to a path.', 'Inga gäster kan ställa sig i kö: kön når ingen väg. Dra från köns slut fram till en väg.']), PAL.gul0, { d: 4 });
+}
 vy.vyHandelser({
   blockerad: () => oppen(),
   vag(tx, ty, drag) {
@@ -113,6 +117,7 @@ vy.vyHandelser({
   riv(tx, ty, drag) {
     const o = varld.objPa(tx, ty);
     if (drag && o) return;                    // att dra river bara vägar
+    if (drag && varld.koPa(tx, ty)) return;   // kön tas bara bort med ett tryck
     if (o && D.KATALOG[o.id].kat !== 'dekor' && !(LAGE.rivMal && LAGE.rivMal[4] === o.n)) {
       const d = D.KATALOG[o.id]; LAGE.rivMal = [o.x, o.y, d.fot[0], d.fot[1], o.n];
       meddela(T(['Tap again to remove the {0}.', 'Tryck igen för att riva {0}.'], namnPa(o.id)), PAL.ora0); return;
@@ -123,6 +128,23 @@ vy.vyHandelser({
     if (res) { ljud.spela('build'); if (res.tillbaka) siffra(tx * 16 + 8, ty * 16, '+' + tal(res.tillbaka)); }
   },
   flyttad() { ljud.spela('tap'); },
+  // köläget: dra eller tryck intill köns slut för att göra den längre, tillbaka på sista rutan tar bort den
+  ko(tx, ty, drag) {
+    const o = varld.hittaObj(LAGE.koN); if (!o) return;
+    const n = o.ko.length, sist = n ? o.ko[n - 1] : null;
+    if (sist && sist[0] === tx && sist[1] === ty) { if (!drag) { varld.kortaKo(o, n - 1); ljud.spela('tap'); } return; }
+    if (drag && n > 1 && o.ko[n - 2][0] === tx && o.ko[n - 2][1] === ty) { varld.kortaKo(o, n - 1); ljud.spela('tap'); return; }
+    if (varld.kanKo(o, tx, ty)) {
+      if (S.mynt < D.VAG_KOST) { saknas(D.VAG_KOST); return; }
+      if (varld.laggKo(o, tx, ty)) {
+        ljud.spela('tap');
+        if (varld.koSlut(o.ko)) { ljud.spela('pling', { ton: 1.3 }); if (!drag) meddela(T(['The queue reaches the path. Guests can line up!', 'Kön når vägen. Nu kan gästerna ställa sig i kö!']), PAL.gul0); guide.guideHandelse('ko_klar'); }
+      }
+      return;
+    }
+    if (!drag) { ljud.spela('warn'); meddela(varld.koPa(tx, ty) || varld.objPa(tx, ty) || varld.arVag(tx, ty) ? T(['The queue grows from its end, next to the green squares.', 'Kön växer från sitt slut, vid de gröna rutorna.']) : varld.arAgd(tx, ty) ? T(['The queue grows from its end, next to the green squares.', 'Kön växer från sitt slut, vid de gröna rutorna.']) : T(['Buy this land first.', 'Köp den här marken först.']), PAL.ora0); }
+  },
+  koTryck(o) { koLage(o); },
   bekrafta: () => byggHar(),
   gast(q) { if (sim.pigga(q)) { ljud.spela('pling', { ton: 1.2 }); if (forsta('pigga')) mat('forsta_pigga'); } visa('gast', { q, tanke: TANKAR[sim.tanke(q)] }); },
   plocka(k) {
@@ -227,7 +249,9 @@ function byggHar() {
   if (!k.ok) {
     if (k.varfor === 'mynt') return saknas(lager.byggKost(id));
     ljud.spela('warn');
-    meddela({ mark: T(['Buy this land first (Land).', 'Köp den här marken först (Mark).']), upptaget: T(['Something is in the way.', 'Något står i vägen.']) }[k.varfor] || T(['Can\'t build here.', 'Går inte att bygga här.']), PAL.ora0);
+    meddela({ mark: T(['Buy this land first (Land).', 'Köp den här marken först (Mark).']), upptaget: T(['Something is in the way.', 'Något står i vägen.']),
+      komark: T(['The queue needs two squares of your own land in front of the arrow.', 'Kön behöver två rutor egen mark framför pilen.']),
+      koplats: T(['The queue needs two free squares in front of the arrow.', 'Kön behöver två lediga rutor framför pilen.']) }[k.varfor] || T(['Can\'t build here.', 'Går inte att bygga här.']), PAL.ora0);
     return;
   }
   const o = varld.placera(id, LAGE.gx, LAGE.gy, LAGE.fro);
@@ -235,11 +259,12 @@ function byggHar() {
   ljud.spela('build'); mat('bygg_' + id);
   const d = D.KATALOG[id];
   if (guide.guideAktiv() && d.tid) o.klar = 0;
-  if (!k.vagOk) meddela(T(['No path reaches it yet. Lay a path to its front.', 'Ingen väg når fram än. Lägg en väg till framsidan.']), PAL.ora0, { d: 4 });
+  if (!k.vagOk && k.ko) meddela(T(['The queue doesn\'t reach a path. Tap the sign to build a longer queue.', 'Kön når ingen väg. Tryck på skylten för att bygga en längre kö.']), PAL.ora0, { d: 5 });
+  else if (!k.vagOk) meddela(T(['No path reaches it yet. Lay a path to its front.', 'Ingen väg når fram än. Lägg en väg till framsidan.']), PAL.ora0, { d: 4 });
   else if (d.tid && o.klar) meddela(T(['The builders start on the {0}. Ready in {1}.', 'Byggarna börjar på {0}. Klart om {1}.'], namnPa(id), rutor.tidText(d.tid)), PAL.gul0);
   guide.guideHandelse('placerad_' + id);
   if (d.kat === 'dekor') { LAGE.fro = (Math.random() * 1000) | 0; return; }   // fortsätt plantera
-  vy.satLage('titta'); spel.meny = !guide.guideAktiv();
+  vy.satLage('titta'); spel.meny = !guide.guideAktiv() && k.vagOk !== false;
   // ädelstensfickan: när ett bygge har några minuter kvar och ädelstenarna inte räcker
   if (d.tid >= 120 && S.gem < lager.skyndaKost(o) && S.erbj.ficka !== lager.idag() && S.guide.klar && !lager.ager('mogul')) {
     S.erbj.ficka = lager.idag(); lager.spara();
@@ -278,6 +303,7 @@ rutor.handlingar({
   },
   skynda(o) { if (lager.skynda(o)) { ljud.spela('shine'); mat('skynda'); stang(); meddela(T(['Done! The builders worked extra fast.', 'Klart! Byggarna jobbade extra fort.']), PAL.gul0); } else { ljud.spela('warn'); visa('butik', { fran: 'skynda', markera: 'ficka' }); } },
   laga(o) { if (sim.laga(o)) { ljud.spela('laga'); mat('laga'); } },
+  koObj(o) { stang(); koLage(o); },
   rivObj(o) { const res = varld.riv(o.x, o.y); if (res) { ljud.spela('build'); meddela(T(['Removed. You got {0} coins back.', 'Riven. Du fick tillbaka {0} mynt.'], tal(res.tillbaka)), PAL.gul0); } },
   pigga(q) { if (sim.pigga(q)) ljud.spela('pling', { ton: 1.2 }); },
   anstall(k, kostym) {
@@ -632,6 +658,13 @@ function ritaLageBar(t, y) {
     bild(menyIkon('riv'), 6, y + 8);
     skriv(T(['Tap what should go', 'Tryck på det som ska bort']), 26, y + 12, { color: PAL.vit, shadow: PAL.tra4 });
     knapp('riv_klar', V.W - klarW - 4, y + 5, klarW, 22, T(['Done', 'Klar']), () => { vy.satLage('titta'); spel.meny = true; spel.kat = 'ak'; }, { farg: 'gron' });
+  } else if (LAGE.typ === 'ko') {
+    const o = varld.hittaObj(LAGE.koN);
+    bild(menyIkon('vag'), 6, y + 8);
+    const n = o ? o.ko.length : 0, nar = o && varld.koSlut(o.ko);
+    skriv(T(['Queue · {0} squares · {1} each', 'Kö · {0} rutor · {1} st'], n, tal(D.VAG_KOST)), 26, y + 7, { color: PAL.vit, shadow: PAL.tra4 });
+    skriv(nar ? T(['Reaches the path', 'Når vägen']) : T(['Drag to a path', 'Dra fram till en väg']), 26, y + 18, { color: nar ? PAL.gul0 : PAL.ora0, shadow: PAL.tra4 });
+    knapp('ko_klar', V.W - klarW - 4, y + 5, klarW, 22, T(['Done', 'Klar']), () => { vy.satLage('titta'); }, { farg: 'gron' });
   } else if (LAGE.typ === 'placera') {
     const d = D.KATALOG[LAGE.id], k = vy.spokeLage();
     const ic = rutor.motivIkon(LAGE.id);

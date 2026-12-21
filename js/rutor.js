@@ -6,7 +6,8 @@ import * as GR from './grafik.js';
 import { S, ager, klar, pris, turSek, kap, uppgrKost, skyndaKost, antal, folkKost, omradeAgt, omradeKan, gavaKlar, gavaMynt, svitNu, uppdragIdag,
   fyrKvar, fyrOm, boostKvar, nastaKrav, kravLage } from './lager.js';
 import { KATALOG, OMRADEN, PERSONAL, PERSONAL_ORDNING, KOSTYMER, KOP, GAVOR, KOPORDNING, NIVA_MAX, RIV_TILLBAKA, NAMN } from './data.js';
-import { hittaObj } from './varld.js';
+import { hittaObj, harKo, koSlut } from './varld.js';
+import { koInfo } from './sim.js';
 import { P, attLage, parkLage } from './sim.js';
 import { GFX } from './vy.js';
 import { T, tal, SPRAKLISTA, SPRAK, sprakNamn, bytSprak } from './sprak.js';
@@ -180,7 +181,8 @@ const RUTA = {
     if (!o) { stang(); return; }
     const df = KATALOG[o.id], a = attLage(o), nu = Date.now(), ar = klar(o, nu);
     const harPris = !!df.pris, ik = motivIkon(o.id, o.guld);
-    const hogt = 150 + (harPris ? 40 : 0) + (a.trasig ? 26 : 0);
+    const medKo = harKo(o.id) && klar(o, nu);
+    const hogt = 150 + (harPris ? 40 : 0) + (a.trasig ? 26 : 0) + (medKo ? 26 : 0);
     const r = ark(232, hogt, T(df.namn));
     let y = r.iy;
     rect(r.ix, y, 28, 28, PAL.kontur); rect(r.ix + 1, y + 1, 26, 26, PAL.pap0);
@@ -214,6 +216,10 @@ const RUTA = {
       y += 26;
     }
     const halv = (r.iw >> 1) - 2, by = r.y + r.h - 32;
+    if (medKo) {
+      const nar = koSlut(o.ko), info = koInfo(o);
+      knapp('bygg_ko', r.ix, by - 26, r.iw, 22, nar ? T(['Queue: {0} places · make longer', 'Kö: {0} platser · gör längre'], info.plats) : T(['No queue reaches a path · build queue', 'Kön når ingen väg · bygg kö'], 0), () => H.koObj && H.koObj(o), { farg: nar ? 'papp' : 'gul' });
+    }
     const c = uppgrKost(o);
     if (c != null) knapp('uppgr', r.ix, by, r.iw - 64, 22, T(['Level {0}: {1}', 'Nivå {0}: {1}'], o.niva + 1, tal(c)), () => H.uppgr && H.uppgr(o), { farg: S.mynt >= c ? 'gron' : 'gra', ikon: GR.ikon('mynt'), ljud: null, tryckAv: true });
     const tillbaka = Math.round((df.kost || 0) * RIV_TILLBAKA);

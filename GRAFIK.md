@@ -67,6 +67,12 @@ export const MARK = {
   ejKopt(g, x, y, tx, ty),          // mark som går att köpa: gräset lite mörkare och glesare, med små pinnar och snöre i kanten ritas av motorn
   staket(g, x, y, sida),            // staket på en kant av en ruta: 'n', 'o', 's', 'v' (parkens gräns mot ej köpt mark)
   saljskylt(g, x, y),               // en liten «Till salu»-skylt (utan text: en skylt med ett myntmärke)
+  ko(g, x, y, mask, tx, ty),        // en ruta köfålla (gatsten i varmgrå sten). mask som för vag(): 1 upp, 2 höger, 4 ner, 8 vänster = sidan är ÖPPEN
+                                    // (nästa del av kön, attraktionens ingång eller gångvägen där kön börjar). Stängda sidor får stolpar med
+                                    // mässingsknopp och rött rep. Allt ritas inom rutan, och rutan fyller hela sin yta (inget gräs behövs under).
+  koPil(g, x, y, t),                // gräddvit pil uppåt på körutan närmast attraktionen. (x, y) = rutans övre vänstra hörn. Guppar 1 punkt med t.
+  ingenKo(g, x, y, t),              // rund varningsskylt 17 × 17 (en gäst i röd ring med streck över): hit kan ingen gäst gå och köa.
+                                    // (x, y) = skyltens MITT. Pulserar en gång i sekunden. Ritas överst av motorn.
 };
 export const SPRITES = { entre: { fot: [5, 2], hojd: 34, … } };   // parkens enda entré: en portal med biljettkurar
 export const MENY = { vag, ak, stand, spel, dekor, personal, riv, flytta };   // funktioner som ger 16 × 16 canvas
