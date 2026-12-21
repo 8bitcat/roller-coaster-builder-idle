@@ -29,3 +29,9 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-19: «fråga inte
 
 ## 2026-12-21 – Apprapport (fem flikar)
 - Rapporten granskar den fria parken (fri-park 5a36817, kopia i git worktree C:/GamesProjects/rcb-rapport) med 60 förslag (u1–u9, m1–m14, a1–a12, s1–s16, p1–p9): https://kingensdator.taildec823.ts.net/rapport/roller-coaster-builder-idle/. Ingen kod ändrad. Största fynden: städare/mekaniker fastnar en ruta före jobbet (sim.js uppdateraPersonal), tekopparnas kö når ingen väg i guiden, trasiga åk lagas aldrig själva, byggmenyn saknar namn, 116 av 154 knappar under 44 pt, Parkmogulen lovar guldpynt som inte finns i fri-park.
+
+## 2026-12-21 kväll – Rapportvalen (alla 60)
+- Carl valde alla 60 förslag. 1.0 är godkänd (READY_FOR_DISTRIBUTION). Allt byggs på fri-park och går ut som 1.1 (nytt bygge + inskick), eftersom den fria parken är en ny motor (beslutet 21 dec). Även delar märkta «Självuppdatering» följer med 1.1.
+- p9 (belönad video) hoppas över: rapporten säger «inte nu», och det kräver reklamverktyg, ATT och ny App Privacy (Carls ja).
+- p5 och p6 väntar tills 1.1 är ute (In-App Event, Fler spel-plats och PPO kräver att versionen är READY_FOR_SALE).
+- Forskningslabbet från förra sessionen committades som grund (2ff7fc1).
