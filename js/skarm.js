@@ -60,6 +60,9 @@ export function anpassa() {
   V.kw = Math.min(V.W, 250); V.kx = (V.W - V.kw) >> 1;
 }
 
+// så många bildpunkter som n punkter (pt) på telefonen, till exempel pt(44) för en knapp som går att träffa med tummen
+export const pt = (n) => Math.ceil((n * (window.devicePixelRatio || 1)) / V.S);
+
 // ---------- att rita ----------
 export function rect(x, y, w, h, f) {
   if (w <= 0 || h <= 0) return;

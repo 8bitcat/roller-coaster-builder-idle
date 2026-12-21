@@ -169,7 +169,7 @@ export const KATEGORIER = [
   { id: 'stand', ikon: 'stand', namn: ['Food', 'Mat'] },
   { id: 'spel', ikon: 'spel', namn: ['Games', 'Spel'] },
   { id: 'dekor', ikon: 'dekor', namn: ['Park', 'Park'] },
-  { id: 'riv', ikon: 'riv', namn: ['Remove', 'Riv'] },
+  { id: 'riv', ikon: 'riv', namn: ['Remove', 'Riv'], flik: ['Erase', 'Riv'] },   // flik = kortare namn under fliken
 ];
 export const listaKat = (kat) => Object.keys(KATALOG).filter((k) => KATALOG[k].kat === kat || (kat === 'stand' && KATALOG[k].kat === 'tjanst'));
 export const VAG_KOST = 10;

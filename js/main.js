@@ -468,7 +468,7 @@ async function laddaFlerSpel() {
 }
 
 // ---------- skärmen ----------
-const SKYLT_H = 28, RAD_H = 26, BORD_H = 44, MENY_H = 76, INFO_H = 14;
+const SKYLT_H = 28, RAD_H = 26, BORD_H = 44, INFO_H = 14;
 const BORD = [
   { id: 'bygg', ikon: 'bygg', namn: ['Build', 'Bygg'], gor: () => oppnaMeny(), lampa: () => false },
   { id: 'forska', ikon: 'forska', namn: ['Research', 'Forska'], gor: () => visa('forsk'), lampa: () => S.forsk.pagar.length < lager.forskPlatser() && lager.kvarAttForska().some((k) => lager.forskLage(k) === 'ok') },
@@ -476,7 +476,7 @@ const BORD = [
   { id: 'mark', ikon: 'karta', namn: ['Land', 'Mark'], gor: () => visa('mark'), lampa: () => D.OMRADEN.some((o) => lager.omradeKan(o.id) && S.mynt >= o.kost) },
   { id: 'uppdrag', ikon: 'uppdrag', namn: ['Tasks', 'Uppdrag'], gor: () => visa('uppdrag'), lampa: () => lager.uppdragRedo() },
 ];
-const nedreH = () => (spel.meny ? MENY_H : LAGE.typ !== 'titta' ? 34 : BORD_H);
+const nedreH = () => (spel.meny ? menyH() : LAGE.typ !== 'titta' ? 34 : BORD_H);
 function ritaAllt(t, dt) {
   const sy = V.top + SKYLT_H + RAD_H, bordY = V.H - V.bot - nedreH();
   rect(0, 0, V.W, V.H, PAL.plo4);
@@ -634,30 +634,79 @@ function ritaBord(t, y) {
   }
   void t;
 }
-// byggmenyn: kategorierna överst och sakerna i en rad som går att dra i sidled
+// byggmenyn: flikarna med namn överst, sakerna som kort med namn och pris i en rad som går att dra i sidled,
+// och under korten en rad som säger hur många som finns och att man kan dra för fler
 function menyIkon(k) { try { return GFX.MENY[k] ? GFX.MENY[k]() : ikon('bygg'); } catch { return ikon('bygg'); } }
+const KORT_W = 48, KORT_H = 58;
+const flikH = () => Math.max(27, skarm.pt(44));
+const menyH = () => 3 + flikH() + 3 + KORT_H + 12;
+// kortets namn på högst två rader. Ett ord som inte får plats delas med bindestreck: helst vid ett bindestreck, sedan
+// före en känd ordled (hjul, karusell, bana …) och sist före en konsonant som följs av en vokal.
+const namnRader = new Map();
+const VOKAL = /[aeiouyåäöéüAEIOUYÅÄÖ]/;
+const ORDLED = ['karusell', 'labyrint', 'rutschbana', 'raketerna', 'pistolracet', 'kastning', 'målning', 'klockan', 'ränning', 'hjul', 'bilar', 'skepp', 'huset', 'hus',
+  'ränna', 'banan', 'bana', 'borg', 'båtar', 'tåget', 'fisken', 'mattan', 'musen', 'stånd', 'vagn', 'kiosk', 'vadd', 'bod', 'damm', 'spelet', 'korg', 'stolpe',
+  'rabatt', 'träd', 'slinga', 'stång', 'båge', 'häst', 'klocka', 'plats', 'dosa', 'staty', 'pistol', 'flowers', 'ground'];
+function delaOrd(o, w) {
+  // kandidater [plats, vikt]: högre vikt vinner, sedan den längsta början vars rest får plats på en rad
+  const kand = [];
+  for (let i = 2; i < o.length - 1; i++) {
+    if (textW(o.slice(0, i) + (o[i - 1] === '-' ? '' : '-')) > w) break;
+    const rest = o.slice(i).toLowerCase();
+    const vikt = o[i - 1] === '-' ? 3 : ORDLED.some((l) => rest.startsWith(l)) && i >= 3 ? 2 : !VOKAL.test(o[i]) && VOKAL.test(o[i + 1]) ? 1 : 0;
+    kand.push([i, vikt, textW(o.slice(i)) <= w]);
+  }
+  if (!kand.length) return 1;
+  kand.sort((a, b) => b[1] - a[1] || (b[2] ? 1 : 0) - (a[2] ? 1 : 0) || b[0] - a[0]);
+  return kand[0][0];
+}
+function kortNamn(s, w) {
+  const nyckel = s + '|' + w;
+  if (namnRader.has(nyckel)) return namnRader.get(nyckel);
+  const ut = [];
+  for (const ord of s.split(' ')) {
+    const sist = ut.length ? ut[ut.length - 1] : null;
+    if (sist != null && textW(sist + ' ' + ord) <= w) { ut[ut.length - 1] = sist + ' ' + ord; continue; }
+    let o = ord;
+    while (textW(o) > w && o.length > 2) { const i = delaOrd(o, w); ut.push(o.slice(0, i) + (o[i - 1] === '-' ? '' : '-')); o = o.slice(i); }
+    ut.push(o);
+  }
+  if (ut.length > 2) { let r = ut[1].replace(/-$/, '') + ut[2]; while (textW(r + '.') > w && r.length > 1) r = r.slice(0, -1); ut.length = 2; ut[1] = r + '.'; }
+  else if (ut.length === 2 && textW(ut[1]) > w) { let r = ut[1]; while (textW(r + '.') > w && r.length > 1) r = r.slice(0, -1); ut[1] = r + '.'; }
+  namnRader.set(nyckel, ut);
+  return ut;
+}
+// en pil i kanten av kortraden: det finns fler kort åt det hållet. Ett tryck rullar tre kort.
+function rullPil(id, x, y, h, hoger, gor) {
+  g.globalAlpha = 0.85; rect(x, y, 11, h, PAL.tra4); g.globalAlpha = 1;
+  rect(hoger ? x : x + 10, y, 1, h, PAL.kontur);
+  const cy = Math.round(y + h / 2), cx = x + 4;
+  for (let i = 0; i < 4; i++) { const dx = hoger ? i : 3 - i; rect(cx + dx, cy - 4 + i, 2, 1, PAL.gul0); rect(cx + dx, cy + 3 - i, 2, 1, PAL.gul0); }
+  zon(id, x, y, 11, h, gor, { nyp: 2 });
+}
 function ritaMeny(t, y) {
   const h = V.H - y;
   rect(0, y, V.W, 1, PAL.kontur);
   tra(0, y + 1, V.W, h - 1);
-  // flikarna
-  const n = D.KATEGORIER.length, stangW = 24, fw = Math.floor((V.W - 8 - stangW) / n);
+  // flikarna: ikon och namn, 44 pt höga
+  const fh = flikH(), stangW = Math.max(22, skarm.pt(44)), n = D.KATEGORIER.length, fw = Math.floor((V.W - 6 - stangW - 2) / n);
   D.KATEGORIER.forEach((k, i) => {
-    const x = 4 + i * fw, vald = spel.kat === k.id, id = 'kat_' + k.id;
-    rect(x, y + 3, fw - 2, 22, PAL.kontur);
-    rect(x + 1, y + 4, fw - 4, 20, vald ? PAL.gul1 : PAL.tra1);
-    rect(x + 1, y + 4, fw - 4, 1, vald ? PAL.gul0 : PAL.tra0);
+    const x = 3 + i * fw, vald = spel.kat === k.id, id = 'kat_' + k.id, nere = skarm.pek.ner && skarm.pek.zon && skarm.pek.zon.id === id;
+    rect(x, y + 3, fw - 1, fh, PAL.kontur);
+    rect(x + 1, y + 4, fw - 3, fh - 2, vald ? PAL.gul1 : nere ? PAL.tra0 : PAL.tra1);
+    rect(x + 1, y + 4, fw - 3, 1, vald ? PAL.gul0 : PAL.tra0);
+    rect(x + 1, y + fh + 1, fw - 3, 1, vald ? PAL.gul3 : PAL.tra2);
     const ic = menyIkon(k.id);
-    bild(ic, Math.round(x + (fw - 2) / 2 - ic.width / 2), y + 5);
-    let s = T(k.namn); while (textW(s) > fw - 3 && s.length > 2) s = s.slice(0, -1);
-    if (ic.height <= 12) skriv(s, x + (fw - 2) / 2, y + 17, { align: 'c', color: vald ? PAL.ink : PAL.vit, scale: 1 });
-    zon(id, x, y + 2, fw - 2, 24, () => valjKat(k.id));
+    bild(ic, Math.round(x + (fw - 1) / 2 - ic.width / 2), y + 4 + Math.max(0, Math.floor((fh - 25 - ic.height) / 2)));
+    let s = T(k.flik || k.namn); while (textW(s) > fw - 3 && s.length > 2) s = s.slice(0, -1);
+    skriv(s, Math.round(x + (fw - 1) / 2), y + 3 + fh - 10, { align: 'c', color: vald ? PAL.ink : PAL.vit, shadow: vald ? null : PAL.tra4 });
+    zon(id, x, y + 2, fw - 1, fh + 2, () => valjKat(k.id));
   });
-  knapp('meny_stang', V.W - stangW - 3, y + 4, stangW, 20, '', stangMeny, { farg: 'rod', ljud: 'close' });
-  { const cx = V.W - stangW / 2 - 3, cy = y + 12; for (let i = -2; i <= 2; i++) { px(cx + i, cy + i, PAL.vit); px(cx + i, cy - i, PAL.vit); } }
-  // sakerna
-  const lista = D.listaKat(spel.kat).sort((a, b) => (lager.kand(b) ? 1 : 0) - (lager.kand(a) ? 1 : 0)), kw = 40, ky = y + 29, kh = h - 32 - V.bot;
-  const total = lista.length * (kw + 3);
+  knapp('meny_stang', V.W - stangW - 3, y + 3, stangW, fh, '', stangMeny, { farg: 'rod', ljud: 'close' });
+  { const cx = V.W - Math.round(stangW / 2) - 3, cy = y + 3 + Math.round((fh - 3) / 2) - 1; for (let i = -3; i <= 3; i++) { rect(cx + i, cy + i, 2, 1, PAL.vit); rect(cx + i, cy - i, 2, 1, PAL.vit); } }
+  // korten
+  const lista = D.listaKat(spel.kat).sort((a, b) => (lager.kand(b) ? 1 : 0) - (lager.kand(a) ? 1 : 0)), kw = KORT_W, steg = kw + 3, ky = y + fh + 6, kh = KORT_H;
+  const total = lista.length * steg - 3;
   const max = Math.max(0, total - (V.W - 8));
   if (skarm.pek.ner && skarm.pek.drag && skarm.pek.y0 > ky && skarm.pek.y0 < ky + kh + 4) {
     if (spel.mrull0 == null) spel.mrull0 = spel.mrull;
@@ -667,26 +716,38 @@ function ritaMeny(t, y) {
   g.save(); g.beginPath(); g.rect(2, ky - 1, V.W - 4, kh + 2); g.clip();
   const fran = skarm.zonAntal();
   lista.forEach((id, i) => {
-    const d = D.KATALOG[id], x = 4 + i * (kw + 3) - Math.round(spel.mrull);
+    const d = D.KATALOG[id], x = 4 + i * steg - Math.round(spel.mrull);
     if (x + kw < 0 || x > V.W) return;
     const las = !lager.kand(id), kopLas = d.kop && !lager.ager(d.kop), dyr = !las && !kopLas && S.mynt < d.kost;
     rect(x, ky, kw, kh, PAL.kontur);
     rect(x + 1, ky + 1, kw - 2, kh - 2, las ? PAL.sten1 : PAL.pap1);
-    rect(x + 1, ky + 1, kw - 2, 1, PAL.pap0);
+    rect(x + 1, ky + 1, kw - 2, 1, las ? PAL.sten0 : PAL.pap0);
     const ic = rutor.motivIkon(id, id === 'hjul' && S.sett.guldhjul && !S.karta.obj.some((o) => o.guld));
     if (ic) { if (las) g.globalAlpha = 0.45; bild(ic, x + Math.round((kw - ic.width) / 2), ky + 2); g.globalAlpha = 1; }
+    // namnet, även på låsta kort
+    const rader = kortNamn(namnPa(id), kw - 4);
+    rader.forEach((r, j) => skriv(r, x + kw / 2, ky + 28 + j * 9, { align: 'c', color: las ? PAL.ink2 : PAL.ink }));
+    const py = ky + kh - 11;
     if (las) {
       const pag = lager.forskar(id);
-      bild(ikon(pag ? 'forska' : lager.stjLas(id) ? 'las' : 'forska'), x + kw - 13, ky + 2);
-      if (pag) stapelLiten(x + 4, ky + kh - 8, kw - 8, 1 - Math.max(0, pag.klar - Date.now()) / (pag.tid * 1000));
-      else skriv(lager.stjLas(id) ? d.stj + '★' : T(['Research', 'Forska']), x + kw / 2, ky + kh - 10, { align: 'c', color: PAL.ink2 });
+      if (pag) stapelLiten(x + 4, py + 2, kw - 8, 1 - Math.max(0, pag.klar - Date.now()) / (pag.tid * 1000));
+      else if (lager.stjLas(id)) { const s = d.stj + '★', w = 12 + 2 + textW(s), lx = Math.round(x + (kw - w) / 2); bild(ikon('las'), lx, py - 2); skriv(s, lx + 14, py, { color: PAL.ink2 }); }
+      else { const s = T(['Research', 'Forska']), w = 12 + 1 + textW(s); if (w <= kw - 2) { const lx = Math.round(x + (kw - w) / 2); bild(ikon('forska'), lx, py - 2); skriv(s, lx + 13, py, { color: PAL.ink2 }); } else skriv(s, x + kw / 2, py, { align: 'c', color: PAL.ink2 }); }
     }
-    else if (kopLas) { rect(x + 2, ky + kh - 12, kw - 4, 10, PAL.filt2); skriv(butik.priceText ? (butik.priceText('drake') || D.KOP.drake.usd) : D.KOP.drake.usd, x + kw / 2, ky + kh - 10, { align: 'c', color: PAL.vit }); }
-    else skriv(tal(d.kost), x + kw / 2, ky + kh - 10, { align: 'c', color: dyr ? PAL.rod2 : PAL.ink });
+    else if (kopLas) { rect(x + 2, py - 2, kw - 4, 10, PAL.filt2); skriv(butik.priceText ? (butik.priceText('drake') || D.KOP.drake.usd) : D.KOP.drake.usd, x + kw / 2, py, { align: 'c', color: PAL.vit }); }
+    else skriv(tal(d.kost), x + kw / 2, py, { align: 'c', color: dyr ? PAL.rod2 : PAL.ink });
     zon('item_' + id, x, ky, kw, kh, () => valjSak(id));
   });
   g.restore();
   skarm.klippZoner(fran, ky, ky + kh);
+  // fler kort åt sidan: pilar i kanterna och en rad under korten
+  if (max > 0) {
+    if (spel.mrull > 0) rullPil('meny_vanster', 2, ky, kh, false, () => { spel.mrull = Math.max(0, spel.mrull - 3 * steg); });
+    if (spel.mrull < max) rullPil('meny_hoger', V.W - 13, ky, kh, true, () => { spel.mrull = Math.min(max, spel.mrull + 3 * steg); });
+    const forst = Math.min(lista.length, Math.floor(spel.mrull / steg + 0.5) + 1), sist = Math.min(lista.length, Math.floor((spel.mrull + V.W - 8 + 3) / steg));
+    const s = spel.mrull < max ? T(['{0}–{1} of {2} · drag for more', '{0}–{1} av {2} · dra för fler'], forst, sist, lista.length) : T(['{0}–{1} of {2}', '{0}–{1} av {2}'], forst, sist, lista.length);
+    skriv(s, V.W / 2, ky + kh + 3, { align: 'c', color: PAL.vit1, shadow: PAL.tra4 });
+  }
   void t;
 }
 // listen i väg-, riv- och placeringsläget

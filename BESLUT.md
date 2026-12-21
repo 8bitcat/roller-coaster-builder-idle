@@ -35,3 +35,5 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-19: «fråga inte
 - p9 (belönad video) hoppas över: rapporten säger «inte nu», och det kräver reklamverktyg, ATT och ny App Privacy (Carls ja).
 - p5 och p6 väntar tills 1.1 är ute (In-App Event, Fler spel-plats och PPO kräver att versionen är READY_FOR_SALE).
 - Forskningslabbet från förra sessionen committades som grund (2ff7fc1).
+- u1 byggmenyn: flikarna och ✕ är 44 pt (pt()-hjälpen i skarm.js räknar bildpunkter ur skärmens skala), namnet står under varje flikikon och på varje kort, även låsta («🔒 2★» / «Forska»). Korten blev 48 bildpunkter breda (4 syns i 390) så att namnen får plats; långa namn delas på två rader vid kända ordled (Kedje-/karusell). Engelska fliken Riv heter «Erase», eftersom «Remove» inte fick plats i 430. Pilar i kanterna och «1–4 av 25 · dra för fler» under korten.
+- friprov.mjs: stänger labbet med ✕ efter forskningssteget, väntar ut stjärnrutan före köprovet och rullar korten tills kortet syns helt (testet stannade redan före u1 på «guide_nasta» i uppdragssteget).

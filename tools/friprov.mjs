@@ -52,7 +52,10 @@ async function bygg(id, tx, ty) {
   if (!(lage[0] === 'placera' && lage[1] === id)) {
     if (lage[0] === 'placera') await tryck('placera_av');
     await ev(() => { window.__G.mrull = 0; });
-    for (let k = 0; k < 20 && !(await ev((id) => !!window.__zon('item_' + id), id)); k++) { await ev(() => { window.__G.mrull += 80; }); await pg.waitForTimeout(80); }
+    // rulla tills kortet syns helt och inte ligger under pilarna i kanterna
+    const synligt = (id) => ev((id) => { const z = window.__zon('item_' + id), v = window.__V; if (!z) return false; const p = window.__zon('meny_hoger'), q = window.__zon('meny_vanster');
+      return z.w >= 40 && (!p || z.x + z.w <= p.x) && (!q || z.x >= q.x + q.w); }, id);
+    for (let k = 0; k < 80 && !(await synligt(id)); k++) { await ev(() => { window.__G.mrull += 20; }); await pg.waitForTimeout(60); }
     await tryck('item_' + id, 300);
   }
   await tryckRuta(tx, ty);
@@ -93,6 +96,8 @@ try {
   await tryck('forsk_hoppborg', 400); await shot('forsk-pagar');
   console.log('  i labbet', JSON.stringify(await ev(() => window.__S.forsk.pagar)));
   await tryck('guide_nasta');
+  // labbet står kvar öppet efter «Nästa»: stäng det med ✕ som en spelare, sedan pekar guiden på Uppdrag
+  if (await ev(() => window.__R.namn === 'forsk')) await tryck('stang');
   await ev(() => { for (const f of window.__S.forsk.pagar) f.klar = Date.now(); });
   await tryck('nav_uppdrag'); await shot('uppdrag');
   await tryck('guide_nasta');
@@ -104,6 +109,9 @@ try {
   // kön: tekopparnas kö når ingen väg, skylten står på köns slut. Tryck på den och dra kön fram till vägen.
   const koFore = await ev(() => { const o = window.__S.karta.obj.find((q) => q.id === 'tekoppar'); return { ko: o && o.ko, slut: o && window.__varld.koSlut(o.ko) }; });
   console.log('  tekopparnas kö', JSON.stringify(koFore));
+  // stjärnan och gåvorna kan dyka upp en stund efter guiden: stäng dem först
+  await pg.waitForTimeout(1500);
+  for (let k = 0; k < 6 && (await ev(() => !!window.__R.namn)); k++) { await ev(() => window.__stang()); await pg.waitForTimeout(400); }
   await tryckRuta(20, 31); await shot('ko-lage');
   await tryckRuta(19, 31);
   const koEfter = await ev(() => { const o = window.__S.karta.obj.find((q) => q.id === 'tekoppar'); return { lage: window.__L.typ, ko: o.ko, slut: window.__varld.koSlut(o.ko) }; });
