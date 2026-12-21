@@ -39,7 +39,7 @@
       if (plattform() !== 'webb') return true;
       var h = location.hostname || '';
       var lokalt = !h || location.protocol === 'file:' || h === 'localhost' || h === '127.0.0.1' ||
-        /^192\.168\./.test(h) || /^10\./.test(h) || /\.local$/.test(h);
+        /^192\.168\./.test(h) || /^10\./.test(h) || /\.local$/.test(h) || /\.ts\.net$/.test(h); // .ts.net = provversionen i tornet
       return lokalt ? /[?&]stats8=1/.test(location.search) : true;
     } catch (e) { return false; }
   }
