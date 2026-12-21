@@ -291,6 +291,34 @@ function valjSak(id) {
   vy.satLage('placera', id);
   if (forsta('placera_hjalp')) meddela(T(['Tap where it should stand, then Build.', 'Tryck där den ska stå och sedan på Bygg.']), PAL.gul0, { d: 4 });
 }
+// placeringen: varför det inte går att bygga där spöket står (null = det går, eller bara mynten fattas)
+const HINDER = {
+  vag: ['On a path', 'Står på väg'], ko: ['On a queue', 'Står på en kö'], upptaget: ['Something is in the way', 'Något står i vägen'],
+  mark: ['Buy the land first', 'Köp marken först'], komark: ['The queue needs your land', 'Kön behöver din mark'], koplats: ['The queue needs room', 'Kön behöver plats'],
+  forsk: ['Research it first', 'Forska fram först'], max: ['You already have one', 'Du har redan en'],
+};
+const hinderText = (h) => T(HINDER[h] || ['Can\'t build here', 'Går inte att bygga här']);
+function hinder(id, gx, gy, k) {
+  if (!k || k.ok || k.varfor === 'mynt') return null;
+  if (k.varfor !== 'upptaget') return k.varfor;
+  const d = D.KATALOG[id], rutorna = [];
+  for (let j = 0; j < d.fot[1]; j++) for (let i = 0; i < d.fot[0]; i++) rutorna.push([gx + i, gy + j]);
+  if (rutorna.some(([x, y]) => varld.arVag(x, y))) return 'vag';
+  if (rutorna.some(([x, y]) => varld.koPa(x, y))) return 'ko';
+  return 'upptaget';
+}
+// en skylt ovanför spöket med orsaken, så att den syns utan att man först trycker på den grå knappen
+function ritaHinderSkylt() {
+  if (LAGE.typ !== 'placera') return;
+  const h = hinder(LAGE.id, LAGE.gx, LAGE.gy, vy.spokeLage());
+  if (!h) return;
+  const d = D.KATALOG[LAGE.id], spr = GFX.SPR[d.gfx], hojd = (spr && spr.hojd) || 8;
+  const [sx, sy] = vy.tillSkarm(LAGE.gx * 16 + d.fot[0] * 8, LAGE.gy * 16 - hojd);
+  const s = hinderText(h), w = textW(s) + 10, hh = 13;
+  const x = Math.round(Math.max(2, Math.min(V.W - w - 2, sx - w / 2))), y = Math.round(Math.max(KAM.vy + 2, Math.min(KAM.vy + KAM.vh - hh - 2, sy - hh - 4)));
+  panel(x, y, w, hh, 'mork');
+  skriv(s, x + w / 2, y + 3, { align: 'c', color: PAL.ora0 });
+}
 function byggHar() {
   if (LAGE.typ !== 'placera') return;
   const id = LAGE.id, k = varld.kanPlacera(id, LAGE.gx, LAGE.gy);
@@ -505,6 +533,7 @@ function ritaAllt(t, dt) {
   rect(0, 0, V.W, V.H, PAL.plo4);
   vy.vy(sy, bordY - INFO_H);
   vy.rita(t, dt);
+  ritaHinderSkylt();
   ritaFyrverkeri(dt, sy, bordY - INFO_H);
   ritaSiffror(dt);
   ritaInfo(bordY - INFO_H, t);
@@ -809,14 +838,18 @@ function ritaLageBar(t, y) {
     skriv(T(['and let go where they should work', 'och släpp där hen ska jobba']), 26, y + 18, { color: PAL.gul0, shadow: PAL.tra4 });
     if (!guide.guideAktiv()) knapp('pers_klar', V.W - klarW - 4, y + 5, klarW, 22, T(['Later', 'Senare']), () => { vy.satLage('titta'); }, { farg: 'papp' });
   } else if (LAGE.typ === 'placera') {
-    const d = D.KATALOG[LAGE.id], k = vy.spokeLage();
+    const d = D.KATALOG[LAGE.id], k = vy.spokeLage(), h = hinder(LAGE.id, LAGE.gx, LAGE.gy, k), kh = KNAPP_H();
+    const bw = Math.max(44, textW(T(['Build', 'Bygg'])) + 20), tw = Math.max(44, textW(T(['Back', 'Tillbaka'])) + 14), tx = V.W - bw - tw - 8;
     const ic = rutor.motivIkon(LAGE.id);
-    if (ic) bild(ic, 4, y + 4);
-    let s = namnPa(LAGE.id); while (textW(s) > V.W - 2 * klarW - 46 && s.length > 3) s = s.slice(0, -2) + '.';
-    skriv(s, 30, y + 7, { color: PAL.vit, shadow: PAL.tra4 });
-    bild(ikon('mynt'), 30, y + 17); skriv(tal(d.kost), 44, y + 20, { color: S.mynt >= d.kost ? PAL.gul0 : PAL.rod0, shadow: PAL.tra4 });
-    knapp('placera_av', V.W - 2 * klarW - 6, y + 5, klarW - 6, 22, T(['Back', 'Tillbaka']), () => { vy.satLage('titta'); spel.meny = true; }, { farg: 'papp' });
-    knapp('bekrafta', V.W - klarW - 4, y + 5, klarW, 22, T(['Build', 'Bygg']), byggHar, { farg: k && (k.ok || k.varfor === 'mynt') ? 'gron' : 'gra', ljud: null, tryckAv: true });
+    if (ic) bild(ic, 3, y + 3 + Math.max(0, Math.floor((kh - 24) / 2)));
+    let s = namnPa(LAGE.id); while (textW(s) > tx - 34 && s.length > 3) s = s.slice(0, -2) + '.';
+    skriv(s, 30, y + 5, { color: PAL.vit, shadow: PAL.tra4 });
+    bild(ikon('mynt'), 30, y + 15); skriv(tal(d.kost), 44, y + 18, { color: S.mynt >= d.kost ? PAL.gul0 : PAL.rod0, shadow: PAL.tra4 });
+    knapp('placera_av', tx, y + 4, tw, kh, T(['Back', 'Tillbaka']), () => { vy.satLage('titta'); spel.meny = true; }, { farg: 'papp' });
+    knapp('bekrafta', V.W - bw - 4, y + 4, bw, kh, T(['Build', 'Bygg']), byggHar, { farg: h ? 'gra' : 'gron', ljud: null, tryckAv: true });
+    // varför Bygg är grå, direkt under knapparna (och vid spöket på kartan)
+    if (h) skriv(hinderText(h), V.W - 4, y + 4 + kh + 2, { align: 'r', color: PAL.ora0, shadow: PAL.tra4 });
+    skriv(T(['Tap where it goes · tap again = build', 'Tryck där det ska stå · tryck igen = bygg']), V.W / 2, y + 4 + kh + 12, { align: 'c', color: PAL.vit1, shadow: PAL.tra4 });
   }
   void t;
 }

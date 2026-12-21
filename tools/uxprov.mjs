@@ -101,7 +101,8 @@ try {
   await shot('vag-klar');
   // placeringen: på väg, köp marken, kön behöver plats
   await tryck('kat_ak'); await tryck('item_karusell');
-  for (const [namn, tx, ty] of [['pa-vag', 14, 32], ['ej-kopt', 4, 12], ['ok', 18, 27]]) {
+  const fri = await ev(() => { for (let y = 20; y < 36; y++) for (let x = 2; x < 28; x++) if (window.__varld.kanPlacera(window.__L.id, x, y).ok) return [x, y]; return [18, 27]; });
+  for (const [namn, tx, ty] of [['pa-vag', 14, 32], ['ej-kopt', 4, 12], ['ok', ...fri]]) {
     await ev(([tx, ty]) => { window.__L.gx = tx; window.__L.gy = ty; window.__vy.visaRuta(tx + 1.5, ty + 1.5, true); }, [tx, ty]);
     console.log('  placera', namn, JSON.stringify(await ev(() => window.__varld.kanPlacera(window.__L.id, window.__L.gx, window.__L.gy))));
     await shot('placera-' + namn);
