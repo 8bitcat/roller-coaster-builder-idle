@@ -1,4 +1,26 @@
-# Överlämning – Roller Coaster Builder: Idle (20 dec 2026)
+# Överlämning – Roller Coaster Builder: Idle (22 dec 2026, natt)
+
+## Läget nu
+- **1.0 är godkänd** (READY_FOR_DISTRIBUTION). Fasen i tornet: `slappt`.
+- **Rapportvalen:** Carl valde alla 60 förslag. De byggs på grenen `fri-park`, en agent i taget, och går ut som **1.1**
+  (nytt bygge + inskick, eftersom den fria parken är en ny motor). Bara EN session får arbeta i mappen.
+- **Planen** med omgångarna: `C:\GamesProjects\rcb-rapport\_rapport\PLAN.md`. **Briefen** till agenterna: `BYGG.md` där.
+  Status: `git log --oneline` + framsteg.mjs (slug `roller-coaster-builder-idle`).
+- **Klart:** u1 (c4dd341), u2 (fc22ede), u3 (12b6d39). p9 är överhoppad, och p5/p6 väntar tills 1.1 är ute.
+
+## Nästa steg
+1. Fortsätt omgångarna i PLAN.md (omgång 2: u4, u6, m5 pågår).
+2. Översätt alla nya texter till 15 språk och kör guiden på alla språk.
+3. Inför 1.1:
+   - Likhetskoll ≤ 30 % mot alla tycoon-spel, plus inskickskollen, APPLE-FEL.md och grundreglerna.
+   - Bygg 1.1 hemma (WSL) och se till att Carl står som INSTALLED i TestFlight.
+   - Startprovet: inga kraschrapporter i TestFlight. Kontrollen kopieras från mobilfabriken/app/tools/asc-app.mjs 2bc103a.
+   - Skicka in med AFTER_APPROVAL och nya köp som inAppPurchaseVersion, utan prisord.
+   - Svara App Store-läget med inskicks-id och kör ingen vänteloop.
+4. Ingen självuppdatering medan en version ligger hos Apple.
+
+---
+## Tidigare överlämning (20 dec)
 
 ## Läget nu
 - **1.0 bygge 2 ligger hos App Review** (WAITING_FOR_REVIEW), inskickat 20 dec kl. 01:23 svensk tid.
