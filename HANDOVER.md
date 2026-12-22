@@ -1,4 +1,24 @@
-# Överlämning – Roller Coaster Builder: Idle (20 dec 2026)
+# Överlämning – Roller Coaster Builder: Idle (22 dec 2026)
+
+## Läget nu
+- **Självuppdatering 1.0.1 är ute** (22 dec): all grafik i det släppta spelet är omritad med Opus 5.6 enligt OMRITNING.md. Commit `1080e8e`, tagg `v1.0.1`.
+- **Appversion 1.0.1** är på väg med ny appikon, startbild och nya App Store-bilder på 15 språk. Läget står i `node app/tools/asc-app.mjs inskick`.
+- App Store: 1.0 (2) är ute sedan 21 dec.
+- Före och efter: https://kingensdator.taildec823.ts.net/rapport/roller-coaster-builder-idle-omritning/
+
+## Grenar och mappar
+- `master` = det spelarna har. `omritning` (worktree `C:\GamesProjects\rcb-omritning`) följer master.
+- `fri-park` (huvudmappen) = ombyggnaden till 1.1. Den är inte rörd av omritningen.
+- **Innan 1.1 släpps:** grafiken på `fri-park` är ritad före omritningen. Ta in den nya grafiken därifrån det går (js/rit.js, attgrafik.js, standgrafik.js, figurer.js, markgrafik.js, grafik.js, skarm.js), annars går spelet tillbaka till den gamla stilen. Appikonen och startbilden (tools/ikon.html) ska också följa med.
+- `ios-linux/kor-bygg.sh` bygger nu mappen den ligger i. På `fri-park` finns den gamla versionen kvar, som alltid bygger huvudmappen.
+
+## Ritkoden
+- js/rit.js: ramper och ritverktyg. js/attgrafik.js: åken. js/standgrafik.js: stånden. js/figurer.js: besökare, personal, Pip och maskoten. js/markgrafik.js: marken, havet och entrén. js/grafik.js: ikonerna, `ikon()` och `stor()`.
+- `node tools/omritning.mjs efter [scener]` tar bilder av 28 vyer. `node tools/rgalleri.mjs ut.png karusell,hjul` (eller `ikoner`, `fig`) visar enskilda motiv.
+- Prov: `node tools/prov.mjs <språk> [bredd höjd dpr]` och `node tools/utan-nat.mjs`.
+
+---
+# Tidigare överlämning (20 dec)
 
 ## Läget nu
 - **1.0 bygge 2 ligger hos App Review** (WAITING_FOR_REVIEW), inskickat 20 dec kl. 01:23 svensk tid.
