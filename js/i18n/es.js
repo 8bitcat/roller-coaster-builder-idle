@@ -279,4 +279,5 @@ export default {
   "tr": "tr",
   "id": "id",
   "ms": "ms",
+  "Extra bench forever": "Una mesa más para siempre",
 };

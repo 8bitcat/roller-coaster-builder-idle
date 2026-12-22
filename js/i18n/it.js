@@ -279,4 +279,5 @@ export default {
   "tr": "tr",
   "id": "id",
   "ms": "ms",
+  "Extra bench forever": "Un banco in più per sempre",
 };
