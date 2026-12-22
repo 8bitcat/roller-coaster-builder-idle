@@ -4,6 +4,8 @@
 - **1.0 är godkänd** (READY_FOR_DISTRIBUTION). Fasen i tornet: `slappt`.
 - **Rapportvalen:** Carl valde alla 60 förslag. De byggs på grenen `fri-park`, en agent i taget, och går ut som **1.1**
   (nytt bygge + inskick, eftersom den fria parken är en ny motor). Bara EN session får arbeta i mappen.
+- **FÖRE 1.1 släpps (22 dec kväll):** grafiken här på `fri-park` är ritad före omritningen. Ta in den nya från `master`,
+  annars går spelet tillbaka till den gamla stilen. Filerna står i HANDOVER.md på `master`.
 - **Planen** med omgångarna: `C:\GamesProjects\rcb-rapport\_rapport\PLAN.md`. **Briefen** till agenterna: `BYGG.md` där.
   Status: `git log --oneline` + framsteg.mjs (slug `roller-coaster-builder-idle`).
 - **Klart:** u1 (c4dd341), u2 (fc22ede), u3 (12b6d39). p9 är överhoppad, och p5/p6 väntar tills 1.1 är ute.
