@@ -92,7 +92,10 @@ try {
   await tryck('nav_personal'); await shot('personal');
   await tryck('anstall_stadare', 500); await shot('sokande');
   await tryck('sok_0', 500);
-  await draRutor([[15, 31], [15, 30], [15, 29]]);
+  // ett tryck på en väg räcker; «Senare» ska finnas även under guiden
+  await sikta(15, 29); await shot('pers-lage');
+  if (!(await ev(() => !!window.__zon('pers_klar')))) throw new Error('Senare saknas när personalen placeras i guiden');
+  await tryckRuta(15, 29);
   console.log('  städaren', JSON.stringify(await ev(() => window.__S.personal.map((p) => ({ namn: p.namn, s: p.s, hem: p.hem }))), ), 'läge', await ev(() => window.__L.typ));
   await logg('efter städare');
   await tryck('guide_nasta');
@@ -159,6 +162,12 @@ try {
   await tryck('placera_av'); await tryck('meny_stang');
   await ev(() => { for (const o of window.__S.karta.obj) o.klar = 0; window.__lager.anstall('mekaniker', 0); window.__lager.anstall('maskot', 0); window.__lager.anstall('maskot', 1); window.__lager.anstall('stadare', 2); });
   await logg('park byggd');
+  // dra fungerar fortfarande: flytta den första städaren genom att dra till en annan väg
+  { const nr = await ev(() => window.__S.personal[0].nr); await ev((nr) => window.__vy.satLage('pers', nr), nr);
+    await draRutor([[15, 29], [15, 27], [15, 25]]);
+    const hem = await ev((nr) => window.__S.personal.find((p) => p.nr === nr).hem, nr);
+    console.log('  dragen till', JSON.stringify(hem), 'läge', await ev(() => window.__L.typ));
+    if (!hem || hem[0] !== 15 || hem[1] !== 25) throw new Error('dra-placeringen hamnade fel: ' + JSON.stringify(hem)); }
   await ev(() => window.__vy.visaRuta(15.5, 28.5, true));
   await ev(() => window.__sim(40));
   await shot('park-dag');

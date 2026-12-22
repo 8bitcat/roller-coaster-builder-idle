@@ -113,7 +113,8 @@ function tryck() {
   if (LAGE.typ === 'vag') { if (!LAGE.flytta) H_.vag?.(tx, ty, false); return; }
   if (LAGE.typ === 'riv') { H_.riv?.(tx, ty, false); return; }
   if (LAGE.typ === 'ko') { H_.ko?.(tx, ty, false); return; }
-  if (LAGE.typ === 'pers') return;   // släppet sköts i styr()
+  // placera personal: ett tryck på en väg räcker (håller fingret kvar en bildruta sköts släppet i styr())
+  if (LAGE.typ === 'pers') { if (!LAGE.drag) H_.slapp?.(tx, ty); return; }
   if (LAGE.typ === 'placera') {
     const d = KATALOG[LAGE.id], nx = tx - Math.floor((d.fot[0] - 1) / 2), ny = ty - Math.floor((d.fot[1] - 1) / 2);
     if (nx === LAGE.gx && ny === LAGE.gy) { H_.bekrafta?.(); return; }
@@ -360,10 +361,17 @@ function rutnat(ox, oy) {
   }
 }
 const skyltLista = [];
-// placera personal: arbetsområdet runt platsen lyser, och figuren hänger under fingret
+// placera personal: vägarna där hen får stå lyser gult, arbetsområdet runt platsen grönt, och figuren hänger under fingret
 function ritaPersLage(ox, oy, t) {
   const p = P.personal.find((q) => q.nr === LAGE.persNr) || S.personal.find((q) => q.nr === LAGE.persNr);
   if (!p) return;
+  if (!LAGE.drag) {
+    const x0 = Math.max(0, Math.floor(KAM.x / RUTA)), y0 = Math.max(0, Math.floor(KAM.y / RUTA));
+    const x1 = Math.min(W, Math.ceil((KAM.x + KAM.vw) / RUTA)), y1 = Math.min(H, Math.ceil((KAM.y + KAM.vh) / RUTA));
+    g.globalAlpha = 0.5 + 0.2 * Math.sin(t * 5); g.fillStyle = '#ffe85a';
+    for (let ty = y0; ty < y1; ty++) for (let tx = x0; tx < x1; tx++) if (arVag(tx, ty)) g.fillRect(ox + tx * RUTA + 1, oy + ty * RUTA + 1, RUTA - 2, RUTA - 2);
+    g.globalAlpha = 1;
+  }
   const mitt = LAGE.drag || p.hem;
   if (mitt) {
     const ok = arVag(mitt[0], mitt[1]);

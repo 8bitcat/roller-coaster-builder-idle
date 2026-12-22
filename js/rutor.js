@@ -83,7 +83,7 @@ function rullaKlar(rr) {
   rect(rr.x + rr.w + 3, top, 2, lang, PAL.tra3);
 }
 // en anställd eller sökande som liten figur (fötterna i x, y)
-function portratt(p, x, y, t) {
+export function portratt(p, x, y, t) {
   const F = GFX.FOLK; if (!F) return;
   const L = { fro: p.fro ?? p.nr, dir: 0, gar: false, handling: null };
   try { if (p.typ === 'maskot') F.maskot(g, x, y, t, p.kostym || 'bjorn', L); else F.personal(g, x, y, t, p.typ, L); } catch (e) { void e; }

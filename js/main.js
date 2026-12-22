@@ -99,10 +99,10 @@ function kollaGuideMynt() {
   if (guide.guideSteg() === 'tekopp') S.mynt = Math.max(S.mynt, lager.byggKost('tekoppar')); if (guide.guideSteg() === 'tjana' && S.mynt >= lager.byggKost('tekoppar')) guide.guideHandelse('mynt_tekopp'); }
 
 // fingret på kartan
-// placera personal: dra figuren dit hen ska jobba och släpp på en väg
+// placera personal: tryck på en väg (eller dra figuren dit och släpp)
 function persLage(p) {
+  // listen nertill säger vad som ska göras, så ingen remsa ovanför med samma text
   spel.meny = false; vy.satLage('pers', p.nr);
-  meddela(T(['Drag {0} to a path where they should work, and let go.', 'Dra {0} till en väg där hen ska jobba, och släpp.'], p.namn), PAL.gul0, { d: 4 });
 }
 function koLage(o) {
   spel.meny = false; vy.satLage('ko', o.n); ljud.spela('tap');
@@ -526,7 +526,7 @@ const BORD = [
 ];
 const KNAPP_H = () => Math.max(22, skarm.pt(44));
 // höjden på listen i väg- och placeringsläget: knapparna är 44 pt, med en rad text över eller under
-const lageH = () => (LAGE.typ === 'vag' ? 30 + KNAPP_H() : LAGE.typ === 'placera' ? 26 + KNAPP_H() : 34);
+const lageH = () => (LAGE.typ === 'vag' ? 30 + KNAPP_H() : LAGE.typ === 'placera' ? 26 + KNAPP_H() : LAGE.typ === 'pers' ? Math.max(36, 8 + KNAPP_H()) : 34);
 const nedreH = () => (spel.meny ? menyH() : LAGE.typ !== 'titta' ? lageH() : BORD_H);
 function ritaAllt(t, dt) {
   const sy = V.top + SKYLT_H + RAD_H, bordY = V.H - V.bot - nedreH();
@@ -833,10 +833,18 @@ function ritaLageBar(t, y) {
     knapp('ko_klar', V.W - klarW - 4, y + 5, klarW, 22, T(['Done', 'Klar']), () => { vy.satLage('titta'); }, { farg: 'gron' });
   } else if (LAGE.typ === 'pers') {
     const p = S.personal.find((q) => q.nr === LAGE.persNr);
-    bild(ikon(D.PERSONAL[p ? p.typ : 'stadare'].ikon), 6, y + 10);
-    skriv(T(['Drag {0} to a path', 'Dra {0} till en väg'], p ? p.namn : ''), 26, y + 7, { color: PAL.vit, shadow: PAL.tra4 });
-    skriv(T(['and let go where they should work', 'och släpp där hen ska jobba']), 26, y + 18, { color: PAL.gul0, shadow: PAL.tra4 });
-    if (!guide.guideAktiv()) knapp('pers_klar', V.W - klarW - 4, y + 5, klarW, 22, T(['Later', 'Senare']), () => { vy.satLage('titta'); }, { farg: 'papp' });
+    // figuren själv i listen, i en liten ram
+    rect(4, y + 3, 20, 28, PAL.kontur); rect(5, y + 4, 18, 26, PAL.vit1);
+    if (p) { g.save(); g.beginPath(); g.rect(5, y + 4, 18, 26); g.clip(); rutor.portratt(p, 14, y + 29, t); g.restore(); }
+    const kh = KNAPP_H(), sw = Math.max(klarW, textW(T(['Later', 'Senare'])) + 20), tw = V.W - sw - 36;
+    const rad = skarm.wrap(T(['Tap a path where {0} should work', 'Tryck på en väg där {0} ska jobba'], p ? p.namn : ''), tw).slice(0, 2);
+    rad.forEach((r, i) => skriv(r, 28, y + 4 + i * 10, { color: PAL.vit, shadow: PAL.tra4 }));
+    skriv(T(['Yellow paths work · or drag', 'De gula vägarna går · eller dra']), 28, y + 4 + rad.length * 10, { color: PAL.gul0, shadow: PAL.tra4 });
+    // Senare finns alltid, även i guiden: då jobbar hen i hela parken och guiden går vidare
+    knapp('pers_klar', V.W - sw - 4, y + 3, sw, kh, T(['Later', 'Senare']), () => {
+      vy.satLage('titta');
+      if (guide.guideAktiv() && p) { meddela(T(['{0} works in the whole park for now.', '{0} jobbar i hela parken så länge.'], p.namn), PAL.gul0); guide.guideHandelse('placerad_personal'); }
+    }, { farg: 'papp' });
   } else if (LAGE.typ === 'placera') {
     const d = D.KATALOG[LAGE.id], k = vy.spokeLage(), h = hinder(LAGE.id, LAGE.gx, LAGE.gy, k), kh = KNAPP_H();
     const bw = Math.max(44, textW(T(['Build', 'Bygg'])) + 20), tw = Math.max(44, textW(T(['Back', 'Tillbaka'])) + 14), tx = V.W - bw - tw - 8;
