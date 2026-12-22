@@ -1,126 +1,108 @@
-// Roller Coaster Builder: Idle – figurerna i Drömgården-stilen: besökarna (8 × 12 bildpunkter), personalen (sopare,
-// mekaniker, maskot) och parkkatten Pip med blå keps. Ritas i kod med window.ARK.Pix och sel-out-kontur (P.kontur()).
-// Ljuset kommer uppifrån vänster. Riktning: 0 framifrån, 1 bakifrån, 2 från sidan (höger; vänster = spegelvänd).
-// Bild: 0 står, 1 och 2 går. Varje bild har en kant på en bildpunkt för konturen: duken är 10 × 14.
-const ark = () => window.ARK;
-const r3 = (a, b, c) => [a, b, c];
-const HUD = [r3(0xffe0c0, 0xf4c098, 0xd8986e), r3(0xffe8d8, 0xf6d2c0, 0xdaa898), r3(0xf0b880, 0xd8945c, 0xb0703c), r3(0xc88a5c, 0xa86a40, 0x804c2c), r3(0x8c5a3c, 0x6c4028, 0x4c2c1c)];
-const GRON = r3(0xd8eaa0, 0xb6d47a, 0x8aae5a);
-const HAR = [r3(0xffba60, 0xea8430, 0xb6561e), r3(0xfff0a8, 0xf4ca62, 0xca963a), r3(0xba865a, 0x8c5c36, 0x603c22), r3(0x6c667a, 0x48425c, 0x2e2a42),
-  r3(0xffa090, 0xea5e5e, 0xb2323e), r3(0x7c5242, 0x54362a, 0x36221e)];
-const TROJA = [r3(0xffb4a2, 0xee6c5a, 0xc2423e), r3(0xaae6ba, 0x64c286, 0x3c9664), r3(0xffeca2, 0xf8ce5e, 0xdaa03a), r3(0xbadaff, 0x7aaaee, 0x4c7aca),
-  r3(0xe2baf2, 0xba86da, 0x8c5ab2), r3(0xffd2a2, 0xf8a24c, 0xd2762a), r3(0xa8e4f0, 0x6cc4e4, 0x3e9ad0), r3(0xfff8ec, 0xf0e4cc, 0xd8c8ac)];
-const BYXOR = [r3(0x90bef4, 0x5c92de, 0x3e6eba), r3(0xaab6ca, 0x76849e, 0x505c76), r3(0xdab28a, 0xb6885a, 0x8c623c), r3(0x7c6c7a, 0x504454, 0x362c3c), r3(0x90daa2, 0x54ae72, 0x368054)];
-const SKO = r3(0x8a5634, 0x6c4028, 0x4a2a1a);
-const OGA = 0x2a1a26, KIND = 0xf2a090;
-const sparat = new Map();
-const minns = (k, f) => { if (!sparat.has(k)) sparat.set(k, f()); return sparat.get(k); };
+// Roller Coaster Builder: Idle – figurerna, omritade 2026-12-22 (Opus 5.6) i Drömgården-stilen: stora huvuden, ögon med
+// glimt, rosa kinder och tydliga siluetter. Besökare 10 × 17 bildpunkter (barn 13), personalen, björnmaskoten och Pip.
+// Riktning: 0 framifrån, 1 bakifrån, 2 från sidan (höger; vänster = spegelvänd). Bild: 0 står, 1 och 2 går.
+// Duken är 16 × 22 och fötterna står på rad 20 mitt i (FOT).
+import { yta, minns, R, HUD, HAR, OGA } from './rit.js';
+
+export const FOT = { x: 8, y: 20 };
+const GRON = [0xd8eaa0, 0xb6d47a, 0x8aae5a];
+const TROJA = [R.rod, R.mynta, R.gul, R.bla, R.lila, R.ora, R.turk, R.gradde, R.rosa];
+const BYXOR = [[0x7aa8e8, 0x4a78c0, 0x34589a], [0x9aa6ba, 0x68768e, 0x485468], [0xd0a880, 0xa87c50, 0x7c5836], [0x74647a, 0x4c4054, 0x342a3c], [0xe8d8b8, 0xc8b088, 0x98805c]];
+const SKO = [[0xfff8ec, 0xd8c8ac], [0x8a5634, 0x5c3622], [0xe8604c, 0xa03034]];
+const KIND = 0xf2a090;
 
 // ett fast utseende ur ett frö
 export function utseende(fro) {
-  let x = Math.imul(fro | 0, 2654435761) >>> 0;
+  let x = Math.imul((fro | 0) + 7, 2654435761) >>> 0;
   const s = (n) => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) % n; };
-  return { hud: s(HUD.length), har: s(HAR.length), harTyp: s(4), troja: s(TROJA.length), byxor: s(BYXOR.length), barn: s(4) === 0, keps: s(6) === 0 };
+  return { hud: s(HUD.length), har: s(HAR.length), harTyp: s(6), troja: s(TROJA.length), byxor: s(BYXOR.length), barn: s(4) === 0, hatt: s(5), sko: s(3), kjol: s(4) === 0, monster: s(4), vaska: s(5) === 0 };
 }
 
-// en människa 8 × 12 (barn 8 × 10). o.klader = [tröja, byxor] som ramper (personalen), o.gron = efter Tekopparna
-function manniska(L, dir, bild, o = {}) {
-  const P = ark().Pix(10, 14), ox = 1;
-  const hy = o.gron ? GRON : HUD[L.hud], har = HAR[L.har], tr = o.troja || TROJA[L.troja], by = o.byxor || BYXOR[L.byxor];
-  const kort = L.barn ? 2 : 0, top = 1 + kort;
-  const steg = [0, 1, -1][bild] || 0, gung = bild ? 1 : 0;
-  const fram = dir === 0, bak = dir === 1, sida = dir === 2;
-  const y0 = top - gung * 0 + (bild ? 0 : 0);
-  // benen och skorna
-  const by0 = y0 + 8;
-  if (sida) {
-    P.rect(ox + 2 - steg, by0, 2, 2, by[2]); P.rect(ox + 2 - steg, by0 + 2, 3, 1, SKO[2]);
-    P.rect(ox + 4 + steg, by0, 2, 2, by[1]); P.rect(ox + 4 + steg, by0 + 2, 3, 1, SKO[1]);
-  } else {
-    const v = steg > 0 ? -1 : 0, h = steg < 0 ? -1 : 0;
-    P.rect(ox + 2, by0 + v, 2, 2 - v, by[1]); P.rect(ox + 2, by0 + 2, 2, 1, SKO[1]);
-    P.rect(ox + 4, by0 + h, 2, 2 - h, by[2]); P.rect(ox + 4, by0 + 2, 2, 1, SKO[2]);
-  }
+function manniska(L, dir, bildnr, o = {}) {
+  const q = yta(16, 22, 3, 3), hy = o.gron ? GRON : HUD[L.hud], ha = HAR[L.har], tr = o.troja || TROJA[L.troja], by = o.byxor || BYXOR[L.byxor], sk = SKO[o.sko ?? L.sko];
+  const barn = L.barn ? 3 : 0, st = [0, 1, -1][bildnr] || 0, gung = bildnr ? 1 : 0, y0 = barn + 1 - gung, fram = dir === 0, bak = dir === 1, sida = dir === 2;
+  const ky = y0 + 8, kh = L.barn ? 4 : 5, fy = 16, by0 = ky + kh;
+  // benen
+  const ben = (x, lyft, mork) => { const h = fy - by0 - lyft; q.rect(x, by0, 2, h, by[mork ? 2 : 1]); if (L.kjol && !o.troja) q.rect(x, by0, 2, h, hy[mork ? 2 : 1]); q.rect(x, fy - lyft, sida ? 3 : 2, 1, sk[mork ? 1 : 0]); };
+  if (sida) { ben(4 - st * 2, st ? 0 : 0, true); ben(4 + st * 2, st > 0 ? 0 : st < 0 ? 1 : 0, false); } else { ben(2, st > 0 ? 1 : 0, false); ben(6, st < 0 ? 1 : 0, true); }
+  // ryggsäcken syns från sidan och bakifrån
+  if (L.vaska && !o.troja && sida) { q.rect(0, ky, 2, 4, R.rod[1]); q.px(0, ky, R.rod[0]); q.rect(0, ky + 3, 2, 1, R.rod[2]); }
   // kroppen
-  const ky = y0 + 5;
-  P.rect(ox + 1, ky, 6, 3, tr[1]); P.rect(ox + 1, ky, 5, 1, tr[0]); P.rect(ox + 6, ky + 1, 1, 2, tr[2]);
-  if (!sida) { P.px(ox + 0, ky + 1, tr[1]); P.px(ox + 7, ky + 1, tr[2]); P.px(ox + 0, ky + 2, hy[1]); P.px(ox + 7, ky + 2, hy[2]); }
-  else { P.px(ox + 4 + steg, ky + 1, tr[2]); P.px(ox + 4 + steg, ky + 2, hy[1]); }
-  if (o.vast) { P.rect(ox + 2, ky, 4, 3, o.vast); if (fram) P.px(ox + 3, ky + 1, 0xfff8ec); }
-  // huvudet 6 × 5, rundat
-  const hx = ox + 1;
-  P.rect(hx + 1, y0, 4, 5, hy[1]); P.rect(hx, y0 + 1, 6, 3, hy[1]);
-  P.px(hx + 1, y0 + 1, hy[0]); P.rect(hx + 5, y0 + 2, 1, 2, hy[2]);
-  // håret
-  if (bak) { P.rect(hx, y0, 6, 4, har[1]); P.rect(hx + 1, y0, 3, 1, har[0]); if (L.harTyp >= 2) P.rect(hx + 1, y0 + 4, 4, 1, har[2]); }
-  else if (sida) { P.rect(hx + 1, y0, 4, 1, har[0]); P.rect(hx, y0 + 1, 3, 2, har[1]); if (L.harTyp === 3) P.rect(hx, y0 + 3, 1, 3, har[2]); }
+  q.rect(2, ky, 6, kh, tr[1]); q.rect(2, ky, 4, 1, tr[0]); q.rect(2, ky, 1, kh, tr[0]); q.rect(7, ky + 1, 1, kh - 1, tr[2]);
+  if (L.kjol && !o.troja) { q.rect(1, ky + kh - 2, 8, 2, tr[1]); q.rect(1, ky + kh - 1, 8, 1, tr[2]); }
+  if (!o.troja) { if (L.monster === 1) { q.rect(2, ky + 1, 6, 1, R.gradde[0]); q.rect(2, ky + 3, 6, 1, R.gradde[0]); } else if (L.monster === 2 && fram) { q.rect(4, ky + 1, 2, 2, R.gul[0]); } else if (L.monster === 3) { q.rect(2, ky + kh - 2, 6, 1, tr[2]); } }
+  if (L.vaska && !o.troja && bak) { q.rect(3, ky, 4, 4, R.rod[1]); q.rect(3, ky, 4, 1, R.rod[0]); q.rect(4, ky + 2, 2, 1, R.gul[1]); }
+  // armarna
+  if (!sida) { const v = st > 0 ? 1 : 0, h = st < 0 ? 1 : 0; q.rect(1, ky + 1, 1, 3 - v, tr[1]); q.px(1, ky + 4 - v, hy[1]); q.rect(8, ky + 1, 1, 3 - h, tr[2]); q.px(8, ky + 4 - h, hy[2]); } else { q.rect(4 + st, ky + 1, 2, 2, tr[2]); q.rect(4 + st * 2, ky + 3, 2, 1, hy[1]); }
+  if (o.vast) { q.rect(3, ky, 1, kh, o.vast); q.rect(6, ky, 1, kh, o.vast); if (fram) q.px(4, ky + 2, 0xfff8ec); }
+  // huvudet 8 × 8 med rundade hörn
+  q.rect(1, y0 + 1, 8, 6, hy[1]); q.rect(2, y0, 6, 8, hy[1]); q.rect(8, y0 + 3, 1, 4, hy[2]); q.rect(3, y0 + 7, 4, 1, hy[2]);
+  const T = L.harTyp;
+  if (bak) { q.rect(1, y0, 8, 6, ha[1]); q.rect(2, y0 - 1, 6, 1, ha[0]); q.rect(1, y0, 3, 2, ha[0]); q.rect(8, y0 + 1, 1, 5, ha[2]); if (T === 2 || T === 3) { q.rect(1, y0 + 6, 8, 3, ha[1]); q.rect(2, y0 + 8, 6, 1, ha[2]); } if (T === 4) { q.rect(4, y0 + 5, 2, 5, ha[2]); q.px(4, y0 + 5, R.rod[1]); q.px(5, y0 + 5, R.rod[1]); } }
+  else if (sida) { q.rect(2, y0 - 1, 6, 1, ha[0]); q.rect(1, y0, 7, 2, ha[1]); q.rect(1, y0, 4, 1, ha[0]); q.rect(1, y0 + 2, 3, 3, ha[1]); q.px(1, y0 + 5, ha[2]); if (T === 2 || T === 3) q.rect(1, y0 + 5, 2, 4, ha[2]); if (T === 4) { q.rect(-1, y0 + 3, 2, 4, ha[1]); q.px(0, y0 + 2, R.rod[1]); } }
   else {
-    P.rect(hx + 1, y0, 4, 1, har[0]); P.rect(hx, y0 + 1, 6, 1, har[1]); P.px(hx, y0 + 2, har[1]); P.px(hx + 5, y0 + 2, har[2]);
-    if (L.harTyp === 2) { P.px(hx - 1, y0 + 2, har[1]); P.px(hx + 6, y0 + 2, har[2]); P.px(hx - 1, y0 + 3, har[2]); P.px(hx + 6, y0 + 3, har[2]); }
-    if (L.harTyp === 3) { P.rect(hx - 1, y0 + 1, 1, 4, har[1]); P.rect(hx + 6, y0 + 1, 1, 4, har[2]); }
+    q.rect(2, y0 - 1, 6, 1, ha[0]); q.rect(1, y0, 8, 2, ha[1]); q.rect(2, y0, 4, 1, ha[0]); q.px(1, y0 + 2, ha[1]); q.px(8, y0 + 2, ha[2]);
+    if (T === 0) q.rect(2, y0 + 2, 3, 1, ha[1]); if (T === 1) { q.px(2, y0 + 2, ha[1]); q.px(5, y0 + 2, ha[1]); q.px(4, y0 - 2, ha[0]); q.px(6, y0 - 2, ha[1]); }
+    if (T === 2) { q.rect(0, y0 + 1, 1, 7, ha[1]); q.rect(9, y0 + 1, 1, 7, ha[2]); q.rect(1, y0 + 2, 1, 3, ha[1]); } if (T === 3) { q.rect(0, y0 + 1, 1, 4, ha[1]); q.rect(9, y0 + 1, 1, 4, ha[2]); q.rect(6, y0 + 2, 2, 1, ha[1]); }
+    if (T === 4) { q.rect(-1, y0 + 2, 2, 4, ha[1]); q.rect(9, y0 + 2, 2, 4, ha[2]); q.px(0, y0 + 1, R.rod[1]); q.px(9, y0 + 1, R.rod[1]); } if (T === 5) { q.ellips(4, y0 - 1, 3, 2, ha[1]); q.rect(3, y0 - 3, 3, 1, ha[0]); }
   }
-  if (o.keps || L.keps) { const k = o.keps || TROJA[0]; P.rect(hx, y0 - 1, 6, 2, k[1]); P.rect(hx + 1, y0 - 1, 3, 1, k[0]); if (fram) P.rect(hx, y0 + 1, 6, 1, k[2]); else if (sida) P.rect(hx + 4, y0 + 1, 3, 1, k[2]); }
-  // ansiktet: två prickögon och en kind
-  if (fram) { P.px(hx + 1, y0 + 2, OGA); P.px(hx + 4, y0 + 2, OGA); P.px(hx + 1, y0 + 3, o.gron ? 0x8aae5a : KIND); P.px(hx + 4, y0 + 3, o.gron ? 0x8aae5a : KIND); }
-  else if (sida) { P.px(hx + 4, y0 + 2, OGA); P.px(hx + 3, y0 + 3, o.gron ? 0x8aae5a : KIND); }
+  // kepsar, solhattar och mössor
+  const H = o.keps ? 1 : L.hatt;
+  if (H === 1) { const k = o.keps || TROJA[(L.troja + 3) % 8]; q.rect(1, y0 - 1, 8, 3, k[1]); q.rect(2, y0 - 2, 6, 1, k[0]); q.rect(1, y0 - 1, 3, 1, k[0]); if (fram) { q.rect(1, y0 + 1, 8, 1, k[2]); q.rect(4, y0 - 1, 2, 1, 0xfff8ec); } else if (sida) q.rect(6, y0 + 1, 5, 1, k[2]); }
+  else if (H === 2 && !L.barn) { q.rect(-1, y0 + 1, 12, 1, R.sand[2]); q.rect(0, y0, 10, 1, R.sand[1]); q.rect(2, y0 - 2, 6, 3, R.sand[1]); q.rect(2, y0 - 2, 5, 1, R.sand[0]); q.rect(2, y0, 6, 1, TROJA[(L.troja + 1) % 8][1]); }
+  // ansiktet
+  const kind = o.gron ? GRON[2] : KIND;
+  if (fram) { q.rect(2, y0 + 3, 1, 2, OGA); q.rect(6, y0 + 3, 1, 2, OGA); q.px(2, y0 + 3, o.gron ? OGA : 0x5a4650); q.px(6, y0 + 3, o.gron ? OGA : 0x5a4650); q.px(1, y0 + 5, kind); q.px(7, y0 + 5, kind); q.rect(4, y0 + 5 + (o.gron ? 1 : 0), 1, 1, hy[2]); q.px(3, y0 + 6, o.gron ? hy[1] : 0xc05a50); q.px(4, y0 + 6, o.gron ? hy[2] : 0xc05a50); }
+  else if (sida) { q.rect(6, y0 + 3, 1, 2, OGA); q.px(5, y0 + 5, kind); q.px(9, y0 + 4, hy[1]); q.px(7, y0 + 6, 0xc05a50); }
   // verktyg i handen
-  if (o.verktyg === 'kvast') { P.rect(ox + 7, ky - 3, 1, 7, 0xa46a3a); P.rect(ox + 6, ky + 4, 3, 2, 0xf6d050); P.px(ox + 6, ky + 5, 0xd8a030); }
-  if (o.verktyg === 'nyckel') { P.rect(ox + 7, ky + 1, 1, 3, 0xb0a898); P.rect(ox + 7, ky, 2, 1, 0xd8d0c0); }
-  P.kontur();
-  return P.canvas();
+  if (o.verktyg === 'kvast') { q.rect(10, ky - 5, 1, 11, R.tra[1]); q.px(10, ky - 5, R.tra[0]); q.rect(9, ky + 5, 3, 1, R.rod[1]); q.rect(8, ky + 6, 5, 2, R.gul[1]); q.rect(8, ky + 6, 2, 1, R.gul[0]); q.px(10, ky + 7, R.gul[3]); }
+  if (o.verktyg === 'nyckel') { q.rect(10, ky, 1, 5, R.metall[1]); q.rect(9, ky - 2, 1, 2, R.metall[0]); q.rect(11, ky - 2, 1, 2, R.metall[1]); q.px(10, ky - 1, R.metall[2]); }
+  q.kontur(); return q.canvas();
 }
-export function besokare(look, dir = 0, bild = 0, gron = false) {
-  return minns(`b${look}|${dir}|${bild}|${gron ? 1 : 0}`, () => manniska(utseende(look), dir, bild, { gron }));
-}
-// personalen: soparen i orange väst med kvast, mekanikern i blå overall med skiftnyckel
-const VAST = r3(0xffbc8c, 0xf08a50, 0xd9643a), OVERALL = r3(0xb8d8ff, 0x5a90dc, 0x3d6cb8), GULD = r3(0xfff0a0, 0xf6d050, 0xd8a030);
-export function personal(typ, nr = 0, dir = 0, bild = 0, guld = false) {
-  return minns(`p${typ}|${nr}|${dir}|${bild}|${guld ? 1 : 0}`, () => {
-    const L = utseende(nr * 7919 + (typ === 'sopare' ? 3 : 11)); L.barn = false; L.keps = false;
-    if (typ === 'sopare') return manniska(L, dir, bild, { troja: guld ? GULD : VAST, byxor: BYXOR[1], verktyg: 'kvast', keps: guld ? GULD : VAST });
-    return manniska(L, dir, bild, { troja: guld ? GULD : OVERALL, byxor: guld ? GULD : OVERALL, verktyg: 'nyckel', keps: OVERALL });
+export const besokare = (look, dir = 0, nr = 0, gron = false) => minns(`b${look}|${dir}|${nr}|${gron ? 1 : 0}`, () => manniska(utseende(look), dir, nr, { gron }));
+// personalen: soparen i grön väst med kvast, mekanikern i blå overall med skiftnyckel. Guld = Parkmogulen.
+export function personal(typ, nr = 0, dir = 0, n = 0, guld = false) {
+  return minns(`p${typ}|${nr}|${dir}|${n}|${guld ? 1 : 0}`, () => {
+    const L = { ...utseende(nr * 7919 + (typ === 'sopare' ? 3 : 11)), barn: false, kjol: false, vaska: false };
+    if (typ === 'sopare') return manniska(L, dir, n, { troja: guld ? R.gul : R.gron, byxor: BYXOR[4], sko: 1, vast: R.gul[0], verktyg: 'kvast', keps: guld ? R.gul : R.gron });
+    return manniska(L, dir, n, { troja: guld ? R.gul : R.bla, byxor: guld ? R.gul : [R.bla[1], R.bla[2], R.bla[3]], sko: 1, vast: R.bla[3], verktyg: 'nyckel', keps: guld ? R.gul : R.ora });
   });
 }
 
-// ---------- parkkatten Pip: rödbrun katt med blå keps, 16 × 16 ----------
-const PIP = { pals: r3(0xf6b878, 0xe0904a, 0xb0642e), mage: 0xfff1d6, keps: r3(0x8cc8ff, 0x3fa7d0, 0x2a70b0) };
-export function pip(bild = 0, vinkar = false) {
-  return minns(`pip${bild}|${vinkar ? 1 : 0}`, () => {
-    const P = ark().Pix(18, 18), p = PIP.pals, ox = 1, oy = 1 + (bild === 1 ? 1 : 0);
-    // svansen som viftar
-    const sv = bild === 1 ? 1 : 0;
-    P.rect(ox + 12, oy + 9 - sv, 2, 3, p[2]); P.rect(ox + 13, oy + 6 - sv, 2, 4, p[1]); P.px(ox + 14, oy + 5 - sv, p[0]);
-    // kroppen som sitter
-    P.ellips(ox + 7, oy + 12, 5, 3, p[1]); P.rect(ox + 5, oy + 10, 5, 4, PIP.mage);
-    P.rect(ox + 3, oy + 14, 3, 1, p[2]); P.rect(ox + 9, oy + 14, 3, 1, p[2]);
-    // tassen som vinkar
-    if (vinkar) { P.rect(ox + 1, oy + 5 + (bild === 1 ? -1 : 0), 2, 4, p[1]); P.px(ox + 1, oy + 5 + (bild === 1 ? -1 : 0), p[0]); }
-    else P.rect(ox + 3, oy + 11, 2, 3, p[1]);
-    // huvudet
-    P.ellips(ox + 7, oy + 6, 5, 4, p[1]); P.rect(ox + 3, oy + 4, 3, 1, p[0]);
-    // öronen
-    P.px(ox + 3, oy + 1, p[1]); P.rect(ox + 3, oy + 2, 2, 1, p[1]); P.px(ox + 11, oy + 1, p[2]); P.rect(ox + 10, oy + 2, 2, 1, p[2]);
-    // kepsen, blå med skärm åt vänster
-    P.rect(ox + 4, oy + 1, 7, 2, PIP.keps[1]); P.rect(ox + 5, oy + 1, 3, 1, PIP.keps[0]); P.rect(ox + 1, oy + 3, 6, 1, PIP.keps[2]); P.px(ox + 7, oy + 0, PIP.keps[0]);
-    // ansiktet: ögon med glimt, nos, morrhår
-    P.rect(ox + 5, oy + 5, 1, 2, OGA); P.rect(ox + 9, oy + 5, 1, 2, OGA); P.px(ox + 5, oy + 5, 0xfff8ec);
-    P.px(ox + 7, oy + 7, 0xe8604c); P.px(ox + 4, oy + 8, KIND); P.px(ox + 10, oy + 8, KIND);
-    P.rect(ox + 6, oy + 8, 3, 1, PIP.mage);
-    P.kontur();
-    return P.canvas();
+// ---------- parkkatten Pip: orange katt med blå keps, 20 × 20 ----------
+export function pip(n = 0, vinkar = false) {
+  return minns(`pip${n}|${vinkar ? 1 : 0}`, () => {
+    const q = yta(20, 20, 1, 1), P = [0xffc488, 0xf0984e, 0xc06a30], V = [0xfff8ec, 0xf6e4c8], K = [0x9ad4ff, 0x3fa0dc, 0x2a6cb0], g = n === 1 ? 1 : 0;
+    // svansen
+    q.rita(g ? ['..vv', '..oo', '.oom', '.om.', 'oom.', 'om..'] : ['.vv.', '.oo.', '.oom', '..om', '.oom', 'oom.'], 14, 8, { v: V[0], o: P[1], m: P[2] });
+    // kroppen och tassarna
+    q.ellips(8, 14, 5, 3, P[1]); q.rect(5, 12, 7, 5, P[1]); q.rect(12, 13, 1, 4, P[2]); q.rect(6, 12, 5, 5, V[0]); q.rect(6, 16, 5, 1, V[1]);
+    q.rect(3, 16, 4, 2, P[0]); q.rect(10, 16, 4, 2, P[1]); q.px(4, 17, P[2]); q.px(11, 17, P[2]); q.rect(3, 13, 2, 3, P[1]);
+    q.rect(5, 12, 7, 1, R.rod[1]); q.px(8, 13, R.gul[1]);
+    if (vinkar) { q.rect(0, 7 - g, 3, 5 + g, P[1]); q.rect(0, 7 - g, 1, 4, P[0]); q.rect(0, 6 - g, 3, 2, V[0]); }
+    // huvudet och öronen
+    const y = g ? 1 : 0; q.rect(3, 4 + y, 11, 7, P[1]); q.rect(4, 3 + y, 9, 9, P[1]); q.rect(3, 5 + y, 1, 4, P[0]); q.rect(13, 5 + y, 1, 5, P[2]);
+    for (const [x, s] of [[3, 0], [11, 1]]) { q.rect(x, 1 + y, 3, 3, P[s + 0 ? 1 : 1]); q.px(x + (s ? 2 : 0), y, P[1]); q.px(x + 1, 2 + y, R.rosa[1]); }
+    q.px(2, 8 + y, P[2]); q.px(14, 8 + y, P[2]); q.px(3, 7 + y, P[2]); q.px(13, 7 + y, P[2]);
+    // kepsen med skärm
+    q.rect(5, 1 + y, 7, 3, K[1]); q.rect(6, y, 5, 1, K[0]); q.rect(5, 1 + y, 3, 1, K[0]); q.rect(2, 4 + y, 9, 1, K[2]); q.rect(2, 3 + y, 4, 1, K[1]); q.rect(8, 1 + y, 2, 2, R.gul[1]);
+    // ansiktet
+    q.rect(5, 6 + y, 2, 3, OGA); q.rect(10, 6 + y, 2, 3, OGA); q.px(5, 6 + y, 0xfff8ec); q.px(10, 6 + y, 0xfff8ec); q.rect(6, 9 + y, 5, 2, V[0]); q.rect(8, 9 + y, 1, 1, R.rosa[2]); q.px(7, 10 + y, P[2]); q.px(9, 10 + y, P[2]); q.px(4, 9 + y, KIND); q.px(12, 9 + y, KIND);
+    q.kontur(); return q.canvas();
   });
 }
-// maskoten: en stor gul björn i dräkt (10 × 14)
-export function maskot(bild = 0) {
-  return minns(`m${bild}`, () => {
-    const P = ark().Pix(14, 18), g = GULD, ox = 2, oy = 2 + (bild === 1 ? -1 : 0);
-    P.rect(ox + 2, oy + 12, 3, 3, g[2]); P.rect(ox + 6, oy + 12, 3, 3, g[2]);
-    P.ellips(ox + 5, oy + 9, 4, 4, g[1]); P.rect(ox + 3, oy + 8, 5, 4, 0xfff1d6);
-    P.rect(ox - 1, oy + 6 + (bild === 1 ? -2 : 0), 2, 4, g[1]); P.rect(ox + 10, oy + 7, 2, 4, g[2]);
-    P.ellips(ox + 5, oy + 3, 4, 3, g[1]); P.px(ox + 2, oy, g[1]); P.px(ox + 8, oy, g[2]);
-    P.px(ox + 3, oy + 3, OGA); P.px(ox + 7, oy + 3, OGA); P.px(ox + 5, oy + 4, 0x7c4a2a); P.px(ox + 3, oy + 2, g[0]);
-    P.rect(ox + 3, oy + 6, 5, 1, 0xe8604c);
-    P.kontur();
-    return P.canvas();
+// maskoten: en björn i dräkt med fluga som vinkar, 20 × 26 (fötterna på rad 24)
+export function maskot(n = 0) {
+  return minns(`m${n}`, () => {
+    const q = yta(20, 26, 2, 2), G = [0xffd890, 0xe8a850, 0xb87830], y = n ? 1 : 0;
+    q.rect(3, 19, 4, 4, G[1]); q.rect(9, 19, 4, 4, G[2]); q.rect(2, 22, 5, 1, G[0]); q.rect(9, 22, 5, 1, G[1]);
+    q.ellips(8, 16, 6, 5, G[1]); q.rect(2, 14, 1, 5, G[0]); q.ellips(8, 17, 3, 3, 0xfff1d6); q.rect(13, 14, 2, 5, G[2]);
+    if (n) { q.rect(-1, 7, 3, 7, G[1]); q.rect(-1, 7, 1, 6, G[0]); q.rect(-1, 6, 3, 2, 0xfff1d6); } else { q.rect(0, 12, 3, 6, G[1]); q.rect(0, 12, 1, 5, G[0]); }
+    q.ellips(3, 2 + y, 2, 2, G[1]); q.ellips(13, 2 + y, 2, 2, G[2]); q.px(3, 2 + y, R.rosa[1]); q.px(13, 2 + y, R.rosa[1]);
+    q.ellips(8, 6 + y, 7, 6, G[1]); q.ellips(6, 4 + y, 4, 3, G[0]); q.rect(4, 3 + y, 8, 4, G[1]); q.px(3, 3 + y, G[0]); q.px(4, 2 + y, G[0]);
+    q.ellips(8, 9 + y, 3, 2, 0xfff1d6); q.rect(7, 8 + y, 3, 1, OGA); q.px(8, 9 + y, OGA); q.rect(7, 10 + y, 3, 1, 0xc05a50);
+    q.rect(4, 5 + y, 2, 3, OGA); q.rect(11, 5 + y, 2, 3, OGA); q.px(4, 5 + y, 0xfff8ec); q.px(11, 5 + y, 0xfff8ec); q.px(3, 9 + y, KIND); q.px(13, 9 + y, KIND);
+    q.rita(['r...r', 'rrdrr', 'r...r'], 6, 12 + y, { r: R.rod[1], d: R.rod[3] });
+    q.kontur(); return q.canvas();
   });
 }

@@ -1,427 +1,391 @@
-// Roller Coaster Builder: Idle – attraktionerna, ritade i kod i Drömgården-stilen (pixelstil.md): en bildpunkt överallt,
-// ljus uppifrån vänster, 3–5 toner per material, sel-out-kontur på det som står på marken och en markskugga under.
-// Det som står still ritas en gång till en egen bild (cache med ARK.Pix + kontur). Det som rör sig (hästar, koppar,
-// vagnar, gondoler) ritas varje bildruta av små cachade bilder eller enstaka punkter.
-// Allt ritas i tomtens koordinater: tomten är 92 × 64, attraktionen står i de övre 50 (hjulet får sticka upp lite).
-import { g, rect, px, bild, skriv } from './skarm.js';
+// Roller Coaster Builder: Idle – åkattraktionerna, omritade 2026-12-22 (Opus 5.6) i Drömgården-stilen.
+// Det som står still ritas en gång (motiv). Det som rör sig ritas av små sparade bilder: hästar, koppar, gondoler, tåg.
+// Allt ritas i tomtens koordinater: tomten är 92 × 64, åket står på y 0–50 och får sticka upp till −12.
+// o = { t, kor, vinkel, fas (0–1, hur långt turen kommit), aker, niva, guld }
+import { rect, px, bild, malaPa } from './skarm.js';
+import { R, INNE, LAMPA, OGA, css, minns, rensa, motiv, vriden, yta, bana, vidBana, akare } from './rit.js';
+import { ritaStand } from './standgrafik.js';
 
-const A = () => window.ARK;
-const cache = new Map();
-const minns = (k, f) => { if (!cache.has(k)) cache.set(k, f()); return cache.get(k); };
-export const rensaAttCache = () => cache.clear();
-const css = (c) => '#' + (c & 0xffffff).toString(16).padStart(6, '0');
-// ramper (ljus → mörk)
-const R = {
-  rod: [0xff9a84, 0xe8604c, 0xc23e3a, 0x8c2636], gul: [0xfff0a0, 0xf6d050, 0xd8a030, 0xa87020], gradde: [0xfff8ec, 0xfff1d6, 0xf0e4cc, 0xd8c8ac],
-  tra: [0xe8b878, 0xc98e52, 0xa46a3a, 0x7c4a2a, 0x56321e], bla: [0xb8d8ff, 0x5a90dc, 0x3d6cb8, 0x284a88], turk: [0xa8e4f0, 0x6cc4e4, 0x3fa7a0, 0x2a706c],
-  rosa: [0xffd0e0, 0xf6a0c0, 0xd8709a, 0xa84a74], lila: [0xe0b8f0, 0xa874d0, 0x7a4ca8, 0x52307c], gron: [0xa8d65a, 0x86c04a, 0x67a63e, 0x4c8a36],
-  sten: [0xd8d0c0, 0xb0a898, 0x8a8278, 0x645e58, 0x443e3c], vatten: [0xa8e4f0, 0x6cc4e4, 0x3e9ad0, 0x2a70b0], ora: [0xffbc8c, 0xf08a50, 0xd9643a, 0xa8442c],
-  mork: [0x6a5a7a, 0x4a3c5c, 0x34283f, 0x221a2c], metall: [0xe8eef0, 0xb8c4cc, 0x8894a0, 0x5c6874],
-};
+export const rensaAttCache = rensa;
 const p = (x, y, c) => px(x, y, css(c));
 const r = (x, y, w, h, c) => rect(x, y, w, h, css(c));
-// en bild som ritas en gång: f(P) i en Pix-buffert w × h, med kontur och skugga
-function statisk(nyckel, w, h, f, kontur = true) {
-  return minns(nyckel, () => { const P = A().Pix(w, h); f(P); if (kontur) P.kontur(); return P.canvas(); });
-}
-// en rundad «låda» med ljus överkant och skuggkant (fasad, tak, disk)
-function lada(P, x, y, w, h, ramp) {
-  P.rect(x, y, w, h, ramp[1]); P.rect(x, y, w, 1, ramp[0]); P.rect(x, y, 1, h, ramp[0]);
-  P.rect(x + w - 1, y + 1, 1, h - 1, ramp[2]); P.rect(x + 1, y + h - 1, w - 1, 1, ramp[2]);
-}
-function randigMarkis(P, x, y, w, h, a, b) {
-  for (let i = 0; i < w; i++) { const f = Math.floor(i / 4) % 2 ? a : b; P.rect(x + i, y, 1, h, f[1]); P.px(x + i, y, f[0]); P.px(x + i, y + h - 1, f[2]); }
-  for (let i = 0; i < w; i += 4) P.px(x + i + 1, y + h, (Math.floor(i / 4) % 2 ? a : b)[2]);
-}
-
-// ---------- stånden: en kiosk med randig markis och en skylt på taket ----------
-const STAND = {
-  glass: { markis: [R.rosa, R.gradde], kropp: R.turk, skylt: 'glass' },
-  popcorn: { markis: [R.rod, R.gradde], kropp: R.rod, skylt: 'popcorn' },
-  sockervadd: { markis: [R.rosa, R.lila], kropp: R.lila, skylt: 'vadd' },
-  tombola: { markis: [R.gul, R.rod], kropp: R.tra, skylt: 'hjul' },
-  wc: { markis: null, kropp: R.tra, skylt: 'wc' },
-  pumpa: { markis: [R.ora, R.mork], kropp: R.mork, skylt: 'pumpa' },
-  lemonad: { markis: [R.gul, R.gradde], kropp: R.gul, skylt: 'citron' },
-  kakao: { markis: [R.rod, R.gradde], kropp: R.tra, skylt: 'kopp' },
-  ballong: { markis: [R.bla, R.gradde], kropp: R.bla, skylt: 'ballong' },
-};
-function skyltBild(P, typ, cx, y) {
-  switch (typ) {
-    case 'glass': P.rect(cx - 2, y, 5, 4, R.rosa[1]); P.rect(cx - 2, y, 3, 1, R.rosa[0]); P.rect(cx - 1, y + 4, 3, 2, R.tra[0]); P.px(cx, y + 6, R.tra[1]); P.px(cx, y - 1, R.rod[1]); break;
-    case 'popcorn': P.rect(cx - 2, y + 2, 5, 5, R.rod[1]); P.rect(cx - 1, y + 2, 1, 5, R.gradde[0]); P.rect(cx + 1, y + 2, 1, 5, R.gradde[0]); P.rect(cx - 3, y, 7, 2, R.gradde[1]); P.px(cx - 1, y - 1, R.gradde[0]); P.px(cx + 1, y - 1, R.gul[0]); break;
-    case 'vadd': P.ellips(cx, y + 2, 3, 2, R.rosa[1]); P.px(cx - 1, y + 1, R.rosa[0]); P.rect(cx, y + 4, 1, 3, R.gradde[2]); break;
-    case 'hjul': P.ellips(cx, y + 3, 3, 3, R.gul[1]); P.px(cx, y + 3, R.rod[1]); P.px(cx - 2, y + 1, R.rod[1]); P.px(cx + 2, y + 5, R.rod[1]); break;
-    case 'wc': P.rect(cx - 4, y, 9, 6, R.bla[1]); P.rect(cx - 4, y, 9, 1, R.bla[0]); P.rect(cx - 2, y + 2, 1, 3, R.gradde[0]); P.px(cx - 2, y + 1, R.gradde[0]); P.rect(cx + 2, y + 2, 1, 3, R.gradde[0]); P.px(cx + 2, y + 1, R.gradde[0]); P.px(cx + 1, y + 3, R.gradde[0]); P.px(cx + 3, y + 3, R.gradde[0]); break;
-    case 'pumpa': P.ellips(cx, y + 3, 3, 3, R.ora[1]); P.px(cx - 1, y + 2, R.gul[0]); P.px(cx + 1, y + 2, R.gul[0]); P.rect(cx - 1, y + 4, 3, 1, R.gul[0]); P.px(cx, y - 1, R.gron[2]); break;
-    case 'citron': P.ellips(cx, y + 3, 3, 2, R.gul[1]); P.px(cx - 1, y + 2, R.gul[0]); P.px(cx + 3, y + 3, R.gul[2]); break;
-    case 'kopp': P.rect(cx - 2, y + 2, 5, 4, R.gradde[1]); P.px(cx + 3, y + 3, R.gradde[2]); P.rect(cx - 2, y + 2, 5, 1, R.tra[3]); P.px(cx - 1, y, R.gradde[0]); P.px(cx, y - 1, R.gradde[0]); break;
-    case 'ballong': P.ellips(cx - 2, y + 2, 2, 2, R.rod[1]); P.ellips(cx + 2, y + 1, 2, 2, R.bla[1]); P.px(cx - 2, y + 5, R.sten[3]); P.px(cx + 2, y + 4, R.sten[3]); break;
-  }
-}
-function kioskBild(att) {
-  return statisk('kiosk:' + att, 50, 44, (P) => {
-    const s = STAND[att], k = s.kropp;
-    P.skugga(25, 40, 22, 4, 0.3);
-    if (att === 'wc') {
-      // ett litet trähus med två dörrar
-      lada(P, 7, 14, 36, 26, R.tra);
-      for (let yy = 16; yy < 38; yy += 4) P.rect(8, yy, 34, 1, R.tra[2]);
-      P.rect(5, 10, 40, 5, R.tak ? R.tak[1] : R.rod[2]); P.rect(5, 10, 40, 1, R.rod[1]); P.rect(6, 14, 38, 1, R.rod[3]);
-      lada(P, 11, 24, 10, 16, R.bla); lada(P, 29, 24, 10, 16, R.rosa); P.px(19, 32, R.gul[1]); P.px(31, 32, R.gul[1]);
-      skyltBild(P, 'wc', 25, 2); P.rect(24, 8, 2, 2, R.tra[3]);
-      return;
-    }
-    // disken och kroppen
-    lada(P, 8, 20, 34, 20, k);
-    P.rect(9, 26, 32, 1, k[2]);
-    lada(P, 6, 26, 38, 5, R.tra);                        // disken
-    P.rect(11, 21, 28, 5, 0x34283f);                     // luckan (mörkt inne)
-    P.rect(11, 21, 28, 1, 0x4a3c5c);
-    // markisen
-    randigMarkis(P, 5, 14, 40, 6, s.markis[0], s.markis[1]);
-    // skylten på taket: en pergamentskylt med bild
-    P.rect(17, 2, 16, 11, R.tra[3]); P.rect(18, 3, 14, 9, R.gradde[1]); P.rect(18, 3, 14, 1, R.gradde[0]);
-    skyltBild(P, s.skylt, 25, 4);
-    P.rect(19, 13, 1, 1, R.tra[3]); P.rect(30, 13, 1, 1, R.tra[3]);
-    // varor på disken
-    if (att === 'glass') { P.rect(13, 24, 2, 2, R.rosa[1]); P.rect(17, 24, 2, 2, R.gradde[0]); P.rect(21, 24, 2, 2, R.gron[0]); }
-    if (att === 'popcorn') for (let i = 0; i < 5; i++) P.px(14 + i * 4, 25, R.gradde[0]);
-    if (att === 'tombola') { P.rect(13, 22, 4, 4, R.tra[0]); P.px(14, 22, R.tra[2]); P.px(16, 22, R.tra[2]); P.rect(33, 22, 4, 4, R.rosa[1]); }
-    if (att === 'ballong') { for (const [bx, c] of [[12, R.rod], [16, R.gul], [36, R.bla], [40, R.gron]]) { P.ellips(bx, 4 + (bx % 3), 2, 3, c[1]); P.px(bx - 1, 3 + (bx % 3), c[0]); P.rect(bx, 7 + (bx % 3), 1, 8, R.sten[2]); } }
-    if (att === 'pumpa') { P.ellips(8, 37, 3, 2, R.ora[1]); P.ellips(43, 37, 3, 2, R.ora[1]); P.px(7, 36, R.gul[0]); P.px(42, 36, R.gul[0]); }
-  });
-}
-function standRita(att, x, y, o) {
-  const c = kioskBild(att);
-  bild(c, x + 21, y + 6);
-  // liv: ånga, popcorn som poppar, tombolahjulet som snurrar
-  const t = o.t;
-  if (att === 'popcorn' && Math.floor(t * 6) % 3 === 0) { p(x + 40 + Math.floor(t * 7) % 6, y + 26 - Math.floor(t * 9) % 4, 0xfff8ec); }
-  if (att === 'kakao') { const f = Math.floor(t * 3) % 3; p(x + 46 + (f === 1 ? 1 : 0), y + 4 - f, 0xfff8ec); }
-  if (att === 'tombola') { const a = t * 3; for (let k = 0; k < 4; k++) p(x + 46 + Math.round(Math.cos(a + k * 1.57) * 2), y + 11 + Math.round(Math.sin(a + k * 1.57) * 2), k % 2 ? 0xc23e3a : 0xfff8ec); }
-  if (att === 'glass') {
-    // ett parasollbord bredvid
-    bild(minns('parasoll', () => { const P = A().Pix(16, 20); P.skugga(8, 18, 7, 2, 0.3); P.rect(7, 6, 1, 12, R.sten[2]); P.ellips(8, 4, 7, 3, R.rosa[1]); for (let i = 1; i < 15; i += 3) P.px(i, 4, R.gradde[0]); P.rect(4, 14, 8, 2, R.gradde[1]); P.kontur(); return P.canvas(); }), x + 4, y + 26);
-  }
-}
+const lagg = (m, x, y) => bild(m.c, x - m.ox, y - m.oy);
+const PI2 = Math.PI * 2;
+const blink = (t, k, n = 3) => (Math.floor(t * 4) + k) % n === 0;
+const lampa = (x, y, t, k) => p(x, y, blink(t, k) ? 0xffffe8 : 0xf6d050);
 
 // ---------- karusellen ----------
-function hast(farg) {
-  return minns('hast' + farg, () => {
-    const P = A().Pix(10, 9), c = [R.gradde, R.tra, R.gul][farg];
-    P.rect(1, 3, 6, 3, c[1]); P.rect(1, 3, 5, 1, c[0]); P.rect(6, 1, 2, 3, c[1]); P.px(7, 1, c[0]); P.px(8, 2, c[2]);
-    P.px(1, 6, c[2]); P.px(5, 6, c[2]); P.px(0, 3, R.rod[1]); P.px(6, 0, R.rod[2]);
-    P.kontur(); return P.canvas();
-  });
-}
+const HAST = ['..........MM..', '.........MHHn.', '........MHHkHH', '........MHHHHH', 'M...SS.MHHH.hh', 'MHHHSSbHHHh...', 'MHHHSSbHHHh...', '.HHHHHHHHh....', '.HHh..hHHh....', '.H.h...H.Hh...', '.h..k..h..h...', '.k.....k..k...'];
+const HF = [
+  { H: 0xfff8ec, h: 0xd8c8ac, n: 0xd8c8ac, M: 0xf6a0c0, S: 0xc23e3a, b: 0xf6d050, k: OGA }, { H: 0xc98e52, h: 0x8c5c36, n: 0xa46a3a, M: 0x56321e, S: 0x5a90dc, b: 0xf6d050, k: OGA },
+  { H: 0xb8d8ff, h: 0x7aa0d8, n: 0x7aa0d8, M: 0xfff8ec, S: 0x7a4ca8, b: 0xf6d050, k: OGA }, { H: 0x6c5a54, h: 0x443834, n: 0x443834, M: 0xf6d050, S: 0x3a9c9c, b: 0xfff0a0, k: 0xfff8ec }];
+const hast = (i) => minns('hast' + (i % 4), () => { const q = yta(16, 14, 1, 1); q.rita(HAST, 0, 0, HF[i % 4]); q.kontur(); return q.canvas(); });
 function karusell(x, y, o) {
-  const cx = x + 46, bas = statisk('kar:bas', 74, 26, (P) => {
-    P.skugga(37, 18, 35, 7, 0.32);
-    P.ellips(37, 14, 34, 10, R.tra[2]); P.ellips(37, 13, 34, 10, R.tra[1]); P.ellips(37, 12, 32, 8, R.gradde[2]);
-    for (let i = 0; i < 64; i += 8) P.px(5 + i, 13, R.tra[0]);
-  });
-  bild(bas, cx - 37, y + 24);
-  const vink = o.vinkel || 0, n = 6, hastar = [];
-  for (let k = 0; k < n; k++) {
-    const a = vink + (k * Math.PI * 2) / n, hx = cx + Math.cos(a) * 24, hy = y + 34 + Math.sin(a) * 6, bob = o.kor ? Math.round(Math.sin(o.t * 6 + k) * 1) : 0;
-    hastar.push({ a, hx, hy, bob, k });
-  }
-  const ritaHast = (h) => {
-    r(Math.round(h.hx), Math.round(h.hy) - 14, 1, 14, 0xd8a030);
-    bild(hast(h.k % 3), Math.round(h.hx) - 5, Math.round(h.hy) - 7 + h.bob, Math.sin(h.a) > 0 ? Math.cos(h.a) > 0 : Math.cos(h.a) < 0);
-    if (h.k < (o.aker || 0)) { r(Math.round(h.hx) - 1, Math.round(h.hy) - 11 + h.bob, 3, 3, 0xf4c098); p(Math.round(h.hx) - 1, Math.round(h.hy) - 12 + h.bob, 0x8c5c36); }
+  const cx = x + 46, cy = y + 34, g = o.guld;
+  lagg(motiv('kar:bas' + (g ? 'g' : ''), 96, 40, 48, 14, (q) => {
+    q.skugga(2, 6, 42, 11, 0.3);
+    q.platta(0, 0, 39, 9, 5, R.tra, g ? R.gul : R.rod);
+    for (let k = 0; k < 16; k++) { const a = k * PI2 / 16; q.linje(Math.cos(a) * 9, Math.sin(a) * 2, Math.cos(a) * 37, Math.sin(a) * 8, R.tra[2]); }
+    q.ellips(0, -1, 9, 3, R.gradde[2]); q.ellips(0, -2, 9, 3, R.gradde[0]);
+    for (let k = -4; k <= 4; k++) { const yy = Math.round(Math.sqrt(1 - (k / 4.6) ** 2) * 9) + 3; q.px(k * 8, yy, LAMPA); q.px(k * 8 + 1, yy, R.gul[2]); }
+  }), cx, cy);
+  const v = o.vinkel || 0, hs = [];
+  for (let k = 0; k < 7; k++) { const a = v + k * PI2 / 7; hs.push({ a, k, hx: Math.round(cx + Math.cos(a) * 29), hy: Math.round(cy - 1 + Math.sin(a) * 6), b: Math.round(Math.sin(v * 3 + k * 2) * 2) }); }
+  hs.sort((a, b) => a.hy - b.hy);
+  const en = (h) => {
+    r(h.hx, y + 8, 1, h.hy - y - 10, 0xd8a030); r(h.hx, h.hy - 4, 1, 5, 0xf6d050);
+    if (h.k < (o.aker || 0)) bild(akare(h.k * 5 + 2), h.hx - 5 + (Math.sin(h.a) > 0 ? 1 : -1), h.hy - 18 + h.b);
+    bild(hast(h.k), h.hx - 8, h.hy - 12 + h.b, Math.sin(h.a) > 0);
   };
-  hastar.filter((h) => Math.sin(h.a) <= 0).forEach(ritaHast);
-  r(cx - 2, y + 12, 4, 24, 0xd8a030); r(cx - 2, y + 12, 1, 24, 0xf6d050);
-  hastar.filter((h) => Math.sin(h.a) > 0).forEach(ritaHast);
-  // taket: ett randigt tält med flagga
-  bild(statisk('kar:tak' + (o.guld ? 'g' : ''), 72, 22, (P) => {
-    const a = o.guld ? R.gul : R.rod, b = R.gradde;
-    for (let yy = 0; yy < 14; yy++) {
-      const w = Math.round(6 + yy * 2.4);
-      for (let xx = -w; xx <= w; xx++) { const seg = Math.floor(Math.atan2(yy + 2, xx) * 6) % 2; P.px(36 + xx, 4 + yy, (seg ? a : b)[yy < 3 ? 0 : yy > 11 ? 2 : 1]); }
-    }
-    for (let xx = -34; xx <= 34; xx += 4) { P.rect(36 + xx, 18, 3, 2, a[2]); }
-    P.rect(36, 0, 1, 4, R.tra[3]); P.rect(37, 0, 4, 2, R.gul[1]);
-  }), cx - 36, y + 2);
-  // glödlampor runt kanten som blinkar
-  for (let k = 0; k < 9; k++) { const lx = cx - 32 + k * 8; p(lx, y + 21, (Math.floor(o.t * 3) + k) % 2 ? 0xfff0a0 : 0xd8a030); }
+  hs.filter((h) => Math.sin(h.a) <= 0).forEach(en);
+  // mittpelaren med speglar
+  lagg(motiv('kar:mitt', 24, 34, 12, 30, (q) => { q.cyl(-7, -26, 14, 27, R.gradde); for (const k of [-5, 0, 4]) { q.rect(k, -20, 3, 12, R.vatten[1]); q.px(k, -20, R.vatten[0]); q.linje(k, -14, k + 2, -17, 0xfff8ec); } q.rect(-7, -5, 14, 2, R.rod[1]); q.rect(-7, -23, 14, 1, R.gul[1]); q.rect(-7, -7, 14, 1, R.gul[1]); }), cx, cy);
+  hs.filter((h) => Math.sin(h.a) > 0).forEach(en);
+  // taket snurrar med
+  const f = Math.floor(((v * 16 / PI2) % 2 + 2) % 2 * 4);
+  lagg(motiv(`kar:tak${f}${g ? 'g' : ''}`, 92, 34, 46, 14, (q) => {
+    const a = g ? R.gul : R.rod;
+    q.talt(0, -6, 41, 15, a, R.gradde, 9, f / 4, 2); q.volang(0, 9, 41, a, R.gradde, 5);
+    q.rect(-41, 9, 83, 1, R.gul[1]); q.rect(-1, -12, 2, 6, R.gul[2]); q.ellips(0, -12, 1, 1, R.gul[1]); q.px(-1, -13, R.gul[0]);
+  }), cx, y);
+  for (let k = 0; k < 11; k++) lampa(cx - 40 + k * 8, y + 9, o.t, k);
+  // vimpeln i toppen
+  const w = Math.floor(o.t * 5) % 2; r(cx + 1, y - 13 + w, 4, 2, 0x5a90dc); r(cx + 5, y - 13 + (1 - w), 2, 2, 0x3d6cb8);
 }
 
 // ---------- tekopparna ----------
-const KOPPAR = [R.rosa, R.turk, R.gul, R.lila];
-function kopp(i) {
-  return minns('kopp' + i, () => {
-    const P = A().Pix(14, 10), c = KOPPAR[i % 4];
-    P.ellips(6, 5, 6, 4, c[1]); P.ellips(6, 4, 5, 2, c[2]); P.rect(2, 4, 9, 1, 0x34283f); P.px(1, 4, c[0]); P.px(2, 3, c[0]);
-    P.rect(12, 4, 1, 3, c[2]); P.px(11, 3, c[2]); P.rect(2, 7, 9, 1, c[2]);
-    for (let k = 1; k < 11; k += 3) P.px(k, 6, R.gradde[0]);
-    P.kontur(); return P.canvas();
-  });
-}
+const KOPP = [R.rosa, R.turk, R.gul, R.lila, R.mynta];
+const koppBak = (i) => motiv('koppb' + i, 24, 12, 11, 6, (q) => { q.ellips(0, 0, 8, 3, KOPP[i][2]); q.ellips(0, 1, 7, 2, INNE); });
+const koppFram = (i, v) => motiv(`koppf${i}${v}`, 30, 20, 15, 5, (q) => {
+  const c = KOPP[i]; q.ellips(0, 10, 9, 2, R.gradde[1]); q.rect(-7, 10, 14, 1, R.gradde[0]); q.ellips(1, 11, 7, 1, R.gradde[2]);
+  if (v !== 1) { const s = v === 2 ? -1 : 1; q.rect(s > 0 ? 8 : -11, 2, 4, 1, c[1]); q.rect(s > 0 ? 8 : -10, 6, 3, 1, c[2]); q.rect(s > 0 ? 11 : -11, 3, 1, 3, c[s > 0 ? 2 : 0]); }
+  for (let j = 0; j < 9; j++) { const w = Math.round(8 - (j * j) / 16); for (let k = -w; k <= w; k++) { const topp = j < 3 && Math.abs(k) < 8 - (3 - j) * 0; if (topp && j < Math.round(Math.sqrt(1 - (k / 8.6) ** 2) * 3)) continue; const u = k / w; q.px(k, j, u < -0.55 ? c[0] : u > 0.5 ? c[2] : c[1]); } }
+  for (let k = -6; k <= 6; k++) { q.px(k, 5 - Math.round(Math.abs(k) / 5), R.gradde[k < 3 ? 0 : 2]); }
+  q.px(-2, 7, R.rod[1]); q.px(2, 7, R.rod[1]);
+});
 function tekopp(x, y, o) {
-  const cx = x + 46;
-  bild(statisk('tk:bas', 78, 30, (P) => {
-    P.skugga(39, 20, 37, 8, 0.32);
-    P.ellips(39, 16, 36, 11, R.lila[3]); P.ellips(39, 15, 36, 11, R.lila[2]); P.ellips(39, 14, 33, 9, R.gradde[2]);
-    for (let a = 0; a < 6.28; a += 0.5) P.px(39 + Math.round(Math.cos(a) * 30), 14 + Math.round(Math.sin(a) * 8), R.gradde[0]);
-    // tekannan i mitten
-    P.ellips(39, 10, 6, 5, R.turk[1]); P.ellips(37, 8, 3, 2, R.turk[0]); P.rect(45, 9, 4, 1, R.turk[2]); P.px(49, 8, R.turk[2]); P.rect(38, 4, 3, 1, R.turk[2]);
-  }), cx - 39, y + 18);
-  const v = o.vinkel || 0, cups = [];
-  for (let k = 0; k < 4; k++) { const a = v + k * Math.PI / 2; cups.push({ k, a, cx: cx + Math.cos(a) * 24, cy: y + 33 + Math.sin(a) * 7 }); }
-  cups.sort((a, b) => a.cy - b.cy).forEach((c) => {
-    bild(kopp(c.k), Math.round(c.cx) - 7, Math.round(c.cy) - 5, Math.floor(o.t * (o.kor ? 4 : 0) + c.k) % 2 === 1);
-    const n = Math.max(0, Math.min(2, (o.aker || 0) - c.k * 2));
-    for (let h = 0; h < n; h++) { r(Math.round(c.cx) - 3 + h * 4, Math.round(c.cy) - 6, 3, 3, 0xf4c098); p(Math.round(c.cx) - 3 + h * 4, Math.round(c.cy) - 7, 0x8c5c36); }
-  });
+  const cx = x + 46, cy = y + 31, v = o.vinkel || 0, f = Math.floor(((v * 16 / PI2) % 2 + 2) % 2 * 4);
+  lagg(motiv('tk:bas' + f, 98, 40, 49, 16, (q) => {
+    q.skugga(2, 7, 43, 13, 0.3); q.platta(0, 0, 41, 13, 4, R.gradde, R.lila);
+    for (let yy = -12; yy <= 12; yy++) for (let xx = -39; xx <= 39; xx++) { if ((xx * xx) / 1521 + (yy * yy) / 144 > 1) continue; const s = Math.floor((Math.atan2(yy * 3.1, xx) / PI2 + 1) * 16 - f / 4 + 32), in2 = (xx * xx) / 500 + (yy * yy) / 48 < 1; if (s % 2) q.px(xx, yy, in2 ? R.gul[0] : R.rosa[0]); else if (in2) q.px(xx, yy, R.gradde[0]); }
+    for (let k = -5; k <= 5; k++) q.px(k * 7.4, Math.round(Math.sqrt(1 - (k / 5.7) ** 2) * 13) + 3, LAMPA);
+  }), cx, cy);
+  const k5 = [0, 1, 2, 3, 4].map((k) => { const a = v + k * PI2 / 5; return { k, x: Math.round(cx + Math.cos(a) * 29), y: Math.round(cy + Math.sin(a) * 8) - 6, z: Math.sin(a) }; });
+  const en = (c) => {
+    const guppa = o.kor ? Math.floor(o.t * 6 + c.k) % 2 : 0, yy = c.y - guppa; lagg(koppBak(c.k), c.x, yy);
+    const n = Math.max(0, Math.min(2, Math.ceil(((o.aker || 0) - c.k) / 5)));
+    for (let h = 0; h < n; h++) bild(akare(c.k * 4 + h * 3 + 1, o.kor && h === 0), c.x - 5 + h * 5 - (n > 1 ? 2 : 0), yy - 8);
+    lagg(koppFram(c.k, Math.floor((v * 1.7 + c.k) % 3 + 3) % 3), c.x, yy);
+  };
+  k5.sort((a, b) => a.z - b.z); k5.filter((c) => c.z < 0.1).forEach(en);
+  lagg(motiv('tk:kanna', 40, 36, 19, 30, (q) => {
+    const c = R.turk; q.ellips(0, 0, 11, 3, R.gradde[2]); q.ellips(0, -8, 10, 8, c[1]); q.ellips(-2, -10, 7, 5, c[0]); q.ellips(0, -8, 7, 5, c[1]);
+    for (let j = -8; j < 0; j++) q.rect(6 + (j > -5 ? 0 : 1), j, 3, 1, c[2]); q.rect(-8, -3, 16, 1, c[2]);
+    for (let k = -8; k <= 8; k++) q.px(k, -8 + (k & 1), R.gradde[0]);
+    q.rect(9, -11, 3, 2, c[1]); q.rect(11, -14, 2, 4, c[1]); q.rect(12, -15, 3, 1, c[0]); // pipen
+    q.rect(-13, -13, 4, 1, c[1]); q.rect(-14, -12, 1, 6, c[0]); q.rect(-13, -6, 4, 1, c[2]); // handtaget
+    q.ellips(0, -16, 6, 1, R.rosa[1]); q.rect(-4, -17, 6, 1, R.rosa[0]); q.ellips(0, -19, 1, 1, R.gul[1]); q.px(-5, -12, 0xfff8ec); q.px(-6, -11, 0xfff8ec);
+  }), cx, cy - 1);
+  for (let k = 0; k < 3; k++) { const a = (o.t * 0.7 + k / 3) % 1; if (a < 0.8) r(cx + 14 + Math.round(Math.sin(o.t * 2 + k * 2)), Math.round(cy - 18 - a * 12), a < 0.4 ? 2 : 1, 1, 0xfff8ec); }
+  k5.filter((c) => c.z >= 0.1).forEach(en);
 }
 
 // ---------- pariserhjulet ----------
-const GOND = [R.rod, R.bla, R.gul, R.turk, R.rosa, R.gron, R.ora, R.lila];
-function gondol(i, guld) {
-  return minns('gond' + i + (guld ? 'g' : ''), () => {
-    const P = A().Pix(8, 8), c = guld ? R.gul : GOND[i % 8];
-    P.rect(3, 0, 1, 2, R.sten[3]); P.rect(1, 2, 6, 2, c[1]); P.rect(1, 2, 6, 1, c[0]); P.rect(1, 4, 6, 2, 0x34283f); P.rect(1, 6, 6, 1, c[2]);
-    P.kontur(); return P.canvas();
-  });
-}
+const GOND = [R.rod, R.gul, R.turk, R.lila, R.ora, R.bla, R.rosa, R.mynta];
+const gondol = (i, guld, n) => motiv(`gond${i}${guld ? 'g' : ''}${n}`, 15, 15, 7, 2, (q) => {
+  const c = guld ? R.gul : GOND[i]; q.rect(0, 0, 1, 2, R.sten[3]); q.rect(-3, 2, 7, 1, c[0]); q.rect(-4, 3, 9, 2, c[1]); q.rect(3, 3, 2, 2, c[2]); q.rect(-3, 5, 7, 3, INNE); q.px(-3, 5, R.vatten[0]);
+  if (n) { q.rect(-1, 5, 3, 3, 0xf4c098); q.rect(-1, 5, 3, 1, i % 2 ? 0x54362a : 0xc87030); }
+  q.rect(-4, 8, 9, 3, c[1]); q.rect(-4, 8, 9, 1, c[0]); q.rect(-3, 10, 7, 1, c[2]); q.rect(-1, 9, 3, 1, R.gradde[0]);
+});
 function hjul(x, y, o) {
-  const cx = x + 46, cy = y + 18, rad = 20, guld = !!o.guld, ram = guld ? R.gul : R.gradde;
-  bild(statisk('hj:ben', 60, 38, (P) => {
-    P.skugga(30, 34, 26, 3, 0.3);
-    P.linje(30, 2, 12, 33, R.tra[2]); P.linje(31, 2, 13, 33, R.tra[1]); P.linje(30, 2, 48, 33, R.tra[2]); P.linje(31, 2, 49, 33, R.tra[3]);
-    lada(P, 18, 30, 24, 4, R.tra);
-  }), cx - 30, cy - 2);
-  // ringen och ekrarna
-  bild(statisk('hj:ring' + (guld ? 'g' : ''), 46, 46, (P) => {
-    for (let a = 0; a < 6.283; a += 0.02) { P.px(23 + Math.round(Math.cos(a) * 20), 23 + Math.round(Math.sin(a) * 20), ram[1]); P.px(23 + Math.round(Math.cos(a) * 18), 23 + Math.round(Math.sin(a) * 18), ram[2]); }
-  }, false), cx - 23, cy - 23);
-  const v = o.vinkel || 0;
-  for (let k = 0; k < 8; k++) {
-    const a = v + k * Math.PI / 4;
-    for (let s = 3; s < rad; s += 2) p(cx + Math.round(Math.cos(a) * s), cy + Math.round(Math.sin(a) * s), guld ? 0xd8a030 : 0xd8c8ac);
-  }
-  r(cx - 2, cy - 2, 4, 4, guld ? 0xf6d050 : 0xa46a3a);
-  for (let k = 0; k < 8; k++) {
-    const a = v + k * Math.PI / 4, gx = cx + Math.round(Math.cos(a) * rad), gy = cy + Math.round(Math.sin(a) * rad);
-    bild(gondol(k, guld), gx - 4, gy - 1);
-    if (k < (o.aker || 0)) { r(gx - 1, gy + 1, 2, 2, 0xf4c098); }
-  }
-  // lampor på ringen
-  for (let k = 0; k < 16; k++) { const a = v + k * Math.PI / 8; if ((Math.floor(o.t * 4) + k) % 3 === 0) p(cx + Math.round(Math.cos(a) * 19), cy + Math.round(Math.sin(a) * 19), 0xfff0a0); }
+  const cx = x + 46, cy = y + 16, G = o.guld, v = o.vinkel || 0, rad = 24;
+  lagg(motiv('hj:bas', 96, 36, 48, 4, (q) => {
+    q.skugga(2, 28, 38, 4, 0.3);
+    q.lada(-30, 24, 60, 7, R.tra); for (let k = -26; k < 30; k += 6) q.rect(k, 25, 1, 5, R.tra[2]); q.rect(-30, 23, 60, 2, R.tra[0]);
+    for (const s of [-1, 1]) for (let k = 0; k < 4; k++) q.rect(s * 27 + k * 3 - 5, 16, 1, 7, R.gradde[1]); q.rect(-32, 16, 11, 1, R.gradde[0]); q.rect(22, 16, 11, 1, R.gradde[0]);
+    q.lada(-8, 27, 16, 5, R.sten); q.rect(-7, 29, 14, 1, R.sten[2]);
+  }), cx, cy);
+  const ben = (bak) => lagg(motiv('hj:ben' + bak, 60, 34, 30, 3, (q) => { const c = bak ? [R.bla[2], R.bla[2], R.bla[3]] : R.bla; for (const s of [-1, 1]) { const b = s * (bak ? 14 : 20); q.linje(s * 2, 0, b, 25, c[1]); q.linje(s * 2 - 1, 0, b - 1, 25, c[0]); q.linje(s * 2 + 1, 0, b + 1, 25, c[2]); } if (!bak) { q.rect(-13, 16, 27, 2, R.bla[1]); q.rect(-13, 16, 27, 1, R.bla[0]); q.rect(-22, 24, 5, 3, R.sten[1]); q.rect(18, 24, 5, 3, R.sten[1]); } }), cx, cy);
+  ben(1);
+  const f = Math.floor(((v / (Math.PI / 4)) % 1 + 1) % 1 * 10), a0 = f / 10 * Math.PI / 4;
+  lagg(motiv(`hj:ring${f}${G ? 'g' : ''}`, 64, 64, 32, 32, (q) => {
+    const c = G ? R.gul : R.gradde, e = G ? R.gul : R.rod;
+    for (let k = 0; k < 8; k++) { const a = a0 + k * Math.PI / 4; q.linje(0, 0, Math.cos(a) * 23, Math.sin(a) * 23, k % 2 ? e[1] : c[2]); const b = a + Math.PI / 8; q.linje(Math.cos(a) * 11, Math.sin(a) * 11, Math.cos(b) * 19, Math.sin(b) * 19, c[3]); q.linje(Math.cos(a + Math.PI / 4) * 11, Math.sin(a + Math.PI / 4) * 11, Math.cos(b) * 19, Math.sin(b) * 19, c[3]); }
+    for (let s = 0; s < 320; s++) { const a = s / 320 * PI2, l = Math.cos(a) + Math.sin(a); q.px(Math.cos(a) * 24, Math.sin(a) * 24, l < 0 ? c[0] : c[1]); q.px(Math.cos(a) * 23, Math.sin(a) * 23, l < 0 ? c[1] : c[2]); q.px(Math.cos(a) * 19, Math.sin(a) * 19, l < 0 ? c[1] : c[2]); q.px(Math.cos(a) * 11, Math.sin(a) * 11, e[1]); }
+  }), cx, cy);
+  for (let k = 0; k < 16; k++) { const a = a0 + k * Math.PI / 8; lampa(cx + Math.round(Math.cos(a) * 21), cy + Math.round(Math.sin(a) * 21), o.t, k); }
+  ben(0);
+  lagg(motiv('hj:nav', 16, 16, 7, 7, (q) => { q.ellips(0, 0, 5, 5, R.gul[1]); q.ellips(-1, -1, 3, 3, R.gul[0]); q.ellips(0, 0, 2, 2, R.rod[1]); q.px(-1, -1, R.rod[0]); }), cx, cy);
+  for (let k = 0; k < 8; k++) { const a = v + k * Math.PI / 4; lagg(gondol(k, G, k < (o.aker || 0) ? 1 : 0), cx + Math.round(Math.cos(a) * rad), cy + Math.round(Math.sin(a) * rad) - 1); }
 }
 
-// ---------- bergbanan (och drakbanan): ett spår med backar och ett tåg som åker runt ----------
-function banPunkt(s, w, h, drake) {
-  const a = s * Math.PI * 2, rx = w / 2 - 6, ry = drake ? 12 : 9;
-  const x = w / 2 + Math.cos(a) * rx, mark = h - 14 + Math.sin(a) * ry;
-  const hojd = (drake ? 22 : 16) * Math.max(0, Math.sin(a * 2 + 0.6)) ** 2 + (drake ? 14 : 8) * Math.max(0, Math.sin(a * 3 - 1)) + 3;
-  return { x, y: mark - hojd, mark };
+// ---------- spår med tåg: bergbanan, drakbergbanan ----------
+function raler(q, b, ral, slip) {
+  b.forEach((s, i) => { const nx = -Math.sin(s.a), ny = Math.cos(s.a); if (i % 7 === 0) for (let k = -2; k <= 2; k++) q.px(s.x + nx * k, s.y + ny * k, slip); });
+  b.forEach((s) => { const nx = -Math.sin(s.a), ny = Math.cos(s.a), u = ny > 0 ? 1 : -1; q.px(s.x - nx * u, s.y - ny * u, ral[0]); q.px(s.x + nx * u, s.y + ny * u, ral[2]); q.px(s.x, s.y, ral[1]); });
 }
-function banSpar(w, h, drake) {
-  return statisk('bana:' + w + (drake ? 'd' : ''), w, h, (P) => {
-    const rails = drake ? R.rod : R.bla, stod = drake ? R.mork : R.sten;
-    P.skugga(w / 2, h - 12, w / 2 - 4, 10, 0.25);
-    const N = 220, pts = [];
-    for (let i = 0; i < N; i++) pts.push(banPunkt(i / N, w, h, drake));
-    // stöttorna: från marken upp till spåret
-    pts.forEach((q, i) => { if (i % 9 === 0) { P.rect(Math.round(q.x), Math.round(q.y) + 2, 1, Math.max(0, Math.round(q.mark - q.y) - 1), stod[2]); P.px(Math.round(q.x), Math.round(q.mark), stod[3]); } });
-    // spåret: två räls och sliprar
-    pts.forEach((q, i) => {
-      const x = Math.round(q.x), y = Math.round(q.y);
-      P.px(x, y, rails[1]); P.px(x, y + 1, rails[2]); P.px(x, y - 1, rails[0]);
-      if (i % 4 === 0) P.px(x, y + 2, R.tra[3]);
-    });
-    // stationen vid grinden
-    lada(P, 4, h - 16, 18, 12, drake ? R.mork : R.tra); P.rect(4, h - 19, 18, 3, drake ? R.lila[2] : R.rod[2]); P.rect(4, h - 19, 18, 1, drake ? R.lila[1] : R.rod[1]);
-  });
-}
-function vagn(i, drake, rikt) {
-  return minns('vagn' + i + (drake ? 'd' : '') + rikt, () => {
-    const P = A().Pix(9, 7), c = drake ? (i === 0 ? R.gron : R.gron) : [R.rod, R.gul, R.turk][i % 3];
-    P.rect(1, 2, 7, 3, c[1]); P.rect(1, 2, 7, 1, c[0]); P.rect(1, 4, 7, 1, c[2]); P.px(2, 5, 0x34283f); P.px(6, 5, 0x34283f);
-    if (drake && i === 0) { P.rect(6, 0, 3, 3, R.gron[1]); P.px(8, 0, R.gul[1]); P.px(7, 1, 0x2a1a26); P.px(8, 2, R.rod[1]); }
-    P.kontur(); return P.canvas();
-  });
-}
-function bergbana(x, y, o, drake = false) {
-  const w = drake ? 210 : 92, h = drake ? 68 : 52, oy = drake ? 0 : -2;
-  bild(banSpar(w, h, drake), x, y + oy);
-  const s0 = (o.vinkel || 0) / (Math.PI * 2);
-  const n = drake ? 4 : 3;
+const vagn = (typ, i) => (q) => {
+  if (typ === 'd') { const c = R.gul; q.rect(1, 3, 10, 4, c[1]); q.rect(1, 3, 10, 1, c[0]); q.rect(1, 6, 10, 1, c[2]); q.rect(3, 5, 6, 1, R.rod[1]); q.rect(2, 7, 2, 1, INNE); q.rect(8, 7, 2, 1, INNE); if (!i) { q.rect(11, 4, 2, 3, R.ora[1]); q.px(12, 4, R.ora[0]); } return; }
+  const c = [R.bla, R.gul, R.turk][i % 3]; q.rect(1, 3, 9, 4, c[1]); q.rect(1, 3, 9, 1, c[0]); q.rect(1, 6, 9, 1, c[2]); q.rect(1, 5, 9, 1, R.gradde[0]); q.rect(2, 7, 2, 1, INNE); q.rect(7, 7, 2, 1, INNE); if (!i) { q.rect(10, 4, 2, 3, c[2]); q.px(11, 5, LAMPA); }
+};
+function tag(x, y, b, s, typ, n, steg, o) {
   for (let k = n - 1; k >= 0; k--) {
-    const s = ((s0 - k * (drake ? 0.022 : 0.04)) % 1 + 1) % 1, q = banPunkt(s, w, h, drake), q2 = banPunkt(s + 0.003, w, h, drake);
-    const rikt = q2.x >= q.x ? 0 : 1;
-    bild(vagn(k, drake, 0), Math.round(x + q.x) - 4, Math.round(y + oy + q.y) - 5, rikt === 1);
-    if (k * 3 < (o.aker || 0)) for (let hh = 0; hh < 2; hh++) r(Math.round(x + q.x) - 3 + hh * 3, Math.round(y + oy + q.y) - 7, 2, 2, 0xf4c098);
+    const u = vidBana(b, s - k * steg), over = Math.cos(u.a) >= -0.15, a = u.a, nx = Math.sin(a), ny = -Math.cos(a), h = over ? 1 : -1;
+    const w = 13, c = vriden('vagn' + typ + k % 3 + (k ? '' : 'f'), w, 9, vagn(typ, k), over ? a : a + Math.PI, !over);
+    const vx = x + u.x + nx * 3 * h, vy = y + u.y + ny * 3 * h;
+    if (k * 2 < (o.aker || 0)) bild(akare(k * 5 + 3, o.kor), Math.round(vx + nx * 4 * h) - 5, Math.round(vy + ny * 4 * h) - 7);
+    bild(c, Math.round(vx - c.width / 2), Math.round(vy - c.height / 2));
   }
-  if (drake) {
-    // drakhuvudet vid stationen och en eldpust när tåget går
-    bild(statisk('drakhuvud', 26, 24, (P) => {
-      P.skugga(13, 21, 11, 2, 0.3);
-      P.ellips(12, 12, 9, 8, R.gron[1]); P.ellips(10, 9, 5, 4, R.gron[0]); P.rect(16, 13, 9, 5, R.gron[1]); P.rect(16, 17, 9, 1, R.gron[3]);
-      P.px(8, 2, R.gul[1]); P.px(9, 3, R.gul[1]); P.px(14, 2, R.gul[1]); P.px(15, 3, R.gul[1]);
-      P.rect(11, 9, 2, 2, 0xfff8ec); P.px(12, 10, 0x2a1a26); P.px(23, 14, 0x2a1a26);
-      for (let i = 2; i < 20; i += 4) P.px(i, 14 + (i % 3), R.gron[2]);
-    }), x + 184, y + 38);
-    if (o.kor && Math.floor(o.t * 5) % 4 === 0) for (let i = 0; i < 6; i++) p(x + 208 + i, y + 52 - (i % 2), i < 3 ? 0xf6d050 : 0xe8604c);
-  }
+}
+const varv = (o, n) => { const f = o.kor ? o.fas || 0 : 0; return (f * f * (3 - 2 * f)) * n; };
+const BERG = [[24, 42], [40, 42], [52, 42], [63, 39], [69, 30], [63, 21], [54, 23], [52, 32], [59, 40], [72, 42], [84, 39], [87, 28, 36], [80, 10, 36], [70, -7, 36], [60, 0, 35], [50, 18, 35], [42, 21, 35], [34, 7, 35], [27, 2, 35], [19, 12, 35], [11, 22, 36], [5, 31, 38], [8, 40]];
+function bergbana(x, y, o) {
+  const b = bana('berg', BERG);
+  lagg(motiv('berg:spar', 100, 72, 4, 14, (q) => {
+    q.skugga(47, 42, 45, 8, 0.24);
+    const g = R.gradde;
+    // träverket under backarna
+    b.forEach((s, i) => { if (s.m == null || i % 8) return; const x0 = Math.round(s.x), y0 = Math.round(s.y) + 2; if (s.m - y0 < 3) return; q.rect(x0, y0, 1, s.m - y0 + 1, g[1]); q.rect(x0 + 1, y0, 1, s.m - y0 + 1, g[3]); });
+    for (const yy of [6, 15, 24, 32]) { let i0 = null; for (let xx = 6; xx < 90; xx++) { const s = b.filter((k) => k.m != null && Math.abs(k.x - xx) < 0.8)[0]; if (s && s.y + 2 < yy) { q.px(xx, yy, g[2]); if ((xx + yy) % 9 < 1 && yy < 32) q.linje(xx, yy, xx + 7, Math.min(yy + 8, 35), g[3]); i0 = xx; } } void i0; }
+    // buskar innanför
+    for (const [bx, by] of [[20, 35], [78, 36], [42, 34]]) { q.ellips(bx, by, 5, 3, R.gron[2]); q.ellips(bx - 1, by - 1, 3, 2, R.gron[1]); q.px(bx - 2, by - 2, R.gron[0]); }
+    raler(q, b, R.rod, R.tra[3]);
+  }), x, y);
+  const s = varv(o, 2) + 0.055;
+  tag(x, y, b, s, 'b', 3, 0.036, o);
+  // stationen framför
+  lagg(motiv('berg:stn', 48, 34, 4, 4, (q) => {
+    q.rect(2, 12, 2, 14, R.gradde[1]); q.rect(33, 12, 2, 14, R.gradde[2]); q.lada(0, 24, 38, 5, R.tra); q.rect(0, 26, 38, 1, R.tra[2]);
+    for (let k = 1; k < 38; k += 5) q.rect(k, 24, 1, 5, R.tra[2]);
+    q.markis(-2, 5, 41, 7, R.rod, R.gradde, 5); q.lada(9, -1, 19, 7, R.gul); q.linje(12, 3, 16, 1, R.rod[2]); q.linje(16, 1, 20, 4, R.rod[2]); q.linje(20, 4, 24, 1, R.rod[2]);
+  }), x + 3, y + 21);
+  if (o.kor === false) lampa(x + 5, y + 33, o.t, 0);
+  // flaggan på högsta toppen
+  const w = Math.floor(o.t * 5) % 2; r(x + 70, y - 13, 1, 5, 0x7c4a2a); r(x + 71, y - 13 + w, 4, 2, 0xf6d050);
+}
+const DRAK = [[92, 60], [112, 60], [134, 60], [154, 58], [168, 50], [172, 36, 56], [164, 14, 54], [152, 0, 53], [140, 8, 53], [130, 28, 53], [120, 34, 53], [110, 24, 53], [100, 12, 53], [90, 16, 53], [80, 32, 53], [70, 33, 53], [60, 14, 53], [48, -4, 53], [36, 2, 53], [26, 22, 54], [16, 38, 56], [8, 50], [16, 59], [40, 60], [66, 60]];
+function drake(x, y, o) {
+  const b = bana('drake', DRAK, 900), G = R.gron, lila = R.lila;
+  lagg(motiv('drake:kropp', 224, 90, 6, 16, (q) => {
+    q.skugga(104, 58, 100, 9, 0.26);
+    // stöden: klor av sten under ryggen
+    b.forEach((s, i) => { if (s.m == null || i % 24) return; const x0 = Math.round(s.x); q.rect(x0 - 1, s.y + 6, 3, s.m - s.y - 5, R.mork[2]); q.rect(x0 - 1, s.y + 6, 1, s.m - s.y - 5, R.mork[0]); q.rect(x0 - 3, s.m, 7, 2, R.mork[1]); });
+    // ryggen: buken, fjällen och taggarna
+    const rygg = b.filter((s) => s.m != null);
+    rygg.forEach((s, i) => { const nx = -Math.sin(s.a), ny = Math.cos(s.a), u = ny < 0 ? 1 : -1; for (let k = -2; k <= 7; k++) q.px(s.x - nx * k * u, s.y - ny * k * u, k > 5 ? 0xf6e0a0 : k > 4 ? 0xd8b060 : k > 3 ? G[3] : (Math.floor(i / 5) + k) % 3 === 0 ? G[0] : G[1]); });
+    rygg.forEach((s, i) => { if (i % 5) return; const nx = -Math.sin(s.a), ny = Math.cos(s.a), u = ny < 0 ? 1 : -1; q.px(s.x - nx * 6 * u, s.y - ny * 6 * u, 0xc89a50); q.px(s.x - nx * 3 * u, s.y - ny * 3 * u, G[2]); });
+    rygg.forEach((s, i) => { if (i % 22 !== 6) return; const nx = -Math.sin(s.a), ny = Math.cos(s.a), u = ny < 0 ? -1 : 1; const bx = s.x - nx * 3 * u, by = s.y - ny * 3 * u; for (let k = 0; k < 5; k++) { const w = 2 - k / 2; for (let j = -w; j <= w; j++) q.px(bx - nx * k * u + Math.cos(s.a) * j, by - ny * k * u + Math.sin(s.a) * j, k < 3 ? R.ora[1] : R.gul[1]); } });
+    // svansen längst till vänster
+    q.linje(9, 48, 1, 38, G[2]); q.linje(9, 47, 1, 37, G[1]); q.linje(10, 47, 2, 37, G[0]); q.rita(['..r..', '.rrr.', 'rrrro', '.rro.', '..o..'], -2, 32, { r: R.ora[1], o: R.ora[2] });
+    raler(q, b, R.rod, R.gul[2]);
+  }), x, y);
+  tag(x, y, b, varv(o, 2) + 0.03, 'd', 5, 0.0185, o);
+  // stationen
+  lagg(motiv('drake:stn', 60, 40, 6, 6, (q) => {
+    q.rect(3, 12, 2, 16, lila[1]); q.rect(42, 12, 2, 16, lila[2]); q.lada(0, 27, 48, 5, R.tra); for (let k = 2; k < 48; k += 5) q.rect(k, 27, 1, 5, R.tra[2]);
+    q.markis(-3, 4, 54, 8, lila, R.gul, 6); q.rect(-3, 3, 54, 1, R.gul[1]);
+    for (const s of [0, 1]) q.rita(s ? ['..o', '.oo', 'oo.'] : ['o..', 'oo.', '.oo'], s ? 49 : -4, 0, { o: R.gul[2] });
+  }), x + 82, y + 35);
+  // huvudet: horn, öga med glöd, käke med tänder
+  const gap = o.kor ? Math.floor(o.t * 2) % 2 : 0;
+  lagg(motiv('drake:huvud' + gap, 60, 56, 30, 30, (q) => {
+    q.skugga(4, 21, 20, 3, 0.3);
+    // halsen
+    for (let k = 0; k < 20; k++) { const hx = -14 + k * 0.5, w = 8; q.rect(hx - w / 2, k, w + 4, 2, k % 4 < 2 ? G[1] : G[2]); q.rect(hx + 6, k, 3, 2, k % 3 ? 0xf6e0a0 : 0xd8b060); }
+    // underkäken
+    q.rect(-6, 9 + gap * 2, 26, 4, G[2]); q.rect(-6, 12 + gap * 2, 24, 1, G[3]); q.rect(-2, 7 + gap * 2, 20, 2, R.rod[2]); for (let k = 0; k < 5; k++) { q.px(2 + k * 4, 7 + gap * 2, 0xfff8ec); q.px(2 + k * 4, 8 + gap * 2, 0xfff8ec); }
+    // överkäken och pannan
+    q.ellips(-4, -2, 12, 9, G[1]); q.rect(0, -3, 23, 9, G[1]); q.rect(2, -4, 18, 1, G[0]); q.ellips(-6, -6, 7, 4, G[0]); q.rect(0, 5, 23, 1, G[2]); q.ellips(18, -4, 4, 2, G[1]); q.rect(15, -6, 4, 1, G[0]);
+    q.rect(0, 5 + (gap ? 1 : 0), 22, 1, G[3]); for (let k = 0; k < 5; k++) { q.px(3 + k * 4, 6, 0xfff8ec); q.px(4 + k * 4, 6, 0xf0e4cc); q.px(3 + k * 4, 7, 0xfff8ec); }
+    q.rect(20, -3, 2, 1, INNE); q.px(16, -3, G[3]);
+    // ögat
+    q.rect(-1, -7, 7, 1, G[3]); q.rect(0, -6, 6, 4, LAMPA); q.rect(3, -6, 2, 4, OGA); q.px(3, -6, 0xfff8ec); q.rect(0, -3, 6, 1, R.gul[2]);
+    // hornen och nackkammen
+    for (const [hx, hy] of [[-8, -9], [-2, -10]]) { q.linje(hx, hy, hx - 7, hy - 7, R.gul[1]); q.linje(hx + 1, hy, hx - 6, hy - 7, R.gul[2]); q.linje(hx + 2, hy, hx - 5, hy - 6, R.gul[3]); }
+    for (let k = 0; k < 4; k++) { q.rect(-19 - (k % 2), -4 + k * 5, 4, 3, R.ora[1]); q.px(-20 - (k % 2), -5 + k * 5, R.ora[0]); }
+    q.px(-10, 0, G[0]); q.px(-7, 2, G[2]); q.px(-12, 3, G[2]); q.px(-3, 3, G[2]);
+  }), x + 188, y + 38);
+  if (o.kor) { const e = (o.t * 1.2) % 2; if (e < 1) for (let i = 0; i < 9; i++) { const f = (i / 9 + o.t * 3) % 1; r(x + 206 + f * 14, y + 42 + Math.round(Math.sin(i * 5) * (1 + f * 3)), 2, 2, f < 0.35 ? 0xfff0a0 : f < 0.7 ? 0xf08a50 : 0xc23e3a); } }
+  else for (let k = 0; k < 3; k++) { const f = (o.t * 0.5 + k / 3) % 1; r(x + 208 + Math.round(Math.sin(f * 6) * 2), y + 33 - f * 14, f < 0.5 ? 2 : 1, f < 0.5 ? 2 : 1, 0xe4d2b0); }
 }
 
 // ---------- radiobilarna ----------
+const RB = [R.rod, R.bla, R.gul, R.mynta, R.rosa, R.lila];
+const rbil = (i, v) => motiv(`rb${i}${v}`, 18, 14, 9, 7, (q) => {
+  const c = RB[i]; q.rect(-6, 0, 12, 5, c[1]); q.rect(-5, -1, 10, 1, c[0]); q.rect(-7, 1, 14, 3, c[1]); q.rect(-7, 4, 14, 1, INNE); q.rect(-6, 5, 12, 1, INNE);
+  if (v === 0) { q.rect(2, -1, 4, 3, c[0]); q.rect(6, 2, 1, 1, LAMPA); q.rect(-3, -1, 4, 2, INNE); } else { q.rect(-3, -2, 6, 2, INNE); q.rect(-3, 1, 6, 1, R.gradde[0]); q.px(-5, 2, LAMPA); q.px(4, 2, LAMPA); }
+  q.rect(5, 3, 1, 1, c[2]);
+});
 function radiobil(x, y, o) {
-  bild(statisk('rb:arena', 88, 46, (P) => {
-    P.skugga(44, 42, 42, 4, 0.3);
-    P.rect(2, 8, 84, 34, R.mork[2]); for (let yy = 10; yy < 42; yy += 6) P.rect(2, yy, 84, 1, R.mork[1]);
-    for (let xx = 2; xx < 86; xx += 4) { P.rect(xx, 6, 2, 3, (xx / 4) % 2 ? R.gul[1] : R.rod[1]); P.rect(xx, 40, 2, 3, (xx / 4) % 2 ? R.rod[1] : R.gul[1]); }
-    P.rect(0, 8, 2, 34, R.gul[2]); P.rect(86, 8, 2, 34, R.gul[2]);
-    // nätet i taket: stolpar i hörnen
-    P.rect(2, 0, 1, 8, R.sten[2]); P.rect(85, 0, 1, 8, R.sten[2]); P.rect(2, 0, 84, 1, R.sten[1]);
-  }), x + 2, y + 4);
-  const t = o.t * (o.kor ? 1 : 0.15);
-  for (let k = 0; k < 5; k++) {
-    const bx = x + 46 + Math.sin(t * (0.9 + k * 0.23) + k * 2) * 32, by = y + 30 + Math.cos(t * (1.1 + k * 0.17) + k) * 10;
-    const c = [R.rod, R.bla, R.gul, R.gron, R.rosa][k];
-    const bc = minns('rbil' + k, () => { const P = A().Pix(10, 8); P.rect(1, 2, 8, 5, c[1]); P.rect(1, 2, 8, 1, c[0]); P.rect(1, 6, 8, 1, c[2]); P.rect(4, 0, 1, 3, R.sten[2]); P.rect(0, 5, 10, 1, 0x34283f); P.kontur(); return P.canvas(); });
-    bild(bc, Math.round(bx) - 5, Math.round(by) - 4);
-    if (k < (o.aker || 0)) r(Math.round(bx) - 1, Math.round(by) - 4, 3, 3, 0xf4c098);
-    if (o.kor && Math.floor(o.t * 8 + k) % 7 === 0) p(Math.round(bx), Math.round(by) - 9, 0xfff0a0);
+  lagg(motiv('rb:golv', 96, 60, 2, 4, (q) => {
+    q.skugga(47, 46, 45, 5, 0.3);
+    q.rect(1, 4, 90, 42, R.metall[3]); for (let yy = 5; yy < 45; yy++) for (let xx = 2; xx < 90; xx++) q.px(xx, yy, ((xx >> 3) + (yy >> 2) * 0 + ((yy / 6) | 0)) % 2 ? 0x74808c : 0x6a7682);
+    for (let k = 0; k < 5; k++) q.linje(12 + k * 17, 14, 4 + k * 17, 40, 0x8c98a4);
+    q.rect(1, 13, 90, 3, R.rod[1]); for (let k = 0; k < 90; k += 10) q.rect(1 + k, 13, 5, 3, R.gradde[0]); q.rect(1, 16, 90, 1, 0x4c5660);
+    q.rect(1, 4, 90, 9, R.mork[2]); for (let k = 3; k < 90; k += 6) q.linje(k, 4, k + 6, 12, R.mork[1]);
+  }), x, y);
+  const t = (o.kor ? o.t : 0.7), bs = [];
+  for (let k = 0; k < 6; k++) bs.push({ k, bx: x + 46 + Math.sin(t * (0.9 + k * 0.17) + k * 2.1) * 33, by: y + 30 + Math.cos(t * (1.1 + k * 0.13) + k * 1.3) * 9, v: Math.floor(t * (0.8 + k * 0.1) + k) % 3 });
+  bs.sort((a, b) => a.by - b.by);
+  for (const c of bs) {
+    const bx = Math.round(c.bx), by = Math.round(c.by); r(bx - 6, by + 5, 13, 2, 0x4c5660);
+    if (c.k < (o.aker || 0)) bild(akare(c.k * 7 + 4), bx - (c.v ? 5 : 6), by - 9);
+    lagg(rbil(c.k, c.v ? 1 : 0), bx, by);
+    const px0 = bx + (c.v === 2 ? 6 : -6); r(px0, y + 12, 1, by - y - 12, 0x909ca4);
+    if (o.kor && blink(o.t * 2, c.k * 5, 7)) { r(px0 - 1, y + 11, 3, 1, 0xffffe8); r(px0, y + 10, 1, 4, 0xfff0a0); }
   }
+  lagg(motiv('rb:tak', 100, 64, 4, 16, (q) => {
+    for (const bx of [0, 89]) q.cyl(bx, 4, 3, 43, R.bla);
+    q.markis(-3, -4, 98, 9, R.bla, R.gradde, 7); q.rect(-3, -5, 98, 1, R.gul[1]);
+    q.lada(30, -12, 32, 12, R.rod); q.rect(31, -11, 30, 1, R.rod[0]);
+    q.rita(['......s.....', '...hh.s.....', '..hkkhs.....', '.gggggggggg.', 'ggggggggggoo', 'gwggggggggoo', 'kkkkkkkkkkkk', '.kkkkkkkkkk.'], 40, -10, { g: R.gul[1], h: R.gradde[0], w: 0xfff8ec, o: R.gul[2], k: INNE, s: R.metall[1] });
+    q.rect(1, 44, 90, 4, R.rod[2]); q.rect(1, 44, 90, 1, R.rod[0]); for (let k = 0; k < 90; k += 10) q.rect(1 + k, 45, 5, 2, R.gradde[1]);
+  }), x, y);
+  for (let k = 0; k < 8; k++) lampa(x + 31 + k * 4, y - 11 + (k % 2) * 10, o.t, k);
 }
 
 // ---------- stockrännan ----------
+const STOCK = [[58, 43], [72, 43], [84, 40], [88, 30, 36], [82, 14, 36], [72, 0, 36], [62, -5, 36], [54, 1, 36], [42, 14, 36], [30, 26, 36], [20, 33], [9, 35], [5, 39], [12, 44], [28, 44], [44, 43]];
 function stock(x, y, o) {
-  bild(statisk('st:ranna', 90, 52, (P) => {
-    P.skugga(45, 46, 42, 5, 0.3);
-    // rännan: en ovala ränna med en ramp på vänster sida
-    for (let a = 0; a < 6.283; a += 0.01) {
-      const rx = 38, ry = 12, cx = 45, cy = 34;
-      const xx = Math.round(cx + Math.cos(a) * rx), yy = Math.round(cy + Math.sin(a) * ry);
-      const lyft = a > 2.4 && a < 3.9 ? Math.round(Math.sin((a - 2.4) / 1.5 * Math.PI) * 16) : 0;
-      P.rect(xx - 1, yy - lyft, 4, 3, R.vatten[1]); P.px(xx, yy - lyft, R.vatten[0]); P.px(xx - 2, yy - lyft + 1, R.tra[2]); P.px(xx + 3, yy - lyft + 1, R.tra[3]);
-      if (lyft && Math.round(a * 100) % 30 === 0) P.rect(xx, yy - lyft + 3, 1, lyft, R.tra[3]);
-    }
-    // ett berg med granar i mitten
-    P.ellips(45, 30, 20, 8, R.gron[2]); P.ellips(43, 28, 16, 6, R.gron[1]);
-    for (const [gx, gy] of [[34, 22], [46, 19], [56, 24]]) { P.rect(gx - 3, gy + 2, 7, 3, R.gron[3]); P.rect(gx - 2, gy, 5, 2, R.gron[2]); P.px(gx, gy - 1, R.gron[1]); P.px(gx, gy + 5, R.tra[3]); }
-  }), x + 1, y - 2);
-  const a = (o.vinkel || 0) % (Math.PI * 2), rx = 38, ry = 12, cx = x + 46, cy = y + 32;
-  const lyft = a > 2.4 && a < 3.9 ? Math.round(Math.sin((a - 2.4) / 1.5 * Math.PI) * 16) : 0;
-  const bx = Math.round(cx + Math.cos(a) * rx), by = Math.round(cy + Math.sin(a) * ry - lyft);
-  bild(minns('stockbat', () => { const P = A().Pix(12, 7); P.rect(1, 2, 10, 4, R.tra[1]); P.rect(1, 2, 10, 1, R.tra[0]); P.rect(2, 3, 8, 2, R.tra[3]); P.px(0, 3, R.tra[2]); P.px(11, 3, R.tra[2]); P.kontur(); return P.canvas(); }), bx - 6, by - 4);
-  if (o.aker) for (let h = 0; h < Math.min(3, o.aker); h++) r(bx - 4 + h * 3, by - 5, 2, 2, 0xf4c098);
-  // plasket nedanför rampen
-  if (o.kor && a > 3.9 && a < 4.4) for (let i = 0; i < 8; i++) p(bx - 6 + ((i * 5) % 14), by - 3 - ((i * 3) % 6), i % 2 ? 0xfff8ec : 0xa8e4f0);
+  const b = bana('stock', STOCK, 420);
+  lagg(motiv('stock:ranna', 104, 72, 6, 16, (q) => {
+    q.skugga(47, 43, 45, 7, 0.26);
+    // klippan
+    for (let j = 0; j < 40; j++) { const w = 8 + j * 0.62 + (j % 7 < 3 ? 1 : 0); for (let k = -w; k < w; k++) { const u = k / w, h = window.ARK.hash((k + 90) >> 2, j >> 2, 3); q.px(64 + k + j * 0.06, -2 + j, u < -0.4 ? (h > 0.5 ? R.sten[0] : R.sten[1]) : u < 0.35 ? (h > 0.55 ? R.sten[1] : R.sten[2]) : h > 0.5 ? R.sten[2] : R.sten[3]); } }
+    for (const [mx, my, w] of [[50, 24, 5], [74, 12, 6], [70, 28, 7], [60, 8, 4]]) { q.ellips(mx, my, w, 1, R.gron[1]); q.rect(mx - w + 1, my - 1, w, 1, R.gron[0]); }
+    // timret under rännan
+    b.forEach((s, i) => { if (s.m == null || i % 9) return; const x0 = Math.round(s.x), y0 = Math.round(s.y) + 3; if (s.m - y0 < 2) return; q.rect(x0, y0, 2, s.m - y0 + 1, R.tra[2]); q.rect(x0, y0, 1, s.m - y0 + 1, R.tra[1]); });
+    // rännan med vatten
+    b.forEach((s) => { const nx = -Math.sin(s.a), ny = Math.cos(s.a); for (let k = -4; k <= 4; k++) { const kant = Math.abs(k) >= 3; q.px(s.x + nx * k, s.y + ny * k, kant ? (k * ny < 0 || (Math.abs(ny) < 0.3 && k * nx < 0) ? R.tra[0] : R.tra[2]) : R.vatten[1]); q.px(s.x + nx * k + 0.5, s.y + ny * k + 0.5, kant ? R.tra[2] : R.vatten[1]); } });
+    b.forEach((s, i) => { if (i % 9 < 4) q.px(s.x, s.y, R.vatten[0]); });
+    // dammen där båten plaskar
+    q.ellips(14, 35, 15, 7, R.sten[2]); q.ellips(14, 34, 15, 7, R.sten[1]); q.ellips(14, 35, 12, 5, R.vatten[2]); q.ellips(13, 34, 10, 4, R.vatten[1]); q.rect(8, 33, 5, 1, R.vatten[0]); q.rect(15, 36, 4, 1, R.vatten[0]);
+    // granarna
+    for (const [gx, gy] of [[36, 37], [46, 40], [78, 38], [30, 8 + 28]]) { q.rect(gx, gy, 2, 3, R.tra[3]); for (let j = 0; j < 12; j++) { const w = Math.floor((j % 4) + j / 3); q.rect(gx - w, gy - 12 + j, w * 2 + 2, 1, j % 4 === 3 ? R.gron[3] : R.gron[2]); q.rect(gx - w, gy - 12 + j, Math.max(1, w), 1, R.gron[1]); } }
+  }), x, y);
+  // vattnet rinner
+  for (let i = 0; i < b.length; i += 28) { const s = vidBana(b, (i / b.length + o.t * 0.06) % 1); p(Math.round(x + s.x), Math.round(y + s.y), 0xfff8ec); }
+  const s = varv(o, 2) + 0.0, u = vidBana(b, s), h = Math.cos(u.a) >= 0;
+  const bat = vriden('stockbat', 18, 10, (q) => { q.rect(1, 3, 15, 5, R.tra[1]); q.rect(2, 2, 13, 1, R.tra[0]); q.rect(2, 7, 13, 1, R.tra[3]); q.rect(4, 5, 5, 1, R.tra[2]); q.rect(11, 6, 4, 1, R.tra[2]); q.rect(15, 3, 2, 5, 0xf2dca0); q.px(16, 5, R.tra[2]); }, h ? u.a : u.a + Math.PI, !h);
+  for (let k = 0; k < Math.min(3, Math.ceil((o.aker || 0) / 2)); k++) bild(akare(k * 5 + 7, o.kor && u.a > 1), Math.round(x + u.x - 9 + k * 5), Math.round(y + u.y - 12 + (h ? 1 : -1) * Math.sin(u.a) * (k - 1) * 4));
+  bild(bat, Math.round(x + u.x - bat.width / 2), Math.round(y + u.y - 2 - bat.height / 2));
+  const f = ((s % 1) + 1) % 1;
+  if (o.kor && f > 0.6 && f < 0.75) for (let i = 0; i < 14; i++) { const a = (f - 0.6) / 0.15, d = i - 6.5; r(x + 15 + d * (1 + a * 1.4), y + 32 - Math.sin(a * Math.PI) * (12 - Math.abs(d)), 2, 2, i % 2 ? 0xfff8ec : 0xa8e4f0); }
+  lagg(motiv('stock:stn', 44, 34, 4, 4, (q) => { q.rect(2, 10, 2, 16, R.tra[1]); q.rect(29, 10, 2, 16, R.tra[2]); q.lada(0, 24, 34, 5, R.tra); for (let k = 3; k < 34; k += 5) q.rect(k, 24, 1, 5, R.tra[2]); q.markis(-2, 4, 38, 7, R.gron, R.gradde, 5); q.lada(9, -2, 16, 7, R.tra); q.rect(12, 1, 10, 1, R.vatten[0]); q.rect(13, 2, 8, 1, R.vatten[1]); }), x + 42, y + 20);
 }
 
 // ---------- spökhuset ----------
 function spokhus(x, y, o) {
-  bild(statisk('sp:hus', 70, 52, (P) => {
-    P.skugga(35, 48, 32, 4, 0.32);
-    lada(P, 10, 20, 50, 28, R.lila);
-    for (let yy = 22; yy < 46; yy += 4) P.rect(11, yy, 48, 1, R.lila[2]);
-    // spetsiga tak och ett torn
-    for (let i = 0; i < 14; i++) P.rect(8 + i * 2, 20 - i, 54 - i * 4 > 0 ? 54 - i * 4 : 1, 1, i < 2 ? R.mork[0] : R.mork[1]);
-    lada(P, 46, 4, 10, 18, R.lila); for (let i = 0; i < 6; i++) P.rect(45 + i, 4 - i, 12 - i * 2, 1, R.mork[1]);
-    // dörren och fönstren som lyser
-    P.rect(28, 34, 14, 14, 0x221a2c); P.ellips(35, 34, 7, 3, 0x221a2c);
-    for (const [fx, fy] of [[15, 26], [49, 10], [52, 28]]) { P.rect(fx, fy, 5, 5, R.gul[1]); P.px(fx + 2, fy, R.tra[3]); P.rect(fx, fy + 2, 5, 1, R.tra[3]); P.px(fx, fy, R.gul[0]); }
-    // ett dött träd
-    P.rect(3, 26, 2, 22, R.mork[2]); P.linje(4, 30, 0, 24, R.mork[2]); P.linje(4, 34, 8, 28, R.mork[2]);
-  }), x + 11, y);
-  // spöket som svävar runt huset
-  const a = o.t * (o.kor ? 1.6 : 0.6), sx = Math.round(x + 46 + Math.cos(a) * 30), sy = Math.round(y + 12 + Math.sin(a * 2) * 4);
-  bild(minns('spoke', () => { const P = A().Pix(10, 11); P.ellips(5, 4, 4, 4, 0xfff8ec); P.rect(1, 4, 9, 4, 0xfff8ec); P.px(1, 8, 0xfff8ec); P.px(4, 8, 0xfff8ec); P.px(7, 8, 0xfff8ec); P.px(3, 3, 0x2a1a26); P.px(6, 3, 0x2a1a26); P.rect(4, 5, 2, 2, 0x52307c); P.kontur(); return P.canvas(); }), sx - 5, sy - 5);
-  if (o.kor) { const f = Math.floor(o.t * 4) % 2; p(x + 45 + f, y + 40, 0xf6d050); }
+  lagg(motiv('sp:hus', 100, 72, 4, 16, (q) => {
+    const L = R.lila, M = R.mork;
+    q.skugga(46, 46, 42, 5, 0.34);
+    // tornet
+    q.lada(60, 0, 17, 47, M); for (let yy = 3; yy < 46; yy += 4) q.rect(61, yy, 15, 1, M[2]);
+    for (let j = 0; j < 14; j++) { const w = Math.round(j * 0.8); q.rect(68 - w, -14 + j, w * 2 + 1, 1, j % 4 === 3 ? L[3] : L[2]); q.rect(68 - w, -14 + j, Math.max(1, w >> 1), 1, j % 4 === 3 ? L[2] : L[1]); } q.rect(57, 0, 23, 2, L[3]); q.rect(68, -16, 1, 3, R.gul[2]);
+    // huvudbyggnaden
+    q.lada(18, 14, 44, 33, M); for (let xx = 22; xx < 61; xx += 4) q.rect(xx, 15, 1, 31, M[2]);
+    for (let j = 0; j < 16; j++) { const a = 14 + Math.max(0, 14 - j), w = 52 - Math.max(0, 14 - j) * 1.4; q.rect(a, j, w, 1, j % 4 === 3 ? L[3] : L[2]); for (let k = (j >> 2) % 2 * 3; k < w; k += 6) q.px(a + k, j, j % 4 === 3 ? L[3] : L[1]); } q.rect(13, 15, 54, 2, M[3]); q.rect(13, 15, 54, 1, L[1]);
+    // gaveln med det runda fönstret
+    for (let j = 0; j < 14; j++) q.rect(39 - j, -3 + j, j * 2 + 1, 1, M[1]); for (let j = 0; j < 15; j++) { q.rect(38 - j, -4 + j, 2, 1, L[1]); q.rect(39 + j, -4 + j, 2, 1, L[3]); }
+    q.lada(20, -6, 5, 10, R.sten); q.rect(19, -7, 7, 2, R.sten[2]);
+    // verandan
+    q.rect(24, 29, 31, 2, L[1]); q.rect(24, 31, 31, 1, L[3]); q.rect(25, 32, 2, 14, L[0]); q.rect(52, 32, 2, 14, L[1]);
+    // porten
+    q.rect(34, 33, 11, 14, 0x1a1224); q.rect(35, 32, 9, 1, 0x1a1224); q.rect(33, 33, 1, 14, R.tra[2]); q.rect(45, 33, 1, 14, R.tra[3]); q.rect(33, 46, 13, 2, R.sten[2]);
+    // fönstren
+    for (const [fx, fy, w, h] of [[22, 19, 7, 8], [51, 19, 7, 8], [27, 34, 5, 6], [65, 9, 7, 9], [65, 27, 7, 8]]) { q.rect(fx - 1, fy - 1, w + 2, h + 2, R.tra[3]); q.rect(fx, fy, w, h, R.gul[1]); q.rect(fx, fy, 2, 2, R.gul[0]); q.rect(fx + (w >> 1), fy, 1, h, R.tra[3]); q.rect(fx, fy + (h >> 1), w, 1, R.tra[3]); }
+    q.ellips(39, 6, 3, 3, R.gul[1]); q.rect(39, 3, 1, 7, R.tra[3]); q.rect(36, 6, 7, 1, R.tra[3]);
+    q.linje(20, 24, 31, 30, R.tra[2]); // en lös bräda
+    // det döda trädet, gravstenar, pumpor och staket
+    const T = R.tra[4]; q.rect(6, 18, 3, 29, T); q.rect(6, 18, 1, 29, R.tra[3]); q.linje(7, 26, 0, 16, T); q.linje(8, 22, 14, 12, T); q.linje(3, 21, 1, 24, T); q.linje(11, 17, 15, 18, T); q.linje(7, 18, 5, 10, T);
+    for (const [gx, gy] of [[80, 38], [86, 41]]) { q.rect(gx, gy, 5, 7, R.sten[1]); q.rect(gx + 1, gy - 1, 3, 1, R.sten[0]); q.rect(gx + 4, gy, 1, 7, R.sten[2]); q.rect(gx + 1, gy + 2, 3, 1, R.sten[3]); }
+    for (const [bx, by] of [[15, 45], [57, 46]]) { q.ellips(bx, by, 4, 3, R.ora[2]); q.ellips(bx - 1, by - 1, 2, 2, R.ora[1]); q.px(bx, by - 4, R.gron[2]); q.px(bx - 2, by - 1, LAMPA); q.px(bx + 1, by - 1, LAMPA); q.rect(bx - 2, by + 1, 4, 1, LAMPA); }
+  }), x, y);
+  // ljuset i fönstren flackar
+  if (blink(o.t, 1, 7)) r(x + 66, y + 10, 6, 7, 0xa87020);
+  // vagnen som åker in och ut ur porten
+  if (o.kor) { const f = (o.fas * 4) % 1, vx = f < 0.5 ? 82 - f * 86 : 39, inne = f > 0.45 && f < 0.6; if (!inne && f < 0.5) { bild(akare(3), Math.round(x + vx) - 5, y + 34); lagg(motiv('sp:vagn', 18, 12, 9, 3, (q) => { q.rect(-6, 0, 12, 5, R.rod[1]); q.rect(-6, 0, 12, 1, R.rod[0]); q.rect(-6, 4, 12, 1, R.rod[2]); q.rect(-4, 5, 2, 2, INNE); q.rect(3, 5, 2, 2, INNE); }), Math.round(x + vx), y + 42); } }
+  // spöket svävar, ögonen lyser i porten, fladdermössen
+  const a = o.t * (o.kor ? 1.5 : 0.6), sx = Math.round(x + 40 + Math.cos(a) * 34), sy = Math.round(y + 4 + Math.sin(a * 2) * 5);
+  lagg(motiv('sp:spoke', 18, 20, 8, 8, (q) => { q.ellips(0, 0, 5, 6, 0xfff8ec); q.rect(-5, 0, 11, 7, 0xfff8ec); for (const k of [-5, -1, 3]) q.rect(k, 7, 2, 2, 0xfff8ec); q.rect(4, -1, 2, 8, 0xe0dce8); q.rect(-3, 3, 8, 1, 0xf0ece8); q.rect(-3, -2, 2, 3, OGA); q.rect(1, -2, 2, 3, OGA); q.px(-3, -2, 0xfff8ec); q.px(1, -2, 0xfff8ec); q.rect(-1, 2, 2, 2, 0x52307c); q.px(-4, 1, 0xf6a0c0); q.px(4, 1, 0xf6a0c0); q.rect(-7, 1, 2, 2, 0xfff8ec); q.rect(6, 1, 2, 2, 0xe0dce8); }), sx, sy);
+  if (!blink(o.t, 0, 9)) { p(x + 37, y + 38, 0xa8d65a); p(x + 41, y + 38, 0xa8d65a); }
+  for (let k = 0; k < 2; k++) { const bx = Math.round(x + 20 + k * 46 + Math.sin(o.t * 1.3 + k * 2) * 12), by = Math.round(y - 8 + Math.cos(o.t * 1.9 + k) * 4), v = Math.floor(o.t * 7 + k) % 2; r(bx - 1, by, 3, 2, 0x281e36); r(bx - 4, by - v, 3, 1, 0x281e36); r(bx + 2, by - v, 3, 1, 0x281e36); }
 }
 
 // ---------- rymdraketen ----------
+const RK = [R.rod, R.gul, R.bla, R.mynta, R.lila, R.ora];
+const raketBat = (i) => motiv('rk:bat' + i, 22, 14, 10, 7, (q) => { const c = RK[i]; q.rect(-6, -2, 12, 5, R.metall[1]); q.rect(-6, -2, 12, 1, R.metall[0]); q.rect(-6, 2, 12, 1, R.metall[2]); q.rect(6, -1, 2, 3, c[1]); q.px(8, 0, c[2]); q.rect(-6, 0, 12, 1, c[1]); q.rita(['cc..', '.cc.', '..cc'], -8, -5, { c: c[1] }); q.rita(['..cc', '.cc.', 'cc..'], -8, 3, { c: c[2] }); q.rect(-1, -3, 5, 1, R.vatten[0]); });
 function raket(x, y, o) {
-  const cx = x + 46;
-  bild(statisk('rk:bas', 60, 22, (P) => { P.skugga(30, 15, 28, 5, 0.3); P.ellips(30, 12, 26, 7, R.metall[2]); P.ellips(30, 11, 24, 6, R.metall[1]); }), cx - 30, y + 30);
-  const v = o.vinkel || 0, hojd = o.kor ? 6 + Math.round(Math.sin(o.t * 2) * 3) : 0, lista = [];
-  for (let k = 0; k < 6; k++) { const a = v + k * Math.PI / 3; lista.push({ k, a, rx: cx + Math.cos(a) * 26, ry: y + 32 + Math.sin(a) * 6 - hojd }); }
-  const ritaR = (q) => {
-    p(Math.round((q.rx + cx) / 2), Math.round((q.ry + y + 14) / 2), 0x8894a0);
-    const rb = minns('raket' + (q.k % 3), () => { const P = A().Pix(11, 7), c = [R.rod, R.bla, R.gul][q.k % 3]; P.rect(1, 2, 7, 3, R.metall[1]); P.rect(1, 2, 7, 1, R.metall[0]); P.rect(8, 2, 2, 3, c[1]); P.px(10, 3, c[2]); P.px(0, 1, c[2]); P.px(0, 5, c[2]); P.px(4, 3, R.bla[1]); P.kontur(); return P.canvas(); });
-    bild(rb, Math.round(q.rx) - 5, Math.round(q.ry) - 4, Math.sin(q.a) > 0);
-    if (o.kor && Math.floor(o.t * 8 + q.k) % 2) p(Math.round(q.rx) + (Math.sin(q.a) > 0 ? 6 : -6), Math.round(q.ry), 0xf6d050);
-    if (q.k < (o.aker || 0)) r(Math.round(q.rx) - 1, Math.round(q.ry) - 5, 2, 2, 0xf4c098);
+  const cx = x + 46, cy = y + 36;
+  lagg(motiv('rk:bas', 98, 34, 49, 14, (q) => { q.skugga(2, 5, 42, 9, 0.3); q.platta(0, 0, 38, 8, 5, R.metall, R.bla); q.ellips(0, 0, 28, 5, R.metall[2]); q.ellips(0, 0, 26, 4, R.metall[1]); for (let k = -5; k <= 5; k++) q.px(k * 7, Math.round(Math.sqrt(1 - (k / 5.6) ** 2) * 8) + 3, LAMPA); q.ellips(0, -1, 10, 3, R.gul[2]); q.ellips(0, -2, 10, 3, R.gul[1]); }), cx, cy);
+  const v = o.vinkel || 0, lyft = o.kor ? 7 + Math.sin(o.t * 2) * 3 : 0;
+  const l = [0, 1, 2, 3, 4, 5].map((k) => { const a = v + k * PI2 / 6; return { k, z: Math.sin(a), h: Math.cos(a), x: Math.round(cx + Math.cos(a) * 32), y: Math.round(cy - 6 + Math.sin(a) * 7 - lyft - (o.kor ? Math.sin(o.t * 3 + k * 2) * 2 : 0)) }; }).sort((a, b) => a.z - b.z);
+  const en = (q) => {
+    for (let i = 0; i <= 12; i++) { const xx = Math.round(cx + (q.x - cx) * i / 12), yy = Math.round(cy - 14 + (q.y - cy + 14) * i / 12); r(xx, yy, 2, 1, 0xc0c8c8); r(xx, yy + 1, 2, 1, 0x5c6874); }
+    if (q.k < (o.aker || 0)) bild(akare(q.k * 5 + 1), q.x - 4, q.y - 10);
+    const m = raketBat(q.k), sp = q.z > 0; bild(m.c, q.x - (sp ? 12 : 10), q.y - 7, sp);
+    if (o.kor) { const e = Math.floor(o.t * 10 + q.k) % 3; r(q.x + (sp ? 7 : -9 - e), q.y - 1, 2 + e, 3, e ? 0xf6d050 : 0xf08a50); }
   };
-  lista.filter((q) => Math.sin(q.a) <= 0).forEach(ritaR);
-  bild(statisk('rk:torn', 12, 36, (P) => { lada(P, 3, 6, 6, 30, R.metall); P.ellips(6, 4, 4, 4, R.rod[1]); P.px(5, 2, R.rod[0]); for (let yy = 10; yy < 34; yy += 5) P.px(6, yy, R.bla[1]); }), cx - 6, y + 2);
-  lista.filter((q) => Math.sin(q.a) > 0).forEach(ritaR);
-  for (let k = 0; k < 4; k++) if ((Math.floor(o.t * 2) + k) % 4 === 0) p(x + 6 + k * 24, y + 4 + (k % 2) * 3, 0xfff8ec);
+  l.filter((q) => q.z <= 0).forEach(en);
+  // den stora raketen i mitten
+  lagg(motiv('rk:stor', 34, 62, 16, 54, (q) => {
+    q.rita(['r....', 'rr...', 'rrr..', 'rrrr.', 'rrrrd', 'rrrdd', 'rr..d'], -13, -10, { r: R.rod[1], d: R.rod[2] }); q.rita(['....d', '...dd', '..rdd', '.rrdd', 'rrrdd', 'rr.dd', 'r...d'], 7, -10, { r: R.rod[2], d: R.rod[3] });
+    for (let j = 0; j < 44; j++) { const w = j < 12 ? Math.round(Math.sqrt(j / 12) * 7) : j > 36 ? 7 - ((j - 36) >> 2) : 7; for (let k = -w; k <= w; k++) { const u = k / (w + 0.5), c = j < 11 ? R.rod : R.gradde; q.px(k, -46 + j, u < -0.4 ? c[0] : u < 0.45 ? c[1] : c[2]); } }
+    q.rect(-7, -35, 15, 1, R.gul[1]); q.rect(-7, -12, 15, 3, R.rod[1]); q.rect(3, -12, 5, 3, R.rod[2]);
+    q.ellips(0, -28, 4, 4, R.gul[2]); q.ellips(0, -28, 3, 3, R.vatten[2]); q.ellips(-1, -29, 1, 1, R.vatten[0]); q.ellips(0, -18, 2, 2, R.gul[2]); q.ellips(0, -18, 1, 1, R.vatten[1]);
+    q.rect(-4, -2, 9, 3, R.metall[3]); q.rect(-4, -2, 9, 1, R.metall[1]); q.rect(0, -50, 1, 4, R.metall[2]); q.px(0, -51, LAMPA);
+  }), cx, cy - 1);
+  l.filter((q) => q.z > 0).forEach(en);
+  for (let k = 0; k < 5; k++) if (blink(o.t * 0.6, k, 4)) { const sx = x + 5 + k * 20, sy = y - 6 + (k % 2) * 8; if (Math.abs(sx - cx) > 9) { p(sx, sy, 0xfff8ec); p(sx - 1, sy, LAMPA); p(sx + 1, sy, LAMPA); p(sx, sy - 1, LAMPA); p(sx, sy + 1, LAMPA); } }
 }
 
 // ---------- kristallgungorna ----------
+const gunga = (i) => motiv('kr:gunga' + i, 14, 10, 6, 2, (q) => { const c = [R.lila, R.turk, R.rosa, R.gul][i % 4]; q.rect(-4, 0, 9, 4, c[1]); q.rect(-4, 0, 9, 1, c[0]); q.rect(-3, 4, 7, 1, c[2]); });
+function kristallSprut(q, x, y, h, w, c = R.kristall) { for (let j = 0; j < h; j++) { const b = j < w ? j : w; const k0 = Math.floor(b / 2); q.rect(x - k0, y - h + j, 1 + k0, 1, c[j < 2 ? 0 : 1]); q.rect(x, y - h + j, 1, 1, c[0]); q.rect(x + 1, y - h + j, Math.max(0, k0), 1, c[2]); if (k0 > 1) q.px(x + k0, y - h + j, c[3]); } }
 function kristall(x, y, o) {
-  const cx = x + 46;
-  bild(statisk('kr:bas', 62, 16, (P) => { P.skugga(31, 10, 29, 4, 0.3); P.ellips(31, 8, 26, 6, R.turk[3]); P.ellips(31, 7, 24, 5, R.turk[1]); }), cx - 31, y + 36);
-  const v = o.vinkel || 0, ut = o.kor ? 1 : 0.35, rad = 12 + 16 * ut, lista = [];
-  for (let k = 0; k < 8; k++) { const a = v + k * Math.PI / 4; lista.push({ k, a, sx: cx + Math.cos(a) * rad, sy: y + 30 + Math.sin(a) * rad * 0.28 - ut * 4 }); }
-  const ritaG = (q) => {
-    const tx = cx + Math.cos(q.a) * 10, ty = y + 10 + Math.sin(q.a) * 3;
-    for (let i = 1; i < 6; i++) p(Math.round(tx + (q.sx - tx) * i / 6), Math.round(ty + (q.sy - ty) * i / 6), 0xb0a898);
-    const gc = minns('gunga' + (q.k % 2), () => { const P = A().Pix(6, 5), c = q.k % 2 ? R.lila : R.turk; P.rect(1, 1, 4, 3, c[1]); P.rect(1, 1, 4, 1, c[0]); P.kontur(); return P.canvas(); });
-    bild(gc, Math.round(q.sx) - 3, Math.round(q.sy) - 2);
-    if (q.k < (o.aker || 0)) r(Math.round(q.sx) - 1, Math.round(q.sy) - 3, 2, 2, 0xf4c098);
-  };
-  lista.filter((q) => Math.sin(q.a) <= 0).forEach(ritaG);
-  bild(statisk('kr:stang', 30, 40, (P) => {
-    P.rect(13, 8, 4, 32, R.metall[1]); P.rect(13, 8, 1, 32, R.metall[0]);
-    P.ellips(15, 8, 13, 4, R.turk[2]); P.ellips(15, 7, 12, 3, R.turk[1]);
-    // kristallen på toppen
-    P.rect(13, 0, 4, 6, R.turk[0]); P.px(12, 2, R.turk[1]); P.px(17, 2, R.turk[1]); P.px(14, 1, 0xfff8ec);
-  }), cx - 15, y - 2);
-  lista.filter((q) => Math.sin(q.a) > 0).forEach(ritaG);
-  if (Math.floor(o.t * 3) % 2) p(cx - 1, y, 0xfff8ec);
+  const cx = x + 46, cy = y + 39, v = o.vinkel || 0, ut = o.kor ? 1 : 0.25;
+  lagg(motiv('kr:bas', 90, 40, 45, 26, (q) => { q.skugga(2, 5, 34, 7, 0.3); q.platta(0, 0, 28, 7, 4, R.turk, R.lila); q.ellips(0, 0, 21, 4, R.turk[0]); for (let k = -3; k <= 3; k++) q.px(k * 8, Math.round(Math.sqrt(1 - (k / 3.6) ** 2) * 7) + 2, LAMPA); for (const [kx, ky, h, w] of [[-34, 6, 15, 5], [-39, 7, 9, 4], [34, 6, 13, 5], [39, 7, 8, 4]]) kristallSprut(q, kx, ky, h, w); kristallSprut(q, -29, 7, 7, 4, R.lila); kristallSprut(q, 29, 7, 9, 4, R.rosa); }), cx, cy);
+  const l = [...Array(8).keys()].map((k) => { const a = v + k * PI2 / 8; return { k, z: Math.sin(a), tx: cx + Math.cos(a) * 22, ty: y + 9 + Math.sin(a) * 4, sx: Math.round(cx + Math.cos(a) * (22 + ut * 16)), sy: Math.round(y + 29 - ut * 5 + Math.sin(a) * (5 + ut * 4)) }; });
+  const en = (q) => { for (const d of [-3, 3]) for (let i = 0; i <= 14; i++) p(Math.round(q.tx + d * 0.4 + (q.sx + d - q.tx - d * 0.4) * i / 14), Math.round(q.ty + (q.sy - q.ty) * i / 14), i % 2 ? 0xe4d2b0 : 0x909ca4); if (q.k < (o.aker || 0)) bild(akare(q.k * 7 + 5, o.kor), q.sx - 5, q.sy - 8); lagg(gunga(q.k), q.sx, q.sy); };
+  l.filter((q) => q.z <= 0).forEach(en);
+  lagg(motiv('kr:stam', 18, 46, 9, 42, (q) => { q.cyl(-4, -36, 9, 37, R.gradde); for (let j = -36; j < 0; j++) { const k = ((j + 60) % 9) - 1; if (k >= 0) q.px(-4 + k, j, R.turk[k < 5 ? 1 : 2]); if (k + 1 < 9) q.px(-3 + k, j, R.turk[k < 4 ? 1 : 2]); } q.rect(-5, -4, 11, 3, R.gul[1]); q.rect(-5, -4, 11, 1, R.gul[0]); q.rect(-5, -2, 11, 1, R.gul[2]); }), cx, cy);
+  const f = Math.floor(((v * 16 / PI2) % 2 + 2) % 2 * 4);
+  lagg(motiv('kr:tak' + f, 68, 36, 34, 18, (q) => { q.talt(0, -4, 28, 11, R.turk, R.gradde, 9, f / 4, 3); q.volang(0, 7, 28, R.lila, R.gul, 4); q.rect(-28, 7, 57, 1, R.gul[1]); kristallSprut(q, -4, -3, 8, 4, R.lila); kristallSprut(q, 4, -3, 7, 4, R.rosa); kristallSprut(q, 0, -3, 13, 6); }), cx, y);
+  for (let k = 0; k < 8; k++) lampa(cx - 28 + k * 8, y + 7, o.t, k);
+  l.filter((q) => q.z > 0).forEach(en);
+  const g = Math.floor(o.t * 3) % 6; if (g < 3) { const [gx, gy] = [[0, -13], [-35, 34], [35, 36]][g]; for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) p(cx + gx + a, y + gy + b, 0xfff8ec); }
 }
 
-// ---------- byggplatsen och den tomma tomten ----------
+// ---------- byggplatsen ----------
 export function byggplats(x, y, del, t, w = 92) {
-  // byggställning av plankor som växer med bygget, och en hammare som slår
-  const h = 14 + Math.round(30 * del), cx = x + w / 2;
-  r(cx - 30, y + 46 - h, 2, h, 0xa46a3a); r(cx + 28, y + 46 - h, 2, h, 0xa46a3a); r(cx - 2, y + 46 - h, 2, h, 0xa46a3a);
-  for (let yy = y + 46 - h; yy < y + 46; yy += 8) r(cx - 30, yy, 60, 2, 0xc98e52);
+  const cx = x + (w >> 1), n = Math.max(1, Math.min(4, Math.ceil(del * 4)));
+  lagg(motiv(`bygg${n}`, 84, 66, 42, 60, (q) => {
+    q.skugga(1, 0, 38, 4, 0.28);
+    // sockeln av sten och ställningen som växer våning för våning
+    q.lada(-30, -6, 60, 6, R.sten); for (let k = -26; k < 30; k += 8) q.rect(k, -5, 1, 4, R.sten[2]);
+    const h = 8 + n * 9;
+    for (const k of [-32, -11, 10, 30]) { q.rect(k, -h - 6, 2, h + 6, R.tra[2]); q.rect(k, -h - 6, 1, h + 6, R.tra[0]); }
+    for (let i = 0; i < n; i++) { const yy = -14 - i * 9; q.rect(-34, yy, 69, 2, R.tra[1]); q.rect(-34, yy, 69, 1, R.tra[0]); if (i < n - 1) { q.linje(-31, yy - 1, -11, yy - 8, R.tra[3]); q.linje(11, yy - 8, 30, yy - 1, R.tra[3]); } }
+    // presenningen, säckar, plankhög och betongblandaren
+    q.markis(-31, -h + 3, 20, Math.min(h - 10, 14), R.bla, R.gradde, 5);
+    q.ellips(20, -9, 5, 2, R.sand[2]); q.ellips(19, -10, 4, 2, R.sand[1]); for (let j = 0; j < 3; j++) q.rect(-24 + j, -9 + j - 2, 14, 1, R.tra[j]);
+  }), cx, y + 48);
+  // byggaren som hamrar, med gnistor
   const f = Math.floor(t * 4) % 2;
-  r(cx + 6, y + 40 - f * 2, 6, 2, 0x8a8278); r(cx + 8, y + 42 - f * 2, 1, 4, 0x7c4a2a);
-  if (f) p(cx + 4, y + 39, 0xfff0a0);
+  lagg(motiv('byggare' + f, 24, 24, 10, 18, (q) => { q.rect(-3, -3, 3, 3, R.bla[2]); q.rect(1, -3, 3, 3, R.bla[3]); q.rect(-3, 0, 3, 1, R.tra[4]); q.rect(1, 0, 3, 1, R.tra[4]); q.rect(-4, -8, 8, 5, R.ora[1]); q.rect(-4, -8, 6, 1, R.ora[0]); q.rect(-4, -6, 8, 1, R.gul[0]); q.rect(-4, -14, 8, 6, 0xf4c098); q.rect(3, -12, 1, 4, 0xd8986e); q.px(-1, -11, OGA); q.px(2, -11, OGA); q.rect(-5, -15, 10, 2, R.gul[1]); q.rect(-4, -17, 8, 2, R.gul[1]); q.rect(-3, -17, 3, 1, R.gul[0]); if (f) { q.rect(4, -6, 4, 2, 0xf4c098); q.rect(8, -7, 1, 5, R.tra[3]); q.rect(7, -3, 4, 3, R.metall[2]); } else { q.rect(4, -10, 2, 4, 0xf4c098); q.rect(6, -14, 1, 5, R.tra[3]); q.rect(5, -16, 4, 3, R.metall[2]); } }), cx + 14, y + 41);
+  if (f) for (const [a, b] of [[24, 39], [27, 37], [26, 42]]) p(cx + a, y + b, LAMPA);
 }
 
 // ---------- en attraktion ----------
-export function ritaAtt(att, x, y, o) {
-  switch (att) {
-    case 'karusell': return karusell(x, y, o);
-    case 'tekopp': return tekopp(x, y, o);
-    case 'hjul': return hjul(x, y, o);
-    case 'bergbana': return bergbana(x, y, o);
-    case 'drake': return bergbana(x, y, o, true);
-    case 'radiobil': return radiobil(x, y, o);
-    case 'stock': return stock(x, y, o);
-    case 'spokhus': return spokhus(x, y, o);
-    case 'raket': return raket(x, y, o);
-    case 'kristall': return kristall(x, y, o);
-    default: return standRita(att, x, y, o);
-  }
-}
+const AK = { karusell, tekopp, hjul, bergbana, drake, radiobil, stock, spokhus, raket, kristall };
+export function ritaAtt(att, x, y, o) { (AK[att] || ((a, b, c) => ritaStand(att, a, b, c)))(Math.round(x), Math.round(y), o); }
 // hur fort en attraktion snurrar (radianer per sekund) när den går
-export const SNURR = { karusell: 1.6, tekopp: 2.2, hjul: 0.45, bergbana: 0.75, drake: 0.6, radiobil: 1, stock: 0.6, spokhus: 1, raket: 1.8, kristall: 2 };
-
-// en liten bild av attraktionen till byggmenyn (40 × 30): ritas en gång ur den stora
-export function miniatyr(att) {
-  return minns('mini:' + att, () => {
-    const c = document.createElement('canvas'); c.width = 92; c.height = 56;
-    const k = c.getContext('2d'); k.imageSmoothingEnabled = false;
-    // rita på en egen duk genom att låna ritfunktionerna: byt kontextens metoder tillfälligt
-    const namn = ['drawImage', 'save', 'restore', 'translate', 'scale'], orig = {};
-    for (const n of namn) { orig[n] = g[n]; g[n] = (...a) => k[n](...a); }
-    const origFill = g.fillRect, stil = g.fillStyle;
-    g.fillRect = (...a) => { k.fillStyle = g.fillStyle; k.fillRect(...a); };
-    try { ritaAtt(att, 0, 6, { t: 0.4, vinkel: 0.5, aker: 0, kor: false }); } finally { for (const n of namn) g[n] = orig[n]; g.fillRect = origFill; g.fillStyle = stil; }
-    void skriv;
+export const SNURR = { karusell: 0.9, tekopp: 1.3, hjul: 0.45, bergbana: 0.75, drake: 0.6, radiobil: 1, stock: 0.6, spokhus: 1, raket: 1.2, kristall: 1.5 };
+// attraktionen i menyerna, i samma bildpunkter som på kartan: 92 × 66 (draken 226 × 86), åket börjar på y 14
+export function miniatyr(att, guld = false) {
+  return minns(`mini:${att}${guld ? 'g' : ''}`, () => {
+    const c = document.createElement('canvas'); c.width = att === 'drake' ? 226 : 92; c.height = att === 'drake' ? 86 : 66;
+    malaPa(c, () => ritaAtt(att, att === 'drake' ? 4 : 0, 14, { t: 0.4, vinkel: 0.5, fas: 0, aker: 5, kor: false, niva: 1, guld }));
     return c;
   });
 }

@@ -25,7 +25,10 @@ export const PAL = { kontur: '#2a1c1e', ink: '#3a2622', ink2: '#6e5248', ink3: '
 Object.keys(MATERIAL).forEach((m) => MATERIAL[m].forEach((ton, i) => { PAL[m + i] = hexa(ton); }));
 
 export const cv = document.getElementById('spel');
-export const g = cv.getContext('2d');
+const huvudduk = cv.getContext('2d');
+export let g = huvudduk;
+// ritar f på en egen duk c med samma ritfunktioner (menyernas små bilder)
+export function malaPa(c, f) { const fore = g; g = c.getContext('2d'); g.imageSmoothingEnabled = false; try { f(); } finally { g = fore; } }
 export const V = { W: 216, H: 440, S: 4, top: 0, bot: 0, kw: 216, kx: 0 };
 
 // ---------- skalan och skärmens säkra kanter ----------
