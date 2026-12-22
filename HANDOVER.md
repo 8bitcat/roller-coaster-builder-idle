@@ -10,6 +10,8 @@
   Status: `git log --oneline` + framsteg.mjs (slug `roller-coaster-builder-idle`).
 - **Klart:** u1 (c4dd341), u2 (fc22ede), u3 (12b6d39). p9 är överhoppad, och p5/p6 väntar tills 1.1 är ute.
 
+- **Balansen för 1.1 ligger på grenen `balans-1.1`** (worktree `C:\GamesProjects\_balans\coaster`), klar och provad. Carl godkände k1–k9 22 dec. Merga den till `fri-park` före fortsatt arbete. Den är inte mergad eftersom `js/main.js` här har en ocommittad rad (`__zoner`) från en annan session. Kvar av k8: nya färger och ljusslingor till åken för ädelstenar, efter att grafiken från `master` tagits in.
+
 ## Nästa steg
 1. Fortsätt omgångarna i PLAN.md (omgång 2: u4, u6, m5 pågår).
 2. Översätt alla nya texter till 15 språk och kör guiden på alla språk.
