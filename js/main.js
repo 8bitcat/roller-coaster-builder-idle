@@ -385,7 +385,7 @@ function ritaInfo(y) {
   bild(ikon('glad'), x, y + 1); skriv(tal(P.glada), x + 14, y + 4, { color: PAL.filt0 }); x += 14 + textW(tal(P.glada)) + 10;
   skriv(T(['Queue: {0}', 'Kö: {0}'], park.koLangd()), x, y + 4, { color: PAL.vit1 });
   const mf = lager.myntFaktor();
-  if (mf > 1) { const s = '×' + mf, w = textW(s) + 8; rect(V.W - w - 4, y + 2, w, 10, PAL.rod2); skriv(s, V.W - w / 2 - 4, y + 3, { align: 'c', color: PAL.vit }); }
+  if (mf > 1) { const s = '×' + mf, w = textW(s) + 8, mx = V.W - w - (startpaketKvar() && !lager.ager('startpaket') ? 40 : 4); rect(mx, y + 2, w, 11, PAL.rod2); skriv(s, mx + w / 2, y + 3, { align: 'c', color: PAL.vit }); }
   zon('info', 0, y, V.W, h, () => visa('info', { titel: T(['Your park', 'Din park']), text: T(['The park earns about {0} coins per second. {1} visitors are happy right now. The till keeps selling tickets for up to 8 hours while you are away.', 'Parken tjänar ungefär {0} mynt per sekund. {1} besökare är glada just nu. Kassan säljer biljetter i upp till 8 timmar medan du är borta.'], tal(ips), P.glada) }));
 }
 // träskylten överst: meny, mynt, ädelstenar och stjärnor

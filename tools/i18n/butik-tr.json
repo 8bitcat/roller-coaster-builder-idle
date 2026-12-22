@@ -1,36 +1,36 @@
 {
- "store": {
-  "name": "Roller Coaster Builder: Idle",
-  "subtitle": "Hız treni ve lunapark kur",
-  "promo": "Paslı bir iskeleyi kıyının en güzel lunaparkına çevir. Oyuncaklar ve standlar yap, sıradaki minik ziyaretçileri izle ve yıldızlarla yeni bölgeler aç.",
-  "description": "Brightpier'a hoş geldin! İskelenin ucunda, sadece eski atlıkarıncanın hâlâ döndüğü paslı küçük bir lunapark miras aldın. Mavi şapkalı park kedisi Pip sana görevler verir. Onu kıyının en güzel lunaparkına dönüştür.\n\nHER YERDE MİNİK ZİYARETÇİLER\nYüzlerce küçük piksel ziyaretçi kapıdan girer, bir oyuncak seçer, sıraya girer, biner ve bilet parasını öder. Hız treninde çığlık atar, kütük kayığında ıslanır, tuvalete ihtiyaç duyar ve bazen dondurmasını düşürür. Neşelendirmek için bir ziyaretçiye dokun.\n\nOYUNCAK VE STAND YAP\nBir Dondurma Standı ve Çay Fincanları ile başla, sonra Dönme Dolap, Tombala, Pamuk Şeker, Hız Treni ve çok daha fazlasını ekle. Her oyuncağın on seviyesi var: daha yüksek bilet fiyatı, daha hızlı turlar ve daha çok yer.\n\nPERSONEL TUT\nSüpürgeciler yolları temiz tutar, tamirciler bozulan oyuncakları kendi başına onarır ve park maskotu sıradakileri neşelendirir.\n\nYILDIZLAR YENİ BÖLGELER AÇAR\nÜstteki çubuk, sıradaki yıldız için tam olarak neyin gerektiğini gösterir. Yıldızlar yeni oyuncakların kilidini açar, üç yıldız da iskele haritasındaki sıradaki bölgeyi açar: kütük kayıklı Orman Vadisi, hayalet evli Ürkütücü Tepe, roket turlu Uzay Limanı ve Kristal Koy.\n\nKASA SATMAYA DEVAM EDER\nSen yokken parkın 8 saate kadar bilet satar, diğer bölgelerin de kazanmaya devam eder. Akşam havai fişeklerini yak, bir saat çift gelir kazan.\n\nHER GÜN YENİ BİR GÖREV\nPip her gün sana üç park görevi verir, günlük hediye hafta boyunca büyür ve haftada bir kaçırılan gün affedilir. Her hafta toplanacak temalı bir oyuncak gelir: Cadılar Bayramı Gecesi, Yaz Festivali, Kış Işıkları ve Bahar Fuarı.\n\nARKADAŞLARLA OYNA\nAltı haneli arkadaş kodunu paylaş ve haftalık en iyiler listesinde bu hafta kimin parkının en çok gezinti verdiğini gör. Hesap yok, sohbet yok.\n\nSıcak, elle yapılmış piksel sanat, neşeli deniz kenarı müziği ve kahve molasına sığan kısa oyunlar.\n\nOynaması ücretsiz, reklam yok, enerji sayacı yok, takip yok. Her bölgeye ve neredeyse her oyuncağa altın ve zamanla ulaşılır; satın almalar sadece daha hızlı ve daha güzel yapar. İsteğe bağlı satın almalar: Büyük Açılış Paketi, Elmas Kesesi, Ejderha Treni, Altın Kasa, Elmas Kasası ve Park Patronu paketi.\n\n15 dil: İngilizce, İsveççe, Almanca, Fransızca, İspanyolca, İtalyanca, Portekizce, Felemenkçe, Danca, Norveççe, Fince, Lehçe, Türkçe, Endonezce ve Malayca.",
-  "keywords": "lunapark,tycoon,eğlence parkı,park kurma,karnaval,simülasyon,yönetim,oyuncak,piksel,çocuk oyunu",
-  "whatsNew": "Park açıldı! Brightpier'a hoş geldin."
- },
- "iap": {
-  "startpaket": [
-   "Büyük Açılış Paketi",
-   "150 elmas, altın çark, 24 sa çift gelir"
-  ],
-  "ficka": [
-   "Elmas Kesesi",
-   "İnşaatları bitirmek için 80 elmas"
-  ],
-  "drake": [
-   "Ejderha Treni",
-   "Her bölgede bir ejderha treni"
-  ],
-  "guldkassa": [
-   "Altın Kasa",
-   "Sonsuza dek çift bilet geliri"
-  ],
-  "valv": [
-   "Elmas Kasası",
-   "1.200 elmas"
-  ],
-  "mogul": [
-   "Park Patronu",
-   "Altın Kasa, Ejderha, 1.500 elmas, bölgeler"
-  ]
- }
+  "store": {
+    "name": "Roller Coaster Builder: Idle",
+    "subtitle": "Hız treni ve lunapark kur",
+    "promo": "Paslı bir iskeleyi kıyının en güzel lunaparkına çevir. Oyuncaklar ve standlar yap, sıradaki minik ziyaretçileri izle ve yıldızlarla yeni bölgeler aç.",
+    "description": "Brightpier'a hoş geldin! İskelenin ucunda, sadece eski atlıkarıncanın hâlâ döndüğü paslı küçük bir lunapark miras aldın. Mavi şapkalı park kedisi Pip sana görevler verir. Onu kıyının en güzel lunaparkına dönüştür.\n\nHER YERDE MİNİK ZİYARETÇİLER\nYüzlerce küçük piksel ziyaretçi kapıdan girer, bir oyuncak seçer, sıraya girer, biner ve bilet parasını öder. Hız treninde çığlık atar, kütük kayığında ıslanır, tuvalete ihtiyaç duyar ve bazen dondurmasını düşürür. Neşelendirmek için bir ziyaretçiye dokun.\n\nOYUNCAK VE STAND YAP\nBir Dondurma Standı ve Çay Fincanları ile başla, sonra Dönme Dolap, Tombala, Pamuk Şeker, Hız Treni ve çok daha fazlasını ekle. Her oyuncağın on seviyesi var: daha yüksek bilet fiyatı, daha hızlı turlar ve daha çok yer.\n\nPERSONEL TUT\nSüpürgeciler yolları temiz tutar, tamirciler bozulan oyuncakları kendi başına onarır ve park maskotu sıradakileri neşelendirir.\n\nYILDIZLAR YENİ BÖLGELER AÇAR\nÜstteki çubuk, sıradaki yıldız için tam olarak neyin gerektiğini gösterir. Yıldızlar yeni oyuncakların kilidini açar, üç yıldız da iskele haritasındaki sıradaki bölgeyi açar: kütük kayıklı Orman Vadisi, hayalet evli Ürkütücü Tepe, roket turlu Uzay Limanı ve Kristal Koy.\n\nKASA SATMAYA DEVAM EDER\nSen yokken parkın 8 saate kadar bilet satar, diğer bölgelerin de kazanmaya devam eder. Akşam havai fişeklerini yak, bir saat çift gelir kazan.\n\nHER GÜN YENİ BİR GÖREV\nPip her gün sana üç park görevi verir, günlük hediye hafta boyunca büyür ve haftada bir kaçırılan gün affedilir. Her hafta toplanacak temalı bir oyuncak gelir: Cadılar Bayramı Gecesi, Yaz Festivali, Kış Işıkları ve Bahar Fuarı.\n\nARKADAŞLARLA OYNA\nAltı haneli arkadaş kodunu paylaş ve haftalık en iyiler listesinde bu hafta kimin parkının en çok gezinti verdiğini gör. Hesap yok, sohbet yok.\n\nSıcak, elle yapılmış piksel sanat, neşeli deniz kenarı müziği ve kahve molasına sığan kısa oyunlar.\n\nOynaması ücretsiz, reklam yok, enerji sayacı yok, takip yok. Her bölgeye ve neredeyse her oyuncağa altın ve zamanla ulaşılır; satın almalar sadece daha hızlı ve daha güzel yapar. İsteğe bağlı satın almalar: Büyük Açılış Paketi, Elmas Kesesi, Ejderha Treni, Altın Kasa, Elmas Kasası ve Park Patronu paketi.\n\n15 dil: İngilizce, İsveççe, Almanca, Fransızca, İspanyolca, İtalyanca, Portekizce, Felemenkçe, Danca, Norveççe, Fince, Lehçe, Türkçe, Endonezce ve Malayca.",
+    "keywords": "lunapark,tycoon,eğlence parkı,park kurma,karnaval,simülasyon,yönetim,oyuncak,piksel,çocuk oyunu",
+    "whatsNew": "Yepyeni bir görünüm! Her oyuncak, stant, ziyaretçi ve menü yeniden çizildi.\n\n• Gerçek yolcularıyla atlıkarınca atları, dönme dolap kabinleri ve hız trenleri\n• Beş bölgenin her birinin kendi zemini, yolları ve süsleri var\n• İnşa listesi ve harita artık oyuncaklarının gerçek resimlerini gösteriyor\n• Daha net simgeler ve Pip'li yeni uygulama simgesi"
+  },
+  "iap": {
+    "startpaket": [
+      "Büyük Açılış Paketi",
+      "150 elmas, altın çark, 24 sa çift gelir"
+    ],
+    "ficka": [
+      "Elmas Kesesi",
+      "İnşaatları bitirmek için 80 elmas"
+    ],
+    "drake": [
+      "Ejderha Treni",
+      "Her bölgede bir ejderha treni"
+    ],
+    "guldkassa": [
+      "Altın Kasa",
+      "Sonsuza dek çift bilet geliri"
+    ],
+    "valv": [
+      "Elmas Kasası",
+      "1.200 elmas"
+    ],
+    "mogul": [
+      "Park Patronu",
+      "Altın Kasa, Ejderha, 1.500 elmas, bölgeler"
+    ]
+  }
 }

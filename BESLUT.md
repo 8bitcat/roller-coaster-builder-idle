@@ -15,3 +15,10 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-19: «fråga inte
 - Guidens skylt ritas utan markis, eftersom markisen täckte första textraden.
 - 6,5"-bilder laddas inte upp: 6,9" och iPad 13" räcker, Apple skalar ner.
 - Rekommenderat val: inskick med AFTER_APPROVAL och alla sex köp i samma reviewSubmission (d8a3e833). Namnet behålls (inte med i NAMNVAL.md).
+
+## 2026-12-22 – omritningen (Opus 5.6, OMRITNING.md)
+- All grafik i det släppta spelet (piren, 1.0) är omritad i Drömgården-stilen: åken, stånden, figurerna, marken i fem zoner, havet, ikonerna, menyerna, appikonen och startbilden. Spelets regler är oförändrade.
+- Rekommenderat val: grenen `omritning` utgår från `master` (det spelarna har). Grenen `fri-park` (kommande 1.1) är orörd.
+- Rekommenderat val: menyerna visar åken i naturlig storlek i stället för förminskade, eftersom en pixelstorlek ska gälla överallt. Därför är korten i Bygg högre (76 i stället för 54 bildpunkter).
+- Rekommenderat val: självuppdatering 1.0.1 först. Appikonen och App Store-bilderna visar den gamla grafiken, så appversion 1.0.1 skickas in direkt efter.
+- Likheten mot Car Wash sjönk från 29 % till 24 %.

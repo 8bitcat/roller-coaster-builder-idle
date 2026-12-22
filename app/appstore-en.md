@@ -57,7 +57,12 @@ theme park,tycoon,amusement park,park builder,carnival,fun park,simulator,manage
 
 **What's New**
 ```
-The park is open! Welcome to Brightpier.
+A whole new look! Every ride, stand, visitor and menu has been redrawn.
+
+• Carousel horses, ferris wheel cabins and coaster trains with real riders
+• Each of the five zones has its own ground, paths and decorations
+• The Build list and the pier map now show real pictures of your rides
+• Clearer icons and a new app icon with Pip
 ```
 
 **Support URL**

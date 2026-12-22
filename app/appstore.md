@@ -56,7 +56,12 @@ nöjespark,tivoli,berg-och-dalbana,tycoon,idle,simulator,park,karusell,åk,pixel
 
 **What's New**
 ```
-Parken är öppen! Välkommen till Brightpier.
+En helt ny look! Varje åk, stånd, besökare och meny är omritad.
+
+• Karusellhästar, pariserhjulskorgar och bergbanetåg med riktiga åkare
+• Var och en av de fem zonerna har egen mark, egna stigar och eget pynt
+• Bygglistan och pirkartan visar nu riktiga bilder på dina åk
+• Tydligare ikoner och en ny appikon med Pip
 ```
 
 **Support URL**

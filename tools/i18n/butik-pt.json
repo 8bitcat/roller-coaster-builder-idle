@@ -1,36 +1,36 @@
 {
- "store": {
-  "name": "Roller Coaster Builder: Idle",
-  "subtitle": "Construa montanhas-russas",
-  "promo": "Transforme um cais enferrujado no melhor parque de diversões da costa. Construa brinquedos e barracas, veja os visitantes na fila e abra novas zonas com estrelas.",
-  "keywords": "parque de diversões,tycoon,parque temático,brinquedos,simulador,gerenciar,pixel,idle,carnaval,jogo",
-  "whatsNew": "O parque está aberto! Bem-vindo ao Brightpier.",
-  "description": "Bem-vindo ao Brightpier! Você herdou um pequeno parque de diversões enferrujado no fim de um cais, onde só o velho carrossel ainda gira. O Pip, o gato do parque com seu boné azul, dá as tarefas. Transforme-o no melhor parque de diversões da costa.\n\nVISITANTES MINÚSCULOS POR TODA PARTE\nCentenas de pequenos visitantes em pixel entram pelo portão, escolhem um brinquedo, entram na fila, passeiam e pagam o ingresso. Eles gritam na montanha-russa, se molham no tobogã de troncos, precisam de banheiro e às vezes deixam o sorvete cair. Toque num visitante para animá-lo.\n\nCONSTRUA BRINQUEDOS E BARRACAS\nComece com uma Barraca de Sorvete e Xícaras Giratórias, depois adicione uma Roda-Gigante, uma Roleta de Prêmios, Algodão-Doce, a Montanha-Russa e muito mais. Cada brinquedo tem dez níveis: ingressos mais caros, passeios mais rápidos e mais lugares.\n\nCONTRATE FUNCIONÁRIOS\nVarredores mantêm os caminhos limpos, mecânicos consertam sozinhos os brinquedos quebrados e o mascote do parque anima as filas.\n\nESTRELAS ABREM NOVAS ZONAS\nA barra no topo sempre mostra exatamente o que a próxima estrela pede. Estrelas liberam novas atrações e três estrelas abrem a próxima zona no mapa do cais: o Vale da Floresta com seu tobogã de troncos, a Colina Assombrada com uma casa assombrada, o Porto Espacial com um passeio de foguete e a Enseada de Cristal.\n\nA CAIXA CONTINUA VENDENDO\nSeu parque vende ingressos por até 8 horas enquanto você está fora, e suas outras zonas também continuam rendendo. Acenda os fogos da noite para ter renda em dobro por uma hora.\n\nUMA NOVA TAREFA TODO DIA\nO Pip dá três tarefas do parque por dia, um presente diário cresce ao longo da semana e um dia perdido por semana é perdoado. Toda semana traz uma atração temática para colecionar: Noite de Halloween, Festival de Verão, Luzes de Inverno e Feira da Primavera.\n\nJOGUE COM AMIGOS\nTroque um código de amigo de seis dígitos e veja qual parque oferece mais passeios esta semana na lista semanal. Sem contas, sem chat.\n\nPixel art quentinha feita à mão, música alegre de beira-mar e partidas curtas que cabem numa pausa para o café.\n\nGrátis para jogar, sem anúncios, sem timers de energia e sem rastreamento. Todas as zonas e quase todas as atrações podem ser alcançadas com moedas e tempo; as compras só deixam tudo mais rápido e mais bonito. Compras opcionais: o Pacote de Inauguração, a Bolsa de Gemas, a Montanha do Dragão, a Caixa Dourada, o Cofre de Gemas e o pacote Magnata do Parque.\n\n15 idiomas: inglês, sueco, alemão, francês, espanhol, italiano, português, holandês, dinamarquês, norueguês, finlandês, polonês, turco, indonésio e malaio."
- },
- "iap": {
-  "startpaket": [
-   "Pacote de Inauguração",
-   "150 gemas, roda dourada, 2x por 24 h"
-  ],
-  "ficka": [
-   "Bolsa de Gemas",
-   "80 gemas para terminar obras"
-  ],
-  "drake": [
-   "Montanha do Dragão",
-   "Um dragão em cada zona"
-  ],
-  "guldkassa": [
-   "Caixa Dourada",
-   "Ingressos em dobro para sempre"
-  ],
-  "valv": [
-   "Cofre de Gemas",
-   "1.200 gemas"
-  ],
-  "mogul": [
-   "Magnata do Parque",
-   "Caixa, Dragão, 1.500 gemas, zonas"
-  ]
- }
+  "store": {
+    "name": "Roller Coaster Builder: Idle",
+    "subtitle": "Construa montanhas-russas",
+    "promo": "Transforme um cais enferrujado no melhor parque de diversões da costa. Construa brinquedos e barracas, veja os visitantes na fila e abra novas zonas com estrelas.",
+    "keywords": "parque de diversões,tycoon,parque temático,brinquedos,simulador,gerenciar,pixel,idle,carnaval,jogo",
+    "whatsNew": "Um visual totalmente novo! Cada brinquedo, barraca, visitante e menu foi redesenhado.\n\n• Cavalinhos do carrossel, cabines da roda-gigante e trens com passageiros de verdade\n• Cada uma das cinco zonas tem chão, caminhos e decoração próprios\n• A lista de construção e o mapa mostram imagens reais das suas atrações\n• Ícones mais claros e um novo ícone com o Pip",
+    "description": "Bem-vindo ao Brightpier! Você herdou um pequeno parque de diversões enferrujado no fim de um cais, onde só o velho carrossel ainda gira. O Pip, o gato do parque com seu boné azul, dá as tarefas. Transforme-o no melhor parque de diversões da costa.\n\nVISITANTES MINÚSCULOS POR TODA PARTE\nCentenas de pequenos visitantes em pixel entram pelo portão, escolhem um brinquedo, entram na fila, passeiam e pagam o ingresso. Eles gritam na montanha-russa, se molham no tobogã de troncos, precisam de banheiro e às vezes deixam o sorvete cair. Toque num visitante para animá-lo.\n\nCONSTRUA BRINQUEDOS E BARRACAS\nComece com uma Barraca de Sorvete e Xícaras Giratórias, depois adicione uma Roda-Gigante, uma Roleta de Prêmios, Algodão-Doce, a Montanha-Russa e muito mais. Cada brinquedo tem dez níveis: ingressos mais caros, passeios mais rápidos e mais lugares.\n\nCONTRATE FUNCIONÁRIOS\nVarredores mantêm os caminhos limpos, mecânicos consertam sozinhos os brinquedos quebrados e o mascote do parque anima as filas.\n\nESTRELAS ABREM NOVAS ZONAS\nA barra no topo sempre mostra exatamente o que a próxima estrela pede. Estrelas liberam novas atrações e três estrelas abrem a próxima zona no mapa do cais: o Vale da Floresta com seu tobogã de troncos, a Colina Assombrada com uma casa assombrada, o Porto Espacial com um passeio de foguete e a Enseada de Cristal.\n\nA CAIXA CONTINUA VENDENDO\nSeu parque vende ingressos por até 8 horas enquanto você está fora, e suas outras zonas também continuam rendendo. Acenda os fogos da noite para ter renda em dobro por uma hora.\n\nUMA NOVA TAREFA TODO DIA\nO Pip dá três tarefas do parque por dia, um presente diário cresce ao longo da semana e um dia perdido por semana é perdoado. Toda semana traz uma atração temática para colecionar: Noite de Halloween, Festival de Verão, Luzes de Inverno e Feira da Primavera.\n\nJOGUE COM AMIGOS\nTroque um código de amigo de seis dígitos e veja qual parque oferece mais passeios esta semana na lista semanal. Sem contas, sem chat.\n\nPixel art quentinha feita à mão, música alegre de beira-mar e partidas curtas que cabem numa pausa para o café.\n\nGrátis para jogar, sem anúncios, sem timers de energia e sem rastreamento. Todas as zonas e quase todas as atrações podem ser alcançadas com moedas e tempo; as compras só deixam tudo mais rápido e mais bonito. Compras opcionais: o Pacote de Inauguração, a Bolsa de Gemas, a Montanha do Dragão, a Caixa Dourada, o Cofre de Gemas e o pacote Magnata do Parque.\n\n15 idiomas: inglês, sueco, alemão, francês, espanhol, italiano, português, holandês, dinamarquês, norueguês, finlandês, polonês, turco, indonésio e malaio."
+  },
+  "iap": {
+    "startpaket": [
+      "Pacote de Inauguração",
+      "150 gemas, roda dourada, 2x por 24 h"
+    ],
+    "ficka": [
+      "Bolsa de Gemas",
+      "80 gemas para terminar obras"
+    ],
+    "drake": [
+      "Montanha do Dragão",
+      "Um dragão em cada zona"
+    ],
+    "guldkassa": [
+      "Caixa Dourada",
+      "Ingressos em dobro para sempre"
+    ],
+    "valv": [
+      "Cofre de Gemas",
+      "1.200 gemas"
+    ],
+    "mogul": [
+      "Magnata do Parque",
+      "Caixa, Dragão, 1.500 gemas, zonas"
+    ]
+  }
 }
