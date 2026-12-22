@@ -22,3 +22,4 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-19: «fråga inte
 - Rekommenderat val: menyerna visar åken i naturlig storlek i stället för förminskade, eftersom en pixelstorlek ska gälla överallt. Därför är korten i Bygg högre (76 i stället för 54 bildpunkter).
 - Rekommenderat val: självuppdatering 1.0.1 först. Appikonen och App Store-bilderna visar den gamla grafiken, så appversion 1.0.1 skickas in direkt efter.
 - Likheten mot Car Wash sjönk från 29 % till 24 %.
+- Appversion 1.0.1 (3) inskickad 22 dec 18:22 (`f42568c5`), rekommenderat val AFTER_APPROVAL. Inga köp eller priser är ändrade.

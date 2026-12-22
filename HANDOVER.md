@@ -2,7 +2,8 @@
 
 ## Läget nu
 - **Självuppdatering 1.0.1 är ute** (22 dec): all grafik i det släppta spelet är omritad med Opus 5.6 enligt OMRITNING.md. Commit `1080e8e`, tagg `v1.0.1`.
-- **Appversion 1.0.1** är på väg med ny appikon, startbild och nya App Store-bilder på 15 språk. Läget står i `node app/tools/asc-app.mjs inskick`.
+- **Appversion 1.0.1 (3) ligger hos App Review** (WAITING_FOR_REVIEW sedan 22 dec 18:22, inskick `f42568c5`, AFTER_APPROVAL): ny appikon, startbild och nya App Store-bilder på 15 språk. TestFlight: IN_BETA_TESTING, Carl INSTALLED.
+- **Tills den är godkänd går ingen självuppdatering ut.** Nya ändringar byggs som 1.0.1 (4) till TestFlight.
 - App Store: 1.0 (2) är ute sedan 21 dec.
 - Före och efter: https://kingensdator.taildec823.ts.net/rapport/roller-coaster-builder-idle-omritning/
 
