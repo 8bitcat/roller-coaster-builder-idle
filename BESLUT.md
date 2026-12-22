@@ -29,5 +29,6 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-19: «fråga inte
 - Nya siffror i `BALANS` (js/data.js): kassan borta 3,2 % i stället för 50 %, zonerna 50 000–22 miljoner mynt, dyrare byggen i zon 2–5, stjärnor som kräver nivåer och byggtider upp till 6 timmar. De fem första minuterna är oförändrade.
 - Rekommenderat val: en zon som redan är öppen i en gammal sparfil behåller sina priser, krav och byggtider (`S.bal.gamla`), även priset på nästa zon. Den som köpt Guldkassan före uppdateringen behåller 50 % borta (`S.bal.guld`).
 - Ädelstenar: mängdrabatt på lång väntan, första hoppet gratis, ett extra fyrverkeri (25) och ett annat temas stånd till samlingen (30). Priset i pengar visas bredvid.
+- Den som börjar efter uppdateringen får färre ädelstenar i zon 2–5 (stjärnorna 5, 5, 10, 10, 20) och från andra speldagen (uppdrag 3, alla tre 5, gåvan hälften). Första dagen är som förut, och den som spelade 1.0.1 behåller alla belöningar (`S.bal.ny`).
 - Butiken: nedräkningen och «Populärast» är borta, högst ett erbjudande per spelpass och Invigningspaketet först. Inga priser i App Store är ändrade.
 - Mätningen: `js/balans8.js` skickar nivå, slut på ädelstenar och inget att köpa, bara för den som börjat efter uppdateringen.

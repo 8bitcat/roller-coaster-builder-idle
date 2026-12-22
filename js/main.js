@@ -30,7 +30,7 @@ const { visa, stang, oppen, R } = rutor;
 uppd.startaAppuppdatering();
 function mat(h) { try { if (window.stats8) window.stats8.h(h); } catch { /* utan nät */ } }
 // balansagentens tre händelser (balans8.js), bara för den som börjat med 1.0.2: annars stämmer inte speltiden
-const b8 = (f, n) => { try { if (S.bal.mat && window.balans8) window.balans8[f](n); } catch { /* utan nät */ } };
+const b8 = (f, n) => { try { if (S.bal.ny && window.balans8) window.balans8[f](n); } catch { /* utan nät */ } };
 try { if (window.stats8) window.stats8.start(APPNAMN, { version: VERSION, befintlig: false, forsta: new Date(S.skapad).toISOString().slice(0, 10) }); } catch { /* ok */ }
 
 // smeknamnet till kompisarna: två ord ur en egen lista och ett tal, aldrig något spelaren skriver

@@ -21,7 +21,7 @@ function ny() {
     guide: { steg: 0, del: 0, klar: false },
     dagar: [], sessioner: 0, nick: '', ljud: { musik: 0.7, ljud: 1 }, sett: {}, namnNr: 0,
     ab: Math.random() < 0.5 ? 'a' : 'b',
-    bal: { gamla: [], guld: false, mat: true },   // balansen från 1.0.2: gamla = zoner med de gamla siffrorna
+    bal: { gamla: [], guld: false, ny: true },   // balansen från 1.0.2: gamla = zoner med de gamla siffrorna, ny = började efter den
   };
 }
 function lasIn() {
@@ -30,7 +30,7 @@ function lasIn() {
     if (s && s.v === 1) {
       const b = ny();
       // en sparfil från före 1.0.2: öppna zoner behåller sina priser och krav, och den som köpt Guldkassan sin kassa
-      if (!s.bal) s.bal = { gamla: [...(s.zoner || [0])], guld: !!(s.kop?.own?.guldkassa || s.kop?.own?.mogul), mat: false };
+      if (!s.bal) s.bal = { gamla: [...(s.zoner || [0])], guld: !!(s.kop?.own?.guldkassa || s.kop?.own?.mogul), ny: false };
       for (const k of Object.keys(b)) if (s[k] === undefined) s[k] = b[k];
       for (const k of ['dag', 'gava', 'svit', 'kop', 'erbj', 'guide', 'ljud', 'park', 'samling', 'sett']) s[k] = { ...b[k], ...(s[k] || {}) };
       return s;
@@ -80,16 +80,24 @@ function svitIdag() {
   S.svit.sista = d; S.svit.bast = Math.max(S.svit.bast, S.svit.n);
 }
 export const gavaKlar = () => S.gava.sista !== idag();
+// ädelstenarna i belöningarna (BALANS.gem); för den som spelade 1.0.1 gäller de gamla, och uppdragen är oförändrade första dagen.
+// Gåvans rutor visar rätt belopp redan första dagen, så att inget som visats sänks sedan
+const nyGem = () => S.bal.ny && speldagar() > 1;
+export const gavaGem = (gv) => (S.bal.ny ? Math.round((gv.gem || 0) * BALANS.gem.gava) : gv.gem || 0);
+export const uppdragGem = () => (nyGem() ? BALANS.gem.uppdrag : UPPDRAG_GEM);
+export const uppdragAllaGem = () => (nyGem() ? BALANS.gem.alla : UPPDRAG_ALLA_GEM);
+export const stjGem = (z, n) => (S.bal.ny && z > 0 ? BALANS.gem.stj[n] : STJ_BELONING[n].gem);
 export const gavaMynt = (gv) => Math.round(gv.mynt * zf());
 export function taGava() {
   if (!gavaKlar()) return null;
   svitIdag();
   const gv = GAVOR[S.gava.i % GAVOR.length], bonus = 1 + Math.min(1, Math.max(0, svitNu() - 1) * 0.1);
   const mynt = Math.round(gavaMynt(gv) * bonus);
-  S.mynt += mynt; S.gem += gv.gem || 0;
+  const gem = gavaGem(gv);
+  S.mynt += mynt; S.gem += gem;
   S.gava.i++; S.gava.sista = idag();
   spara(true);
-  return { mynt, gem: gv.gem || 0 };
+  return { mynt, gem };
 }
 
 // ---------- köp ----------
@@ -252,10 +260,11 @@ export function geStjarna(z = S.zon) {
   const p = park(z), n = p.stj || 0, bel = STJ_BELONING[n];
   if (!bel) return null;
   p.stj = n + 1;
+  const gem = stjGem(z, n);
   const mynt = Math.max(100 * zf(z), Math.round(parkTakt(z) * 60 * bel.min));
-  S.gem += bel.gem; S.mynt += mynt;
+  S.gem += gem; S.mynt += mynt;
   spara(true);
-  return { n: p.stj, gem: bel.gem, mynt };
+  return { n: p.stj, gem, mynt };
 }
 
 // ---------- takten: besökare och vad parken tjänar ----------
@@ -297,11 +306,12 @@ export function taUppdrag(k) {
   if (!u || u.tagen || u.har < u.mal) return null;
   d.klara[k] = true;
   const mynt = Math.max(50 * zf(), Math.round(parkTakt() * 60));
-  S.gem += UPPDRAG_GEM; S.mynt += mynt;
+  const gem = uppdragGem(), gemAlla = uppdragAllaGem();
+  S.gem += gem; S.mynt += mynt;
   let alla = false;
-  if (!d.alla && [0, 1, 2].every((i) => d.klara[i])) { d.alla = true; S.gem += UPPDRAG_ALLA_GEM; alla = true; }
+  if (!d.alla && [0, 1, 2].every((i) => d.klara[i])) { d.alla = true; S.gem += gemAlla; alla = true; }
   spara(true);
-  return { gem: UPPDRAG_GEM + (alla ? UPPDRAG_ALLA_GEM : 0), mynt, alla };
+  return { gem: gem + (alla ? gemAlla : 0), mynt, alla };
 }
 export const uppdragRedo = () => uppdragIdag().some((u) => !u.tagen && u.har >= u.mal);
 

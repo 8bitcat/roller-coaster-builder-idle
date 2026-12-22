@@ -12,5 +12,7 @@ for (const l of process.argv.slice(2)) { const pg = await br.newPage({ viewport:
   await s('4fyr', () => { window.__S.gem = 40; window.__S.fyr = Date.now() - 2 * 36e5; window.__visa('fyr'); });
   await s('5butik', () => window.__visa('butik')); await s('6karta', () => window.__visa('pirkarta'));
   await s('7erbj', () => window.__visa('erbjudande', { k: 'startpaket' }));
-  await s('8uppdrag', () => { const S = window.__S; S.zoner = [0, 1]; window.__byt(1); window.__visa('uppdrag'); }); await s('9tema', () => { window.__S.gem = 40; window.__visa('bygg', { i: 'tema' }); }); await pg.close(); }
+  await s('8uppdrag', () => { const S = window.__S; S.zoner = [0, 1]; window.__byt(1); window.__visa('uppdrag'); }); await s('9tema', () => { window.__S.gem = 40; window.__visa('bygg', { i: 'tema' }); }); // ädelstenarna: ny spelare andra dagen, och en sparfil från 1.0.1
+  for (const [n, ny] of [['ny', true], ['gammal', false]]) { await pg.evaluate((ny) => { const S = window.__S; S.bal.ny = ny; S.dagar = ['2026-12-01', '2026-12-02']; S.gava.sista = ''; S.gava.i = 2; }, ny); await s('g' + n + '-gava', () => window.__visa('gava')); await s('g' + n + '-uppdrag', () => window.__visa('uppdrag')); }
+  await pg.close(); }
 console.log('fel', fel); await br.close(); srv.close(); process.exit(0);

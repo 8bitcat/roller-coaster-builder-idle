@@ -4,7 +4,7 @@
 import { g, V, PAL, rect, px, panel, band, knapp, zon, skriv, stycke, textW, wrap, LINE, stapel, fasad, malaPa, pek, zonAntal, klippZoner, bild } from './skarm.js';
 import * as GR from './grafik.js';
 import { S, ager, park, tomt, klar, pris, turSek, kap, byggKost, byggTid, uppgrKost, stjLas, finns, stjarnor, kravLage, nastaKrav, folk, folkKost,
-  skyndaKost, zonOppen, zonKrav, gavaKlar, gavaMynt, svitNu, uppdragIdag, temaNu, temaGem, parkTakt, zonKost, zf, fyrKvar, fyrOm, boostKvar, gladF } from './lager.js';
+  skyndaKost, zonOppen, zonKrav, gavaKlar, gavaMynt, gavaGem, uppdragGem, uppdragAllaGem, svitNu, uppdragIdag, temaNu, temaGem, parkTakt, zonKost, zf, fyrKvar, fyrOm, boostKvar, gladF } from './lager.js';
 import { ATT, ZONER, KOP, GAVOR, PERSONAL, PERSONAL_ORDNING, listaFor, stjarnKrav, ZON_STJ, TEMA, NIVA_MAX, KOPORDNING, FYR_GEM, TEMA_GEM } from './data.js';
 import { miniatyr } from './attgrafik.js';
 import { pip, personal, maskot, besokare } from './figurer.js';
@@ -384,10 +384,10 @@ const RUTA = {
       skriv(`${tal(u.har)}/${tal(u.mal)}`, r.ix + 4, y + 23 + e, { color: ink2 });
       if (u.tagen) skriv('✓', r.ix + r.iw - 30, y + 12, { align: 'c', color: PAL.filt3 });
       else if (u.har >= u.mal) knapp('upp_' + u.k, r.ix + r.iw - 76, y + 7 + (e >> 1), 74, 20, T(['Collect', 'Hämta']), () => H.taUppdrag && H.taUppdrag(u.k), { farg: 'gron', ikon: GR.ikon('gem'), ljud: null });
-      else { bild(GR.ikon('gem'), r.ix + r.iw - 40, y + 10); skriv('+5', r.ix + r.iw - 24, y + 12, { color: PAL.bla4 }); }
+      else { bild(GR.ikon('gem'), r.ix + r.iw - 40, y + 10); skriv('+' + uppdragGem(), r.ix + r.iw - 24, y + 12, { color: PAL.bla4 }); }
       y += uh + 4;
     }
-    y += stycke(T(['All three: +10 gems extra.', 'Alla tre: +10 ädelstenar extra.']), r.ix, y, r.iw, { color: ink2, align: 'c' });
+    y += stycke(T(['All three: +10 gems extra.', 'Alla tre: +10 ädelstenar extra.']).replace('10', uppdragAllaGem()), r.ix, y, r.iw, { color: ink2, align: 'c' });
     const kan = gavaKlar();
     knapp('upp_gava', r.ix, r.y + r.h - 32, r.iw, 22, kan ? T(['Daily gift is waiting!', 'Dagens gåva väntar!']) : T(['Daily gift: tomorrow', 'Dagens gåva: i morgon']), () => ovanpa('gava'), { farg: kan ? 'ora' : 'papp', ikon: GR.ikon('gava') });
   },
@@ -440,7 +440,7 @@ const RUTA = {
       const ik = GR.ikon(gv.stor ? 'gava' : 'mynt');
       bild(ik, gx + ((rw - 12) >> 1), gy + 15);
       skriv(tal(gavaMynt(gv)), gx + rw / 2, gy + 30, { align: 'c', color: ink });
-      if (gv.gem) skriv(`+${gv.gem}`, gx + rw / 2 + 8, gy + 43, { align: 'c', color: PAL.bla4 }), bild(GR.ikon('gem'), gx + rw / 2 - 15, gy + 41);
+      if (gv.gem) skriv(`+${gavaGem(gv)}`, gx + rw / 2 + 8, gy + 43, { align: 'c', color: PAL.bla4 }), bild(GR.ikon('gem'), gx + rw / 2 - 15, gy + 41);
       if (tagen) bild(GR.ikon('bock'), gx + rw - 13, gy + 12);
       if (denna && kan && Math.floor(t * 3) % 2) { rect(gx, gy, rw, 2, PAL.ora2); rect(gx, gy + rh - 2, rw, 2, PAL.ora2); rect(gx, gy, 2, rh, PAL.ora2); rect(gx + rw - 2, gy, 2, rh, PAL.ora2); }
     }

@@ -163,11 +163,14 @@ export const KOPORDNING = ['startpaket', 'guldkassa', 'drake', 'mogul', 'valv', 
 // så att inget som någon har börjat på blir dyrare eller låses.
 export const BALANS = {
   bortaF: 0.032, kedjaF: 0.02,                       // kassan när spelaren är borta: ungefär lika mycket som spelandet ger
-  zonKost: [0, 50000, 500000, 3000000, 22000000],    // öppna nästa zon
-  zonF: [1, 2, 3, 4, 8],                             // bygge, uppgradering och personal gånger zonen
+  zonKost: [0, 50000, 450000, 3300000, 22000000],    // öppna nästa zon
+  zonF: [1, 2, 3, 4.3, 8],                           // bygge, uppgradering och personal gånger zonen
   stjF: [1, 1, 1, 1.5, 2],                           // och gånger stjärnorna attraktionen kräver
   tid: { sockervadd: 600, bergbana: 900, radiobil: 2700, stock: 2700, spokhus: 2700, raket: 2700, kristall: 2700 },
   tidF: [1, 3, 5, 8, 12], tidMax: 21600,             // byggtiden gånger zonen, högst 6 timmar
+  // ädelstenarna för den som börjar efter uppdateringen: stjärna 1–5 i zon 2–5, och från andra speldagen uppdragen och gåvan.
+  // Piren, guiden och första dagen är som förut, och den som spelade 1.0.1 behåller allt (S.bal.ny i lager.js)
+  gem: { stj: [5, 5, 10, 10, 20], uppdrag: 3, alla: 5, gava: 0.5 },
   // nivåerna tillsammans som stjärna 1–5 kräver, per zon. De tre första stjärnorna på piren är som förut
   nivor: [[0, 0, 0, 35, 60], [8, 26, 42, 58, 72], [10, 28, 44, 60, 74], [12, 30, 46, 60, 74], [12, 30, 46, 60, 74]],
   krav: (z) => {
