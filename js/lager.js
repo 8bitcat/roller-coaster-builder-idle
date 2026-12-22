@@ -45,11 +45,14 @@ function ny() {
   };
 }
 // Från 1.0 (piren med tomter): mynt, ädelstenar, köp, svit, gåva och inställningar följer med. Parken börjar om på
-// ängen, och som tack får spelaren 1 000 mynt och 20 ädelstenar extra.
+// ängen, och som tack får spelaren (efter omräkning av mynten) 1 000 mynt och 20 ädelstenar extra.
 function franV1(s) {
   const b = ny();
   for (const k of ['skapad', 'gem', 'gava', 'svit', 'kop', 'erbj', 'dagar', 'sessioner', 'nick', 'ljud', 'namnNr', 'ab', 'turer', 'intakt', 'fyr', 'boost']) if (s[k] !== undefined) b[k] = s[k];
-  b.mynt = Math.max(0, Math.round(s.mynt || 0)) + 1000;
+  // mynten i 1.0 var värda mycket mindre (zoner för 60 miljoner). Upp till 5 000 följer med rakt av, resten räknas om så att
+  // den som har mer alltid får mer, men ingen kan köpa all mark första minuten: 5 miljoner → 20 000, 15 miljarder → cirka 37 000
+  const m = Math.max(0, Number(s.mynt) || 0);
+  b.mynt = Math.round(m <= 5000 ? m : 5000 * (1 + Math.log10(m / 5000))) + 1000;
   b.gem += 20;
   b.sett = { franV1: true };
   return b;
