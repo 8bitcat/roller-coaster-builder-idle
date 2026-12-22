@@ -29,6 +29,8 @@ const { visa, stang, oppen, R } = rutor;
 
 uppd.startaAppuppdatering();
 function mat(h) { try { if (window.stats8) window.stats8.h(h); } catch { /* utan nät */ } }
+// balansagentens tre händelser (balans8.js), bara för den som börjat med 1.0.2: annars stämmer inte speltiden
+const b8 = (f, n) => { try { if (S.bal.mat && window.balans8) window.balans8[f](n); } catch { /* utan nät */ } };
 try { if (window.stats8) window.stats8.start(APPNAMN, { version: VERSION, befintlig: false, forsta: new Date(S.skapad).toISOString().slice(0, 10) }); } catch { /* ok */ }
 
 // smeknamnet till kompisarna: två ord ur en egen lista och ett tal, aldrig något spelaren skriver
@@ -105,7 +107,7 @@ karta.kartHandelser({
     const n = Math.max(1, Math.round(lager.zf()));
     lager.geMynt(n); ljud.spela('coins'); siffra(k.x, k.y - 6, '+' + tal(n));
   },
-  drakeLas() { mat('drake_las_tryck'); erbjud('drake', { skal: T(['A dragon coaster, right here on the pier!', 'En drakbergbana, här på piren!']) }); },
+  drakeLas() { mat('drake_las_tryck'); erbjud('drake', { sjalv: true, skal: T(['A dragon coaster, right here on the pier!', 'En drakbergbana, här på piren!']) }); },
   pip() { visa('uppdrag'); mat('pip_tryck'); },
 });
 
@@ -114,7 +116,7 @@ function kollaStjarna() {
   if (oppen() || guide.guideAktiv() || window.__ingenStj || !lager.stjarnaKlar(S.zon, P.glada)) return;
   const res = lager.geStjarna();
   if (!res) return;
-  mat(`stjarna_${S.zon}_${res.n}`); ljud.spela('cheer'); karta.fest();
+  mat(`stjarna_${S.zon}_${res.n}`); b8('niva', S.zoner.reduce((a, i) => a + lager.stjarnor(i), 0)); ljud.spela('cheer'); karta.fest();
   const z = S.zon, oppnar = res.n === D.ZON_STJ && D.ZONER[z + 1];
   const nya = D.listaFor(z).filter((a) => D.ATT[a].stj === res.n).map((a) => T(D.ATT[a].namn));
   let text = nya.length ? T(['New to build: {0}.', 'Nytt att bygga: {0}.'], nya.join(', ')) : T(['Visitors love your park!', 'Besökarna älskar din park!']);
@@ -127,20 +129,22 @@ function kollaStjarna() {
 }
 
 // ---------- erbjudandena ----------
-function startpaketKvar() { return S.erbj.start ? Math.max(0, S.erbj.start + D.START_TIMMAR * 36e5 - Date.now()) : 0; }
+// högst ett per spelpass, och Invigningspaketet före de andra. Det spelaren själv trycker fram räknas inte.
+let erbjudet = false;
+const farErbjuda = (k) => !erbjudet && (k === 'startpaket' || S.erbj.startSedd || lager.ager('startpaket'));
 function erbjud(k, data = {}) {
   if (lager.ager(k)) return;
+  if (!data.sjalv) erbjudet = true;
   mat('erbjudande_visat'); mat('erbj_' + k);
   visa('erbjudande', Object.assign({ k }, data));
 }
-// Invigningspaketet: en gång efter första stjärnan, från session 3 (variant b: session 2), gäller 72 timmar
+// Invigningspaketet: en gång efter första stjärnan, från session 3 (variant b: session 2). Det ligger alltid i butiken till samma pris, så ingen nedräkning
 function visaErbjudande() {
-  if (oppen() || guide.guideAktiv() || lager.ager('startpaket')) return;
+  if (oppen() || guide.guideAktiv() || lager.ager('startpaket') || S.erbj.startSedd || !farErbjuda('startpaket')) return;
   const fran = S.ab === 'b' ? 2 : 3;
-  if (!S.erbj.start && lager.stjarnor(0) >= 1 && S.sessioner >= fran) { S.erbj.start = Date.now(); lager.spara(); }
-  if (!startpaketKvar() || S.erbj.startSedd) return;
+  if (lager.stjarnor(0) < 1 || S.sessioner < fran) return;
   S.erbj.startSedd = true; lager.spara();
-  erbjud('startpaket', { kvar: startpaketKvar, skal: T(['A one-time offer for your grand opening!', 'Ett engångserbjudande till din invigning!']) });
+  erbjud('startpaket');
 }
 
 // ---------- köpen ----------
@@ -184,7 +188,7 @@ rutor.handlingar({
   },
   stangd(namn, data) {
     if (namn === 'erbjudande' && data && data.k && !lager.ager(data.k)) mat('erbjudande_nej_' + data.k);
-    if (namn === 'bort' && data && data.res && (data.res.full || data.res.sek >= 2 * 3600) && !S.erbj.guldkassa && !lager.ager('guldkassa') && S.guide.klar) {
+    if (namn === 'bort' && data && data.res && (data.res.full || data.res.sek >= 2 * 3600) && !S.erbj.guldkassa && !lager.ager('guldkassa') && S.guide.klar && farErbjuda('guldkassa')) {
       S.erbj.guldkassa = true; lager.spara();
       setTimeout(() => erbjud('guldkassa', { skal: T(['Your till was full! The Golden Till doubles every ticket, also while you are away.', 'Kassan var full! Guldkassan dubblar varje biljett, även när du är borta.']) }), 300);
       return;
@@ -199,7 +203,7 @@ rutor.handlingar({
     const tid = lager.byggTid(att);
     meddela(lager.klar(lager.tomt(i)) ? T(['{0} is open!', '{0} har öppnat!'], T(D.ATT[att].namn)) : T(['The builders start on the {0}. Ready in {1}.', 'Byggarna börjar på {0}. Klart om {1}.'], T(D.ATT[att].namn), rutor.tidText(tid)), PAL.gul0);
     // ädelstensfickan: när ett bygge har några minuter kvar och ädelstenarna inte räcker
-    if (tid >= 120 && tid <= 600 && S.gem < lager.skyndaKost(lager.tomt(i)) && S.erbj.ficka !== lager.idag() && S.guide.klar && !lager.ager('mogul')) {
+    if (tid >= 120 && tid <= 600 && S.gem < lager.skyndaKost(lager.tomt(i)) && S.erbj.ficka !== lager.idag() && S.guide.klar && !lager.ager('mogul') && (S.erbj.guldkassa || S.erbj.drake) && farErbjuda('ficka')) {
       S.erbj.ficka = lager.idag(); lager.spara();
       setTimeout(() => erbjud('ficka', { skal: T(['Don\'t want to wait {0}? Gems finish builds right away.', 'Vill du inte vänta {0}? Ädelstenar gör byggen klara direkt.'], rutor.tidText(tid)) }), 900);
     }
@@ -219,7 +223,7 @@ rutor.handlingar({
     stang(); byttZon(); ljud.spela('unlock'); mat('zon_' + i);
     visa('beloning', { titel: T(['Welcome to {0}!', 'Välkommen till {0}!'], T(D.ZONER[i].namn)), ikon: 'karta',
       text: T(['A new part of the coast, with bigger tickets. Your old zones keep earning money for you.', 'En ny del av kusten, med dyrare biljetter. Dina gamla zoner fortsätter att tjäna pengar åt dig.']),
-      sedan: () => { gladStund('zon', lager.speldagar()); if (i === 1 && !S.erbj.drake && !lager.ager('drake')) { S.erbj.drake = true; lager.spara(); setTimeout(() => erbjud('drake', { skal: T(['The Dragon Coaster can be seen from the whole coast!', 'Drakbergbanan syns från hela kusten!']) }), 400); } } });
+      sedan: () => { gladStund('zon', lager.speldagar()); if (i >= 1 && !S.erbj.drake && !lager.ager('drake') && farErbjuda('drake')) { S.erbj.drake = true; lager.spara(); setTimeout(() => erbjud('drake', { skal: T(['The Dragon Coaster can be seen from the whole coast!', 'Drakbergbanan syns från hela kusten!']) }), 400); } } });
   },
   bytZon(i) { if (lager.bytZon(i)) { stang(); byttZon(); mat('byt_zon_' + i); meddela(T(D.ZONER[i].namn), PAL.gul0); } },
   taUppdrag(k) {
@@ -238,10 +242,11 @@ rutor.handlingar({
   },
   toast: (s) => meddela(s, PAL.gul0),
   mat: (h) => mat(h),
-  startKvar: startpaketKvar,
-  tandFyr() {
-    if (!lager.tandFyr()) return;
-    mat('fyrverkeri'); ljud.spela('fyr'); karta.fyrverkeri(10); setTimeout(() => ljud.spela('fyr'), 700);
+  farGuld: () => farErbjuda('guldkassa'), guldVisad: () => { erbjudet = true; },
+  valutaSlut: () => b8('valutaSlut'),
+  tandFyr(gem) {
+    if (!lager.tandFyr(gem)) return;
+    mat('fyrverkeri'); if (gem) mat('fyrverkeri_gem'); ljud.spela('fyr'); karta.fyrverkeri(10); setTimeout(() => ljud.spela('fyr'), 700);
     meddela(T(['Fireworks! Double income for one hour.', 'Fyrverkeri! Dubbel inkomst i en timme.']), PAL.gul0, { d: 4 });
   },
   gava() {
@@ -348,6 +353,7 @@ function byggKnapp() {
   const bb = lager.byggda().filter((x) => x.i !== 'drake' && x.i !== 'tema').sort((a, b) => lager.uppgrKost(a.att, a.niva) - lager.uppgrKost(b.att, b.niva));
   if (bb[0]) { karta.visaTomt(bb[0].i); visa('tomt', { i: bb[0].i }); }
 }
+const kanKopa = () => kanBygga() || D.PERSONAL_ORDNING.some((k) => { const c = lager.folkKost(k); return c != null && S.mynt >= c; }) || D.ZONER.some((_, i) => i && !lager.zonOppen(i) && lager.zonOppen(i - 1) && lager.zonKrav(i).stj && lager.zonKrav(i).mynt);
 function kanBygga() {
   const p = lager.park();
   if (p.t.some((x) => !x) && D.listaFor(S.zon).some((a) => !lager.finns(a) && !lager.stjLas(a) && S.mynt >= lager.byggKost(a))) return true;
@@ -385,7 +391,7 @@ function ritaInfo(y) {
   bild(ikon('glad'), x, y + 1); skriv(tal(P.glada), x + 14, y + 4, { color: PAL.filt0 }); x += 14 + textW(tal(P.glada)) + 10;
   skriv(T(['Queue: {0}', 'Kö: {0}'], park.koLangd()), x, y + 4, { color: PAL.vit1 });
   const mf = lager.myntFaktor();
-  if (mf > 1) { const s = '×' + mf, w = textW(s) + 8, mx = V.W - w - (startpaketKvar() && !lager.ager('startpaket') ? 40 : 4); rect(mx, y + 2, w, 11, PAL.rod2); skriv(s, mx + w / 2, y + 3, { align: 'c', color: PAL.vit }); }
+  if (mf > 1) { const s = '×' + mf, w = textW(s) + 8, mx = V.W - w - 4; rect(mx, y + 2, w, 11, PAL.rod2); skriv(s, mx + w / 2, y + 3, { align: 'c', color: PAL.vit }); }
   zon('info', 0, y, V.W, h, () => visa('info', { titel: T(['Your park', 'Din park']), text: T(['The park earns about {0} coins per second. {1} visitors are happy right now. The till keeps selling tickets for up to 8 hours while you are away.', 'Parken tjänar ungefär {0} mynt per sekund. {1} besökare är glada just nu. Kassan säljer biljetter i upp till 8 timmar medan du är borta.'], tal(ips), P.glada) }));
 }
 // träskylten överst: meny, mynt, ädelstenar och stjärnor
@@ -511,12 +517,6 @@ function ritaBord(t, y) {
   skriv(T(['Shop', 'Butik']), bx + butikW / 2, by + 5, { align: 'c', color: PAL.vit, shadow: PAL.rod3 });
   bild(stor('butik'), bx + butikW / 2 - 15, by + 12);
   zon('nav_butik', bx - 2, y + 2, butikW + 4, 43, () => visa('butik', { fran: 'knapp' }));
-  const kvar = startpaketKvar();
-  if (kvar && !lager.ager('startpaket')) {
-    const s = rutor.timmar(kvar).replace(/ \d+ min$/, ''), lw = textW(s) + 5;
-    rect(bx + butikW - lw, y - 6, lw, 13, PAL.kontur); rect(bx + butikW - lw + 1, y - 5, lw - 2, 11, PAL.ora2); rect(bx + butikW - lw + 1, y - 5, lw - 2, 1, PAL.ora0);
-    skriv(s, bx + butikW - lw / 2, y - 4, { align: 'c', color: PAL.vit });
-  }
 }
 
 // ---------- mynten flyger till skylten och räknas upp ----------
@@ -565,6 +565,7 @@ skarm.pekskarm({ tryck: (id) => guide.guideTryck(id), ljud(n) { ljud.vacka(); lj
 document.addEventListener('visibilitychange', () => {
   const borta = document.hidden;
   ljud.tyst(borta);
+  if (!borta && S.borta && Date.now() - S.borta > 18e5) erbjudet = false;   // ett nytt spelpass efter en halvtimme
   if (borta) { S.borta = Date.now(); lager.spara(true); skickaVecka(); return; }
   const res = lager.bortaKassa();
   if (!res || guide.guideAktiv() || res.sek <= 600 || !res.summa) return;
@@ -609,9 +610,10 @@ function ruta(nu) {
   }
   if (steg === 'uppgr' && R.namn === 'tomt') { const c = lager.uppgrKost('karusell', lager.tomt(0).niva); if (c && S.mynt < c) S.mynt = c; }
   if (!pausad) park.uppdatera(dt);
+  if (!document.hidden) b8('tick', dt);
   raknaVecka();
   stjT += dt;
-  if (stjT > 1) { stjT = 0; kollaStjarna(); kollaGuideMynt(); }
+  if (stjT > 1) { stjT = 0; kollaStjarna(); kollaGuideMynt(); if (S.guide.klar && !kanKopa()) b8('ingetAttKopa'); }
   ritaAllt(t, pausad ? 0 : dt);
   rutor.ritaRuta(t);
   guide.ritaGuide({ var: 'spel', ruta: R.namn, argument: [tal(lager.byggKost('tekopp'))] }, t);

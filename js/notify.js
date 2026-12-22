@@ -5,8 +5,8 @@
 // - Frågan ställs efter första stjärnan: först spelets egen ruta (rutor.js «notis»), sedan Apples.
 // - Pushkoden går till servern via vanner.reg({ token }) – servern skickar «din kompis öppnade just Skogsdalen».
 import { T, SPRAK, tal } from './sprak.js';
-import { S, svitNu, parkTakt, kedjaPerSek, myntFaktor } from './lager.js';
-import { ZONER, BORTA_MAX_H, BORTA_F } from './data.js';
+import { S, svitNu, parkTakt, kedjaPerSek, bortaF } from './lager.js';
+import { ZONER, BORTA_MAX_H } from './data.js';
 import { vanner } from './vanner.js';
 
 const KEY = 'coaster.notis';
@@ -36,9 +36,9 @@ export function plan(now = Date.now()) {
   const out = [], h = Math.min(20, Math.max(9, N.hour | 0));
   const dayNo = Math.floor(now / DAY);
   // kassan är full: 8 timmars biljetter
-  const takt = parkTakt(S.zon) * myntFaktor() + kedjaPerSek();
+  const takt = parkTakt(S.zon) * bortaF() + kedjaPerSek();
   if (takt > 0) {
-    const summa = Math.floor(takt * BORTA_MAX_H * 3600 * BORTA_F);
+    const summa = Math.floor(takt * BORTA_MAX_H * 3600);
     out.push({ id: IDS.kassa, prio: 0, t: now + BORTA_MAX_H * 3600e3, body: T(['The till is full! {0} coins of tickets are waiting in {1}.', 'Kassan är full! Biljetter för {0} mynt väntar i {1}.'], tal(summa), T(ZONER[S.zon].namn)) });
   }
   out.push({ id: IDS.dag, prio: 1, t: at(1, h, 5), body: T(DAGTEXT[(dayNo + 1) % DAGTEXT.length]) });

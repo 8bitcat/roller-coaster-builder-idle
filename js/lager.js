@@ -2,7 +2,7 @@
 // tomter (attraktion, nivå, bygge), personalen, parkbetyget, Pips uppdrag, gåvan, fyrverkeriet och köpen.
 import { ZONER, ATT, TOMTER, NIVA_MAX, NIVA_PRIS, NIVA_FART, NIVA_KAP, NIVA_KOSTF, stjarnKrav, STJ_BELONING, ZON_STJ, BESOK_BAS,
   BESOK_PER_DRAG, PERSONAL, NAMN, BORTA_MAX_H, BORTA_F, KEDJA_F, FYR_TIMMAR, FYR_PAUS_H, UPPDRAG, UPPDRAG_GEM, UPPDRAG_ALLA_GEM,
-  GAVOR, KOP, GEM_PER_MIN, TEMA, listaFor } from './data.js';
+  GAVOR, KOP, TEMA, listaFor, BALANS, FYR_GEM, TEMA_GEM } from './data.js';
 
 const NYCKEL = 'coaster.spar';
 const DAG = 864e5;
@@ -21,6 +21,7 @@ function ny() {
     guide: { steg: 0, del: 0, klar: false },
     dagar: [], sessioner: 0, nick: '', ljud: { musik: 0.7, ljud: 1 }, sett: {}, namnNr: 0,
     ab: Math.random() < 0.5 ? 'a' : 'b',
+    bal: { gamla: [], guld: false, mat: true },   // balansen från 1.0.2: gamla = zoner med de gamla siffrorna
   };
 }
 function lasIn() {
@@ -28,6 +29,8 @@ function lasIn() {
     const s = JSON.parse(localStorage.getItem(NYCKEL) || 'null');
     if (s && s.v === 1) {
       const b = ny();
+      // en sparfil från före 1.0.2: öppna zoner behåller sina priser och krav, och den som köpt Guldkassan sin kassa
+      if (!s.bal) s.bal = { gamla: [...(s.zoner || [0])], guld: !!(s.kop?.own?.guldkassa || s.kop?.own?.mogul), mat: false };
       for (const k of Object.keys(b)) if (s[k] === undefined) s[k] = b[k];
       for (const k of ['dag', 'gava', 'svit', 'kop', 'erbj', 'guide', 'ljud', 'park', 'samling', 'sett']) s[k] = { ...b[k], ...(s[k] || {}) };
       return s;
@@ -94,7 +97,11 @@ export const ager = (k) => !KOP[k]?.forbruk && (!!S.kop.own[k] || (['guldkassa',
 export const fyrKvar = (nu = Date.now()) => Math.max(0, (S.fyr || 0) + FYR_TIMMAR * 36e5 - nu);
 export const fyrOm = (nu = Date.now()) => Math.max(0, (S.fyr || 0) + FYR_PAUS_H * 36e5 - nu);
 export const boostKvar = (nu = Date.now()) => Math.max(0, (S.boost || 0) - nu);
-export function tandFyr() { if (fyrOm() > 0) return false; S.fyr = Date.now(); spara(true); return true; }
+// gratis var sjätte timme, eller för ädelstenar när det förra har slocknat
+export function tandFyr(gem = false) {
+  if (fyrOm() > 0) { if (!gem || fyrKvar() > 0 || S.gem < FYR_GEM) return false; S.gem -= FYR_GEM; }
+  S.fyr = Date.now(); spara(true); return true;
+}
 // myntfaktorn: Guldkassan ×2, fyrverkeriet ×2, Invigningspaketets dygn ×2 (högst ×4 tillsammans)
 export const myntFaktor = (nu = Date.now()) => Math.min(4, (ager('guldkassa') ? 2 : 1) * (fyrKvar(nu) > 0 ? 2 : 1) * (boostKvar(nu) > 0 ? 2 : 1));
 export function geMynt(n) { n = Math.round(n); S.mynt += n; if (n > 0) { S.intakt += n; dagRakna('mynt', n); } spara(); }
@@ -112,19 +119,22 @@ export function geProdukt(k) {
 }
 
 // ---------- zonerna ----------
+export const gammal = (z = S.zon) => S.bal.gamla.includes(z);
+export const zonKost = (i) => (gammal(i - 1) ? ZONER[i].kost : BALANS.zonKost[i]);
+const kostF = (z, stj = 0) => (gammal(z) ? 1 : BALANS.zonF[z] * BALANS.stjF[stj]);
 export const zon = () => ZONER[S.zon];
 export const zf = (z = S.zon) => ZONER[z].f;
 export const zonOppen = (i) => S.zoner.includes(i);
 export function zonKrav(i) {
   // stjärnorna i zonen före och mynten (Parkmogulen öppnar alla zoner men stjärnkraven för attraktionerna är kvar)
   if (i <= 0) return { stj: true, mynt: true };
-  return { stj: stjarnor(i - 1) >= ZON_STJ || ager('mogul'), mynt: S.mynt >= ZONER[i].kost || ager('mogul') };
+  return { stj: stjarnor(i - 1) >= ZON_STJ || ager('mogul'), mynt: S.mynt >= zonKost(i) || ager('mogul') };
 }
 export function oppnaZon(i) {
   if (zonOppen(i)) return false;
   const k = zonKrav(i);
   if (!k.stj || !k.mynt || !zonOppen(i - 1)) return false;
-  if (!ager('mogul')) S.mynt -= ZONER[i].kost;
+  if (!ager('mogul')) S.mynt -= zonKost(i);
   S.zoner.push(i); S.zon = i;
   spara(true);
   return true;
@@ -154,16 +164,19 @@ export const finns = (att, z = S.zon) => park(z).t.some((x) => x && x.att === at
 export const pris = (att, niva, z = S.zon) => ATT[att].pris * zf(z) * (1 + NIVA_PRIS * (niva - 1));
 export const turSek = (att, niva) => ATT[att].sek / (1 + NIVA_FART * (niva - 1));
 export const kap = (att, niva) => ATT[att].kap + (ATT[att].typ === 'ak' ? NIVA_KAP.filter((l) => niva >= l).length : 0);
-export const byggKost = (att, z = S.zon) => Math.round(ATT[att].kost * zf(z) * (ATT[att].tema ? 1 + z : 1));
-export const byggTid = (att, z = S.zon) => Math.round(ATT[att].tid * (1 + 0.4 * z));
-export const uppgrKost = (att, niva, z = S.zon) => (niva >= NIVA_MAX ? null : Math.round(Math.max(60, ATT[att].kost || 0) * 0.55 * zf(z) * Math.pow(NIVA_KOSTF, niva - 1) / 5) * 5);
+export const byggKost = (att, z = S.zon) => Math.round(ATT[att].kost * zf(z) * kostF(z, ATT[att].stj) * (ATT[att].tema ? 1 + z : 1));
+export const byggTid = (att, z = S.zon) => Math.round(gammal(z) ? ATT[att].tid * (1 + 0.4 * z) : Math.min(BALANS.tidMax, (BALANS.tid[att] || ATT[att].tid) * BALANS.tidF[z]));
+export const uppgrKost = (att, niva, z = S.zon) => (niva >= NIVA_MAX ? null : Math.round(Math.max(60, ATT[att].kost || 0) * 0.55 * zf(z) * kostF(z, ATT[att].stj) * Math.pow(NIVA_KOSTF, niva - 1) / 5) * 5);
 export const stjLas = (att, z = S.zon) => stjarnor(z) < ATT[att].stj;
+// ett tema som inte är veckans och saknas i samlingen går att bygga för ädelstenar
+export const temaGem = (att) => att !== temaNu().att && !S.samling[att];
 export function bygg(i, att) {
   const p = park(), c = byggKost(att);
   if (i === 'tema') {
     // veckans tema byggs på temaplatsen; en ny vecka får ersätta förra veckans (den finns kvar i samlingen)
-    if ((p.tema && p.tema.att === att) || att !== temaNu().att || S.mynt < c) return false;
-    S.mynt -= c; p.tema = { att, niva: 1, klar: Date.now() + byggTid(att) * 1000 };
+    if (temaGem(att)) { if (p.tema || S.gem < TEMA_GEM) return false; S.gem -= TEMA_GEM; }
+    else { if ((p.tema && p.tema.att === att) || att !== temaNu().att || S.mynt < c) return false; S.mynt -= c; }
+    p.tema = { att, niva: 1, klar: Date.now() + byggTid(att) * 1000 };
     S.samling[att] = S.samling[att] || Date.now();
   } else {
     if (p.t[i] || finns(att) || stjLas(att) || S.mynt < c || !listaFor(S.zon).includes(att)) return false;
@@ -186,11 +199,15 @@ export function uppgr(i) {
   S.mynt -= c; x.niva++; dagRakna('uppgr', 1); spara(true);
   return true;
 }
-// ädelstenar gör ett bygge klart direkt: en per påbörjad minut
-export const skyndaKost = (x, nu = Date.now()) => (x && x.klar > nu ? Math.max(1, Math.ceil((x.klar - nu) / 60000 * GEM_PER_MIN)) : 0);
+// ädelstenar gör ett bygge klart direkt, med mängdrabatt på lång väntan: 10 min = 6, 45 min = 15, 2 h = 29, 6 h = 62
+export const vantar = (x, nu = Date.now()) => !!x && x.klar > nu;
+// det första bygget på minst en minut görs klart gratis, så att spelaren ser vad knappen gör
+const gratisHopp = (x) => !S.sett.gratisHopp && byggTid(x.att) >= 60;
+export const skyndaKost = (x, nu = Date.now()) => (!vantar(x, nu) || gratisHopp(x) ? 0 : Math.max(1, Math.ceil(Math.pow((x.klar - nu) / 60000, 0.7))));
 export function skynda(i) {
   const x = tomt(i), c = skyndaKost(x);
-  if (!c || S.gem < c) return false;
+  if (!vantar(x) || S.gem < c) return false;
+  if (!c) S.sett.gratisHopp = true;
   S.gem -= c; x.klar = 0; spara(true);
   return true;
 }
@@ -199,7 +216,7 @@ export function byggKlartNu(i) { const x = tomt(i); if (x) { x.klar = 0; spara(t
 
 // ---------- personalen ----------
 export const folk = (k, z = S.zon) => park(z).folk[k] || 0;
-export const folkKost = (k, z = S.zon) => { const c = PERSONAL[k].kost[folk(k, z)]; return c == null ? null : Math.round(c * zf(z)); };
+export const folkKost = (k, z = S.zon) => { const c = PERSONAL[k].kost[folk(k, z)]; return c == null ? null : Math.round(c * zf(z) * kostF(z)); };
 export function anstall(k) {
   const c = folkKost(k);
   if (c == null || S.mynt < c) return false;
@@ -225,7 +242,7 @@ export function kravLage(k, z = S.zon, gladaNu = 0) {
     default: return { har: 0, mal: 1 };
   }
 }
-export const nastaKrav = (z = S.zon) => stjarnKrav(z)[stjarnor(z)] || null;
+export const nastaKrav = (z = S.zon) => stjarnKrav(z, gammal(z))[stjarnor(z)] || null;
 // klar = alla krav för nästa stjärna är uppfyllda just nu
 export function stjarnaKlar(z = S.zon, gladaNu = 0) {
   const k = nastaKrav(z);
@@ -255,7 +272,8 @@ export function parkTakt(z = S.zon, utanFaktor = false) {
   const snitt = cap.reduce((a, x) => a + x.c * x.p, 0) / tot;
   return Math.min(D, tot * 0.6) * snitt * (utanFaktor ? 1 : (ager('guldkassa') ? 2 : 1));
 }
-export const kedjaPerSek = () => S.zoner.filter((i) => i !== S.zon).reduce((a, i) => a + parkTakt(i) * KEDJA_F, 0);
+export const bortaF = () => (S.bal.guld ? BORTA_F : BALANS.bortaF);
+export const kedjaPerSek = () => S.zoner.filter((i) => i !== S.zon).reduce((a, i) => a + parkTakt(i) * (S.bal.guld ? KEDJA_F : BALANS.kedjaF), 0);
 
 // ---------- Pips uppdrag i dag ----------
 function dagNy() {
@@ -295,7 +313,7 @@ export function bortaKassa(nu = Date.now()) {
   // fyrverkeriet och Invigningspaketet räknas för den tid de gällde
   const fran = nu - sek * 1000, dubbel = (slut) => Math.max(0, Math.min(nu, slut) - fran) / 1000;
   const fyrS = S.fyr ? dubbel(S.fyr + FYR_TIMMAR * 36e5) : 0, boostS = S.boost ? dubbel(S.boost) : 0;
-  const takt = parkTakt() * BORTA_F, kedja = kedjaPerSek();
+  const takt = parkTakt() * bortaF(), kedja = kedjaPerSek();
   const summa = Math.round(takt * (sek + Math.min(sek, fyrS) + Math.min(sek, boostS)) + kedja * sek);
   const full = sek >= BORTA_MAX_H * 3600 - 60;
   if (!summa) return { sek, summa: 0, kedja: 0, full };

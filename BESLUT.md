@@ -23,3 +23,11 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-19: «fråga inte
 - Rekommenderat val: självuppdatering 1.0.1 först. Appikonen och App Store-bilderna visar den gamla grafiken, så appversion 1.0.1 skickas in direkt efter.
 - Likheten mot Car Wash sjönk från 29 % till 24 %.
 - Appversion 1.0.1 (3) inskickad 22 dec 18:22 (`f42568c5`), rekommenderat val AFTER_APPROVAL. Inga köp eller priser är ändrade.
+
+## 2026-12-22 – balansen för det släppta spelet (balansrundan, grenen balans-live)
+- Mätningen av 1.0.1: allt var upplåst dag 3 för den som spelar 20 minuter om dagen, och bortavaron gav 20 gånger så mycket som spelandet de två första dagarna. Siffrorna för 1.1 (fri-park) gäller inte här.
+- Nya siffror i `BALANS` (js/data.js): kassan borta 3,2 % i stället för 50 %, zonerna 50 000–22 miljoner mynt, dyrare byggen i zon 2–5, stjärnor som kräver nivåer och byggtider upp till 6 timmar. De fem första minuterna är oförändrade.
+- Rekommenderat val: en zon som redan är öppen i en gammal sparfil behåller sina priser, krav och byggtider (`S.bal.gamla`), även priset på nästa zon. Den som köpt Guldkassan före uppdateringen behåller 50 % borta (`S.bal.guld`).
+- Ädelstenar: mängdrabatt på lång väntan, första hoppet gratis, ett extra fyrverkeri (25) och ett annat temas stånd till samlingen (30). Priset i pengar visas bredvid.
+- Butiken: nedräkningen och «Populärast» är borta, högst ett erbjudande per spelpass och Invigningspaketet först. Inga priser i App Store är ändrade.
+- Mätningen: `js/balans8.js` skickar nivå, slut på ädelstenar och inget att köpa, bara för den som börjat efter uppdateringen.

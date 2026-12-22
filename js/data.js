@@ -85,8 +85,9 @@ export const GLAD_GRANS = 70;          // så glad är en «glad besökare»
 // ---------- parkbetyget: fem stjärnor per zon, och vad var och en kräver ----------
 // krav: { typ: 'har', att } byggd · { typ: 'bygg', n } antal attraktioner · { typ: 'besok', n } turer i zonen ·
 // { typ: 'glada', n } glada besökare samtidigt · { typ: 'niva', n } en attraktion på nivå n · { typ: 'nivor', n } summan
-export function stjarnKrav(zon) {
+export function stjarnKrav(zon, gammal = false) {
   const z = zon;
+  if (!gammal) return BALANS.krav(z);
   return [
     [{ typ: 'har', att: 'glass' }, { typ: 'besok', n: 10 + z * 20 }],
     [{ typ: 'bygg', n: 4 }, { typ: 'har', att: 'wc' }, { typ: 'glada', n: 6 + z * 2 }],
@@ -120,10 +121,13 @@ export const MEK_SEK = 9;               // när en mekaniker lagar (delat med an
 
 // ---------- kassan, fyrverkeriet och tiden borta ----------
 export const BORTA_MAX_H = 8;
-export const BORTA_F = 0.5;
+export const BORTA_F = 0.5;             // gäller bara den som köpte Guldkassan före 1.0.2, se BALANS
 export const KEDJA_F = 0.25;            // de andra zonerna tjänar så här stor del av sin takt
 export const FYR_TIMMAR = 1;            // fyrverkeriet ger dubbel inkomst i en timme
 export const FYR_PAUS_H = 6;            // och kan tändas var sjätte timme
+export const FYR_GEM = 25;              // eller direkt igen för så här många ädelstenar
+
+export const TEMA_GEM = 30;             // ett annat temas stånd på en tom temaplats, till samlingen
 
 // ---------- Pips dagliga uppdrag ----------
 // tre om dagen, ur dagens datum. n växer med zonen.
@@ -147,11 +151,33 @@ export const GAVOR = [
 export const KOP = {
   startpaket: { namn: ['Grand Opening Pack', 'Invigningspaketet'], text: ['150 gems, a golden Ferris wheel and double income for 24 hours.', '150 ädelstenar, ett guldpariserhjul och dubbel inkomst i 24 timmar.'], usd: '$1.99', gem: 150 },
   ficka: { namn: ['Gem Pouch', 'Ädelstensficka'], text: ['80 gems to finish builds right away.', '80 ädelstenar som gör byggen klara direkt.'], usd: '$0.99', forbruk: true, gem: 80 },
-  drake: { namn: ['Dragon Coaster', 'Drakbergbanan'], text: ['Your own dragon coaster in every zone, with its own roar. +25% happiness.', 'En egen drakbergbana i varje zon, med eget vrål. +25 % glädje.'], usd: '$3.99', popular: true },
+  drake: { namn: ['Dragon Coaster', 'Drakbergbanan'], text: ['Your own dragon coaster in every zone, with its own roar. +25% happiness.', 'En egen drakbergbana i varje zon, med eget vrål. +25 % glädje.'], usd: '$3.99', },
   guldkassa: { namn: ['Golden Till', 'Guldkassan'], text: ['Double ticket income forever, also while you are away.', 'Dubbel biljettinkomst för alltid, även när du är borta.'], usd: '$5.99' },
   valv: { namn: ['Gem Vault', 'Ädelstensvalvet'], text: ['1,200 gems.', '1 200 ädelstenar.'], usd: '$9.99', forbruk: true, gem: 1200 },
   mogul: { namn: ['Park Mogul', 'Parkmogulen'], text: ['Everything: Golden Till, Dragon Coaster, 1,500 gems, all five zones open (star goals stay) and golden decorations and uniforms.', 'Allt: Guldkassan, Drakbergbanan, 1 500 ädelstenar, alla fem zoner öppna (stjärnkraven är kvar) och guldpynt och uniformer.'], usd: '$24.99', gem: 1500, basta: true },
 };
-export const KOPORDNING = ['mogul', 'startpaket', 'guldkassa', 'drake', 'valv', 'ficka'];
-export const GEM_PER_MIN = 1;           // ädelstenar som gör en byggminut klar
-export const START_TIMMAR = 72;
+export const KOPORDNING = ['startpaket', 'guldkassa', 'drake', 'mogul', 'valv', 'ficka'];
+
+// ---------- balansen från 1.0.2 (balansagenten 2026-12-22) ----------
+// Gäller zoner som öppnas efter uppdateringen. Zoner som redan var öppna behåller siffrorna ovan (S.bal.gamla i lager.js),
+// så att inget som någon har börjat på blir dyrare eller låses.
+export const BALANS = {
+  bortaF: 0.032, kedjaF: 0.02,                       // kassan när spelaren är borta: ungefär lika mycket som spelandet ger
+  zonKost: [0, 50000, 500000, 3000000, 22000000],    // öppna nästa zon
+  zonF: [1, 2, 3, 4, 8],                             // bygge, uppgradering och personal gånger zonen
+  stjF: [1, 1, 1, 1.5, 2],                           // och gånger stjärnorna attraktionen kräver
+  tid: { sockervadd: 600, bergbana: 900, radiobil: 2700, stock: 2700, spokhus: 2700, raket: 2700, kristall: 2700 },
+  tidF: [1, 3, 5, 8, 12], tidMax: 21600,             // byggtiden gånger zonen, högst 6 timmar
+  // nivåerna tillsammans som stjärna 1–5 kräver, per zon. De tre första stjärnorna på piren är som förut
+  nivor: [[0, 0, 0, 35, 60], [8, 26, 42, 58, 72], [10, 28, 44, 60, 74], [12, 30, 46, 60, 74], [12, 30, 46, 60, 74]],
+  krav: (z) => {
+    const n = BALANS.nivor[z], niv = (k) => (n[k] ? [{ typ: 'nivor', n: n[k] }] : []);
+    return [
+      [{ typ: 'har', att: 'glass' }, { typ: 'besok', n: 10 + z * 20 }, ...niv(0)],
+      [{ typ: 'bygg', n: 4 }, { typ: 'har', att: 'wc' }, { typ: 'glada', n: 6 + z * 2 }, ...niv(1)],
+      [{ typ: 'glada', n: 12 + z * 3 }, { typ: 'niva', n: 3 }, { typ: 'bygg', n: 5 }, ...niv(2)],
+      [{ typ: 'bygg', n: 7 }, { typ: 'glada', n: 20 + z * 4 }, ...niv(3)],
+      [{ typ: 'bygg', n: 9 }, { typ: 'glada', n: 30 + z * 5 }, ...niv(4)],
+    ];
+  },
+};

@@ -6,7 +6,7 @@ import { besokare, personal, pip, maskot } from './figurer.js';
 import { ritaAtt, SNURR, byggplats, miniatyr } from './attgrafik.js';
 import { mark, havRuta, lykta, girland, entre, kur, bubblaBild, sakBild, skrapBild, tomSkylt, skum, mas } from './markgrafik.js';
 import { ATT, ZONER, TOMTER, listaFor } from './data.js';
-import { S, park, klar, tomt, ager, uppgrKost, byggKost, stjLas, finns, temaNu, folk, fyrKvar, skyndaKost } from './lager.js';
+import { S, park, klar, tomt, ager, uppgrKost, byggKost, byggTid, stjLas, finns, temaNu, folk, fyrKvar, skyndaKost } from './lager.js';
 import { K, P, ruta, laga, plocka, pigga } from './park.js';
 import { ikon } from './grafik.js';
 import { T, tal } from './sprak.js';
@@ -90,7 +90,7 @@ export function rita(t, dt, o = {}) {
     if (i === 'drake' && !x) { lista.push({ y: r.y + 40, f: () => drakLas(sx, sy, r, t) }); zon('tomt_drake', sx, sy, r.w, r.h, () => H.drakeLas?.()); continue; }
     if (!x) { lista.push({ y: r.y, f: () => tomTomt(i, sx, sy, r, t) }); zon('tomt_' + i, sx, sy, r.w, r.h, () => H.tomt?.(i)); continue; }
     if (!klar(x, nu)) {
-      const tot = Math.max(1, ATT[x.att].tid * 1000 * (1 + 0.4 * z)), del = 1 - Math.max(0, x.klar - nu) / tot;
+      const tot = Math.max(1, byggTid(x.att, z) * 1000), del = 1 - Math.max(0, x.klar - nu) / tot;
       lista.push({ y: r.y + 50, f: () => bygge(i, x, sx, sy, r, del, t, nu) });
       zon('tomt_' + i, sx, sy, r.w, r.h, () => H.bygge?.(i));
       continue;
