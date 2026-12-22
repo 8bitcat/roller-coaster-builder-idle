@@ -364,8 +364,10 @@ export function byggplats(x, y, del, t, w = 92) {
     // sockeln av sten och ställningen som växer våning för våning
     q.lada(-30, -6, 60, 6, R.sten); for (let k = -26; k < 30; k += 8) q.rect(k, -5, 1, 4, R.sten[2]);
     const h = 8 + n * 9;
-    for (const k of [-32, -11, 10, 30]) { q.rect(k, -h - 6, 2, h + 6, R.tra[2]); q.rect(k, -h - 6, 1, h + 6, R.tra[0]); }
-    for (let i = 0; i < n; i++) { const yy = -14 - i * 9; q.rect(-34, yy, 69, 2, R.tra[1]); q.rect(-34, yy, 69, 1, R.tra[0]); if (i < n - 1) { q.linje(-31, yy - 1, -11, yy - 8, R.tra[3]); q.linje(11, yy - 8, 30, yy - 1, R.tra[3]); } }
+    // rören är av metall och landgångarna ljusa, så att ställningen syns mot pirens plankor
+    q.rect(-30, -h, 60, h - 6, R.gradde[2]); q.rect(-30, -h, 60, 1, R.gradde[0]); for (let yy = -h + 4; yy < -6; yy += 5) { q.rect(-30, yy, 60, 1, R.gradde[3]); for (let xx = -28 + ((yy & 1) ? 4 : 0); xx < 30; xx += 9) q.rect(xx, yy - 4, 1, 4, R.gradde[3]); }
+    for (const k of [-32, -11, 10, 30]) { q.rect(k, -h - 6, 2, h + 6, R.metall[2]); q.rect(k, -h - 6, 1, h + 6, R.metall[0]); }
+    for (let i = 0; i < n; i++) { const yy = -14 - i * 9; q.rect(-34, yy, 69, 3, R.gul[2]); q.rect(-34, yy, 69, 1, R.gul[0]); q.rect(-34, yy + 2, 69, 1, R.tra[3]); if (i < n - 1) { q.linje(-31, yy - 1, -11, yy - 8, R.metall[3]); q.linje(11, yy - 8, 30, yy - 1, R.metall[3]); } }
     // presenningen, säckar, plankhög och betongblandaren
     q.markis(-31, -h + 3, 20, Math.min(h - 10, 14), R.bla, R.gradde, 5);
     q.ellips(20, -9, 5, 2, R.sand[2]); q.ellips(19, -10, 4, 2, R.sand[1]); for (let j = 0; j < 3; j++) q.rect(-24 + j, -9 + j - 2, 14, 1, R.tra[j]);

@@ -71,12 +71,12 @@ export function rect(x, y, w, h, f) {
 export function px(x, y, f) { rect(x, y, 1, 1, f); }
 export function bild(c, x, y, spegel = false) {
   if (!c) return;
-  x = Math.round(x); y = Math.round(y);
+  x = Math.round(x) - (c.kant || 0); y = Math.round(y) - (c.kant || 0);
   if (!spegel) { g.drawImage(c, x, y); return; }
   g.save(); g.translate(x + c.width, y); g.scale(-1, 1); g.drawImage(c, 0, 0); g.restore();
 }
 // en platta med avfasade hörn: varje hörn tar bort en trappa med r steg
-function fasad(x, y, w, h, r, f) {
+export function fasad(x, y, w, h, r, f) {
   rect(x, y + r, w, h - 2 * r, f);
   for (let k = 1; k <= r; k++) { rect(x + k, y + r - k, w - 2 * k, 1, f); rect(x + k, y + h - r + k - 1, w - 2 * k, 1, f); }
 }
@@ -111,11 +111,16 @@ export function panel(x, y, w, h, typ = 'papp') {
   // markisen längs överkanten på de stora arken: röda och vita fält med rundade flikar
   if (typ !== 'skylt' && w >= 60 && h >= 60) {
     const my = y + 3;
-    for (let mx = x + 3, n = 0; mx < x + w - 3; mx += 6, n++) {
-      const bw = Math.min(6, x + w - 3 - mx), f = n % 2 ? PAL.vit : PAL.rod1;
-      rect(mx, my, bw, 3, f); rect(mx + 1, my + 3, Math.max(0, bw - 2), 1, f);
-      rect(mx, my, bw, 1, n % 2 ? PAL.vit : PAL.rod0);
-      if (bw > 2) px(mx + 1, my + 4, n % 2 ? PAL.vit2 : PAL.rod2);
+    // fälten är 8 breda och börjar i mitten, så att båda sidorna slutar lika
+    const mitt = Math.round(x + w / 2), n0 = Math.ceil((w / 2 - 3) / 8);
+    rect(x + 3, my + 6, w - 6, 1, PAL.pap2);
+    for (let n = -n0; n < n0; n++) {
+      const a = Math.max(x + 3, mitt + n * 8), b = Math.min(x + w - 3, mitt + n * 8 + 8), bw = b - a, vit = (n + 100) % 2;
+      if (bw <= 0) continue;
+      rect(a, my, bw, 5, vit ? PAL.vit : PAL.rod1); rect(a, my, bw, 1, vit ? PAL.vit : PAL.rod0);
+      if (!vit) rect(b - 1, my + 1, 1, 4, PAL.rod2); else rect(b - 1, my + 1, 1, 4, PAL.vit1);
+      rect(a, my + 4, bw, 1, vit ? PAL.vit1 : PAL.rod2);
+      if (bw > 3) { rect(a + 1, my + 5, bw - 2, 1, vit ? PAL.vit1 : PAL.rod2); rect(a + 2, my + 6, bw - 4, 1, vit ? PAL.vit2 : PAL.rod3); }
     }
   }
   // nitar i hörnen
@@ -152,14 +157,15 @@ export function platta(x, y, w, h, farg = 'gul', nere = false) {
   fasad(x0, y0, w, kropp + fot, 2, PAL.kontur);
   fasad(x0 + 1, y0 + 1, w - 2, kropp + fot - 2, 1, F.fot);
   fasad(x0 + 1, y0 + 1, w - 2, kropp - 2, 1, F.yta);
-  rect(x0 + 3, y0 + 1, w - 6, 1, F.glans);
+  rect(x0 + 2, y0 + 1, w - 4, 1, F.glans); rect(x0 + 1, y0 + 2, 1, kropp - 5, F.glans);
+  g.globalAlpha = 0.35; rect(x0 + 2, y0 + kropp - 2, w - 4, 1, F.fot); g.globalAlpha = 1;
   if (w > 18 && kropp > 9) { px(x0 + 3, y0 + 3, F.glans); px(x0 + w - 4, y0 + 3, F.fot); }
   return y0;
 }
 export function knappRita(x, y, w, h, s, o = {}) {
   const F = farger(o.av ? 'gra' : o.farg || 'gul');
   const top = platta(x, y, w, h, o.av ? 'gra' : o.farg || 'gul', !!o.nere);
-  const ty = top + Math.round((h - 10) / 2) - 1, skugg = o.av ? null : 'rgba(30,26,20,0.26)', tf = o.av ? PAL.sten3 : F.text;
+  const ty = top + Math.round((h - 10) / 2) - 1, skugg = o.av ? null : 'rgba(30,26,20,0.26)', tf = o.av ? PAL.vit2 : F.text;
   if (!o.ikon) { if (s) text(g, s, x + w / 2, ty, { align: 'c', color: tf, shadow: skugg }); return; }
   const bredd = s ? textW(s) + 3 : 0, ix = Math.round(x + (w - o.ikon.width - bredd) / 2);
   g.drawImage(o.ikon, ix, Math.round(top + (h - 3 - o.ikon.height) / 2));
@@ -272,6 +278,7 @@ function rodTonad(c) {
   if (rodTonade.has(c)) return rodTonade.get(c);
   const r = document.createElement('canvas');
   r.width = c.width; r.height = c.height;
+  r.kant = c.kant;
   const k = r.getContext('2d');
   k.drawImage(c, 0, 0); k.globalCompositeOperation = 'source-atop'; k.globalAlpha = 0.7; k.fillStyle = PAL.rod2; k.fillRect(0, 0, r.width, r.height);
   rodTonade.set(c, r);

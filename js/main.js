@@ -5,7 +5,7 @@
 // och kompisarna, piren uppifrån (dra för att se mer) och längst ner verktygslådan med fyra fack och butiken.
 import { VERSION, WEB, APP_STORE_ID, BUNDLE, STATS_APP as APPNAMN } from './config.js';
 import * as skarm from './skarm.js';
-import { ikon } from './grafik.js';
+import { ikon, stor } from './grafik.js';
 import * as lager from './lager.js';
 import * as D from './data.js';
 import * as park from './park.js';
@@ -334,7 +334,7 @@ async function laddaFlerSpel() {
 }
 
 // ---------- skärmen ----------
-const SKYLT_H = 28, RAD_H = 26, BORD_H = 44;
+const SKYLT_H = 28, RAD_H = 29, BORD_H = 47;
 const BORD = [
   { id: 'bygg', ikon: 'bygg', namn: ['Build', 'Bygg'], gor: () => byggKnapp(), lampa: () => kanBygga() },
   { id: 'personal', ikon: 'personal', namn: ['Staff', 'Personal'], gor: () => visa('personal'), lampa: () => D.PERSONAL_ORDNING.some((k) => { const c = lager.folkKost(k); return c != null && S.mynt >= c && lager.folk(k) === 0; }) },
@@ -414,10 +414,27 @@ function ritaSkylt(t) {
   skriv(`${lager.stjarnor()}/5`, sx + sw - 5, y + 10, { align: 'r', color: PAL.ink });
   zon('hud_stj', sx - 2, y + 2, sw + 4, 24, () => visa('uppdrag'));
 }
+// träet i skylten och verktygslådan: plankor med egen ton, ådring, skarvar och spikar. Ritas en gång per storlek.
+const TRAYTOR = new Map();
 function tra(x, y, w, h) {
-  rect(x, y, w, h, PAL.tra3);
-  for (let yy = y + 1; yy < y + h; yy += 8) { rect(x, yy, w, 1, PAL.tra2); rect(x, yy + 7, w, 1, PAL.tra4); }
-  for (let yy = y + 1, n = 0; yy < y + h; yy += 8, n++) for (let xx = x + 20 + ((n * 71) % 97); xx < x + w; xx += 97) { rect(xx, yy + 1, 1, 6, PAL.tra4); px(xx + 1, yy + 1, PAL.tra2); }
+  const k = w + 'x' + h;
+  let c = TRAYTOR.get(k);
+  if (!c) {
+    if (TRAYTOR.size > 6) TRAYTOR.clear();
+    const P = window.ARK.Pix(w, h), hs = window.ARK.hash, F = [0xa46a3a, 0x8c5832, 0x7c4a2a, 0x66401f, 0x56321e];
+    for (let yy = 0, n = 0; yy < h; yy += 9, n++) {
+      let x0 = 0;
+      while (x0 < w) {
+        const lang = 60 + Math.floor(hs(x0, n, 3) * 60), mork = hs(x0, n, 5) > 0.55 ? 1 : 0, x1 = Math.min(w, x0 + lang);
+        P.rect(x0, yy, x1 - x0, 9, F[1 + mork]); P.rect(x0, yy, x1 - x0, 1, F[mork]); P.rect(x0, yy + 8, x1 - x0, 1, F[4]);
+        for (let r = 0; r < 3; r++) { const a = x0 + 6 + Math.floor(hs(x0, n, 7 + r) * (lang - 30)), l = 8 + Math.floor(hs(x0, n, 11 + r) * 16); P.rect(a, yy + 2 + r * 2, Math.min(l, x1 - a - 3), 1, F[2 + mork]); }
+        P.rect(x1 - 1, yy, 1, 9, F[4]); P.px(x0 + 2, yy + 2, F[4]); P.px(x0 + 2, yy + 6, F[4]); P.px(x1 - 4, yy + 2, F[4]); P.px(x1 - 4, yy + 6, F[4]);
+        x0 = x1;
+      }
+    }
+    c = P.canvas(); TRAYTOR.set(k, c);
+  }
+  bild(c, x, y);
 }
 // raden under: nästa stjärna på en biljettskylt, och märken för gåvan, fyrverkeriet och kompisarna
 function ritaRad(t) {
@@ -426,29 +443,30 @@ function ritaRad(t) {
   const bredd = (id) => Math.max(24, textW(etik[id]) + 6);
   const ids = ['tb_gava', 'tb_fyr', 'tb_vanner'];
   const skW = V.W - 8 - ids.reduce((a, id) => a + bredd(id) + 3, 0);
-  rect(0, y, V.W, h, PAL.tra4);
-  panel(4, y + 1, skW, h - 4);
+  tra(0, y, V.W, h); rect(0, y + h - 1, V.W, 1, PAL.kontur); rect(0, y + h - 2, V.W, 1, PAL.tra2);
+  panel(4, y + 1, skW, h - 5);
   const krav = lager.nastaKrav();
   if (krav) {
     // den sämsta delen av nästa stjärnas krav: «Nästa ★ 8/10 glada»
     const lage = krav.map((k) => ({ k, l: lager.kravLage(k, S.zon, P.glada) })).filter((x) => x.l.har < x.l.mal);
     const v = lage[0] || { k: krav[0], l: lager.kravLage(krav[0], S.zon, P.glada) };
-    bild(ikon('stjarna'), 7, y + 3);
+    bild(ikon('stjarna'), 8, y + 6);
     let s = lage.length ? rutor.kravText(v.k) : T(['The next star is ready!', 'Nästa stjärna är klar!']);
     const del = v.k.typ === 'har' || !lage.length ? '' : ` ${tal(Math.min(v.l.har, v.l.mal))}/${tal(v.l.mal)}`;
-    while (textW(s + del) > skW - 22 && s.length > 4) s = s.slice(0, -2) + '.';
-    skriv(s + del, 21, y + 5, { color: PAL.ink });
+    if (textW(s + del) <= skW - 25) skriv(s + del, 23, y + 6, { color: PAL.ink });
+    else if (!lage.length) skriv('✓', 23, y + 6, { color: PAL.filt3 });
+    else { bild(ikon(rutor.KRAVIKON[v.k.typ]), 23, y + 3); skriv(`${tal(Math.min(v.l.har, v.l.mal))}/${tal(v.l.mal)}`, 39, y + 6, { color: PAL.ink }); }
     const klara = krav.filter((k) => { const l = lager.kravLage(k, S.zon, P.glada); return l.har >= l.mal; }).length;
-    stapel(9, y + 15, skW - 10, 5, (klara + Math.min(0.99, v.l.har / v.l.mal)) / krav.length, PAL.gul2, PAL.pap3);
+    stapel(23, y + 16, skW - 24, 5, (klara + Math.min(0.99, v.l.har / v.l.mal)) / krav.length, PAL.gul2, PAL.pap3);
     if (lage.length === 0) prick(skW, y + 3);
-  } else { bild(ikon('stjarna'), 7, y + 6); skriv(T(['5 stars! Open the next zone.', '5 stjärnor! Öppna nästa zon.']), 21, y + 8, { color: PAL.ink }); }
+  } else { bild(ikon('stjarna'), 8, y + 6); const s5 = T(['5 stars! Open the next zone.', '5 stjärnor! Öppna nästa zon.']); skriv(textW(s5) <= skW - 25 ? s5 : '5/5 ✓', 23, y + 9, { color: PAL.ink }); }
   zon('nasta_stj', 4, y, skW, h - 2, () => visa('uppdrag'));
   let x = 4 + skW + 3;
   const marke = (id, ik, farg, gor, lampa) => {
     const nere = skarm.pek.ner && skarm.pek.zon && skarm.pek.zon.id === id, mw = bredd(id), dy = nere ? 2 : 0;
-    skarm.platta(x, y, mw, h - 2, farg, nere);
-    bild(ikon(ik), Math.round(x + mw / 2 - 6), y + 1 + dy);
-    skriv(etik[id], x + mw / 2, y + 13 + dy, { align: 'c', color: farg === 'papp' || farg === 'gul' ? PAL.ink : PAL.vit, shadow: farg === 'papp' || farg === 'gul' ? null : 'rgba(30,26,20,0.4)' });
+    skarm.platta(x, y, mw, h - 1, farg, nere);
+    bild(ikon(ik), Math.round(x + mw / 2 - 6), y + 2 + dy);
+    skriv(etik[id], x + mw / 2, y + 15 + dy, { align: 'c', color: farg === 'papp' || farg === 'gul' ? PAL.ink : PAL.vit, shadow: farg === 'papp' || farg === 'gul' ? null : 'rgba(30,26,20,0.4)' });
     zon(id, x - 1, y, mw + 2, h, gor);
     if (lampa) prick(x + mw - 3, y + 2);
     x += mw + 3;
@@ -472,31 +490,32 @@ function ritaBord(t, y) {
   BORD.forEach((b, i) => {
     const cx = 6 + i * cellW + cellW / 2, id = 'nav_' + b.id;
     const nere = skarm.pek.ner && skarm.pek.zon && skarm.pek.zon.id === id;
-    const fw = Math.min(30, cellW - 4), fx = Math.round(cx - fw / 2), fy = y + 4;
-    rect(fx, fy, fw, 24, PAL.kontur);
-    rect(fx + 1, fy + 1, fw - 2, 22, nere ? PAL.pap1 : PAL.tra1);
-    rect(fx + 1, fy + 1, fw - 2, 1, nere ? PAL.pap0 : PAL.tra0);
-    rect(fx + 1, fy + 22, fw - 2, 1, nere ? PAL.pap3 : PAL.tra2);
-    const ic = ikon(b.ikon);
-    bild(ic, Math.round(cx - ic.width / 2), fy + 6);
+    const fw = Math.min(38, cellW - 4), fx = Math.round(cx - fw / 2), fy = y + 4, dy = nere ? 1 : 0;
+    // facket: en ljus träplatta med en mörk fördjupning
+    skarm.fasad(fx, fy, fw, 28, 2, PAL.kontur);
+    skarm.fasad(fx + 1, fy + 1, fw - 2, 26, 1, nere ? PAL.pap2 : PAL.tra1);
+    rect(fx + 2, fy + 1, fw - 4, 1, nere ? PAL.tra2 : PAL.tra0); rect(fx + 1, fy + 2, 1, 23, nere ? PAL.tra2 : PAL.tra0);
+    rect(fx + 2, fy + 25, fw - 4, 2, PAL.tra2); rect(fx + fw - 2, fy + 2, 1, 23, PAL.tra2);
+    const ic = stor(b.ikon);
+    g.save(); g.beginPath(); g.rect(fx + 1, fy - 2, fw - 2, 29); g.clip();
+    bild(ic, Math.round(cx - ic.width / 2), fy + 26 - ic.height + dy); g.restore();
     let s = namn[i];
     const fri = (i < BORD.length - 1 ? vanster[i + 1] - 3 : V.W - butikW - 7) - Math.max(2, vanster[i]);
     while (textW(s) > fri && s.length > 3) s = s.slice(0, -2) + '.';
-    skriv(s, Math.round(Math.max(2, vanster[i])), y + 31, { color: PAL.vit, shadow: PAL.tra4 });
+    skriv(s, Math.round(Math.max(2, vanster[i])), y + 34, { color: PAL.vit, shadow: PAL.kontur });
     if (b.lampa()) prick(fx + fw - 3, fy + 1);
-    zon(id, Math.round(cx - cellW / 2), y + 2, cellW, 40, b.gor);
+    zon(id, Math.round(cx - cellW / 2), y + 2, cellW, 43, b.gor);
   });
   const bx = V.W - butikW - 4, nereB = skarm.pek.ner && skarm.pek.zon && skarm.pek.zon.id === 'nav_butik', by = y + 4 + (nereB ? 2 : 0);
-  skarm.platta(bx, y + 4, butikW, 37, 'rod', nereB);
+  skarm.platta(bx, y + 4, butikW, 41, 'rod', nereB);
   skriv(T(['Shop', 'Butik']), bx + butikW / 2, by + 5, { align: 'c', color: PAL.vit, shadow: PAL.rod3 });
-  bild(ikon('gem'), bx + butikW / 2 - 14, by + 17);
-  bild(ikon('gava'), bx + butikW / 2 + 2, by + 17);
-  zon('nav_butik', bx - 2, y + 2, butikW + 4, 40, () => visa('butik', { fran: 'knapp' }));
+  bild(stor('butik'), bx + butikW / 2 - 15, by + 12);
+  zon('nav_butik', bx - 2, y + 2, butikW + 4, 43, () => visa('butik', { fran: 'knapp' }));
   const kvar = startpaketKvar();
   if (kvar && !lager.ager('startpaket')) {
     const s = rutor.timmar(kvar).replace(/ \d+ min$/, ''), lw = textW(s) + 5;
-    rect(bx + butikW - lw, y - 2, lw, 9, PAL.kontur); rect(bx + butikW - lw + 1, y - 1, lw - 2, 7, PAL.ora2);
-    skriv(s, bx + butikW - lw / 2, y - 1, { align: 'c', color: PAL.vit });
+    rect(bx + butikW - lw, y - 6, lw, 13, PAL.kontur); rect(bx + butikW - lw + 1, y - 5, lw - 2, 11, PAL.ora2); rect(bx + butikW - lw + 1, y - 5, lw - 2, 1, PAL.ora0);
+    skriv(s, bx + butikW - lw / 2, y - 4, { align: 'c', color: PAL.vit });
   }
 }
 

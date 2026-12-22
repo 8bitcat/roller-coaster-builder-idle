@@ -1,0 +1,8 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0"><canvas id="spel" style="display:none"></canvas><canvas id="ut" style="image-rendering:pixelated"></canvas>
+<script src="../js/kit.js"></script><script type="module">
+import * as S from '../js/skarm.js'; import { ikon, stor } from '../js/grafik.js';
+const n = ['mynt','gem','biljett','stjarna','las','bock','gava','uppgr','personal','dela','topp','fler','vanner','klocka','bygg','kvast','nyckel','maskot','karta','uppdrag','fyr','drake','glad','pip','okand'];
+const c = document.getElementById('ut'); c.width = 13 * 18; c.height = 2 * 18 * 2 + 30; c.style.width = c.width * 6 + 'px';
+S.malaPa(c, () => { S.rect(0, 0, 999, 36, '#fff8ec'); S.rect(0, 36, 999, 36, '#7c4a2a'); S.rect(0, 72, 999, 40, '#c98e52'); for (let k = 0; k < 2; k++) n.forEach((a, i) => S.bild(ikon(a), (i % 13) * 18 + 3, k * 36 + Math.floor(i / 13) * 18 + 3)); ['bygg','personal','karta','uppdrag','butik'].forEach((a, i) => S.bild(stor(a), 4 + i * 36, 76)); });
+window.klar = 1;
+</script></body></html>

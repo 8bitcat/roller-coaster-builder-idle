@@ -1,14 +1,15 @@
 // Roller Coaster Builder: Idle – rutorna: varje meny är ett pergamentark som glider upp nerifrån, med en träskylt som
 // rubrik och en röd knapp i hörnet. Ett ark i taget; nästa i kön visas när det förra har glidit ner. main.js ger
 // handlingarna (H), så att modulerna inte importerar varandra i cirkel.
-import { g, V, PAL, rect, px, panel, band, knapp, zon, skriv, stycke, textW, wrap, LINE, stapel, pek, zonAntal, klippZoner, bild } from './skarm.js';
+import { g, V, PAL, rect, px, panel, band, knapp, zon, skriv, stycke, textW, wrap, LINE, stapel, fasad, malaPa, pek, zonAntal, klippZoner, bild } from './skarm.js';
 import * as GR from './grafik.js';
 import { S, ager, park, tomt, klar, pris, turSek, kap, byggKost, byggTid, uppgrKost, stjLas, finns, stjarnor, kravLage, nastaKrav, folk, folkKost,
   skyndaKost, zonOppen, zonKrav, gavaKlar, gavaMynt, svitNu, uppdragIdag, temaNu, parkTakt, zf, fyrKvar, fyrOm, boostKvar, gladF } from './lager.js';
 import { ATT, ZONER, KOP, GAVOR, PERSONAL, PERSONAL_ORDNING, listaFor, stjarnKrav, ZON_STJ, TEMA, NIVA_MAX, KOPORDNING } from './data.js';
 import { miniatyr } from './attgrafik.js';
-import { pip } from './figurer.js';
-import { P } from './park.js';
+import { pip, personal, maskot, besokare } from './figurer.js';
+import { mark } from './markgrafik.js';
+import { K, P } from './park.js';
 import { T, tal, SPRAKLISTA, SPRAK, sprakNamn, bytSprak } from './sprak.js';
 
 // ---------- arkens kö ----------
@@ -81,10 +82,30 @@ function rullaKlar(rr) {
   rect(rr.x + rr.w + 3, top, 2, lang, PAL.tra3);
 }
 function bricka(x, y, w, h, markerad = false, list = PAL.tra2) {
-  rect(x, y + 1, w, h - 1, PAL.gr2);
-  rect(x, y, w, h - 2, markerad ? PAL.gul0 : PAL.vit);
-  rect(x, y, 2, h - 2, markerad ? PAL.gul2 : list);
+  // ett kort med rundade hörn, en mörk kant nertill och en färgad list till vänster
+  fasad(x, y, w, h - 1, 2, PAL.pap4);
+  fasad(x + 1, y + 1, w - 2, h - 4, 1, markerad ? PAL.gul0 : PAL.vit);
+  rect(x + 2, y + h - 3, w - 4, 1, PAL.pap3);
+  rect(x + 1, y + 2, 2, h - 6, markerad ? PAL.gul2 : list);
 }
+// en liten inramad bild av parken: havet, räcket och zonens mark, med det f ritar ovanpå. Sparas per nyckel.
+const VYER = new Map();
+function vy(nyckel, x, y, w, h, z, f, hav = 16) {
+  const k = `${nyckel}|${w}|${h}|${z}`;
+  let c = VYER.get(k);
+  if (!c) {
+    if (VYER.size > 60) VYER.clear();
+    c = document.createElement('canvas'); c.width = w; c.height = h;
+    malaPa(c, () => { g.drawImage(mark(z), 8, K.HAV - hav, w, h, 0, 0, w, h); if (f) f(); });
+    VYER.set(k, c);
+  }
+  rect(x - 1, y - 1, w + 2, h + 2, PAL.kontur); bild(c, x, y);
+  return c;
+}
+const attVy = (att, x, y, w, h, z = S.zon) => vy('att' + att, x, y, w, h, z, () => { const m = miniatyr(att); bild(m, Math.round((w - m.width) / 2), Math.min(0, h - m.height) + (h > m.height ? h - m.height : 0)); });
+const SARSK = ['karusell', 'stock', 'spokhus', 'raket', 'kristall'];
+// ikonen på en liten bricka
+function ikonPlatta(ik, x, y, f = PAL.pap1) { fasad(x, y, 18, 18, 2, PAL.pap4); fasad(x + 1, y + 1, 16, 16, 1, f); bild(GR.ikon(ik), x + 3, y + 3); }
 // konfetti i arken för belöningar och stjärnor
 function konfetti(r, t) {
   const F = [PAL.rod1, PAL.gul1, PAL.bla1, PAL.filt1, PAL.ora1];
@@ -97,7 +118,6 @@ function konfetti(r, t) {
 const kort = (s, w) => { if (textW(s) <= w) return s; while (s.length > 3 && textW(s + '.') > w) s = s.slice(0, -1); return s.trimEnd() + '.'; };
 const pris$ = (k) => (H.pris && H.pris(k)) || KOP[k].usd;
 const KOPIKON = { startpaket: 'gava', ficka: 'gem', drake: 'drake', guldkassa: 'mynt', valv: 'gem', mogul: 'stjarna' };
-const kopIkon = (k) => GR.ikon(KOPIKON[k] || 'mynt');
 const stor = (s, x, y, f) => skriv(s, x, y, { color: f, scale: 2 });
 function storSumma(summa, y, ik = 'mynt') {
   const s = '+' + tal(summa), bredd = textW(s, 2) + 16, x = Math.round(V.W / 2 - bredd / 2);
@@ -106,15 +126,15 @@ function storSumma(summa, y, ik = 'mynt') {
 }
 const okKnapp = (id, r, s, f, farg = 'gul') => knapp(id, r.ix + 26, r.y + r.h - 31, r.iw - 52, 22, s, f, { farg });
 function chip(x, y, ik, s) {
-  const c = GR.ikon(ik), w = c.width + textW(s) + 7;
-  rect(x, y, w, 15, PAL.tra2); rect(x + 1, y + 1, w - 2, 13, PAL.pap0);
-  bild(c, x + 2, y + ((15 - c.height) >> 1));
-  skriv(s, x + c.width + 4, y + 4, { color: ink });
+  const c = GR.ikon(ik), w = 12 + textW(s) + 9;
+  fasad(x, y, w, 16, 1, PAL.tra2); rect(x + 1, y + 1, w - 2, 14, PAL.pap0);
+  bild(c, x + 3, y + 2);
+  skriv(s, x + 18, y + 4, { color: ink });
   return w;
 }
 const CHIPS = { startpaket: () => [['gem', '150'], ['glad', T(['Gold wheel', 'Guldhjul'])], ['mynt', T(['×2 24 h', '×2 24 h'])]] };
 // en krav-rad: ikon, text, mätare
-const KRAVIKON = { har: 'bygg', bygg: 'bygg', besok: 'biljett', glada: 'glad', niva: 'uppgr', nivor: 'uppgr' };
+export const KRAVIKON = { har: 'bygg', bygg: 'bygg', besok: 'biljett', glada: 'glad', niva: 'uppgr', nivor: 'uppgr' };
 export function kravText(k) {
   switch (k.typ) {
     case 'har': return T(['Build {0}', 'Bygg {0}'], T(ATT[k.att].namn));
@@ -130,12 +150,34 @@ function kravRad(x, y, w, k, z) {
   const l = kravLage(k, z, P.glada), ok = l.har >= l.mal;
   bild(GR.ikon(ok ? 'bock' : KRAVIKON[k.typ]), x, y);
   const s = k.typ === 'har' ? (ok ? '✓' : '') : `${tal(Math.min(l.har, l.mal))}/${tal(l.mal)}`;
-  skriv(kort(kravText(k), w - 19 - textW(s)), x + 15, y + 1, { color: ok ? PAL.filt3 : ink });
+  skriv(kort(kravText(k), w - 21 - textW(s)), x + 16, y + 1, { color: ok ? PAL.filt3 : ink });
   if (s) skriv(s, x + w, y + 1, { align: 'r', color: ok ? PAL.filt3 : ink2 });
-  if (k.typ !== 'har') stapel(x + 15, y + 10, w - 15, 4, l.har / l.mal, ok ? PAL.filt1 : PAL.gul2, PAL.pap3);
+  if (k.typ !== 'har') stapel(x + 16, y + 10, w - 16, 4, l.har / l.mal, ok ? PAL.filt1 : PAL.gul2, PAL.pap3);
   return 17;
 }
 function stjarnRad(x, y, n, max = 5) { for (let i = 0; i < max; i++) { const c = GR.ikon(i < n ? 'stjarna' : 'las'); if (i < n) bild(c, x + i * 13, y); else { g.globalAlpha = 0.35; bild(GR.ikon('stjarna'), x + i * 13, y); g.globalAlpha = 1; } } }
+
+// kvällshimlen i fyrverkeriets ruta: stjärnor, pirens siluett och raketer som slår ut
+function himmel(x, y, w, h, tand) {
+  const t = performance.now() / 1000, F = [PAL.gul1, PAL.rod1, PAL.bla1, '#f6a0c0', PAL.filt0];
+  rect(x - 1, y - 1, w + 2, h + 2, PAL.kontur);
+  ['#281e36', '#3c3050', '#54466a', '#7a5a78', '#a8706c'].forEach((f, i) => rect(x, y + Math.round(i * h / 5), w, Math.ceil(h / 5), f));
+  for (let i = 0; i < 22; i++) px(x + (i * 47) % w, y + (i * 13) % (h - 22), i % 3 ? '#a890b8' : PAL.vit);
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+  if (tand) for (let i = 0; i < 4; i++) {
+    const a = (t * 0.55 + i * 0.27) % 1, n = Math.floor(t * 0.55 + i * 0.27), cx = x + 24 + ((i * 53 + n * 37) % (w - 48)), cy = y + 13 + ((i * 7 + n * 5) % 12), f = F[(i + n) % 5];
+    if (a < 0.3) { rect(cx, y + h - (h - (cy - y)) * (a / 0.3), 1, 4, PAL.gul0); continue; }
+    const b = (a - 0.3) / 0.7, ra = 3 + 14 * (1 - (1 - b) * (1 - b));
+    g.globalAlpha = Math.min(1, (1 - b) * 2.2);
+    for (let k = 0; k < 14; k++) { const v = k / 14 * Math.PI * 2; for (let s = 0; s < 3; s++) px(cx + Math.cos(v) * (ra - s * 2), cy + Math.sin(v) * (ra - s * 2) + b * 4, s ? f : PAL.vit); }
+    g.globalAlpha = 1;
+  }
+  // pirens siluett med lyktor
+  rect(x, y + h - 8, w, 8, '#1e4c84'); rect(x, y + h - 8, w, 1, '#3e9ad0'); rect(x + 8, y + h - 12, w - 16, 4, '#2a1c1e'); for (let k = 14; k < w - 14; k += 12) rect(x + k, y + h - 8, 2, 8, '#2a1c1e');
+  for (let k = 20; k < w - 20; k += 24) { rect(x + k, y + h - 20, 1, 8, '#2a1c1e'); rect(x + k - 1, y + h - 22, 3, 3, PAL.gul0); }
+  for (let k = 0; k < 7; k++) rect(x + (w >> 1) - 1 - k * 2, y + h - 26 + k, 3 + k * 4, 1, '#2a1c1e'); rect(x + (w >> 1) - 10, y + h - 19, 21, 7, '#3c2830'); rect(x + (w >> 1) - 6, y + h - 17, 4, 5, PAL.gul1); rect(x + (w >> 1) + 3, y + h - 17, 4, 5, PAL.gul1);
+  g.restore();
+}
 
 // ---------- ritningen ----------
 export function ritaRuta(t) {
@@ -166,8 +208,8 @@ const RUTA = {
     const att = x.att, def = ATT[att], niva = i === 'drake' ? 1 + (park().drakNiva || 0) : x.niva;
     const r = ark(232, d._h || 220, T(def.namn));
     let y = r.iy;
-    const mini = miniatyr(att);
-    rect(r.ix - 2, y - 2, 96, 60, PAL.pap2); bild(mini, r.ix, y);
+    if (i === 'drake') vy('drakhuvud', r.ix - 1, y - 1, 94, 68, S.zon, () => bild(miniatyr('drake'), -128, -14));
+    else attVy(att, r.ix - 1, y - 1, 94, 68);
     // nivån och de viktigaste siffrorna bredvid bilden
     const sx = r.ix + 100;
     skriv(T(['Level {0}', 'Nivå {0}'], niva) + (niva >= NIVA_MAX ? ' · ' + T(['max', 'max']) : ''), sx, y, { color: ink });
@@ -178,7 +220,7 @@ const RUTA = {
       ['klocka', tidText(turSek(att, niva))],
     ];
     for (const [ik, s] of rader) { bild(GR.ikon(ik), sx, y); skriv(s, sx + 15, y + 2, { color: ink2 }); y += 14; }
-    y = r.iy + 62;
+    y = r.iy + 73;
     y += stycke(T(def.text), r.ix, y, r.iw, { color: ink2 }) + 4;
     const a = P.att[i];
     if (a) { skriv(T(['In the queue: {0}', 'I kön: {0}'], a.ko.length), r.ix, y, { color: ink2 }); y += 12; }
@@ -205,7 +247,7 @@ const RUTA = {
   bygg(d) {
     const i = d.i, tema = i === 'tema';
     const lista = tema ? [temaNu().att] : listaFor(S.zon);
-    const radH = 54;
+    const radH = 76;
     const r = ark(236, Math.min(V.H - V.top - V.bot - 40, lista.length * (radH + 4) + 40), tema ? T(['This week: {0}', 'Veckans tema: {0}'], T(temaNu().namn)) : T(['Build', 'Bygg']));
     const rr = rulla(r.ix - 2, r.iy, r.iw + 4, r.h - 24, lista.length * (radH + 4));
     let y = r.iy + rr.dy;
@@ -213,20 +255,20 @@ const RUTA = {
       const def = ATT[att], c = byggKost(att), har = !tema && finns(att), las = !tema && stjLas(att), kan = !har && !las && S.mynt >= c;
       const markera = d.markera === att;
       bricka(r.ix - 2, y, r.iw + 4, radH, markera, kan ? PAL.filt2 : PAL.tra2);
-      const mini = miniatyr(att);
-      g.save(); g.beginPath(); g.rect(r.ix + 1, y + 1, 50, radH - 4); g.clip();
-      g.drawImage(mini, 0, 0, 92, 56, r.ix + 1, y + 2, 46, 28 * 2 > radH ? 28 : 28);
-      g.restore();
-      if (las) { g.globalAlpha = 0.6; rect(r.ix + 1, y + 1, 48, radH - 4, PAL.pap2); g.globalAlpha = 1; bild(GR.ikon('las'), r.ix + 19, y + 8); }
-      const tx = r.ix + 54;
-      skriv(T(def.namn), tx, y + 4, { color: ink });
-      const info = def.typ === 'ak' ? T(['Ticket {0} · {1} riders', 'Biljett {0} · {1} åkare'], tal(pris(att, 1)), kap(att, 1)) : T(['Ticket {0}', 'Biljett {0}'], tal(pris(att, 1)));
-      skriv(info, tx, y + 14, { color: ink2 });
-      if (byggTid(att)) { bild(GR.ikon('klocka'), tx, y + 24); skriv(tidText(byggTid(att)), tx + 14, y + 26, { color: ink2 }); }
-      const bw = 62, bx = r.ix + r.iw - bw;
-      if (har) skriv(T(['Built', 'Byggd']), bx + bw / 2, y + 34, { align: 'c', color: PAL.filt3 });
-      else if (las) skriv(def.stj === 1 ? T(['1 star', '1 stjärna']) : T(['{0} stars', '{0} stjärnor'], def.stj), bx + bw / 2, y + 34, { align: 'c', color: PAL.ora3 });
-      else knapp('bygg_' + att, bx, y + 28, bw, 22, tal(c), () => { if (kan) H.bygg && H.bygg(i, att); else H.saknas && H.saknas(c); }, { farg: kan ? 'gron' : 'gra', ikon: GR.ikon('mynt'), av: !kan, tryckAv: true, ljud: null });
+      attVy(att, r.ix + 3, y + 4, 92, 66);
+      if (las) { g.globalAlpha = 0.55; rect(r.ix + 3, y + 4, 92, 66, PAL.pap2); g.globalAlpha = 1; ikonPlatta('las', r.ix + 40, y + 28); }
+      const tx = r.ix + 100, tb = r.ix + r.iw - tx;
+      let ty = y + 4;
+      wrap(T(def.namn), tb).slice(0, 2).forEach((s) => { skriv(s, tx, ty, { color: ink }); ty += 10; });
+      ty += 2;
+      bild(GR.ikon('biljett'), tx, ty); const ps = tal(pris(att, 1)); skriv(ps, tx + 15, ty + 2, { color: ink2 });
+      if (def.typ === 'ak') { const gx = tx + 15 + textW(ps) + 6; bild(GR.ikon('glad'), gx, ty); skriv(String(kap(att, 1)), gx + 15, ty + 2, { color: ink2 }); }
+      // byggtiden som en lapp i bildens hörn
+      if (byggTid(att)) { const s = tidText(byggTid(att)), lw = textW(s) + 19; fasad(r.ix + 3, y + 56, lw, 15, 1, PAL.kontur); rect(r.ix + 4, y + 57, lw - 2, 13, PAL.pap0); bild(GR.ikon('klocka'), r.ix + 5, y + 58); skriv(s, r.ix + 19, y + 60, { color: ink }); }
+      const bw = 66, bx = r.ix + r.iw - bw;
+      if (har) skriv(T(['Built', 'Byggd']), bx + bw / 2, y + 56, { align: 'c', color: PAL.filt3 });
+      else if (las) skriv(def.stj === 1 ? T(['1 star', '1 stjärna']) : T(['{0} stars', '{0} stjärnor'], def.stj), bx + bw / 2, y + 56, { align: 'c', color: PAL.ora3 });
+      else knapp('bygg_' + att, bx, y + 48, bw, 22, tal(c), () => { if (kan) H.bygg && H.bygg(i, att); else H.saknas && H.saknas(c); }, { farg: kan ? 'gron' : 'gra', ikon: GR.ikon('mynt'), av: !kan, tryckAv: true, ljud: null });
       y += radH + 4;
     }
     rullaKlar(rr);
@@ -248,17 +290,21 @@ const RUTA = {
 
   // personalen i zonen
   personal() {
-    const r = ark(232, 236, T(['Staff', 'Personal']));
+    const rh = (k) => Math.max(66, wrap(T(PERSONAL[k].text), Math.min(232, V.W - 18) - 48).length * LINE + 44);
+    const r = ark(232, PERSONAL_ORDNING.reduce((s, k) => s + rh(k) + 4, 0) + 40, T(['Staff', 'Personal']));
     let y = r.iy;
     for (const k of PERSONAL_ORDNING) {
       const def = PERSONAL[k], n = folk(k), c = folkKost(k), max = def.kost.length, kan = c != null && S.mynt >= c;
-      bricka(r.ix - 2, y, r.iw + 4, 62, false, PAL.tra2);
-      bild(GR.ikon(def.ikon), r.ix + 4, y + 4);
-      skriv(`${T(def.namn)} · ${n}/${max}`, r.ix + 20, y + 5, { color: ink });
-      stycke(T(def.text), r.ix + 4, y + 18, r.iw - 8, { color: ink2 });
-      if (c == null) skriv(T(['All hired', 'Alla anställda']), r.ix + r.iw - 4, y + 44, { align: 'r', color: PAL.filt3 });
-      else knapp('anst_' + k, r.ix + r.iw - 80, y + 38, 80, 20, T(['Hire · {0}', 'Anställ · {0}'], tal(c)), () => { if (kan) H.anstall && H.anstall(k); else H.saknas && H.saknas(c); }, { farg: kan ? 'gron' : 'gra', av: !kan, tryckAv: true, ljud: null });
-      y += 66;
+      const h = rh(k), fig = k === 'maskot' ? maskot(0) : personal(k, 0, 0, Math.floor(performance.now() / 260) % 4 === 0 ? 1 : 0);
+      bricka(r.ix - 2, y, r.iw + 4, h, false, PAL.tra2);
+      vy('folk', r.ix + 4, y + 5, 34, h - 14, S.zon, null, 12);
+      g.globalAlpha = 0.25; rect(r.ix + 15, y + h - 16, 14, 3, '#1e1a14'); g.globalAlpha = 1;
+      bild(fig, r.ix + 21 - (fig.width >> 1), y + h - 14 - (k === 'maskot' ? 24 : 21));
+      skriv(`${T(def.namn)} · ${n}/${max}`, r.ix + 44, y + 5, { color: ink });
+      stycke(T(def.text), r.ix + 44, y + 17, r.iw - 48, { color: ink2 });
+      if (c == null) skriv(T(['All hired', 'Alla anställda']), r.ix + r.iw - 4, y + h - 20, { align: 'r', color: PAL.filt3 });
+      else knapp('anst_' + k, r.ix + r.iw - 94, y + h - 27, 94, 22, T(['Hire · {0}', 'Anställ · {0}'], tal(c)), () => { if (kan) H.anstall && H.anstall(k); else H.saknas && H.saknas(c); }, { farg: kan ? 'gron' : 'gra', av: !kan, tryckAv: true, ljud: null });
+      y += h + 4;
     }
     skriv(T(['Litter on the paths: {0}', 'Skräp på stigarna: {0}'], P.skrap.length), r.ix, y + 2, { color: P.skrap.length > 5 ? PAL.ora3 : ink2 });
   },
@@ -266,29 +312,29 @@ const RUTA = {
   // pirkartan: zonerna längs kusten, de låsta i dimma
   pirkarta() {
     const r = ark(236, Math.min(V.H - V.top - V.bot - 40, 360), T(['Pier map', 'Pirkartan']));
-    const radH = 50, total = ZONER.length * (radH + 4) + 74;
+    const radH = 64, total = ZONER.length * (radH + 4) + 78, vx = r.ix + 66;
     const rr = rulla(r.ix - 2, r.iy, r.iw + 4, r.h - 24, total);
     let y = r.iy + rr.dy;
     ZONER.forEach((z, i) => {
       const oppen = zonOppen(i), har = i === S.zon, nasta = !oppen && zonOppen(i - 1), k = zonKrav(i);
       bricka(r.ix - 2, y, r.iw + 4, radH, har, oppen ? PAL.filt2 : PAL.sten2);
-      skriv(T(z.namn), r.ix + 4, y + 4, { color: oppen || nasta ? ink : PAL.gr4 });
+      vy('zon', r.ix + 3, y + 4, 56, 54, i, () => { const m = miniatyr(SARSK[i]); bild(m, -18, -5); });
+      if (!oppen) { g.globalAlpha = nasta ? 0.35 : 0.75; rect(r.ix + 3, y + 4, 56, 54, PAL.gr2); g.globalAlpha = 1; ikonPlatta('las', r.ix + 22, y + 22); }
+      skriv(T(z.namn), vx, y + 5, { color: oppen || nasta ? ink : PAL.gr4 });
       if (oppen) {
-        stjarnRad(r.ix + 4, y + 16, stjarnor(i));
-        skriv(T(['{0}/s', '{0}/s'], tal(parkTakt(i))), r.ix + 4, y + 32, { color: ink2 });
-        if (har) skriv(T(['You are here', 'Du är här']), r.ix + r.iw - 4, y + 20, { align: 'r', color: PAL.filt3 });
-        else knapp('zon_' + i, r.ix + r.iw - 64, y + 14, 64, 22, T(['Go', 'Åk dit']), () => H.bytZon && H.bytZon(i), { farg: 'bla' });
+        stjarnRad(vx, y + 17, stjarnor(i));
+        skriv(T(['{0}/s', '{0}/s'], tal(parkTakt(i))), vx, y + 43, { color: ink2 });
+        if (har) skriv(T(['You are here', 'Du är här']), r.ix + r.iw - 4, y + 43, { align: 'r', color: PAL.filt3 });
+        else knapp('zon_' + i, r.ix + r.iw - 64, y + 36, 64, 22, T(['Go', 'Åk dit']), () => H.bytZon && H.bytZon(i), { farg: 'bla' });
       } else if (nasta) {
         const okS = k.stj, okM = k.mynt;
-        skriv((okS ? '✓ ' : '') + T(['{0} stars in {1}', '{0} stjärnor i {1}'], ZON_STJ, T(ZONER[i - 1].namn)), r.ix + 4, y + 16, { color: okS ? PAL.filt3 : PAL.ora3 });
-        bild(GR.ikon('mynt'), r.ix + 4, y + 28); skriv(tal(z.kost), r.ix + 18, y + 30, { color: okM ? PAL.filt3 : PAL.ora3 });
+        stycke((okS ? '✓ ' : '') + T(['{0} stars in {1}', '{0} stjärnor i {1}'], ZON_STJ, T(ZONER[i - 1].namn)), vx, y + 16, r.ix + r.iw - vx, { lh: 10, color: okS ? PAL.filt3 : PAL.ora3 });
+        bild(GR.ikon('mynt'), vx, y + 41); skriv(tal(z.kost), vx + 15, y + 43, { color: okM ? PAL.filt3 : PAL.ora3 });
         const kan = okS && okM;
-        knapp('oppna_' + i, r.ix + r.iw - 64, y + 14, 64, 22, T(['Open', 'Öppna']), () => { if (kan) H.oppnaZon && H.oppnaZon(i); else if (!okS) H.toast && H.toast(T(['Reach {0} stars in {1} first.', 'Nå {0} stjärnor i {1} först.'], ZON_STJ, T(ZONER[i - 1].namn))); else H.saknas && H.saknas(z.kost); }, { farg: kan ? 'gron' : 'gra', av: !kan, tryckAv: true });
+        knapp('oppna_' + i, r.ix + r.iw - 64, y + 36, 64, 22, T(['Open', 'Öppna']), () => { if (kan) H.oppnaZon && H.oppnaZon(i); else if (!okS) H.toast && H.toast(T(['Reach {0} stars in {1} first.', 'Nå {0} stjärnor i {1} först.'], ZON_STJ, T(ZONER[i - 1].namn))); else H.saknas && H.saknas(z.kost); }, { farg: kan ? 'gron' : 'gra', av: !kan, tryckAv: true });
       } else {
         // dimman: zonen syns men går inte att nå än
-        for (let k2 = 0; k2 < 6; k2++) { g.globalAlpha = 0.25; rect(r.ix + 4 + k2 * 30, y + 18 + (k2 % 2) * 6, 40, 8, PAL.vit); g.globalAlpha = 1; }
-        bild(GR.ikon('las'), r.ix + r.iw - 16, y + 16);
-        skriv(T(['In the fog…', 'I dimman …']), r.ix + 4, y + 30, { color: PAL.gr4 });
+        skriv(T(['In the fog…', 'I dimman …']), vx, y + 24, { color: PAL.gr4 });
       }
       y += radH + 4;
     });
@@ -297,10 +343,10 @@ const RUTA = {
     y += 16;
     TEMA.forEach((te, k) => {
       const har = !!S.samling[te.att], x0 = r.ix + k * ((r.iw) / 4);
-      rect(x0, y, r.iw / 4 - 4, 40, har ? PAL.gul0 : PAL.pap2);
-      g.save(); g.beginPath(); g.rect(x0, y, r.iw / 4 - 4, 28); g.clip(); g.drawImage(miniatyr(te.att), 22, 0, 50, 50, x0 + 4, y, 36, 36); g.restore();
-      if (!har) { g.globalAlpha = 0.55; rect(x0, y, r.iw / 4 - 4, 40, PAL.pap2); g.globalAlpha = 1; }
-      skriv(har ? '✓' : '?', x0 + (r.iw / 4 - 4) / 2, y + 30, { align: 'c', color: har ? PAL.filt3 : PAL.gr4 });
+      const cw = Math.floor(r.iw / 4) - 6, x1 = Math.round(x0) + 1;
+      vy('sam' + te.att, x1, y + 1, cw, 52, 0, () => bild(miniatyr(te.att), Math.round((cw - 92) / 2), -12));
+      if (!har) { g.globalAlpha = 0.7; rect(x1, y + 1, cw, 52, PAL.pap2); g.globalAlpha = 1; skriv('?', x1 + cw / 2, y + 20, { align: 'c', color: ink2, scale: 2 }); }
+      else bild(GR.ikon('bock'), x1 + cw - 13, y + 40);
     });
     rullaKlar(rr);
   },
@@ -308,11 +354,12 @@ const RUTA = {
   // Pips uppdrag: nästa stjärna, dagens tre uppdrag och gåvan
   uppdrag(d, t) {
     const z = S.zon, krav = nastaKrav(z), upp = uppdragIdag();
-    const kravH = krav ? krav.length * 17 + 30 : 26;
-    const r = ark(236, Math.min(V.H - V.top - V.bot - 40, kravH + 3 * 40 + 120), T(['Pip\'s tasks', 'Pips uppdrag']));
+    const kravH = krav ? krav.length * 17 + 30 : 26, uB = Math.min(236, V.W - 18) - 8;
+    const uRad = (u) => wrap(T(u.text, tal(u.mal)), uB - (u.tagen || u.har < u.mal ? 50 : 86)).slice(0, 3), uH = (u) => 26 + uRad(u).length * 10;
+    const r = ark(236, Math.min(V.H - V.top - V.bot - 40, kravH + upp.reduce((a, u) => a + uH(u) + 4, 0) + 120), T(['Pip\'s tasks', 'Pips uppdrag']));
     let y = r.iy;
-    bild(pip(Math.floor(t * 2) % 2, true), r.ix - 2, y - 4);
-    stjarnRad(r.ix + 22, y, stjarnor(z));
+    bild(pip(Math.floor(t * 2) % 2, true), r.ix - 2, y - 7);
+    stjarnRad(r.ix + 24, y, stjarnor(z));
     skriv(T(ZONER[z].namn), r.ix + r.iw, y + 2, { align: 'r', color: ink2 });
     y += 16;
     if (krav) {
@@ -324,14 +371,15 @@ const RUTA = {
     rect(r.ix, y, r.iw, 1, PAL.pap3); y += 6;
     skriv(T(['Today\'s tasks', 'Dagens uppdrag']), r.ix, y, { color: ink }); y += 12;
     for (const u of upp) {
-      bricka(r.ix - 2, y, r.iw + 4, 36, false, u.tagen ? PAL.sten2 : u.har >= u.mal ? PAL.filt2 : PAL.tra2);
-      skriv(kort(T(u.text, tal(u.mal)), r.iw - (u.tagen || u.har < u.mal ? 50 : 84)), r.ix + 4, y + 4, { color: u.tagen ? PAL.gr4 : ink });
-      stapel(r.ix + 4, y + 16, r.iw - 84, 5, u.har / u.mal, PAL.filt1, PAL.pap3);
-      skriv(`${tal(u.har)}/${tal(u.mal)}`, r.ix + 4, y + 23, { color: ink2 });
+      const ur = uRad(u), uh = uH(u), e = uh - 36;
+      bricka(r.ix - 2, y, r.iw + 4, uh, false, u.tagen ? PAL.sten2 : u.har >= u.mal ? PAL.filt2 : PAL.tra2);
+      ur.forEach((s, i) => skriv(s, r.ix + 4, y + 4 + i * 10, { color: u.tagen ? PAL.gr4 : ink }));
+      stapel(r.ix + 4, y + 16 + e, r.iw - 86, 5, u.har / u.mal, PAL.filt1, PAL.pap3);
+      skriv(`${tal(u.har)}/${tal(u.mal)}`, r.ix + 4, y + 23 + e, { color: ink2 });
       if (u.tagen) skriv('✓', r.ix + r.iw - 30, y + 12, { align: 'c', color: PAL.filt3 });
-      else if (u.har >= u.mal) knapp('upp_' + u.k, r.ix + r.iw - 76, y + 7, 74, 20, T(['Collect', 'Hämta']), () => H.taUppdrag && H.taUppdrag(u.k), { farg: 'gron', ikon: GR.ikon('gem'), ljud: null });
-      else { bild(GR.ikon('gem'), r.ix + r.iw - 40, y + 10); skriv('+5', r.ix + r.iw - 26, y + 12, { color: PAL.bla4 }); }
-      y += 40;
+      else if (u.har >= u.mal) knapp('upp_' + u.k, r.ix + r.iw - 76, y + 7 + (e >> 1), 74, 20, T(['Collect', 'Hämta']), () => H.taUppdrag && H.taUppdrag(u.k), { farg: 'gron', ikon: GR.ikon('gem'), ljud: null });
+      else { bild(GR.ikon('gem'), r.ix + r.iw - 40, y + 10); skriv('+5', r.ix + r.iw - 24, y + 12, { color: PAL.bla4 }); }
+      y += uh + 4;
     }
     y += stycke(T(['All three: +10 gems extra.', 'Alla tre: +10 ädelstenar extra.']), r.ix, y, r.iw, { color: ink2, align: 'c' });
     const kan = gavaKlar();
@@ -339,10 +387,12 @@ const RUTA = {
   },
 
   butik(d) {
-    const bredd = Math.min(236, V.W - 18), inre = bredd - 8, textB = inre - 92;
+    const bredd = Math.min(236, V.W - 18), inre = bredd - 8, textB = inre - 98;
     const klocka = (H.startKvar && H.startKvar()) || 0;
     const kopText = (k) => T(KOP[k].text);
-    const radH = (k) => (CHIPS[k] ? 46 : Math.max(46, wrap(kopText(k), textB).length * LINE + 24));
+    // får inte lapparna plats bredvid knappen hamnar knappen på raden under
+    const chipB = (k) => CHIPS[k]().reduce((a, [, s]) => a + textW(s) + 23, 4);
+    const radH = (k) => (CHIPS[k] ? (chipB(k) > inre - 70 ? 68 : 48) : Math.max(48, wrap(kopText(k), textB).length * LINE + 24));
     const bas = klocka ? ['startpaket', 'mogul', 'guldkassa', 'drake', 'valv', 'ficka'] : KOPORDNING;
     const ordning = bas.filter((k) => KOP[k]).sort((a, b) => Number(ager(a)) - Number(ager(b)));
     const fot = T(['No subscriptions and no ads. Every zone and almost every attraction can be reached with coins and time; purchases only make it faster and prettier.', 'Inga prenumerationer och ingen reklam. Varje zon och nästan varje attraktion går att nå med mynt och tid; köpen gör det bara snabbare och vackrare.']);
@@ -354,18 +404,16 @@ const RUTA = {
     for (const k of ordning) {
       const p = KOP[k], ag = ager(k), h = radH(k);
       const lyft = !ag && (d.markera === k || p.basta || (k === 'startpaket' && klocka));
-      rect(r.ix - 2, y, r.iw + 4, h, PAL.kontur);
-      rect(r.ix - 1, y + 1, r.iw + 2, h - 2, lyft ? PAL.gul0 : PAL.vit);
-      rect(r.ix - 1, y + 1, 3, h - 2, lyft ? PAL.gul2 : PAL.tra2);
-      bild(kopIkon(k), r.ix + 4, y + 4);
-      skriv(T(p.namn), r.ix + 20, y + 4, { color: ink });
+      bricka(r.ix - 2, y, r.iw + 4, h, lyft);
+      ikonPlatta(KOPIKON[k] || 'mynt', r.ix + 3, y + 3, lyft ? PAL.gul1 : PAL.pap1);
+      skriv(T(p.namn), r.ix + 25, y + 5, { color: ink });
       let lapp = null;
       if (k === 'startpaket' && klocka) lapp = T(['{0} left', '{0} kvar'], timmar(klocka).replace(/ \d+ min$/, ''));
       else if (p.basta) lapp = T(['Best value', 'Bäst värde']);
       else if (p.popular) lapp = T(['Popular', 'Populärast']);
-      if (lapp && !ag) { const lw = textW(lapp) + 6, lx = r.ix + r.iw - lw; rect(lx, y + 3, lw, 10, PAL.rod2); skriv(lapp, lx + lw / 2, y + 4, { align: 'c', color: PAL.vit }); }
-      if (CHIPS[k]) CHIPS[k]().reduce((cx, [ik, s]) => cx + chip(cx, y + 18, ik, s) + 3, r.ix + 20);
-      else stycke(kopText(k), r.ix + 20, y + 16, textB, { color: ink2 });
+      if (lapp && !ag) { const lw = textW(lapp) + 6, lx = r.ix + r.iw - lw; fasad(lx - 1, y + 3, lw + 1, 13, 1, PAL.rod3); rect(lx, y + 4, lw - 1, 11, PAL.rod2); skriv(lapp, lx + lw / 2, y + 5, { align: 'c', color: PAL.vit }); }
+      if (CHIPS[k]) CHIPS[k]().reduce((cx, [ik, s]) => cx + chip(cx, y + 23, ik, s) + 2, r.ix + 4);
+      else stycke(kopText(k), r.ix + 25, y + 17, textB, { color: ink2 });
       knapp('kop_' + k, r.ix + r.iw - 66, y + h - 26, 66, 22, ag ? T(['Owned', 'Köpt']) : pris$(k), () => H.kop && H.kop(k, 'butik'), { farg: ag ? 'gra' : 'gron', av: ag, ljud: null });
       y += h + 4;
     }
@@ -376,19 +424,21 @@ const RUTA = {
 
   // dagens gåva: sju biljetter i rad
   gava(d, t) {
-    const r = ark(226, 250, T(['Daily gift', 'Dagens gåva']));
-    const idag = S.gava.i % 7, kan = gavaKlar(), rw = Math.floor((r.iw - 6) / 4), rh = 48;
+    const gt = T(['A new gift waits every day you open the park. One missed day a week is forgiven.', 'En ny gåva väntar varje dag du öppnar parken. En missad dag i veckan förlåts.']);
+    const r = ark(226, 210 + wrap(gt, Math.min(226, V.W - 18) - 8).length * LINE, T(['Daily gift', 'Dagens gåva']));
+    const idag = S.gava.i % 7, kan = gavaKlar(), rw = Math.floor((r.iw - 6) / 4), rh = 56;
     for (let i = 0; i < GAVOR.length; i++) {
       const gv = GAVOR[i], rad2 = i >= 4, gx = r.ix + (i % 4) * (rw + 2) + (rad2 ? rw >> 1 : 0), gy = r.iy + (rad2 ? rh + 4 : 0);
       const denna = i === idag, tagen = i < idag;
-      rect(gx, gy, rw, rh, PAL.kontur);
-      rect(gx + 1, gy + 1, rw - 2, rh - 2, denna && kan ? PAL.gul0 : tagen ? PAL.gr2 : PAL.vit);
-      rect(gx + 1, gy + 1, rw - 2, 10, tagen ? PAL.sten1 : PAL.rod2);
+      fasad(gx, gy, rw, rh, 2, PAL.kontur);
+      fasad(gx + 1, gy + 1, rw - 2, rh - 2, 1, denna && kan ? PAL.gul0 : tagen ? PAL.gr2 : PAL.vit);
+      rect(gx + 2, gy + rh - 3, rw - 4, 1, denna && kan ? PAL.gul2 : PAL.gr3);
+      rect(gx + 1, gy + 2, rw - 2, 10, tagen ? PAL.sten1 : PAL.rod2); rect(gx + 2, gy + 1, rw - 4, 1, tagen ? PAL.sten0 : PAL.rod0); rect(gx + 1, gy + 12, rw - 2, 1, tagen ? PAL.sten2 : PAL.rod3);
       skriv(T(['Day {0}', 'Dag {0}'], i + 1), gx + rw / 2, gy + 3, { align: 'c', color: PAL.vit });
       const ik = GR.ikon(gv.stor ? 'gava' : 'mynt');
-      bild(ik, gx + ((rw - ik.width) >> 1), gy + 14);
-      skriv(tal(gavaMynt(gv)), gx + rw / 2, gy + 28, { align: 'c', color: ink });
-      if (gv.gem) skriv(`+${gv.gem}`, gx + rw / 2 + 4, gy + 38, { align: 'c', color: PAL.bla4 }), bild(GR.ikon('gem'), gx + rw / 2 - 14, gy + 35);
+      bild(ik, gx + ((rw - 12) >> 1), gy + 15);
+      skriv(tal(gavaMynt(gv)), gx + rw / 2, gy + 30, { align: 'c', color: ink });
+      if (gv.gem) skriv(`+${gv.gem}`, gx + rw / 2 + 8, gy + 43, { align: 'c', color: PAL.bla4 }), bild(GR.ikon('gem'), gx + rw / 2 - 15, gy + 41);
       if (tagen) bild(GR.ikon('bock'), gx + rw - 13, gy + 12);
       if (denna && kan && Math.floor(t * 3) % 2) { rect(gx, gy, rw, 2, PAL.ora2); rect(gx, gy + rh - 2, rw, 2, PAL.ora2); rect(gx, gy, 2, rh, PAL.ora2); rect(gx + rw - 2, gy, 2, rh, PAL.ora2); }
     }
@@ -396,7 +446,7 @@ const RUTA = {
     let y = r.iy + 2 * (rh + 4) + 4;
     skriv(T(['Streak: {0} days · +{1}% coins', 'Svit: {0} dagar · +{1} % mynt'], sv, Math.min(100, Math.max(0, sv - 1) * 10)), r.ix, y, { color: ink });
     y += 12;
-    stycke(T(['A new gift waits every day you open the park. One missed day a week is forgiven.', 'En ny gåva väntar varje dag du öppnar parken. En missad dag i veckan förlåts.']), r.ix, y, r.iw, { color: ink2 });
+    stycke(gt, r.ix, y, r.iw, { color: ink2 });
     const ta = () => { if (!kan) return; stang(); if (H.gava) H.gava(); };
     knapp('ta_gava', r.ix, r.y + r.h - 36, r.iw, 26, kan ? T(['Take it', 'Ta den']) : T(['Come back tomorrow', 'Kom tillbaka i morgon']), ta, { farg: kan ? 'ora' : 'gra', av: !kan, ljud: null });
   },
@@ -443,7 +493,7 @@ const RUTA = {
     const r = ark(230, 294, T(['Friends', 'Kompisar']));
     const kod = String((H.minKod && H.minKod()) || '······');
     skriv(T(['Your friend code', 'Din kompiskod']), V.W / 2, r.iy, { align: 'c', color: ink2 });
-    rect(r.ix + 30, r.iy + 9, r.iw - 60, 19, PAL.gul1); rect(r.ix + 30, r.iy + 9, r.iw - 60, 1, PAL.gul0);
+    fasad(r.ix + 30, r.iy + 9, r.iw - 60, 21, 2, PAL.gul4); fasad(r.ix + 31, r.iy + 10, r.iw - 62, 19, 1, PAL.gul1); rect(r.ix + 32, r.iy + 10, r.iw - 64, 1, PAL.gul0);
     skriv(kod.replace(/(\d{3})(\d{3})/, '$1 $2'), V.W / 2, r.iy + 12, { align: 'c', color: PAL.kontur, scale: 2 });
     const halv = (r.iw >> 1) - 2;
     knapp('bjud', r.ix, r.iy + 33, halv, 22, T(['Invite', 'Bjud in']), () => H.bjudIn && H.bjudIn(), { farg: 'gron', ikon: GR.ikon('dela') });
@@ -451,6 +501,7 @@ const RUTA = {
     let y = r.iy + 62;
     const lista = (H.vanLista && H.vanLista()) || [];
     if (!lista.length) stycke(T(['No friends yet. Share your code and see whose park gives the most rides this week.', 'Inga kompisar än. Dela din kod, så ser du vems park som ger flest turer den här veckan.']), r.ix, y, r.iw, { color: ink2, align: 'c' });
+    if (!lista.length) vy('kompisar', r.ix + ((r.iw - 150) >> 1), y + 48, 150, 66, S.zon, () => { bild(miniatyr('karusell'), 29, -8); [[1, 14], [4, 32], [7, 104], [10, 122]].forEach(([n, fx]) => bild(besokare(n, 0, 0), fx, 38)); bild(pip(0, true), 65, 44); });
     lista.slice(0, 7).forEach((v) => {
       bricka(r.ix - 2, y, r.iw + 4, 20, false, v.inne ? PAL.filt2 : PAL.gr3);
       skriv(v.namn, r.ix + 6, y + 6, { color: ink });
@@ -513,8 +564,8 @@ const RUTA = {
       bricka(r.ix - 2, y, r.iw + 4, 19, false, pa ? PAL.filt2 : PAL.sten2);
       skriv(namn, r.ix + 6, y + 5, { color: ink });
       const sx = r.ix + r.iw - 26;
-      rect(sx, y + 3, 24, 11, PAL.kontur); rect(sx + 1, y + 4, 22, 9, pa ? PAL.filt2 : PAL.sten2);
-      rect(pa ? sx + 12 : sx + 1, y + 4, 11, 9, PAL.vit); rect(pa ? sx + 12 : sx + 1, y + 12, 11, 1, PAL.gr3);
+      fasad(sx - 2, y + 3, 26, 12, 2, PAL.kontur); fasad(sx - 1, y + 4, 24, 10, 1, pa ? PAL.filt2 : PAL.sten2); rect(sx, y + 4, 22, 1, pa ? PAL.filt3 : PAL.sten3);
+      const kx = pa ? sx + 12 : sx - 2; fasad(kx, y + 2, 12, 14, 2, PAL.kontur); fasad(kx + 1, y + 3, 10, 12, 1, PAL.vit); rect(kx + 2, y + 13, 8, 1, PAL.gr3);
       zon('in_' + id, r.ix - 2, y, r.iw + 4, 19, f);
       y += 21;
     }
@@ -558,10 +609,11 @@ const RUTA = {
   },
   erbjudande(d) {
     const p = KOP[d.k];
-    const r = ark(220, 220, T(['Special offer', 'Erbjudande']));
-    if (d.k === 'drake') { g.save(); g.beginPath(); g.rect(r.ix, r.iy - 4, r.iw, 34); g.clip(); g.drawImage(miniatyr('bergbana'), V.W / 2 - 46, r.iy - 10); g.restore(); bild(GR.ikon('drake'), V.W / 2 - 6, r.iy + 4); }
-    else { rect(r.ix + r.iw / 2 - 11, r.iy - 2, 22, 18, PAL.gul0); bild(kopIkon(d.k), V.W / 2 - 6, r.iy); }
-    let y = r.iy + (d.k === 'drake' ? 32 : 19);
+    const dr = d.k === 'drake';
+    const r = ark(220, dr ? 276 : 220, T(['Special offer', 'Erbjudande']));
+    if (dr) vy('drakbana', r.ix + 1, r.iy + 1, r.iw - 2, 88, S.zon, () => bild(miniatyr('drake'), Math.round((r.iw - 228) / 2), 1), 28);
+    else ikonPlatta(KOPIKON[d.k] || 'mynt', V.W / 2 - 9, r.iy - 2, PAL.gul0);
+    let y = r.iy + (dr ? 95 : 19);
     skriv(T(p.namn), V.W / 2, y, { align: 'c', color: ink }); y += 12;
     if (d.skal) y += stycke(d.skal, r.ix, y, r.iw, { color: PAL.ora3, align: 'c' }) + 3;
     stycke(T(p.text), r.ix, y, r.iw, { color: ink2, align: 'c' });
@@ -578,8 +630,9 @@ const RUTA = {
   // fyrverkeriet: dubbel inkomst i en timme, var sjätte timme
   fyr() {
     const kvar = fyrKvar(), om = fyrOm(), kan = om <= 0;
-    const r = ark(214, 150, T(['Fireworks', 'Fyrverkeri']));
-    let y = r.iy + 2;
+    const r = ark(214, 184, T(['Fireworks', 'Fyrverkeri']));
+    himmel(r.ix + 1, r.iy + 1, r.iw - 2, 56, kvar > 0 || kan);
+    let y = r.iy + 63;
     const s = kvar > 0 ? T(['The sky is full of fireworks! Double income for {0} more.', 'Himlen är full av fyrverkerier! Dubbel inkomst i {0} till.'], timmar(kvar))
       : kan ? T(['Light the evening fireworks: double income for one hour, also when you close the app.', 'Tänd kvällens fyrverkeri: dubbel inkomst i en timme, även när du stänger appen.'])
         : T(['The next fireworks are ready in {0}.', 'Nästa fyrverkeri är redo om {0}.'], timmar(om));

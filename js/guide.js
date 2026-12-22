@@ -4,7 +4,7 @@
 // Tekopparna) visar bara bubblan och låter dig titta och trycka fritt. Bara förklarande steg har «Nästa».
 // Guiden kan hoppas över och startas igen från Menyn (Så spelar man).
 // Steg: bygg ett glasstånd, tjäna till Tekopparna, bygg dem, uppgradera karusellen, öppna Uppdrag och läs om stjärnorna.
-import { g, V, PAL, rect, px, panel, stycke, knapp, nyaZonerMed, ritadZon, baraZon, wrap, LINE, bild } from './skarm.js';
+import { g, V, PAL, rect, px, panel, stycke, knapp, nyaZonerMed, ritadZon, baraZon, wrap, LINE, bild, textW } from './skarm.js';
 import { S, spara } from './lager.js';
 import { T } from './sprak.js';
 import { pip } from './figurer.js';
@@ -68,7 +68,7 @@ function skylt(text, y, t, d, pekX = null, pekUpp = false) {
   const x = (V.W - w) >> 1;
   panel(x, y, w, h, 'skylt');   // pergament utan markis, så att texten får plats
   rect(x + 5, y + 5, 24, 24, PAL.kontur); rect(x + 6, y + 6, 22, 22, PAL.bla1); rect(x + 6, y + 6, 22, 1, PAL.bla0);
-  bild(pip(Math.floor(t * 2) % 2), x + 8, y + 8);
+  bild(pip(Math.floor(t * 2) % 2), x + 7, y + 7);
   stycke(text, x + 33, y + 6, tb, { color: PAL.ink });
   if (pekX != null) {
     // en pil som gungar mot knappen
@@ -77,7 +77,8 @@ function skylt(text, y, t, d, pekX = null, pekUpp = false) {
     for (let k = 0; k < 4; k++) rect(ax - (3 - k), ay + dir * k, 7 - 2 * k, 1, k === 0 ? PAL.ora3 : PAL.ora1);
   }
   if (d.nasta) knapp('guide_nasta', x + 33, y + h - 7, 58, 14, T(['Next', 'Nästa']), () => {}, { farg: 'gron', nyp: 6 });
-  knapp('guide_hoppa', x + w - 64, y + h - 7, 58, 14, T(['Skip guide', 'Hoppa över']), hoppaOver, { farg: 'papp', nyp: 6 });
+  const hs = T(['Skip guide', 'Hoppa över']), hb = Math.max(58, textW(hs) + 14);
+  knapp('guide_hoppa', x + w - hb - 6, y + h - 7, hb, 14, hs, hoppaOver, { farg: 'papp', nyp: 6 });
 }
 // ctx = { var: 'spel', ruta: namnet på arket som är öppet eller null, argument: [...] till texten }
 export function ritaGuide(ctx, t) {

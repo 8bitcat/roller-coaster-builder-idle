@@ -164,9 +164,9 @@ function tomTomt(i, sx, sy, r, t) {
   // en tom tomt: en träskylt med ett plus, och vad som kan stå här
   const kan = i === 'tema' ? S.mynt >= byggKost(temaNu().att) : listaFor(S.zon).some((a) => !finns(a) && !stjLas(a) && S.mynt >= byggKost(a));
   const cx = sx + r.w / 2, hopp = kan && Math.floor(t * 2) % 2 ? 1 : 0;
-  bild(tomSkylt(kan), cx - 15, sy + 4 - hopp);
+  bild(tomSkylt(kan), cx - 15, sy + 1 - hopp);
   const s = i === 'tema' ? T(temaNu().namn) : T(['Build here', 'Bygg här']);
-  skriv(s, cx, sy + 38, { align: 'c', color: PAL.vit, shadow: PAL.tra4 });
+  skriv(s, cx, sy + 34, { align: 'c', color: PAL.vit, shadow: PAL.kontur });
 }
 function bygge(i, x, sx, sy, r, del, t, nu) {
   byggplats(sx, sy, del, t, r.w);
