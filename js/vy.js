@@ -2,7 +2,7 @@
 // mark som går att köpa), allt som står (sorterat efter fötterna), besökarna, personalen, skräpet, pratbubblorna, natten
 // med lampor och ljuspölar, byggförhandsvisningen och fingret på kartan (titta, lägga väg, riva, placera).
 // Grafiken kommer från js/gfx/ (Fable, Drömgården-stilen). Saknas en modul ritas enkla lådor.
-import { g, V, pek, zon } from './skarm.js';
+import { g as skarmG, cv, V, pek, zon, nypBas } from './skarm.js';
 import { KATALOG, OMRADEN, KARTA, PERS_RADIE } from './data.js';
 import { S, klar, turSek } from './lager.js';
 import { W, H, arVag, arAgd, objPa, objekt, vagMask, varldVersion, kanPlacera, kanVag, iKarta, koPa, harKo, koMask, koSlut, startKo, ingang, kanKo, hittaObj } from './varld.js';
@@ -10,6 +10,8 @@ import { P, attLage } from './sim.js';
 import { nattTon, glod } from './natt.js';
 
 const RUTA = 16, M = 4;                       // M = skogens bredd runt kartan, i rutor
+// duken som parken ritas på just nu: spelets duk, eller zoomduken under den när kartan är utzoomad
+let g = skarmG;
 export const GFX = { SPR: {}, MARK: null, MENY: {}, FOLK: null, klar: false };
 export async function laddaGrafik() {
   const moduler = ['mark', 'dekor', 'akA', 'akB', 'stand', 'folk', 'akC', 'akD', 'standB', 'dekorB'];
@@ -26,25 +28,68 @@ export async function laddaGrafik() {
 }
 
 // ---------- kameran ----------
-// KAM.x/y = kartans punkt i vyns övre vänstra hörn. Vyn = rutan [vx, vy, vw, vh] på skärmen.
-export const KAM = { x: 0, y: 0, x0: null, y0: null, mal: null, vx: 0, vy: 0, vw: 0, vh: 0, start: false };
+// KAM.x/y = kartans punkt i vyns övre vänstra hörn. Vyn = rutan [vx, vy, vw, vh] på skärmen, i spelets bildpunkter.
+// Zoomen: kartan ritas med KAM.zs skärmpixlar per kartbildpunkt, alltid ett heltal så att pixlarna förblir skarpa.
+// Nära är zs = V.S (som resten av spelet). Hela parken (KAM.ut) är den största heltalsskalan där hela kartan får plats.
+// Bytet går ett heltalssteg i taget, så att det glider utan att en enda bildruta blir suddig.
+// fart = kartan glider vidare efter ett svep och bromsar (kartbildpunkter per sekund), svep = farten medan fingret drar.
+export const KAM = { x: 0, y: 0, x0: null, y0: null, mal: null, vx: 0, vy: 0, vw: 0, vh: 0, start: false, zs: 0, ut: false, zT: 0, ankare: null, fart: null, svep: null, forra: null };
 export function vy(top, bot) {
   KAM.vx = 0; KAM.vy = top; KAM.vw = V.W; KAM.vh = bot - top;
   if (!KAM.start) { KAM.start = true; visaRuta(15.5, 33.5, true); }
 }
-const minX = () => -M * RUTA + 8, maxX = () => W * RUTA + M * RUTA - 8 - KAM.vw;
-const minY = () => -M * RUTA + 8, maxY = () => H * RUTA + M * RUTA - 8 - KAM.vh;
-// är skärmen bredare/högre än kartan (datorn) står kartan i mitten och skogen fyller resten
+export const kanZooma = () => V.S > 1;
+// zoomen för hela parken, i skärmpixlar per kartbildpunkt
+export function zsUt() {
+  const f = Math.floor(Math.min((KAM.vw * V.S) / (W * RUTA), (KAM.vh * V.S) / (H * RUTA)));
+  return Math.max(1, Math.min(V.S - 1, f));
+}
+const zsMal = () => (KAM.ut && kanZooma() ? zsUt() : V.S);
+// skärmens bildpunkter per kartbildpunkt (1 nära, mindre utzoomat)
+export const zf = () => (KAM.zs || V.S) / V.S;
+export const utzoomad = () => KAM.ut;
+// zooma ut till hela parken (ut = true) eller in igen, kring punkten (sx, sy) på skärmen
+export function zooma(ut, sx, sy) {
+  if (!kanZooma()) return;
+  KAM.ut = !!ut; KAM.fart = null; KAM.x0 = null; KAM.y0 = null;
+  KAM.ankare = [sx == null ? KAM.vx + KAM.vw / 2 : sx, sy == null ? KAM.vy + KAM.vh / 2 : sy];
+}
+function zoomSteg() {
+  if (!KAM.zs || KAM.zs > V.S || (!KAM.ut && KAM.zs !== V.S && !KAM.ankare && !KAM.mal)) KAM.zs = V.S;
+  const mal = zsMal();
+  if (KAM.zs === mal) { KAM.ankare = null; return; }
+  const nu = performance.now();
+  if (nu - KAM.zT < 45) return;
+  KAM.zT = nu;
+  const [sx, sy] = KAM.ankare || [KAM.vx + KAM.vw / 2, KAM.vy + KAM.vh / 2], [wx, wy] = tillKarta(sx, sy);
+  KAM.zs += mal > KAM.zs ? 1 : -1;
+  // punkten under fingrarna (eller mitten) står still medan skalan byts, om inte kameran redan är på väg någonstans
+  if (!KAM.mal) { KAM.x = wx - (sx - KAM.vx) / zf(); KAM.y = wy - (sy - KAM.vy) / zf(); }
+  begr();
+}
+// vyns storlek i kartbildpunkter
+const vwK = () => KAM.vw / zf(), vhK = () => KAM.vh / zf();
+const minX = () => -M * RUTA + 8, maxX = () => W * RUTA + M * RUTA - 8 - vwK();
+const minY = () => -M * RUTA + 8, maxY = () => H * RUTA + M * RUTA - 8 - vhK();
+// är skärmen bredare/högre än kartan (datorn, eller hela parken) står kartan i mitten och skogen fyller resten
 const begr = () => {
-  KAM.x = maxX() < minX() ? Math.round((W * RUTA - KAM.vw) / 2) : Math.max(minX(), Math.min(maxX(), KAM.x));
-  KAM.y = maxY() < minY() ? Math.round((H * RUTA - KAM.vh) / 2) : Math.max(minY(), Math.min(maxY(), KAM.y));
+  KAM.x = maxX() < minX() ? Math.round((W * RUTA - vwK()) / 2) : Math.max(minX(), Math.min(maxX(), KAM.x));
+  KAM.y = maxY() < minY() ? Math.round((H * RUTA - vhK()) / 2) : Math.max(minY(), Math.min(maxY(), KAM.y));
 };
 export function visaRuta(tx, ty, direkt = false) {
-  const x = tx * RUTA - KAM.vw / 2, y = ty * RUTA - KAM.vh * 0.55;
-  if (direkt) { KAM.x = x; KAM.y = y; begr(); KAM.mal = null; } else KAM.mal = [x, y];
+  // målet räknas för zoomen kameran är på väg till
+  const z = zsMal() / V.S, x = tx * RUTA - KAM.vw / z / 2, y = ty * RUTA - (KAM.vh / z) * 0.55;
+  KAM.fart = null;
+  if (direkt) { KAM.zs = zsMal(); KAM.ankare = null; KAM.x = x; KAM.y = y; begr(); KAM.mal = null; } else KAM.mal = [x, y];
 }
-export const tillSkarm = (x, y) => [Math.round(KAM.vx + x - KAM.x), Math.round(KAM.vy + y - KAM.y)];
-export const tillKarta = (sx, sy) => [sx - KAM.vx + KAM.x, sy - KAM.vy + KAM.y];
+// 🏠: tillbaka till entrén, nära
+export function tillEntren() {
+  const e = objekt().find((o) => o.id === 'entre');
+  KAM.ut = false; KAM.ankare = null;
+  if (e) { const d = KATALOG.entre; visaRuta(e.x + d.fot[0] / 2, e.y + d.fot[1] / 2 - 1.5); } else visaRuta(15.5, 33.5);
+}
+export const tillSkarm = (x, y) => { const z = zf(); return [Math.round(KAM.vx + (x - KAM.x) * z), Math.round(KAM.vy + (y - KAM.y) * z)]; };
+export const tillKarta = (sx, sy) => { const z = zf(); return [(sx - KAM.vx) / z + KAM.x, (sy - KAM.vy) / z + KAM.y]; };
 export const iVyn = (sx, sy) => sx >= KAM.vx && sx < KAM.vx + KAM.vw && sy >= KAM.vy && sy < KAM.vy + KAM.vh;
 export const rutaUnder = (sx, sy) => { const [x, y] = tillKarta(sx, sy); return [Math.floor(x / RUTA), Math.floor(y / RUTA)]; };
 
@@ -58,19 +103,26 @@ export function satLage(typ, id = null) {
   if (typ === 'ko') LAGE.koN = id;
   if (typ === 'pers') { LAGE.persNr = id; LAGE.drag = null; }
   if (typ === 'placera') {
-    const d = KATALOG[id], [cx, cy] = [KAM.x + KAM.vw / 2, KAM.y + KAM.vh * 0.5];
+    const d = KATALOG[id], [cx, cy] = [KAM.x + vwK() / 2, KAM.y + vhK() * 0.5];
     LAGE.gx = Math.round(cx / RUTA - d.fot[0] / 2); LAGE.gy = Math.round(cy / RUTA - d.fot[1] / 2);
     LAGE.fro = (Math.random() * 1000) | 0;
   }
 }
 
 let malade = null;   // rutan som senast fick väg medan fingret drogs
+// glider kartan vidare efter ett svep? Inte i lägena där fingret lägger väg, river, drar kö eller placerar personal.
+const glider = () => LAGE.typ === 'titta' || LAGE.typ === 'placera' || (LAGE.typ === 'vag' && LAGE.flytta);
 function styr(dt) {
-  const inne = iVyn(pek.x0, pek.y0);
-  // två fingrar flyttar alltid kartan, i alla lägen
+  zoomSteg();
+  const inne = iVyn(pek.x0, pek.y0), z = zf();
+  // ett finger på skärmen stoppar glidningen, och fingret som stoppade den trycker inte på något
+  if (pek.ner && KAM.fart) { if (Math.hypot(KAM.fart[0], KAM.fart[1]) > 40) pek.rullar = true; KAM.fart = null; }
+  // två fingrar flyttar alltid kartan, i alla lägen, och nyper man zoomar den
   if (pek.tva) {
-    if (pek.panX || pek.panY) { KAM.x -= pek.panX; KAM.y -= pek.panY; pek.panX = 0; pek.panY = 0; KAM.mal = null; }
-    KAM.x0 = null; KAM.y0 = null; LAGE.drag = null;
+    if (pek.panX || pek.panY) { KAM.x -= pek.panX / z; KAM.y -= pek.panY / z; pek.panX = 0; pek.panY = 0; KAM.mal = null; }
+    if (kanZooma() && pek.nyp < 0.75 && !KAM.ut) { zooma(true, pek.mx, pek.my); nypBas(); }
+    else if (pek.nyp > 1.33 && KAM.ut) { zooma(false, pek.mx, pek.my); nypBas(); }
+    KAM.x0 = null; KAM.y0 = null; KAM.svep = null; LAGE.drag = null;
     if (malade) { malade = null; H_.dragSlut?.(); }
     begr();
     return;
@@ -80,8 +132,8 @@ function styr(dt) {
     if (pek.ner && inne && !H_.blockerad?.()) {
       LAGE.drag = rutaUnder(pek.x, pek.y); LAGE.dragPx = [pek.x, pek.y]; pek.rullar = true;
       const kant = 18;
-      if (pek.x < KAM.vx + kant) KAM.x -= 120 * dt; if (pek.x > KAM.vx + KAM.vw - kant) KAM.x += 120 * dt;
-      if (pek.y < KAM.vy + kant) KAM.y -= 120 * dt; if (pek.y > KAM.vy + KAM.vh - kant) KAM.y += 120 * dt;
+      if (pek.x < KAM.vx + kant) KAM.x -= (120 * dt) / z; if (pek.x > KAM.vx + KAM.vw - kant) KAM.x += (120 * dt) / z;
+      if (pek.y < KAM.vy + kant) KAM.y -= (120 * dt) / z; if (pek.y > KAM.vy + KAM.vh - kant) KAM.y += (120 * dt) / z;
       begr();
       return;
     }
@@ -94,18 +146,61 @@ function styr(dt) {
     if (k !== malade) { malade = k; if (LAGE.typ === 'vag') H_.vag?.(tx, ty, true); else if (LAGE.typ === 'ko') H_.ko?.(tx, ty, true); else H_.riv?.(tx, ty, true); }
     // kanten: kameran följer med
     const kant = 18;
-    if (pek.x < KAM.vx + kant) KAM.x -= 120 * dt; if (pek.x > KAM.vx + KAM.vw - kant) KAM.x += 120 * dt;
-    if (pek.y < KAM.vy + kant) KAM.y -= 120 * dt; if (pek.y > KAM.vy + KAM.vh - kant) KAM.y += 120 * dt;
+    if (pek.x < KAM.vx + kant) KAM.x -= (120 * dt) / z; if (pek.x > KAM.vx + KAM.vw - kant) KAM.x += (120 * dt) / z;
+    if (pek.y < KAM.vy + kant) KAM.y -= (120 * dt) / z; if (pek.y > KAM.vy + KAM.vh - kant) KAM.y += (120 * dt) / z;
     begr();
     return;
   }
   if (!pek.ner && malade) { malade = null; H_.dragSlut?.(); }
   if (!malar && pek.ner && pek.drag && inne && !H_.blockerad?.()) {
-    if (KAM.x0 == null) { KAM.x0 = KAM.x; KAM.y0 = KAM.y; }
-    KAM.x = KAM.x0 + (pek.x0 - pek.x); KAM.y = KAM.y0 + (pek.y0 - pek.y); KAM.mal = null; pek.rullar = true;
-  } else if (!pek.ner) { KAM.x0 = null; KAM.y0 = null; }
-  if (KAM.mal) { KAM.x += (KAM.mal[0] - KAM.x) * Math.min(1, dt * 6); KAM.y += (KAM.mal[1] - KAM.y) * Math.min(1, dt * 6); if (Math.abs(KAM.mal[0] - KAM.x) + Math.abs(KAM.mal[1] - KAM.y) < 1) KAM.mal = null; }
+    if (KAM.x0 == null) { KAM.x0 = KAM.x; KAM.y0 = KAM.y; KAM.svep = [0, 0]; KAM.forra = [KAM.x, KAM.y]; }
+    KAM.x = KAM.x0 + (pek.x0 - pek.x) / z; KAM.y = KAM.y0 + (pek.y0 - pek.y) / z; KAM.mal = null; pek.rullar = true;
+    begr();
+    // farten mäts per bildruta och jämnas ut, så att ett finger som stannat före släppet inte kastar iväg kartan
+    if (dt > 0 && KAM.svep) {
+      const k = 0.45;
+      KAM.svep[0] = KAM.svep[0] * (1 - k) + ((KAM.x - KAM.forra[0]) / dt) * k;
+      KAM.svep[1] = KAM.svep[1] * (1 - k) + ((KAM.y - KAM.forra[1]) / dt) * k;
+      KAM.forra = [KAM.x, KAM.y];
+    }
+  } else if (!pek.ner) {
+    // fingret släppte efter ett svep: kartan fortsätter en bit åt samma håll
+    if (KAM.x0 != null && KAM.svep && glider()) {
+      const [fx, fy] = KAM.svep, v = Math.hypot(fx, fy), tak = 1400 / z;
+      if (v > 60 / z) KAM.fart = v > tak ? [(fx * tak) / v, (fy * tak) / v] : [fx, fy];
+    }
+    KAM.x0 = null; KAM.y0 = null; KAM.svep = null;
+  }
+  if (KAM.fart && !pek.ner) {
+    if (!glider() || KAM.mal) KAM.fart = null;
+    else {
+      const fx = KAM.x + KAM.fart[0] * dt, fy = KAM.y + KAM.fart[1] * dt;
+      KAM.x = fx; KAM.y = fy; begr();
+      // mjuk broms, och stopp mot kanten
+      const b = Math.exp(-dt * 4.5);
+      KAM.fart[0] = KAM.x === fx ? KAM.fart[0] * b : 0; KAM.fart[1] = KAM.y === fy ? KAM.fart[1] * b : 0;
+      if (Math.hypot(KAM.fart[0], KAM.fart[1]) < 12 / z) KAM.fart = null;
+    }
+  }
+  // kameran på väg till ett mål glider i verklig tid, även när en ruta är öppen och parken står still
+  const nu = performance.now(), kdt = Math.min(0.1, (nu - (KAM.tid || nu)) / 1000);
+  KAM.tid = nu;
+  if (KAM.mal) {
+    const fx = KAM.x, fy = KAM.y;
+    KAM.x += (KAM.mal[0] - KAM.x) * Math.min(1, kdt * 6); KAM.y += (KAM.mal[1] - KAM.y) * Math.min(1, kdt * 6);
+    begr();
+    // framme, eller stoppad av kanten
+    if (Math.abs(KAM.mal[0] - KAM.x) + Math.abs(KAM.mal[1] - KAM.y) < 1 || (kdt > 0 && Math.abs(KAM.x - fx) + Math.abs(KAM.y - fy) < 0.05)) KAM.mal = null;
+  }
   begr();
+}
+// det som just valts ska synas ovanför rutan som öppnas: ligger kartpunkten i vyns nedre del glider kameran så att
+// den hamnar ungefär en fjärdedel ner
+export function visaOvanfor(mx, my) {
+  const [, sy] = tillSkarm(mx, my);
+  if (sy < KAM.vy + KAM.vh * 0.38) return;
+  KAM.fart = null;
+  KAM.mal = [KAM.x, my - (KAM.vh * 0.26) / zf()];
 }
 // ett tryck på kartan
 function tryck() {
@@ -121,12 +216,16 @@ function tryck() {
     LAGE.gx = nx; LAGE.gy = ny; H_.flyttad?.();
     return;
   }
-  // titta: besökare, skräp, sedan det som står (även det som sticker upp ovanför fotytan)
-  let bast = null, bd = 9;
+  // titta: ett tryck inom ett åks eller stånds fot öppnar det, även när besökare står där. Sedan skräp, personal och
+  // besökare, kön och sist det som sticker upp ovanför fotytan. Avstånden är i skärmens bildpunkter (lika lätt utzoomat).
+  const z = zf();
+  const fot = objPa(tx, ty);
+  if (fot && fot.id !== 'entre' && KATALOG[fot.id] && KATALOG[fot.id].kat !== 'dekor') { H_.obj?.(fot); return; }
+  for (const k of P.skrap) if (Math.hypot(k.x - mx, k.y - my) < 7 / z) { H_.plocka?.(k); return; }
+  for (const p of P.personal) if (Math.hypot(p.x - mx, p.y - 10 - my) < 9 / z) { H_.personal?.(p); return; }
+  let bast = null, bd = 9 / z;
   for (const q of P.gaster) { if (q.dold) continue; const d = Math.hypot(q.x - mx, q.y - 8 - my); if (d < bd) { bd = d; bast = q; } }
   if (bast) { H_.gast?.(bast); return; }
-  for (const k of P.skrap) if (Math.hypot(k.x - mx, k.y - my) < 7) { H_.plocka?.(k); return; }
-  for (const p of P.personal) if (Math.hypot(p.x - mx, p.y - 10 - my) < 9) { H_.personal?.(p); return; }
   // kön eller skylten «ingen kan köa»: bygg kön längre
   const ko = koPa(tx, ty) || skyltPa(tx, ty);
   if (ko) { H_.koTryck?.(ko); return; }
@@ -188,16 +287,40 @@ function ritaMark() {
   }
   markV = varldVersion(); markOmr = S.karta.omr.join();
 }
-// skogen utanför kartan, som ett upprepat mönster (8×8 rutor)
-let skogP = null;
+// skogen utanför kartan, som ett upprepat mönster (8×8 rutor), ett mönster per duk
+let skogC = null;
+const skogP = new Map();
 function skogMonster() {
-  if (skogP) return skogP;
-  const c = document.createElement('canvas'); c.width = c.height = 8 * RUTA;
-  const k = c.getContext('2d'); k.imageSmoothingEnabled = false;
-  for (let ty = 0; ty < 8; ty++) for (let tx = 0; tx < 8; tx++) { if (GFX.MARK?.skog) GFX.MARK.skog(k, tx * RUTA, ty * RUTA, tx - 8, ty - 8, 0); else fyll(k, tx * RUTA, ty * RUTA, '#386c2e'); }
-  skogP = g.createPattern(c, 'repeat');
-  return skogP;
+  if (skogP.has(g)) return skogP.get(g);
+  if (!skogC) {
+    skogC = document.createElement('canvas'); skogC.width = skogC.height = 8 * RUTA;
+    const k = skogC.getContext('2d'); k.imageSmoothingEnabled = false;
+    for (let ty = 0; ty < 8; ty++) for (let tx = 0; tx < 8; tx++) { if (GFX.MARK?.skog) GFX.MARK.skog(k, tx * RUTA, ty * RUTA, tx - 8, ty - 8, 0); else fyll(k, tx * RUTA, ty * RUTA, '#386c2e'); }
+  }
+  const p = g.createPattern(skogC, 'repeat');
+  skogP.set(g, p);
+  return p;
 }
+// zoomduken: ligger under spelets duk med skärmens fulla upplösning. Utzoomat ritas parken där med heltalsskalan
+// KAM.zs, och spelets duk görs genomskinlig över kartan. Nära används den inte.
+let zcv = null, zg = null;
+function zoomDuk() {
+  if (!zcv) {
+    zcv = document.createElement('canvas');
+    zcv.style.cssText = 'display:block;position:fixed;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges';
+    cv.parentNode.insertBefore(zcv, cv);
+  }
+  const w = V.W * V.S, h = V.H * V.S;
+  if (zcv.width !== w || zcv.height !== h) { zcv.width = w; zcv.height = h; zg = null; }
+  if (!zg) { zg = zcv.getContext('2d'); skogP.delete(zg); }
+  zcv.style.width = cv.style.width; zcv.style.height = cv.style.height;
+  if (zcv.style.display !== 'block') zcv.style.display = 'block';
+  zg.imageSmoothingEnabled = false;
+  return zg;
+}
+function zoomDukAv() { if (zcv && zcv.style.display !== 'none') zcv.style.display = 'none'; }
+// vyn på duken som ritas (RV), i kartbildpunkter: nära = skärmens vy, utzoomat = zoomdukens från (0, 0)
+const RV = { x: 0, y: 0, w: 0, h: 0 };
 function ritaKoRuta(k, x, y, mask, tx, ty) {
   const MK = GFX.MARK;
   if (MK?.ko) { MK.ko(k, x, y, mask, tx, ty); return; }
@@ -256,12 +379,25 @@ export function rita(t, dt) {
   zon('karta', KAM.vx, KAM.vy, KAM.vw, KAM.vh, tryck, { ljud: null, nyp: 0 });
   if (!GFX.klar) return;
   if (!mark || markV !== varldVersion() || markOmr !== S.karta.omr.join()) ritaMark();
+  const z = zf();
+  if (z !== 1) {
+    g = zoomDuk();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.setTransform(KAM.zs, 0, 0, KAM.zs, KAM.vx * V.S, KAM.vy * V.S);
+    RV.x = 0; RV.y = 0;
+  } else { zoomDukAv(); RV.x = KAM.vx; RV.y = KAM.vy; }
+  RV.w = KAM.vw / z; RV.h = KAM.vh / z;
+  try { ritaParken(t); } finally {
+    if (g !== skarmG) { g = skarmG; g.clearRect(KAM.vx, KAM.vy, KAM.vw, KAM.vh); }
+  }
+}
+function ritaParken(t) {
   g.save();
-  g.beginPath(); g.rect(KAM.vx, KAM.vy, KAM.vw, KAM.vh); g.clip();
-  const ox = Math.round(KAM.vx - KAM.x), oy = Math.round(KAM.vy - KAM.y);
-  if (ox - M * RUTA > KAM.vx || oy - M * RUTA > KAM.vy || ox + (W + M) * RUTA < KAM.vx + KAM.vw || oy + (H + M) * RUTA < KAM.vy + KAM.vh) {
+  g.beginPath(); g.rect(RV.x, RV.y, RV.w, RV.h); g.clip();
+  const ox = Math.round(RV.x - KAM.x), oy = Math.round(RV.y - KAM.y);
+  if (ox - M * RUTA > RV.x || oy - M * RUTA > RV.y || ox + (W + M) * RUTA < RV.x + RV.w || oy + (H + M) * RUTA < RV.y + RV.h) {
     const p = skogMonster();
-    if (p) { p.setTransform(new DOMMatrix().translate(ox, oy)); g.fillStyle = p; g.fillRect(KAM.vx, KAM.vy, KAM.vw, KAM.vh); }
+    if (p) { p.setTransform(new DOMMatrix().translate(ox, oy)); g.fillStyle = p; g.fillRect(RV.x, RV.y, RV.w, RV.h); }
   }
   g.drawImage(mark, ox - M * RUTA, oy - M * RUTA);
   // rutnätet i byggläget
@@ -275,7 +411,7 @@ export function rita(t, dt) {
 
   // skräpet
   const F = GFX.FOLK;
-  for (const k of P.skrap) { const sx = ox + k.x, sy = oy + k.y; if (sx > KAM.vx - 8 && sx < KAM.vx + KAM.vw + 8 && sy > KAM.vy - 8 && sy < KAM.vy + KAM.vh + 8) { if (F) F.skrap(g, sx, sy, k.typ); else { g.fillStyle = '#fff8ec'; g.fillRect(sx - 1, sy - 1, 3, 2); } } }
+  for (const k of P.skrap) { const sx = ox + k.x, sy = oy + k.y; if (sx > RV.x - 8 && sx < RV.x + RV.w + 8 && sy > RV.y - 8 && sy < RV.y + RV.h + 8) { if (F) F.skrap(g, sx, sy, k.typ); else { g.fillStyle = '#fff8ec'; g.fillRect(sx - 1, sy - 1, 3, 2); } } }
   // allt som står, besökarna och personalen sorteras efter fötterna
   const lista = [], nu = Date.now(), natt = P.natt;
   ljusLista.length = 0; lampLista.length = 0;
@@ -283,18 +419,18 @@ export function rita(t, dt) {
     const d = KATALOG[o.id]; if (!d) continue;
     const s = GFX.SPR[d.gfx], hojd = (s && s.hojd) || 24;
     const x = ox + o.x * RUTA, y = oy + o.y * RUTA, w = d.fot[0] * RUTA, h = d.fot[1] * RUTA;
-    if (x + w + 8 < KAM.vx || x - 8 > KAM.vx + KAM.vw || y + h + 8 < KAM.vy || y - hojd - 8 > KAM.vy + KAM.vh) continue;
+    if (x + w + 8 < RV.x || x - 8 > RV.x + RV.w || y + h + 8 < RV.y || y - hojd - 8 > RV.y + RV.h) continue;
     lista.push({ y: y + h, f: () => ritaObj(o, d, s, x, y, t, nu, natt) });
   }
   for (const q of P.gaster) {
     if (q.dold) continue;
     const sx = ox + Math.round(q.sitter ? q.sx : q.x), sy = oy + Math.round(q.sitter ? q.sy : q.y);
-    if (sx < KAM.vx - 12 || sx > KAM.vx + KAM.vw + 12 || sy < KAM.vy - 4 || sy > KAM.vy + KAM.vh + 40) continue;
+    if (sx < RV.x - 12 || sx > RV.x + RV.w + 12 || sy < RV.y - 4 || sy > RV.y + RV.h + 40) continue;
     lista.push({ y: sy + (q.sitter ? 2 : 0), f: () => ritaGast(q, sx, sy, t) });
   }
   for (const p of P.personal) {
     const sx = ox + Math.round(p.x), sy = oy + Math.round(p.y);
-    if (sx < KAM.vx - 14 || sx > KAM.vx + KAM.vw + 14 || sy < KAM.vy - 4 || sy > KAM.vy + KAM.vh + 40) continue;
+    if (sx < RV.x - 14 || sx > RV.x + RV.w + 14 || sy < RV.y - 4 || sy > RV.y + RV.h + 40) continue;
     lista.push({ y: sy, f: () => ritaPersonal(p, sx, sy, t) });
   }
   lista.sort((a, b) => a.y - b.y);
@@ -308,10 +444,12 @@ export function rita(t, dt) {
   if (LAGE.typ === 'riv' && LAGE.rivMal) { const [rx, ry, rw, rh] = LAGE.rivMal; g.globalAlpha = 0.35 + 0.15 * Math.sin(t * 8); g.fillStyle = '#e8604c'; g.fillRect(ox + rx * RUTA, oy + ry * RUTA, rw * RUTA, rh * RUTA); g.globalAlpha = 1; }
   // natten: mörkret, ljuspölarna och det som lyser
   if (natt > 0.02) {
-    nattTon(g, V.W, V.H, P.ton);
+    nattTon(g, RV.x + RV.w, RV.y + RV.h, P.ton);
     for (const l of ljusLista) glod(g, l[0], l[1], l[2], l[3], (l[4] == null ? 1 : l[4]) * Math.min(1, natt * 1.4));
     for (const f of lampLista) { try { f(); } catch (e) { void e; } }
   }
+  // ringen kring det som är valt (åket, ståndet, besökaren eller personalen i rutan som är öppen)
+  ritaRing(ox, oy, t);
   // det som ska synas ovanpå även på natten: bubblorna, trasigt, flygande ballonger
   if (F) {
     for (const q of P.gaster) if (q.bubbla && !q.dold) { const sx = ox + Math.round(q.sitter ? q.sx : q.x), sy = oy + Math.round(q.sitter ? q.sy : q.y); F.bubbla(g, sx, sy - (F.HOJD || 18) - 2, q.bubbla.ik); }
@@ -326,6 +464,28 @@ export function rita(t, dt) {
     if (a.laga > 0) { g.fillStyle = '#2a1c1e'; g.fillRect(x - 13, y + 12, 26, 4); g.fillStyle = '#86c04a'; g.fillRect(x - 12, y + 13, Math.round(24 * (1 - a.laga / 8)), 2); }
   }
   g.restore();
+}
+// en ring av korta streck som vandrar runt det valda, med en mörk kant under så att den syns på gräs och väg
+function ritaRing(ox, oy, t) {
+  const v = H_.valt?.();
+  if (!v) return;
+  let cx, cy, rx, ry;
+  if (v.o) {
+    const d = KATALOG[v.o.id]; if (!d) return;
+    cx = ox + v.o.x * RUTA + d.fot[0] * 8; cy = oy + v.o.y * RUTA + d.fot[1] * 8;
+    rx = Math.round(d.fot[0] * 8 * 1.3) + 2; ry = Math.round(d.fot[1] * 8 * 1.3) + 1;
+  } else {
+    const q = v.q || v.p; if (!q) return;
+    cx = ox + Math.round(q.sitter ? q.sx : q.x); cy = oy + Math.round(q.sitter ? q.sy : q.y);
+    rx = 7; ry = 3;
+  }
+  const steg = Math.max(24, Math.round((rx + ry) * 3)), fas = (t * 0.25) % 1;
+  for (let i = 0; i < steg; i++) {
+    if ((((i / steg + fas) * 12) | 0) % 2 && rx > 8) continue;   // streckad på stora ringar
+    const a = (i / steg) * Math.PI * 2, x = Math.round(cx + Math.cos(a) * rx), y = Math.round(cy + Math.sin(a) * ry);
+    g.fillStyle = '#2a1c1e'; g.fillRect(x, y + 1, 1, 1);
+    g.fillStyle = (i + ((t * 8) | 0)) % 6 < 3 ? '#fff8ec' : '#f6d050'; g.fillRect(x, y, 1, 1);
+  }
 }
 function ritaObj(o, d, s, x, y, t, nu, natt) {
   const fw = d.fot[0], fh = d.fot[1];
@@ -352,7 +512,7 @@ function ritaObj(o, d, s, x, y, t, nu, natt) {
 function rutnat(ox, oy) {
   g.fillStyle = 'rgba(255,248,236,0.10)';
   const x0 = Math.max(0, Math.floor(KAM.x / RUTA)), y0 = Math.max(0, Math.floor(KAM.y / RUTA));
-  const x1 = Math.min(W, Math.ceil((KAM.x + KAM.vw) / RUTA)), y1 = Math.min(H, Math.ceil((KAM.y + KAM.vh) / RUTA));
+  const x1 = Math.min(W, Math.ceil((KAM.x + RV.w) / RUTA)), y1 = Math.min(H, Math.ceil((KAM.y + RV.h) / RUTA));
   for (let ty = y0; ty < y1; ty++) for (let tx = x0; tx < x1; tx++) if (arAgd(tx, ty)) { g.fillRect(ox + tx * RUTA, oy + ty * RUTA, RUTA, 1); g.fillRect(ox + tx * RUTA, oy + ty * RUTA, 1, RUTA); }
   if (LAGE.typ === 'vag' && !LAGE.flytta && !pek.tva && pek.ner && iVyn(pek.x, pek.y)) {
     const [tx, ty] = rutaUnder(pek.x, pek.y);
@@ -367,7 +527,7 @@ function ritaPersLage(ox, oy, t) {
   if (!p) return;
   if (!LAGE.drag) {
     const x0 = Math.max(0, Math.floor(KAM.x / RUTA)), y0 = Math.max(0, Math.floor(KAM.y / RUTA));
-    const x1 = Math.min(W, Math.ceil((KAM.x + KAM.vw) / RUTA)), y1 = Math.min(H, Math.ceil((KAM.y + KAM.vh) / RUTA));
+    const x1 = Math.min(W, Math.ceil((KAM.x + RV.w) / RUTA)), y1 = Math.min(H, Math.ceil((KAM.y + RV.h) / RUTA));
     g.globalAlpha = 0.5 + 0.2 * Math.sin(t * 5); g.fillStyle = '#ffe85a';
     for (let ty = y0; ty < y1; ty++) for (let tx = x0; tx < x1; tx++) if (arVag(tx, ty)) g.fillRect(ox + tx * RUTA + 1, oy + ty * RUTA + 1, RUTA - 2, RUTA - 2);
     g.globalAlpha = 1;
@@ -387,7 +547,9 @@ function ritaPersLage(ox, oy, t) {
   }
   if (LAGE.drag && LAGE.dragPx) {
     const L = { ...p, dir: 0, gar: true, handling: null, t: t * 1.5 };
-    ritaPersonal(L, Math.round(LAGE.dragPx[0]), Math.round(LAGE.dragPx[1]) - 6, t);
+    // fingret är i skärmens bildpunkter, figuren ritas i dukens
+    const z = zf(), fx = RV.x + (LAGE.dragPx[0] - KAM.vx) / z, fy = RV.y + (LAGE.dragPx[1] - KAM.vy) / z;
+    ritaPersonal(L, Math.round(fx), Math.round(fy) - 6, t);
   }
 }
 function ritaKoLage(ox, oy, t) {

@@ -195,10 +195,14 @@ export function skriv(s, x, y, o) { return text(g, s, x, y, o); }
 // och bara om fingret lyfts på samma yta som det sattes ner på (och inte drogs för att rulla).
 let ritas = [], aktiva = [];
 // tva = två fingrar på skärmen: då flyttar de kartan (panX/panY = hur långt mittpunkten rört sig sedan förra bildrutan)
-export const pek = { ner: false, x: 0, y: 0, x0: 0, y0: 0, t0: 0, zon: null, drag: false, blockerad: false, rullar: false, tva: false, panX: 0, panY: 0 };
+// och zoomar den: nyp = avståndet mellan fingrarna delat med avståndet när nypet började (nypBas), mx/my = mittpunkten
+export const pek = { ner: false, x: 0, y: 0, x0: 0, y0: 0, t0: 0, zon: null, drag: false, blockerad: false, rullar: false, tva: false, panX: 0, panY: 0, nyp: 1, mx: 0, my: 0 };
 const fingrar = new Map();
-let mittFore = null;
+let mittFore = null, nypD0 = 0;
 function mittpunkt() { let x = 0, y = 0; for (const p of fingrar.values()) { x += p.x; y += p.y; } return [x / fingrar.size, y / fingrar.size, fingrar.size]; }
+function avstand() { const v = [...fingrar.values()]; return v.length < 2 ? 0 : Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y); }
+// nypet börjar om från fingrarnas läge nu (efter ett zoomsteg, så att samma nyp inte zoomar fram och tillbaka)
+export function nypBas() { nypD0 = avstand(); pek.nyp = 1; }
 export function zon(id, x, y, w, h, gor, o = {}) {
   ritas.push({ id, x, y, w, h, gor, nyp: o.nyp == null ? 4 : o.nyp, ljud: o.ljud === undefined ? 'tap' : o.ljud });
 }
@@ -245,11 +249,11 @@ export function pekskarm({ tryck, ljud, sparning }) {
     fingrar.set(e.pointerId, p);
     // ett finger till medan ett redan är nere: två fingrar flyttar kartan, och inget tryck räknas
     if (pek.ner && fingrar.size >= 2) {
-      pek.tva = true; pek.rullar = true; mittFore = mittpunkt();
+      pek.tva = true; pek.rullar = true; mittFore = mittpunkt(); nypBas(); [pek.mx, pek.my] = mittFore;
       try { cv.setPointerCapture(e.pointerId); } catch { /* äldre webbvy */ }
       return;
     }
-    pek.tva = false; pek.panX = 0; pek.panY = 0;
+    pek.tva = false; pek.panX = 0; pek.panY = 0; pek.nyp = 1;
     pek.ner = true; pek.id = e.pointerId; pek.x = pek.x0 = p.x; pek.y = pek.y0 = p.y; pek.t0 = performance.now();
     pek.drag = false; pek.rullar = false; pek.zon = traff(p.x, p.y);
     try { cv.setPointerCapture(e.pointerId); } catch { /* äldre webbvy */ }
@@ -260,7 +264,8 @@ export function pekskarm({ tryck, ljud, sparning }) {
     if (pek.tva) {
       const m = mittpunkt();
       if (mittFore && mittFore[2] === m[2]) { pek.panX += m[0] - mittFore[0]; pek.panY += m[1] - mittFore[1]; }
-      mittFore = m;
+      mittFore = m; pek.mx = m[0]; pek.my = m[1];
+      if (m[2] >= 2 && nypD0 > 4) pek.nyp = avstand() / nypD0;
       return;
     }
     if (!pek.ner || e.pointerId !== pek.id) return;
@@ -273,7 +278,7 @@ export function pekskarm({ tryck, ljud, sparning }) {
     fingrar.delete(e.pointerId);
     if (pek.tva) {
       // två fingrar: släpps först när alla fingrar är uppe, och blir aldrig ett tryck
-      mittFore = fingrar.size ? mittpunkt() : null;
+      mittFore = fingrar.size ? mittpunkt() : null; if (fingrar.size >= 2) nypBas(); else pek.nyp = 1;
       if (!fingrar.size) { pek.ner = false; pek.zon = null; pek.drag = false; pek.tva = false; meddela('upp', punkt(e)); }
       return;
     }

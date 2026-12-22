@@ -164,15 +164,23 @@ vy.vyHandelser({
     guide.guideHandelse('placerad_personal');
   },
   bekrafta: () => byggHar(),
-  gast(q) { if (sim.pigga(q)) { ljud.spela('pling', { ton: 1.2 }); if (forsta('pigga')) mat('forsta_pigga'); } visa('gast', { q, tanke: TANKAR[sim.tanke(q)] }); },
+  gast(q) { vy.visaOvanfor(q.x, q.y - 8); if (sim.pigga(q)) { ljud.spela('pling', { ton: 1.2 }); if (forsta('pigga')) mat('forsta_pigga'); } visa('gast', { q, tanke: TANKAR[sim.tanke(q)] }); },
   plocka(k) {
     if (!sim.plocka(k)) return;
     const n = Math.max(1, Math.round(lager.skala()));
     lager.geMynt(n); ljud.spela('coins'); siffra(k.x, k.y - 6, '+' + tal(n));
   },
-  personal(p) { visa('pers', { p: S.personal.find((x) => x.nr === p.nr) || p }); },
-  obj(o) { visa('obj', { n: o.n }); mat('obj_' + o.id); },
+  personal(p) { vy.visaOvanfor(p.x, p.y - 8); visa('pers', { p: S.personal.find((x) => x.nr === p.nr) || p }); },
+  obj(o) { const [mx, my] = vy.mittPa(o); vy.visaOvanfor(mx, my); visa('obj', { n: o.n }); mat('obj_' + o.id); },
   mark() { visa('mark'); },
+  // ringen på kartan: det som rutan som är öppen handlar om
+  valt() {
+    const d = R.data || {};
+    if (R.namn === 'obj') { const o = varld.hittaObj(d.n); return o ? { o } : null; }
+    if (R.namn === 'gast' && d.q && !d.q.dold && P.gaster.includes(d.q)) return { q: d.q };
+    if (R.namn === 'pers' && d.p) { const p = P.personal.find((x) => x.nr === d.p.nr); return p ? { p } : null; }
+    return null;
+  },
 });
 const TANKAR = {
   wc: ['I really need a toilet!', 'Jag måste verkligen gå på toa!'], torst: ['I\'m so thirsty…', 'Jag är så törstig …'], hunger: ['I\'m hungry!', 'Jag är hungrig!'],
@@ -536,6 +544,7 @@ function ritaAllt(t, dt) {
   ritaHinderSkylt();
   ritaFyrverkeri(dt, sy, bordY - INFO_H);
   ritaSiffror(dt);
+  ritaZoom();
   ritaInfo(bordY - INFO_H, t);
   ritaSkylt(t);
   ritaRad(t);
@@ -554,6 +563,40 @@ function ritaSiffror(dt) {
   });
   g.restore();
 }
+// zoomen: ＋ och － byter mellan nära och hela parken (två lägen, som nypet), 🏠 går tillbaka till entrén.
+// Knapparna står i kartans övre högra hörn, 44 pt, och syns inte medan guiden pågår (där kan de ändå inte tryckas).
+function ritaZoom() {
+  if (!vy.kanZooma()) return;
+  const ut = vy.utzoomad();
+  if (ut) {
+    const s = T(['Whole park', 'Hela parken']), w = textW(s) + 12;
+    panel(4, KAM.vy + 4, w, 13, 'mork');
+    skriv(s, 4 + w / 2, KAM.vy + 7, { align: 'c', color: PAL.gul0 });
+  }
+  if (guide.guideAktiv()) return;
+  // kartans övre högra hörn: nertill står meddelandena och listen med knappar
+  const kb = KNAPP_H(), x = V.W - kb - 4, steg = kb + 3;
+  let y = KAM.vy + 4;
+  if (y + 3 * steg > KAM.vy + KAM.vh) return;
+  const ner = (id) => (skarm.pek.ner && skarm.pek.zon && skarm.pek.zon.id === id ? 2 : 0);
+  const mitt = (yy, id) => [x + Math.floor(kb / 2), yy + Math.floor((kb - 3) / 2) + ner(id)];
+  const zoomIn = () => { vy.zooma(false); mat('zoom_in'); }, zoomUt = () => { vy.zooma(true); mat('zoom_ut'); };
+  knapp('zoom_in', x, y, kb, kb, '', zoomIn, { farg: 'papp', av: !ut, ljud: 'tap' });
+  { const [cx, cy] = mitt(y, 'zoom_in'), f = ut ? PAL.ink : PAL.sten3; rect(cx - 4, cy - 1, 9, 3, f); rect(cx - 1, cy - 4, 3, 9, f); }
+  y += steg;
+  knapp('zoom_ut', x, y, kb, kb, '', zoomUt, { farg: 'papp', av: ut, ljud: 'tap' });
+  { const [cx, cy] = mitt(y, 'zoom_ut'), f = ut ? PAL.sten3 : PAL.ink; rect(cx - 4, cy - 1, 9, 3, f); }
+  y += steg;
+  knapp('zoom_hem', x, y, kb, kb, '', () => { vy.tillEntren(); mat('zoom_hem'); }, { farg: 'papp', ljud: 'tap' });
+  {
+    // ett litet hus: rött tak, gräddvit vägg och en dörr
+    const [cx, cy] = mitt(y, 'zoom_hem');
+    rect(cx - 5, cy - 1, 11, 8, PAL.kontur); rect(cx - 4, cy - 1, 9, 7, PAL.vit); rect(cx - 4, cy + 5, 9, 1, PAL.gr3);
+    for (let i = 0; i <= 6; i++) rect(cx - i - 1, cy - 7 + i, 2 * i + 3, 1, PAL.kontur);
+    for (let i = 0; i <= 5; i++) rect(cx - i, cy - 6 + i, 2 * i + 1, 1, i === 0 ? PAL.rod0 : PAL.rod1);
+    rect(cx - 1, cy + 2, 3, 4, PAL.tra3); px(cx + 1, cy + 4, PAL.gul1);
+  }
+}
 // infolisten under parken: inkomst, besökare, glada och dygnet
 function ritaInfo(y, t) {
   const h = INFO_H;
@@ -564,6 +607,9 @@ function ritaInfo(y, t) {
   del('mynt', T(['+{0}/s', '+{0}/s'], tal(ips)), PAL.gul0);
   del('personal', tal(n), PAL.vit1);
   del('glad', pct + '%', PAL.filt0);
+  // ⓘ: listen går att trycka på och förklarar siffrorna
+  { const iy = y + 2; rect(x + 2, iy, 5, 1, PAL.bla2); rect(x + 1, iy + 1, 7, 1, PAL.bla2); rect(x, iy + 2, 9, 5, PAL.bla2); rect(x + 1, iy + 7, 7, 1, PAL.bla2); rect(x + 2, iy + 8, 5, 1, PAL.bla2);
+    rect(x + 2, iy, 5, 1, PAL.bla1); rect(x + 4, iy + 2, 1, 1, PAL.vit); rect(x + 4, iy + 4, 1, 3, PAL.vit); rect(x + 3, iy + 4, 1, 1, PAL.vit); }
   // dygnet: en sol eller en måne och klockan
   const tim = Math.floor(((S.dygn + 0.25) % 1) * 24), min = Math.floor(((((S.dygn + 0.25) % 1) * 24) % 1) * 6) * 10;
   const kl = `${String(tim).padStart(2, '0')}:${String(min).padStart(2, '0')}`, kw = textW(kl);
