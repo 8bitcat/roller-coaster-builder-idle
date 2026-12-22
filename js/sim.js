@@ -2,7 +2,7 @@
 // attraktionernas turer och slitage, städarna, mekanikerna, maskotarna och dygnet. Allt i bildpunkter (en ruta = 16).
 import { KATALOG, GAST_MAX, GAST_BAS, GAST_PER_DRAG, FART, KO_MAX, BEHOV, SKRAP_GLAD, MORKT_GLAD, BALLONG_FLYG, GLAD_GRANS,
   SLITAGE, LAGA_SEK, LAGA_SJALV_SEK, DYGN_SEK, PERS_RADIE } from './data.js';
-import { S, spara, klar, pris, turSek, kap, myntFaktor, dagRakna, ager } from './lager.js';
+import { S, spara, klar, pris, turSek, kap, myntFaktor, dagRakna, ager, idag } from './lager.js';
 import { W, H, arVag, objekt, harKo, koLinje, utgang, faltTill, faltEntre, avst, nastaSteg, vandra, atkomstRutor, ljusPa, finPa, varldVersion, hittaObj, iKarta } from './varld.js';
 import { himmel } from './natt.js';
 
@@ -19,6 +19,15 @@ export function attLage(o) {
   let a = P.att.get(o.n);
   if (!a) { a = { ko: [], aker: [], fas: 'vant', t: 0, vant: 0, slit: Math.random() * 0.2, trasig: false, laga: 0, mek: null, kunder: 0, sitter: [], fasT: 0 }; P.att.set(o.n, a); }
   return a;
+}
+// vad åket eller ståndet har tjänat i dag (sparas på objektet och börjar om varje dag)
+function tjanat(o, summa) { const d = idag(); if (!o.tj || o.tj.d !== d) o.tj = { d, m: 0 }; o.tj.m += summa; }
+export const tjanatIdag = (o) => (o && o.tj && o.tj.d === idag() ? o.tj.m : 0);
+// åket har flyttats: besökarna i kön och på åket går vidare, slitaget och lagningen följer med
+export function flyttad(o) {
+  const a = P.att.get(o.n); if (!a) return;
+  for (const g of [...a.ko, ...a.aker, ...a.sitter]) { g.dold = false; g.sitter = false; g.fas = 'val'; g.mal = null; }
+  a.ko = []; a.aker = []; a.sitter = []; a.fas = 'vant'; a.t = 0; a.vant = 0;
 }
 // kö-vägen som linje: punkter, sträckan fram till varje punkt och hur många som får plats (en per KO_AVST bildpunkter)
 const KO_AVST = 4.5, koC = new Map();
@@ -243,7 +252,7 @@ function uppdateraAtt(o, dt, nu) {
     for (const g of a.aker) { g.fas = d.kat === 'ak' ? 'aker' : 'anvander'; g.dold = d.kat === 'ak'; g.gar = false; g.dir = 1; }
     a.fas = 'kor'; a.t = turSek(o); a.vant = 0; a.varv = 0;
     const summa = Math.round(pris(o) * myntFaktor() * a.aker.length);
-    if (summa > 0) { P.inkomst[P.inkomst.length - 1][1] += summa / myntFaktor(); Hn.betalt?.(o, summa); }
+    if (summa > 0) { P.inkomst[P.inkomst.length - 1][1] += summa / myntFaktor(); Hn.betalt?.(o, summa); tjanat(o, summa); }
     dagRakna('turer', a.aker.length); S.turer += a.aker.length;
   }
 }

@@ -1,7 +1,7 @@
 // Roller Coaster Builder: Idle – rutorna: varje meny är ett pergamentark som glider upp nerifrån, med en röd biljett som
 // rubrik och en röd knapp i hörnet. Ett ark i taget; nästa i kön visas när det förra har glidit ner. main.js ger
 // handlingarna (H), så att modulerna inte importerar varandra i cirkel.
-import { g, V, PAL, rect, px, panel, band, knapp, zon, skriv, stycke, textW, wrap, LINE, stapel, pek, zonAntal, klippZoner, bild } from './skarm.js';
+import { g, V, PAL, rect, px, panel, band, knapp, zon, skriv, stycke, textW, wrap, LINE, stapel, pek, zonAntal, klippZoner, bild, knappH } from './skarm.js';
 import * as GR from './grafik.js';
 import { S, ager, klar, pris, turSek, kap, uppgrKost, skyndaKost, antal, folkKost, sokande, sokKost, omradeAgt, omradeKan, gavaKlar, gavaMynt, svitNu, uppdragIdag,
   fyrKvar, fyrOm, boostKvar, nastaKrav, kravLage, forskar, forskPlatser, forskLage, kvarAttForska, skyndaForskKost } from './lager.js';
@@ -9,7 +9,7 @@ import { KATALOG, OMRADEN, PERSONAL, PERSONAL_ORDNING, KOSTYMER, KOP, GAVOR, KOP
   behoverForsk, forskKost, forskTid, FORSK_PLATSER } from './data.js';
 import { hittaObj, harKo, koSlut } from './varld.js';
 import { koInfo } from './sim.js';
-import { P, attLage, parkLage } from './sim.js';
+import { P, attLage, parkLage, tjanatIdag } from './sim.js';
 import { GFX } from './vy.js';
 import { T, tal, SPRAKLISTA, SPRAK, sprakNamn, bytSprak } from './sprak.js';
 
@@ -168,6 +168,13 @@ function matare(x, y, w, namn, del, f) {
   return 11;
 }
 const gastNamn = (q) => NAMN[q.fro % NAMN.length];
+// vad nästa nivå ger: dyrare biljett, ibland en plats till, och fler besökare väljer åket
+function nastaNiva(o) {
+  const n = { ...o, niva: o.niva + 1 }, delar = [T(['ticket {0} → {1}', 'biljett {0} → {1}'], tal(Math.round(pris(o))), tal(Math.round(pris(n))))];
+  if (kap(n) > kap(o)) delar.push(T(['+1 seat', '+1 plats']));
+  delar.push(KATALOG[o.id].kat === 'ak' ? T(['more pick it', 'fler väljer åket']) : T(['more visitors stop', 'fler stannar']));
+  return T(['Gives: ', 'Ger: ']) + delar.join(' · ');
+}
 
 // ---------- ritningen ----------
 export function ritaRuta(t) {
@@ -191,14 +198,20 @@ export function ritaRuta(t) {
 
 // ---------- arken ----------
 const RUTA = {
-  // något som står i parken: vad det gör, kön, nivån, laga, uppgradera och riva
+  // något som står i parken: vad det gör, kön, nivån, vad nästa nivå ger, vad det tjänat i dag, laga, uppgradera,
+  // flytta och riva. Höjden räknas fram ur raderna, så att rutan inte får något tomt fält.
   obj(d, t) {
     const o = hittaObj(d.n);
     if (!o) { stang(); return; }
     const df = KATALOG[o.id], a = attLage(o), nu = Date.now(), ar = klar(o, nu);
-    const harPris = !!df.pris, ik = motivIkon(o.id, o.guld);
-    const medKo = harKo(o.id) && klar(o, nu);
-    const hogt = 150 + (harPris ? 40 : 0) + (a.trasig ? 26 : 0) + (medKo ? 26 : 0);
+    const harPris = !!df.pris, ik = motivIkon(o.id, o.guld), kh = knappH();
+    const medKo = harKo(o.id) && ar, c = ar ? uppgrKost(o) : null;
+    const bw = Math.min(244, V.W - 6, 300) - 20;
+    const textH = Math.max(30, wrap(T(df.text), bw - 34).length * LINE) + 4;
+    const nastaS = c != null ? nastaNiva(o) : '';
+    const hogt = o.id === 'entre' ? 120 : 16 + textH + 10 + (!ar ? 25 + kh + 4
+      : (harPris ? 44 + (df.kat === 'ak' ? 12 : 0) : df.korg || df.sitt ? 11 : 0) + (a.trasig ? 26 : 0) + (medKo ? kh + 4 : 0)
+        + (c != null ? wrap(nastaS, bw).length * LINE + 3 + kh + 4 : 0) + kh + 4);
     const r = ark(232, hogt, T(df.namn));
     let y = r.iy;
     rect(r.ix, y, 28, 28, PAL.kontur); rect(r.ix + 1, y + 1, 26, 26, PAL.pap0);
@@ -214,7 +227,7 @@ const RUTA = {
       skriv(T(['Building… {0}', 'Byggs … {0}'], tidText(kvar)), r.ix, y, { color: ink }); y += 11;
       stapel(r.ix, y, r.iw, 7, del, PAL.gul2, PAL.pap3); y += 14;
       const c = skyndaKost(o);
-      knapp('skynda', r.ix, r.y + r.h - 32, r.iw, 22, T(['Finish now: {0} gems', 'Klart nu: {0} ädelstenar'], c), () => H.skynda && H.skynda(o), { farg: S.gem >= c ? 'bla' : 'gra', ikon: GR.ikon('gem'), ljud: null });
+      knapp('skynda', r.ix, r.y + r.h - 10 - kh, r.iw, kh, T(['Finish now: {0} gems', 'Klart nu: {0} ädelstenar'], c), () => H.skynda && H.skynda(o), { farg: S.gem >= c ? 'bla' : 'gra', ikon: GR.ikon('gem'), ljud: null });
       return;
     }
     if (harPris) {
@@ -222,6 +235,7 @@ const RUTA = {
       rad(T(['Price', 'Pris']), tal(Math.round(pris(o))) + ' ' + T(['coins', 'mynt']));
       if (df.kat === 'ak') rad(T(['Seats · ride', 'Platser · tur']), `${kap(o)} · ${Math.round(turSek(o))} s`);
       rad(T(['Level · queue', 'Nivå · kö']), `${o.niva}/${NIVA_MAX} · ${a.ko.length}`);
+      rad(T(['Earned today', 'Tjänat i dag']), tal(Math.round(tjanatIdag(o))) + ' ' + T(['coins', 'mynt']));
       if (df.kat === 'ak') { skriv(T(['Wear', 'Slitage']), r.ix, y, { color: ink2 }); stapel(r.ix + 52, y + 1, r.iw - 52, 6, Math.min(1, a.slit), a.slit > 0.7 ? PAL.rod1 : PAL.gul2, PAL.pap3); y += 12; }
     } else if (df.korg) { y += matare(r.ix, y, r.iw, T(['Full', 'Fullhet']), Math.min(1, (P.korgar.get(o.n) || 0) / 8), PAL.ora1); }
     else if (df.sitt) { skriv(T(['{0} sitting', '{0} sitter'], a.sitter.length), r.ix, y, { color: ink }); y += 11; }
@@ -231,16 +245,23 @@ const RUTA = {
       else knapp('laga', r.ix + r.iw - 70, y + 2, 68, 18, T(['Fix it', 'Laga']), () => H.laga && H.laga(o), { farg: 'gul', ikon: GR.ikon('nyckel') });
       y += 26;
     }
-    const halv = (r.iw >> 1) - 2, by = r.y + r.h - 32;
-    if (medKo) {
-      const nar = koSlut(o.ko), info = koInfo(o);
-      knapp('bygg_ko', r.ix, by - 26, r.iw, 22, nar ? T(['Queue: {0} places · make longer', 'Kö: {0} platser · gör längre'], info.plats) : T(['No queue reaches a path · build queue', 'Kön når ingen väg · bygg kö'], 0), () => H.koObj && H.koObj(o), { farg: nar ? 'papp' : 'gul' });
+    // knapparna nerifrån: Flytta och Riv, uppgraderingen med vad den ger, kön
+    const halv = (r.iw >> 1) - 2;
+    let by = r.y + r.h - 10 - kh;
+    knapp('flytta_obj', r.ix, by, halv, kh, T(['Move', 'Flytta']), () => H.flyttaObj && H.flyttaObj(o), { farg: 'bla', ikon: GR.ikon('flytta') });
+    knapp('riv', r.ix + halv + 4, by, r.iw - halv - 4, kh, d.bek ? T(['Sure?', 'Säker?']) : T(['Remove', 'Riv']), () => { if (d.bek) { stang(); if (H.rivObj) H.rivObj(o); } else d.bek = true; }, { farg: d.bek ? 'rod' : 'papp' });
+    if (c != null) {
+      by -= kh + 4;
+      knapp('uppgr', r.ix, by, r.iw, kh, T(['Level {0}: {1}', 'Nivå {0}: {1}'], o.niva + 1, tal(c)), () => H.uppgr && H.uppgr(o), { farg: S.mynt >= c ? 'gron' : 'gra', ikon: GR.ikon('mynt'), ljud: null, tryckAv: true });
+      const rader = wrap(nastaS, r.iw);
+      rader.forEach((s, i) => skriv(s, r.ix, by - 3 - rader.length * LINE + i * LINE + 2, { color: PAL.filt3 }));
+      by -= rader.length * LINE + 3;
     }
-    const c = uppgrKost(o);
-    if (c != null) knapp('uppgr', r.ix, by, r.iw - 64, 22, T(['Level {0}: {1}', 'Nivå {0}: {1}'], o.niva + 1, tal(c)), () => H.uppgr && H.uppgr(o), { farg: S.mynt >= c ? 'gron' : 'gra', ikon: GR.ikon('mynt'), ljud: null, tryckAv: true });
-    const tillbaka = Math.round((df.kost || 0) * RIV_TILLBAKA);
-    knapp('riv', c != null ? r.ix + r.iw - 60 : r.ix, by, c != null ? 60 : r.iw, 22, d.bek ? T(['Sure?', 'Säker?']) : T(['Remove', 'Riv']), () => { if (d.bek) { stang(); if (H.rivObj) H.rivObj(o); } else d.bek = true; }, { farg: d.bek ? 'rod' : 'papp' });
-    void halv; void tillbaka;
+    if (medKo) {
+      by -= kh + 4;
+      const nar = koSlut(o.ko), info = koInfo(o);
+      knapp('bygg_ko', r.ix, by, r.iw, kh, nar ? T(['Queue: {0} places · make longer', 'Kö: {0} platser · gör längre'], info.plats) : T(['No queue reaches a path · build queue', 'Kön når ingen väg · bygg kö'], 0), () => H.koObj && H.koObj(o), { farg: nar ? 'papp' : 'gul' });
+    }
   },
 
   // en besökare: vad den tänker och behöver

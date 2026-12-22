@@ -62,6 +62,8 @@ export function anpassa() {
 
 // så många bildpunkter som n punkter (pt) på telefonen, till exempel pt(44) för en knapp som går att träffa med tummen
 export const pt = (n) => Math.ceil((n * (window.devicePixelRatio || 1)) / V.S);
+// knapparnas höjd: 44 pt på telefonen, men aldrig lägre än 22 bildpunkter
+export const knappH = () => Math.max(22, pt(44));
 
 // ---------- att rita ----------
 export function rect(x, y, w, h, f) {

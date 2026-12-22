@@ -112,6 +112,9 @@ const IKON = {
   angra: [ // en blå pil som vänder tillbaka
     '............', '...N........', '..NN........', '.NBBNNNNN...', 'NBBBBBBBNN..', '.NBN....NNN.',
     '..NN.....NN.', '...N.....NN.', '.........NN.', '........NNN.', '.....NNNNN..', '.....NNNN...'],
+  flytta: [ // fyra gräddvita pilar ut från mitten (flytta ett åk)
+    '.....ww.....', '....wwww....', '...wwwwww...', '..w..ww..w..', '.ww..ww..ww.', 'wwwwwwwwwwww',
+    'cccccccccccc', '.cc..wc..cc.', '..c..wc..c..', '...wwwwcc...', '....wwcc....', '.....cc.....'],
   okand: [ // ett frågetecken om något namn saknas
     '............', '...wwwww....', '..ww...ww...', '.......ww...', '......ww....', '.....ww.....',
     '.....ww.....', '............', '.....ww.....', '.....ww.....', '............', '............'],

@@ -21,7 +21,10 @@ export const KO_START = 2, KO_LANGST = 30;
 // ingången: rutan mitt under attraktionens framsida
 export function ingang(id, x, y) { const d = KATALOG[id]; return [x + Math.floor((d.fot[0] - 1) / 2), y + d.fot[1]]; }
 export function startKo(id, x, y) { const [ex, ey] = ingang(id, x, y); const ut = []; for (let k = 0; k < KO_START; k++) ut.push([ex, ey + k]); return ut; }
-const ledig = (x, y) => arAgd(x, y) && !vag[y * W + x] && !upptagen[y * W + x] && !koRuta[y * W + x];
+// utom = objektet som flyttas: rutorna det själv och dess kö står på räknas som lediga
+let utom = 0;
+const tagen = (i) => (upptagen[i] && upptagen[i] !== utom) || (koRuta[i] && koRuta[i] !== utom);
+const ledig = (x, y) => arAgd(x, y) && !vag[y * W + x] && !tagen(y * W + x);
 // vägrutan där kön börjar: en väg intill köns sista ruta (rakt fram först)
 export function koSlut(ko) {
   if (!ko || !ko.length) return null;
@@ -139,6 +142,43 @@ export function placera(id, x, y, fro) {
   dagRakna('bygg', 1);
   lasVarld(); spara(true);
   return o;
+}
+// flytta ett åk eller stånd med kön och nivån till en ny plats, utan kostnad. Kön följer med i samma form om den får
+// plats där, annars får åket en ny kö på två rutor och resten av kön betalas tillbaka.
+export function kanFlytta(o, x, y) {
+  if (!o || o.id === 'entre' || !KATALOG[o.id]) return { ok: false, varfor: 'fast' };
+  const d = KATALOG[o.id];
+  utom = o.n;
+  try {
+    for (let j = 0; j < d.fot[1]; j++) for (let i = 0; i < d.fot[0]; i++) {
+      const xx = x + i, yy = y + j;
+      if (!arAgd(xx, yy)) return { ok: false, varfor: 'mark' };
+      if (vag[yy * W + xx] || tagen(yy * W + xx)) return { ok: false, varfor: 'upptaget' };
+    }
+    if (harKo(o.id)) {
+      const dx = x - o.x, dy = y - o.y, samma = (o.ko || []).map(([a, b]) => [a + dx, b + dy]);
+      let ko = samma.length && samma.every(([a, b]) => ledig(a, b)) ? samma : null;
+      if (!ko) {
+        ko = startKo(o.id, x, y);
+        for (const [xx, yy] of ko) {
+          if (!arAgd(xx, yy)) return { ok: false, varfor: 'komark' };
+          if (!ledig(xx, yy)) return { ok: false, varfor: 'koplats' };
+        }
+      }
+      return { ok: true, vagOk: !!koSlut(ko), ko: true, koNy: ko };
+    }
+    return { ok: true, vagOk: d.kat === 'dekor' || atkomstRutor({ id: o.id, x, y }).length > 0 };
+  } finally { utom = 0; }
+}
+export function flytta(o, x, y) {
+  const k = kanFlytta(o, x, y);
+  if (!k.ok) return null;
+  const fore = (o.ko || []).length;
+  o.x = x; o.y = y;
+  let tillbaka = 0;
+  if (k.koNy) { o.ko = k.koNy; tillbaka = Math.max(0, fore - o.ko.length) * VAG_KOST; S.mynt += tillbaka; }
+  lasVarld(); spara(true);
+  return { o, tillbaka, vagOk: k.vagOk };
 }
 export function kanVag(x, y) { return ledig(x, y); }
 // göra kön längre: nästa ruta ska ligga intill köns sista ruta (eller vara ingången om kön är tom)

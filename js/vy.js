@@ -5,7 +5,7 @@
 import { g as skarmG, cv, V, pek, zon, nypBas } from './skarm.js';
 import { KATALOG, OMRADEN, KARTA, PERS_RADIE } from './data.js';
 import { S, klar, turSek } from './lager.js';
-import { W, H, arVag, arAgd, objPa, objekt, vagMask, varldVersion, kanPlacera, kanVag, iKarta, koPa, harKo, koMask, koSlut, startKo, ingang, kanKo, hittaObj } from './varld.js';
+import { W, H, arVag, arAgd, objPa, objekt, vagMask, varldVersion, kanPlacera, kanFlytta, kanVag, iKarta, koPa, harKo, koMask, koSlut, startKo, ingang, kanKo, hittaObj } from './varld.js';
 import { P, attLage } from './sim.js';
 import { nattTon, glod } from './natt.js';
 
@@ -95,17 +95,20 @@ export const rutaUnder = (sx, sy) => { const [x, y] = tillKarta(sx, sy); return 
 
 // ---------- läget: titta, väg, riv eller placera ----------
 // flytta = vägläget med ett finger som flyttar kartan i stället för att lägga väg
-export const LAGE = { typ: 'titta', id: null, gx: null, gy: null, markerad: null, rivMal: null, koN: null, flytta: false };
+// flyttN = placeringsläget flyttar ett åk som redan står i parken (objektets nummer) i stället för att bygga ett nytt
+export const LAGE = { typ: 'titta', id: null, gx: null, gy: null, markerad: null, rivMal: null, koN: null, flytta: false, flyttN: null };
 let H_ = {};
 export const vyHandelser = (h) => { H_ = h; };
-export function satLage(typ, id = null) {
-  LAGE.typ = typ; LAGE.id = id; LAGE.rivMal = null; LAGE.flytta = false;
+export function satLage(typ, id = null, flyttN = null) {
+  LAGE.typ = typ; LAGE.id = id; LAGE.rivMal = null; LAGE.flytta = false; LAGE.flyttN = typ === 'placera' ? flyttN : null;
   if (typ === 'ko') LAGE.koN = id;
   if (typ === 'pers') { LAGE.persNr = id; LAGE.drag = null; }
   if (typ === 'placera') {
     const d = KATALOG[id], [cx, cy] = [KAM.x + vwK() / 2, KAM.y + vhK() * 0.5];
     LAGE.gx = Math.round(cx / RUTA - d.fot[0] / 2); LAGE.gy = Math.round(cy / RUTA - d.fot[1] / 2);
     LAGE.fro = (Math.random() * 1000) | 0;
+    const o = flyttN != null && hittaObj(flyttN);
+    if (o) { LAGE.gx = o.x; LAGE.gy = o.y; LAGE.fro = o.fro ?? o.n; }
   }
 }
 
@@ -503,7 +506,11 @@ function ritaObj(o, d, s, x, y, t, nu, natt) {
   let at = animT.get(o.n) || 0;
   if (L.kor) { at += ramDt; animT.set(o.n, at); }
   const tt = KATALOG[o.id].kat === 'ak' ? at : t;
+  // åket som flyttas syns blekt där det står tills det har en ny plats
+  const blek = LAGE.typ === 'placera' && LAGE.flyttN === o.n;
+  if (blek) g.globalAlpha = 0.35;
   try { s.rita(g, x, y, tt, L); } catch (e) { void e; }
+  g.globalAlpha = 1;
   if (natt > 0.02) {
     if (s.ljus) try { for (const l of s.ljus(tt, L) || []) ljusLista.push([x + l[0], y + l[1], l[2], l[3], l[4]]); } catch (e) { void e; }
     if (s.lampor) lampLista.push(() => s.lampor(g, x, y, tt, L));
@@ -565,7 +572,7 @@ function ritaKoLage(ox, oy, t) {
   g.globalAlpha = 1;
 }
 function ritaSpoke(ox, oy, t) {
-  const d = KATALOG[LAGE.id], s = GFX.SPR[d.gfx], k = kanPlacera(LAGE.id, LAGE.gx, LAGE.gy);
+  const d = KATALOG[LAGE.id], s = GFX.SPR[d.gfx], k = spokeLage();
   const x = ox + LAGE.gx * RUTA, y = oy + LAGE.gy * RUTA, w = d.fot[0] * RUTA, h = d.fot[1] * RUTA;
   const ok = k.ok || k.varfor === 'mynt';
   g.globalAlpha = 0.5;
@@ -573,12 +580,13 @@ function ritaSpoke(ox, oy, t) {
   g.fillRect(x, y, w, h);
   // kön som följer med: två rutor framför ingången, med pilen och skylten om den inte når en väg
   if (harKo(LAGE.id)) {
-    const ko = startKo(LAGE.id, LAGE.gx, LAGE.gy), slut = koSlut(ko);
+    const ko = k.koNy || startKo(LAGE.id, LAGE.gx, LAGE.gy), slut = koSlut(ko);
     g.globalAlpha = 0.8;
+    const riktning = (tx, ty, gx, gy) => (gy < ty ? 1 : gx > tx ? 2 : gy > ty ? 4 : gx < tx ? 8 : 0);
     ko.forEach(([tx, ty], i) => {
-      let m = i === 0 ? 1 : 0;
-      if (i > 0) m |= 1; if (i < ko.length - 1) m |= 4;
-      if (i === ko.length - 1 && slut) m |= slut[1] > ty ? 4 : slut[0] > tx ? 2 : slut[0] < tx ? 8 : 0;
+      const fore = i === 0 ? [tx, ty - 1] : ko[i - 1], efter = i < ko.length - 1 ? ko[i + 1] : slut;
+      let m = riktning(tx, ty, fore[0], fore[1]);
+      if (efter) m |= riktning(tx, ty, efter[0], efter[1]);
       ritaKoRuta(g, ox + tx * RUTA, oy + ty * RUTA, m, tx, ty);
       if (!ok) { g.fillStyle = 'rgba(232,96,76,0.5)'; g.fillRect(ox + tx * RUTA, oy + ty * RUTA, RUTA, RUTA); }
     });
@@ -594,6 +602,6 @@ function ritaSpoke(ox, oy, t) {
   for (const [cx, cy] of [[x, y], [x + w - 4, y], [x, y + h - 1], [x + w - 4, y + h - 1]]) g.fillRect(cx, cy, 4, 1);
   for (const [cx, cy] of [[x, y], [x + w - 1, y], [x, y + h - 4], [x + w - 1, y + h - 4]]) g.fillRect(cx, cy, 1, 4);
 }
-export const spokeLage = () => (LAGE.typ === 'placera' ? kanPlacera(LAGE.id, LAGE.gx, LAGE.gy) : null);
+export const spokeLage = () => (LAGE.typ !== 'placera' ? null : LAGE.flyttN != null ? kanFlytta(hittaObj(LAGE.flyttN), LAGE.gx, LAGE.gy) : kanPlacera(LAGE.id, LAGE.gx, LAGE.gy));
 export const mittPa = (o) => { const d = KATALOG[o.id]; return [o.x * RUTA + d.fot[0] * 8, o.y * RUTA + d.fot[1] * 8]; };
 void attLage; void KARTA;

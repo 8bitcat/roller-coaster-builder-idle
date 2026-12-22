@@ -329,6 +329,7 @@ function ritaHinderSkylt() {
 }
 function byggHar() {
   if (LAGE.typ !== 'placera') return;
+  if (LAGE.flyttN != null) return flyttaHit();
   const id = LAGE.id, k = varld.kanPlacera(id, LAGE.gx, LAGE.gy);
   if (!k.ok) {
     if (k.varfor === 'mynt') return saknas(lager.byggKost(id));
@@ -396,6 +397,7 @@ rutor.handlingar({
   skyndaForsk(id) { if (lager.skyndaForsk(id)) { ljud.spela('shine'); mat('forsk_skynda'); stang(); kollaForskningNu(); } else { ljud.spela('warn'); visa('butik', { fran: 'skynda', markera: 'ficka' }); } },
   laga(o) { if (sim.laga(o)) { ljud.spela('laga'); mat('laga'); } },
   koObj(o) { stang(); koLage(o); },
+  flyttaObj: (o) => flyttaObj(o),
   rivObj(o) { const res = varld.riv(o.x, o.y); if (res) { ljud.spela('build'); meddela(T(['Removed. You got {0} coins back.', 'Riven. Du fick tillbaka {0} mynt.'], tal(res.tillbaka)), PAL.gul0); } },
   pigga(q) { if (sim.pigga(q)) ljud.spela('pling', { ton: 1.2 }); },
   anstall(k, i) {
@@ -532,7 +534,7 @@ const BORD = [
   { id: 'mark', ikon: 'karta', namn: ['Land', 'Mark'], gor: () => visa('mark'), lampa: () => D.OMRADEN.some((o) => lager.omradeKan(o.id) && S.mynt >= o.kost) },
   { id: 'uppdrag', ikon: 'uppdrag', namn: ['Tasks', 'Uppdrag'], gor: () => visa('uppdrag'), lampa: () => lager.uppdragRedo() },
 ];
-const KNAPP_H = () => Math.max(22, skarm.pt(44));
+const KNAPP_H = skarm.knappH;
 // höjden på listen i väg- och placeringsläget: knapparna är 44 pt, med en rad text över eller under
 const lageH = () => (LAGE.typ === 'vag' ? 30 + KNAPP_H() : LAGE.typ === 'placera' ? 26 + KNAPP_H() : LAGE.typ === 'pers' ? Math.max(36, 8 + KNAPP_H()) : 34);
 const nedreH = () => (spel.meny ? menyH() : LAGE.typ !== 'titta' ? lageH() : BORD_H);
@@ -848,6 +850,28 @@ function ritaMeny(t, y) {
   }
   void t;
 }
+// Flytta i rutan för ett åk: samma placeringsläge, men åket tar med sig kön och nivån och det kostar ingenting
+function flyttaObj(o) {
+  R.ko.length = 0; stang();
+  spel.meny = false;
+  vy.satLage('placera', o.id, o.n);
+  meddela(T(['Tap where it should stand, then Move.', 'Tryck där det ska stå och sedan på Flytta.']), PAL.gul0, { d: 3.5 });
+  mat('flytta_start');
+}
+function flyttaHit() {
+  const o = varld.hittaObj(LAGE.flyttN), k = vy.spokeLage();
+  if (!o) { vy.satLage('titta'); return; }
+  if (!k || !k.ok) { ljud.spela('warn'); meddela(hinderText(hinder(o.id, LAGE.gx, LAGE.gy, k)), PAL.ora0); return; }
+  if (o.x === LAGE.gx && o.y === LAGE.gy) { vy.satLage('titta'); return; }
+  const res = varld.flytta(o, LAGE.gx, LAGE.gy);
+  if (!res) return;
+  sim.flyttad(o);
+  ljud.spela('build'); mat('flytta_' + o.id);
+  vy.satLage('titta');
+  if (!res.vagOk && varld.harKo(o.id)) meddela(T(['Moved! The queue doesn\'t reach a path yet. Tap the sign to build a longer queue.', 'Flyttat! Kön når ingen väg än. Tryck på skylten för att bygga en längre kö.']), PAL.ora0, { d: 5 });
+  else if (!res.vagOk) meddela(T(['Moved! No path reaches it yet.', 'Flyttat! Ingen väg når fram än.']), PAL.ora0, { d: 4 });
+  else meddela(res.tillbaka ? T(['Moved! The queue was shortened, you got {0} coins back.', 'Flyttat! Kön blev kortare, du fick tillbaka {0} mynt.'], tal(res.tillbaka)) : T(['Moved!', 'Flyttat!']), PAL.gul0);
+}
 // listen i väg-, riv- och placeringsläget
 function ritaLageBar(t, y) {
   const h = V.H - y;
@@ -892,18 +916,21 @@ function ritaLageBar(t, y) {
       if (guide.guideAktiv() && p) { meddela(T(['{0} works in the whole park for now.', '{0} jobbar i hela parken så länge.'], p.namn), PAL.gul0); guide.guideHandelse('placerad_personal'); }
     }, { farg: 'papp' });
   } else if (LAGE.typ === 'placera') {
-    const d = D.KATALOG[LAGE.id], k = vy.spokeLage(), h = hinder(LAGE.id, LAGE.gx, LAGE.gy, k), kh = KNAPP_H();
-    const bw = Math.max(44, textW(T(['Build', 'Bygg'])) + 20), tw = Math.max(44, textW(T(['Back', 'Tillbaka'])) + 14), tx = V.W - bw - tw - 8;
+    const d = D.KATALOG[LAGE.id], k = vy.spokeLage(), h = hinder(LAGE.id, LAGE.gx, LAGE.gy, k), kh = KNAPP_H(), flytt = LAGE.flyttN != null;
+    const byggS = flytt ? T(['Move', 'Flytta']) : T(['Build', 'Bygg']);
+    const bw = Math.max(44, textW(byggS) + 20), tw = Math.max(44, textW(T(['Back', 'Tillbaka'])) + 14), tx = V.W - bw - tw - 8;
     const ic = rutor.motivIkon(LAGE.id);
     if (ic) bild(ic, 3, y + 3 + Math.max(0, Math.floor((kh - 24) / 2)));
     let s = namnPa(LAGE.id); while (textW(s) > tx - 34 && s.length > 3) s = s.slice(0, -2) + '.';
     skriv(s, 30, y + 5, { color: PAL.vit, shadow: PAL.tra4 });
-    bild(ikon('mynt'), 30, y + 15); skriv(tal(d.kost), 44, y + 18, { color: S.mynt >= d.kost ? PAL.gul0 : PAL.rod0, shadow: PAL.tra4 });
-    knapp('placera_av', tx, y + 4, tw, kh, T(['Back', 'Tillbaka']), () => { vy.satLage('titta'); spel.meny = true; }, { farg: 'papp' });
-    knapp('bekrafta', V.W - bw - 4, y + 4, bw, kh, T(['Build', 'Bygg']), byggHar, { farg: h ? 'gra' : 'gron', ljud: null, tryckAv: true });
+    if (flytt) skriv(T(['Move · free', 'Flytta · gratis']), 30, y + 18, { color: PAL.gul0, shadow: PAL.tra4 });
+    else { bild(ikon('mynt'), 30, y + 15); skriv(tal(d.kost), 44, y + 18, { color: S.mynt >= d.kost ? PAL.gul0 : PAL.rod0, shadow: PAL.tra4 }); }
+    const tillbaka = () => { const n = LAGE.flyttN; vy.satLage('titta'); if (n != null) visa('obj', { n }); else spel.meny = true; };
+    knapp('placera_av', tx, y + 4, tw, kh, T(['Back', 'Tillbaka']), tillbaka, { farg: 'papp' });
+    knapp('bekrafta', V.W - bw - 4, y + 4, bw, kh, byggS, byggHar, { farg: h ? 'gra' : 'gron', ljud: null, tryckAv: true });
     // varför Bygg är grå, direkt under knapparna (och vid spöket på kartan)
     if (h) skriv(hinderText(h), V.W - 4, y + 4 + kh + 2, { align: 'r', color: PAL.ora0, shadow: PAL.tra4 });
-    skriv(T(['Tap where it goes · tap again = build', 'Tryck där det ska stå · tryck igen = bygg']), V.W / 2, y + 4 + kh + 12, { align: 'c', color: PAL.vit1, shadow: PAL.tra4 });
+    skriv(flytt ? T(['Tap where it goes · tap again = move', 'Tryck där det ska stå · tryck igen = flytta']) : T(['Tap where it goes · tap again = build', 'Tryck där det ska stå · tryck igen = bygg']), V.W / 2, y + 4 + kh + 12, { align: 'c', color: PAL.vit1, shadow: PAL.tra4 });
   }
   void t;
 }
