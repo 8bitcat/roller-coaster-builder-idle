@@ -1,6 +1,6 @@
 {
-  "version": "1.0.1",
-  "title": "Helt ny grafik: varje åk, stånd, figur och meny är omritad",
-  "zip": "app-paket/coaster-1.0.1.zip",
-  "sha256": "bfca06231b0aaec1a6835088f7969e9739fa67edb03ba11d9dd8ee694fb68968"
+  "version": "1.0.2",
+  "title": "Lagom tempo, fler saker att spara till och en ärligare butik",
+  "zip": "app-paket/coaster-1.0.2.zip",
+  "sha256": "0871c834016b3672d30af8b0f32da6b04e11a6e6e752b0136b19e729b75741d5"
 }
