@@ -71,3 +71,24 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-19: «fråga inte
 - Rekommenderat val om grafiken: ikonerna, markisen, knapparna, träet, verktygslådan, appikonen och startbilden är omritningens. Åken och stånden är den fria parkens egna: omritningens är 90 bildpunkter breda för pirens tomter och får inte plats på parkens rutor (3×3 = 48). Stil och pixelstorlek är desamma. Labbet fick en ny stor bild (`stor('forska')`).
 - Sparfiler från 1.0.2 (10–14 miljoner mynt, Guldkassan 670 miljoner) ger 22 000–31 000 mynt i den fria parken (`franV1`), alltså inget som hoppar över spelet.
 - friprov.mjs är delat i «guide» och «park», som körs samtidigt.
+
+## 2026-12-26 – valen i 1.1 (rekommenderade val, Carl har inte frågats)
+- **Sälja parken (s5):** först vid fem stjärnor. Uppfinningarna, personalens namn, köpen och ädelstenarna följer med. +10 % på biljetterna per stjärna, för alltid.
+- **Säsonger (s6):** vinter 1 dec–28 feb, påsk två veckor före till en vecka efter påskdagen, midsommar 10–30 juni, halloween i oktober. Sakerna står kvar i parken efteråt.
+- **Väder och vatten (s8, s9):** Stockrännan och Forsränningen måste stå vid vatten. Övriga vattenåk tjänar 25 % mer där.
+- **Foto (s3):** kan webbvyn inte dela visas bilden så att den går att spara.
+- **Egen bana (s10):** 50 mynt per ruta och 25 till per höjdnivå. Banan kan slutas automatiskt. Betygen spänning, intensitet och illamående styr vilka som åker.
+- **Ädelstenarna (p3):** guldutseende per åksort för alltid 50–200, kändisbesök 25, bästa sökande 5, extra fyrverkeri 10, extra labbänk 150. Priset i pengar står vid varje ädelstenspris.
+- **Parkmogulen (p2):** 300 extra ädelstenar de första 48 timmarna, på riktigt. Säsongspasset ingår.
+- **Säsongspasset (p8):** nytt engångsköp för $3.99, ingen prenumeration. Skapat i App Store Connect 26 dec (READY_TO_SUBMIT).
+- **Tre parker med mål (s16):** Solviken, Rostparken och Midnattstivolit. Medalj efter 3 och 5 dygn, 40/25/15 ädelstenar. Hemmaparken tjänar som när appen är stängd.
+- **Vänbesök (s15):** parken skickas bara om man har vänner, högst var tionde minut. En gillning ger 50 mynt × parkens storlek. Koden är klar, men servern är inte driftsatt (auto-läget stoppade den, väntar på Carls ja). Utan servern syns inte knappen «Besök», och resten fungerar.
+- **Från 1.0.2 återinfört (saknades på fri-park):** första hoppet är gratis, Invigningspaketet ligger först och har ingen nedräkning.
+- **Flytten från 1.0:** mynten räknas om till den nya parkens priser, och rutan säger det. Den som har Parkmogulen får all mark öppen direkt.
+- **«Labbet» i menyn** i stället för «Forska», eftersom «Research» inte fick plats.
+- **Köptexterna** för Drakbergbanan och Parkmogulen nämnde zoner som inte finns längre. Nya versioner är skapade i App Store Connect och skickas med 1.1. Inga priser är ändrade.
+- **Butiksbilderna** är nya och visar den fria parken (`tools/demopark.mjs` + `tools/storebilder.mjs`), 6 bilder × 15 språk × iPhone och iPad.
+- **Likheten:** 6 % mot Car Wash (gränsen är 30 %).
+- **Balansen, första mätningen av dagens kod (`coaster11` i balansagenten):** 14 av 17 mål.
+  - Missar: nytt 10 av 14 dagar, bortavaron 2,1 gånger spelandet (högst 2), gratisspelaren tjänar 87 % av ädelstenarna (mål 35–65 %).
+  - Skickade till balans fixaren, som lämnade över till appstore-oversikt. Siffrorna förs in och mäts om före bygget.

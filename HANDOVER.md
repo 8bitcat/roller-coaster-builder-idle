@@ -1,27 +1,22 @@
-# Överlämning – Roller Coaster Builder: Idle (22 dec 2026, natt)
+# Överlämning – Roller Coaster Builder: Idle (26 dec 2026)
 
 ## Läget nu
-- **1.0 är godkänd** (READY_FOR_DISTRIBUTION). Fasen i tornet: `slappt`.
-- **Rapportvalen:** Carl valde alla 60 förslag. De byggs på grenen `fri-park`, en agent i taget, och går ut som **1.1**
-  (nytt bygge + inskick, eftersom den fria parken är en ny motor). Bara EN session får arbeta i mappen.
-- **FÖRE 1.1 släpps (22 dec kväll):** grafiken här på `fri-park` är ritad före omritningen. Ta in den nya från `master`,
-  annars går spelet tillbaka till den gamla stilen. Filerna står i HANDOVER.md på `master`.
-- **Planen** med omgångarna: `C:\GamesProjects\rcb-rapport\_rapport\PLAN.md`. **Briefen** till agenterna: `BYGG.md` där.
-  Status: `git log --oneline` + framsteg.mjs (slug `roller-coaster-builder-idle`).
-- **Klart:** u1 (c4dd341), u2 (fc22ede), u3 (12b6d39). p9 är överhoppad, och p5/p6 väntar tills 1.1 är ute.
+- **1.0.1 är ute**, med självuppdatering 1.0.3. **1.1 (den fria parken) byggs på grenen `fri-park`.** Ingen version ligger hos Apple.
+- 57 av 60 förslag är klara. s15 väntar på servern, p5 och p6 väntar tills 1.1 är ute. p9 är överhoppad.
+- Alla texter finns på 15 språk (`node tools/i18n.mjs koll`), och guiden är provkörd på alla (`friprov.mjs <språk> 375 667 2 guide`).
+- Köpet `sasongspass` är skapat. `drake` och `mogul` har en ny version med rättad text. Alla tre ska med i inskicket.
+- Butikstexterna, «Nyheter» och 180 skärmbilder är klara lokalt men inte uppladdade.
 
-- **Balansen för 1.1 ligger på grenen `balans-1.1`** (worktree `C:\GamesProjects\_balans\coaster`), klar och provad. Carl godkände k1–k9 22 dec. Merga den till `fri-park` före fortsatt arbete. Den är inte mergad eftersom `js/main.js` här har en ocommittad rad (`__zoner`) från en annan session. Kvar av k8: nya färger och ljusslingor till åken för ädelstenar, efter att grafiken från `master` tagits in.
+## Kvar till 1.1
+1. För in balanssiffrorna från appstore-oversikt, kopiera `js/` till `balansagenten/kopior/coaster11/js`, kör `node agent.mjs coaster11 --fron 3 --samtidigt 4` och `node krav.mjs coaster11`. Målet är I BALANS.
+2. `node D:/GamesProjects/appstore-oversikt/kopkollen/kolla-kop.mjs .` och `node prov.mjs rollercoasterbuilderidle` i kopkollen.
+3. Bygg via byggkön: `bash /mnt/d/GamesProjects/roller-coaster-builder-idle/ios-linux/bygg.sh coaster 1.1`.
+4. TestFlight: IN_BETA_TESTING och Carl INSTALLED. Startprov.
+5. `asc-app.mjs nyversion 1.1`, `version`, `bilder --om`, `granskning`, `bygge` och `skicka` med köpen.
+6. Efter godkännandet: merga fri-park till master, sedan p5 och p6.
 
-## Nästa steg
-1. Fortsätt omgångarna i PLAN.md (omgång 2: u4, u6, m5 pågår).
-2. Översätt alla nya texter till 15 språk och kör guiden på alla språk.
-3. Inför 1.1:
-   - Likhetskoll ≤ 30 % mot alla tycoon-spel, plus inskickskollen, APPLE-FEL.md och grundreglerna.
-   - Bygg 1.1 hemma (WSL) och se till att Carl står som INSTALLED i TestFlight.
-   - Startprovet: inga kraschrapporter i TestFlight. Kontrollen kopieras från mobilfabriken/app/tools/asc-app.mjs 2bc103a.
-   - Skicka in med AFTER_APPROVAL och nya köp som inAppPurchaseVersion, utan prisord.
-   - Svara App Store-läget med inskicks-id och kör ingen vänteloop.
-4. Ingen självuppdatering medan en version ligger hos Apple.
+## Väntar på Carl
+- Driftsättning av coaster-servern (vänbesöken): `bash tools/server-deploy.sh` och `node server/test.mjs`. Auto-läget stoppade den.
 
 ---
 ## Tidigare överlämning (20 dec)

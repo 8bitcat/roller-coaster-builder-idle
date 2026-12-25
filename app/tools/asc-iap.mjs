@@ -144,6 +144,15 @@ if (cmd === 'not') {
     console.log(`✓ Review Notes: ${iap.attributes.productId}`);
   }
 }
+// ny version av ett köp som redan är ute, så att namn och text går att ändra (den gamla säljs tills den nya är godkänd)
+if (cmd === 'nyversion') {
+  for (const iap of (await befintliga()).filter((x) => process.argv[3] && x.attributes.productId.includes(process.argv[3]))) {
+    const har = await alla(`/v2/inAppPurchases/${iap.id}/versions?limit=20`);
+    if (har.some((v) => v.attributes.state === 'PREPARE_FOR_SUBMISSION')) { console.log('- finns redan', iap.attributes.productId); continue; }
+    const v = await call('POST', '/v1/inAppPurchaseVersions', { data: { type: 'inAppPurchaseVersions', relationships: { inAppPurchase: { data: { type: 'inAppPurchases', id: iap.id } } } } });
+    console.log('+ ny version', iap.attributes.productId, v.data.id, JSON.stringify(v.data.attributes), Object.keys(v.data.relationships || {}).join(' '));
+  }
+}
 if (cmd === 'allt') {
   const list = await befintliga();
   const terr = (await alla('/v1/territories?limit=200')).filter((t) => t.id !== 'CHN');   // utom Kina (se APPSTORE-AUTOMATION.md)
@@ -156,12 +165,14 @@ if (cmd === 'allt') {
     } else console.log(`✓ finns: ${P.sku} (${iap.id})`);
     const id = iap.id;
     // språken
-    const har = await alla(`/v2/inAppPurchases/${id}/inAppPurchaseLocalizations?limit=50`);
+    const vers = await alla(`/v2/inAppPurchases/${id}/versions?limit=20`), utkast = vers.find((v) => v.attributes.state === 'PREPARE_FOR_SUBMISSION'), ute = vers.some((v) => v.attributes.state === 'APPROVED');
+    const har = await alla(ute && utkast ? `/v1/inAppPurchaseVersions/${utkast.id}/localizations?limit=50` : `/v2/inAppPurchases/${id}/inAppPurchaseLocalizations?limit=50`);
     for (const [locale, [name, description]] of Object.entries(P.loc)) {
       const fin = har.find((x) => x.attributes.locale === locale);
       if (!fin) { await call('POST', '/v1/inAppPurchaseLocalizations', { data: { type: 'inAppPurchaseLocalizations', attributes: { locale, name, description }, relationships: { inAppPurchaseV2: { data: { type: 'inAppPurchases', id } } } } }); console.log(`  + ${locale}: ${name} – ${description}`); }
       else if (fin.attributes.name !== name || fin.attributes.description !== description) {
-        // texten följer spelet (priset rörs aldrig här)
+        // texten följer spelet (priset rörs aldrig här). Ett köp som är ute ändras bara i en ny version (nyversion <köp>)
+        if (ute && !utkast) { console.log(`  ! ${locale} skiljer men köpet är ute: ${fin.attributes.name} – ${fin.attributes.description}`); continue; }
         await call('PATCH', `/v1/inAppPurchaseLocalizations/${fin.id}`, { data: { type: 'inAppPurchaseLocalizations', id: fin.id, attributes: { name, description } } });
         console.log(`  ~ ${locale}: ${name} – ${description}`);
       }
