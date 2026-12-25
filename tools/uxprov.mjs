@@ -5,7 +5,15 @@
 import { chromium } from 'playwright';
 import { startServer } from './serve.mjs';
 import fs from 'node:fs';
+import { spawn } from 'node:child_process';
 const lang = process.argv[2] || 'sv', W = +(process.argv[3] || 390), H = +(process.argv[4] || 844), D = +(process.argv[5] || 3);
+// utan del körs meny-delen och rutorna samtidigt i varsin process (hälften så lång tid)
+const DEL = process.argv[6];
+if (!DEL) {
+  const kor = (del) => new Promise((klar) => { let ut = ''; const p = spawn(process.execPath, [process.argv[1], lang, W, H, D, del]); p.stdout.on('data', (d) => { ut += d; }); p.stderr.on('data', (d) => { ut += d; }); p.on('close', (kod) => { console.log(`— ${del}\n${ut.trimEnd()}`); klar(kod); }); });
+  const koder = await Promise.all(['meny', 'rutor1', 'rutor2'].map(kor));
+  process.exit(koder.some(Boolean) ? 1 : 0);
+}
 const srv = await startServer(0), PORT = srv.address().port;
 const br = await chromium.launch({ args: ['--use-angle=d3d11'] });
 const pg = await br.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: D, hasTouch: true });
@@ -20,7 +28,7 @@ await pg.addInitScript(() => { if (!sessionStorage.getItem('prov')) { localStora
 await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}&notch=1`);
 await pg.waitForFunction(() => window.__G && window.__zon && window.__vy, null, { timeout: 60000 });
 const n = { i: 0 };
-const shot = async (name) => { await pg.waitForTimeout(300); await pg.screenshot({ path: `shots/ux-${lang}-${W}-${String(++n.i).padStart(2, '0')}-${name}.png` }); };
+const shot = async (name, vanta = 300) => { await pg.waitForTimeout(vanta); await pg.screenshot({ path: `shots/ux-${lang}-${W}-${DEL}-${String(++n.i).padStart(2, '0')}-${name}.png` }); };
 const ev = (f, a) => pg.evaluate(f, a);
 const css = (z) => ev((z) => { const v = window.__V, r = document.getElementById('spel').getBoundingClientRect(); return [z.x * r.width / v.W, z.y * r.height / v.H, z.w * r.width / v.W, z.h * r.height / v.H]; }, z);
 async function zonPt(id) { const z = await ev((id) => window.__zon(id), id); if (!z) return null; const [, , w, h] = await css(z); return [Math.round(w), Math.round(h)]; }
@@ -70,7 +78,8 @@ async function allaRutor() {
   const lista = [['install'], ['sprak'], ['butik', { fran: 'prov' }], ['uppdrag'], ['gava'], ['personal'], ['sok', { typ: 'stadare' }], ['pers', 'PERS'], ['forsk'], ['mark'],
     ['vanner'], ['kod', { s: '12' }], ['topp'], ['fler'], ['fyr'], ['erbjudande', { k: 'guldkassa' }], ['notis'], ['beloning', { text: 'Prov' }], ['info', { titel: 'Prov', text: 'Prov' }],
     ['stjarna', { n: 2, text: 'Prov', mynt: 100, gem: 5 }], ['bort', { res: { sek: 4000, summa: 300 } }], ['obj', { n: tek }], ['gast', 'GAST']];
-  for (const [namn, data] of lista) {
+  const halva = Math.ceil(lista.length / 2);
+  for (const [namn, data] of DEL === 'rutor1' ? lista.slice(0, halva) : lista.slice(halva)) {
     await stangAllt();
     await ev(([namn, data]) => {
       let d = data;
@@ -78,10 +87,10 @@ async function allaRutor() {
       if (d === 'GAST') d = { q: window.__P.gaster.find((g) => !g.dold) || window.__P.gaster[0], tanke: ['Hi', 'Hej'] };
       window.__visa(namn, d || {});
     }, [namn, data]);
-    await pg.waitForTimeout(450);
-    const sm = await ev(() => { const r = document.getElementById('spel').getBoundingClientRect(), k = r.height / window.__V.H; return window.__zoner().filter((z) => z.gor).map((z) => [z.id, Math.round(z.w * k), Math.round(z.h * k * 10) / 10]); });
+    await pg.waitForTimeout(280);
+    const sm = await ev(() => { const r = document.getElementById('spel').getBoundingClientRect(), k = r.height / window.__V.H; return window.__zoner().filter((z) => z.gor && !z.klippt).map((z) => [z.id, Math.round(z.w * k), Math.round(z.h * k * 10) / 10]); });
     for (const [id, w, h] of sm) if (h < 43.5 && !UNDANTAG.test(id)) ut.push(`${namn}: ${id} ${w}×${h} pt`);
-    await shot('ruta-' + namn);
+    await shot('ruta-' + namn, 30);
   }
   await stangAllt();
   return ut;
@@ -89,6 +98,7 @@ async function allaRutor() {
 try {
   await ev(() => { const S = window.__S; S.guide.klar = true; S.mynt = 90000; S.gem = 50; S.stj = 3; S.sett.placera_hjalp = true; window.__lager.spara(true); });
   for (let k = 0; k < 6 && (await ev(() => !!window.__R.namn)); k++) { await ev(() => window.__stang()); await pg.waitForTimeout(200); }
+  if (DEL === 'meny') {
   await tryck('nav_bygg');
   for (const k of ['ak', 'stand', 'spel', 'dekor']) {
     await tryck('kat_' + k); await shot('meny-' + k);
@@ -135,12 +145,13 @@ try {
   }
   matt.tillbaka = await zonPt('placera_av'); matt.bygg = await zonPt('bekrafta');
   console.log('  storlek i punkter', JSON.stringify(matt));
+  } else {
   // u8: alla rutor – varje tryckyta ska vara minst 44 pt hög (ritad, utan den osynliga marginalen)
-  await tryck('placera_av');
   await stangAllt();
   const sma = await allaRutor();
   console.log(sma.length ? `  ${sma.length} knappar under 44 pt:\n    ` + sma.join('\n    ') : '  alla knappar i rutorna är minst 44 pt');
   if (sma.length) fel.push(sma.length + ' knappar under 44 pt');
+  }
 } catch (e) { console.log('STOPP', e.message); fel.push('STOPP'); await shot('stopp'); }
 if (errs.length) console.log('FEL:\n' + [...new Set(errs)].slice(0, 12).join('\n'));
 console.log(errs.length || fel.length ? 'Fel: ' + fel.join(', ') : 'Inga fel');

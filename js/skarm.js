@@ -224,7 +224,7 @@ export function klippZoner(fran, y0, y1) {
   const kvar = ritas.slice(0, fran);
   for (const z of ritas.slice(fran)) {
     const a = Math.max(z.y, y0), b = Math.min(z.y + z.h, y1);
-    if (b - a > 3) kvar.push({ ...z, y: a, h: b - a, nyp: Math.min(z.nyp, 2) });
+    if (b - a > 3) kvar.push({ ...z, y: a, h: b - a, nyp: Math.min(z.nyp, 2), klippt: b - a < z.h });
   }
   ritas = kvar;
 }

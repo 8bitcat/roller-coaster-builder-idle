@@ -465,7 +465,7 @@ rutor.handlingar({
   },
   async nollstall() {
     const svar = await kompisar.nollstall();
-    meddela(svar.ok ? T(['Friend code erased. You got a new one.', 'Kompiskoden är raderad. Du har fått en ny.']) : utanNat());
+    meddela(svar.ok ? T(['Friend code erased. You got a new one.', 'Vänkoden är raderad. Du har fått en ny.']) : utanNat());
     if (svar.ok) spel.kompisar = [];
   },
   minKod: () => kompisar.kod(),
@@ -473,8 +473,8 @@ rutor.handlingar({
   vanLista: () => spel.kompisar,
   async laggTill(kod) {
     const svar = await kompisar.laggTill(kod);
-    if (svar && svar.ok) { spel.kompisar = svar.vanner || spel.kompisar; meddela(T(['Friend added!', 'Kompis tillagd!']), PAL.gul0); mat('van_tillagd'); return; }
-    const fel = { kod: T(['No player has that code.', 'Ingen spelare har den koden.']), egen: T(['That is your own code.', 'Det är din egen kod.']), full: T(['Your friend list is full.', 'Kompislistan är full.']) };
+    if (svar && svar.ok) { spel.kompisar = svar.vanner || spel.kompisar; meddela(T(['Friend added!', 'Vän tillagd!']), PAL.gul0); mat('van_tillagd'); return; }
+    const fel = { kod: T(['No player has that code.', 'Ingen spelare har den koden.']), egen: T(['That is your own code.', 'Det är din egen kod.']), full: T(['Your friend list is full.', 'Vänlistan är full.']) };
     meddela(fel[svar && svar.fel] || utanNat(), PAL.rod0);
   },
   topp: () => spel.topplista,
@@ -544,7 +544,7 @@ const BORD = [
 ];
 const KNAPP_H = skarm.knappH;
 // höjden på listen i väg- och placeringsläget: knapparna är 44 pt, med en rad text över eller under
-const lageH = () => (LAGE.typ === 'vag' ? 30 + KNAPP_H() : LAGE.typ === 'placera' ? 26 + KNAPP_H() : LAGE.typ === 'pers' ? Math.max(36, 8 + KNAPP_H()) : 34);
+const lageH = () => (LAGE.typ === 'vag' ? 30 + KNAPP_H() : LAGE.typ === 'placera' ? 26 + KNAPP_H() : Math.max(LAGE.typ === 'pers' ? 36 : 34, 9 + KNAPP_H()));
 const nedreH = () => (spel.meny ? menyH() : LAGE.typ !== 'titta' ? lageH() : BORD_H);
 function ritaAllt(t, dt) {
   const sy = V.top + SKYLT_H + RAD_H, bordY = V.H - V.bot - nedreH();
@@ -913,14 +913,14 @@ function ritaLageBar(t, y) {
   } else if (LAGE.typ === 'riv') {
     bild(menyIkon('riv'), 6, y + 8);
     skriv(T(['Tap what should go', 'Tryck på det som ska bort']), 26, y + 12, { color: PAL.vit, shadow: PAL.tra4 });
-    knapp('riv_klar', V.W - klarW - 4, y + 5, klarW, 22, T(['Done', 'Klar']), () => { vy.satLage('titta'); spel.meny = true; spel.kat = 'ak'; }, { farg: 'gron' });
+    knapp('riv_klar', V.W - klarW - 4, y + 4, klarW, KNAPP_H(), T(['Done', 'Klar']), () => { vy.satLage('titta'); spel.meny = true; spel.kat = 'ak'; }, { farg: 'gron' });
   } else if (LAGE.typ === 'ko') {
     const o = varld.hittaObj(LAGE.koN);
     bild(menyIkon('vag'), 6, y + 8);
     const n = o ? o.ko.length : 0, nar = o && varld.koSlut(o.ko);
     skriv(T(['Queue · {0} squares · {1} each', 'Kö · {0} rutor · {1} st'], n, tal(D.VAG_KOST)), 26, y + 7, { color: PAL.vit, shadow: PAL.tra4 });
     skriv(nar ? T(['Reaches the path', 'Når vägen']) : T(['Drag to a path', 'Dra fram till en väg']), 26, y + 18, { color: nar ? PAL.gul0 : PAL.ora0, shadow: PAL.tra4 });
-    knapp('ko_klar', V.W - klarW - 4, y + 5, klarW, 22, T(['Done', 'Klar']), () => { vy.satLage('titta'); }, { farg: 'gron' });
+    knapp('ko_klar', V.W - klarW - 4, y + 4, klarW, KNAPP_H(), T(['Done', 'Klar']), () => { vy.satLage('titta'); }, { farg: 'gron' });
   } else if (LAGE.typ === 'pers') {
     const p = S.personal.find((q) => q.nr === LAGE.persNr);
     // figuren själv i listen, i en liten ram
