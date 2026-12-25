@@ -1,36 +1,40 @@
 {
-  "store": {
-    "name": "Roller Coaster Builder: Idle",
-    "subtitle": "Bangun taman hiburan pantai",
-    "promo": "Ubah dermaga berkarat jadi taman hiburan terbaik di pesisir. Bangun wahana dan kios, lihat pengunjung mungil mengantre dan berteriak, lalu buka zona baru dengan bintang.",
-    "description": "Selamat datang di Brightpier! Kamu mewarisi taman hiburan kecil berkarat di ujung dermaga, tempat hanya komidi putar tua yang masih berputar. Pip, kucing taman bertopi biru, memberimu tugas. Kembangkan jadi taman hiburan terbaik di pesisir.\n\nPENGUNJUNG MUNGIL DI MANA-MANA\nRatusan pengunjung piksel kecil masuk lewat gerbang, memilih wahana, mengantre, naik, dan membayar tiket. Mereka berteriak di roller coaster, kecipratan di perahu kayu, butuh toilet, dan kadang menjatuhkan es krim. Ketuk pengunjung untuk menghibur mereka.\n\nBANGUN WAHANA DAN KIOS\nMulai dengan Kios Es Krim dan Cangkir Putar, lalu tambahkan Bianglala, Tombola, Gula Kapas, Roller Coaster, dan banyak lagi. Setiap wahana punya sepuluh level: harga tiket lebih tinggi, putaran lebih cepat, dan lebih banyak kursi.\n\nSEWA STAF\nPenyapu menjaga jalan tetap bersih, montir memperbaiki wahana rusak sendiri, dan maskot taman menghibur antrean.\n\nBINTANG MEMBUKA ZONA BARU\nBilah di atas selalu menunjukkan persis apa yang dibutuhkan bintang berikutnya. Bintang membuka wahana baru, dan tiga bintang membuka zona berikutnya di peta dermaga: Lembah Hutan dengan perahu kayu, Bukit Seram dengan rumah hantu, Pelabuhan Angkasa dengan roket putar, dan Teluk Kristal.\n\nKASIR TERUS MENJUAL\nTamanmu menjual tiket sampai 8 jam saat kamu pergi, dan zona lainnya juga terus menghasilkan. Nyalakan kembang api malam untuk pendapatan dua kali lipat selama satu jam.\n\nTUGAS BARU SETIAP HARI\nPip memberimu tiga tugas taman setiap hari, hadiah harian bertambah sepanjang minggu, dan satu hari terlewat dalam seminggu dimaafkan. Setiap minggu ada wahana bertema untuk dikoleksi: Malam Halloween, Festival Musim Panas, Cahaya Musim Dingin, dan Pasar Musim Semi.\n\nBERMAIN BERSAMA TEMAN\nTukar kode teman enam digit dan lihat taman siapa yang paling banyak memberi wahana pekan ini di daftar teratas mingguan. Tanpa akun, tanpa chat.\n\nSeni piksel buatan tangan yang hangat, musik pantai yang ceria, dan sesi singkat yang pas untuk jeda kopi.\n\nGratis dimainkan, tanpa iklan, tanpa timer energi, dan tanpa pelacakan. Setiap zona dan hampir semua wahana bisa dicapai dengan koin dan waktu; pembelian hanya membuatnya lebih cepat dan lebih cantik. Pembelian opsional: Paket Pembukaan Besar, Kantong Permata, Roller Coaster Naga, Kasir Emas, Brankas Permata, dan paket Raja Taman.\n\n15 bahasa: Inggris, Swedia, Jerman, Prancis, Spanyol, Italia, Portugis, Belanda, Denmark, Norwegia, Finlandia, Polandia, Turki, Indonesia, dan Melayu.",
-    "keywords": "taman hiburan,tycoon,simulator,wahana,kartun,dunia fantasi,manajer,pasar malam,piksel,game anak",
-    "whatsNew": "Tampilan baru! Setiap wahana, kios, pengunjung, dan menu digambar ulang.\n\n• Kuda komidi putar, kabin bianglala, dan kereta coaster dengan penumpang sungguhan\n• Kelima zona punya tanah, jalan, dan hiasan sendiri\n• Daftar bangun dan peta kini menampilkan gambar asli wahanamu\n• Ikon lebih jelas dan ikon aplikasi baru dengan Pip"
-  },
-  "iap": {
-    "startpaket": [
-      "Paket Pembukaan Besar",
-      "150 permata, roda emas, 2x pendapatan 24 j"
-    ],
-    "ficka": [
-      "Kantong Permata",
-      "80 permata untuk selesaikan bangunan"
-    ],
-    "drake": [
-      "Roller Coaster Naga",
-      "Roller coaster naga di setiap zona"
-    ],
-    "guldkassa": [
-      "Kasir Emas",
-      "Pendapatan tiket dua kali lipat selamanya"
-    ],
-    "valv": [
-      "Brankas Permata",
-      "1.200 permata"
-    ],
-    "mogul": [
-      "Raja Taman",
-      "Kasir Emas, Naga, 1.500 permata, zona"
-    ]
-  }
+ "store": {
+  "name": "Roller Coaster Builder: Idle",
+  "subtitle": "Bangun taman hiburan pantai",
+  "promo": "Kini kamu bangun seluruh taman sendiri! Pasang jalan, taruh 26 wahana, rancang coaster-mu, dan lihat pengunjung mungil antre, berteriak, dan menjatuhkan es krim.",
+  "description": "Selamat datang di Brightpier! Padang ini milikmu, gerbangnya terbuka, dan pengunjung pertama sedang dalam perjalanan. Bangun taman hiburanmu sendiri, satu jalan dan satu wahana demi satu, dipandu Pip si kucing taman bertopi biru.\n\nBANGUN DENGAN CARAMU\nGeser jari untuk memasang jalan, lalu taruh wahana, kios makanan, dan permainan di mana pun kamu suka. Tanam pohon, bangun di tepi kolam, buat jembatan, dan nyalakan lentera. Tanpa petak tetap: setiap taman tampil beda.\n\n26 WAHANA DAN COASTER BUATANMU\nKomidi Putar, Bianglala, Mobil Tabrak, Rumah Hantu, Menara Jatuh, Gokar, Perahu Kayu, dan banyak lagi. Atau pasang rel roller coaster sendiri sepotong demi sepotong, dengan bukit dan tikungan, lalu lihat seberapa seru menurut pengunjung.\n\nPENGUNJUNG MUNGIL PUNYA KEMAUAN SENDIRI\nAnak-anak, remaja, keluarga, dan lansia punya selera berbeda. Mereka memilih wahana, antre, lapar, butuh toilet, dan bilang apa pendapatnya. Tentukan sendiri harga tiket dan lihat siapa yang tetap datang.\n\nLAB RISET\nCiptakan wahana, kios, dan dekorasi baru di lab. Proyek yang lama tetap berjalan saat kamu pergi.\n\nSTAF DENGAN NAMA\nPilih penyapu, montir, maskot, dan pemain akrobat dari para pelamar. Ketuk jalan untuk menunjukkan tempat kerja mereka, dan tonton parade saat senja.\n\nTEMA, MUSIM, DAN CUACA\nBangun Teluk Bajak Laut, Sudut Hantu, Markas Angkasa, atau Hutan Dongeng. Salju turun di musim dingin, dan setiap musim membawa barang khasnya.\n\nTAMAN LAIN DENGAN TARGET\nTaklukkan pantai tanpa satu pun wahana, taman yang sudah tutup 30 tahun, dan pasar malam tempat matahari tak pernah terbit. Raih perunggu, perak, dan emas.\n\nSANTAI, TAMANMU TETAP BERJALAN\nTamanmu menjual tiket sampai 8 jam saat kamu pergi. Tiga tugas sehari, hadiah harian, dan satu hari terlewat dalam seminggu dimaafkan. Tukar kode teman enam digit dan bandingkan taman di daftar mingguan. Tanpa akun dan tanpa chat.\n\nSeni piksel buatan tangan yang hangat, musik ceria, dan sesi singkat yang pas untuk jeda kopi.\n\nGratis dimainkan, tanpa iklan dan tanpa timer energi. Semua lahan dan hampir semua wahana bisa diraih dengan koin dan waktu; pembelian hanya membuatnya lebih cepat dan cantik. Pembelian opsional: Paket Pembukaan Besar, Kantong Permata, Roller Coaster Naga, Kasir Emas, Tiket Musim, Brankas Permata, dan paket Raja Taman. Tiket Musim dibeli sekali saja, bukan langganan.\n\n15 bahasa: Inggris, Swedia, Jerman, Prancis, Spanyol, Italia, Portugis, Belanda, Denmark, Norwegia, Finlandia, Polandia, Turki, Indonesia, dan Melayu.",
+  "keywords": "taman hiburan,tycoon,simulator,wahana,kartun,dunia fantasi,manajer,pasar malam,piksel,game anak",
+  "whatsNew": "Pembaruan terbesar sejauh ini: kini kamu bangun seluruh taman sendiri!\n\n• Pasang jalanmu sendiri dan taruh semuanya di mana pun kamu suka\n• Rancang roller coaster-mu sendiri, sepotong demi sepotong\n• 26 wahana, kios, permainan, dan dekorasi baru, plus lab riset\n• Pengunjung dengan keinginan sendiri, dan harga tiket yang kamu tentukan\n• Staf dengan nama dan keahlian, serta parade saat senja\n• Tema, musim, cuaca, dan air\n• Tiga taman baru dengan target dan medali\n\nPermata, pembelian, dan beruntunmu ikut terbawa. Pip menunjukkan cara membangun yang baru."
+ },
+ "iap": {
+  "startpaket": [
+   "Paket Pembukaan Besar",
+   "150 permata, roda emas, 2x pendapatan 24 j"
+  ],
+  "ficka": [
+   "Kantong Permata",
+   "80 permata untuk selesaikan bangunan"
+  ],
+  "drake": [
+   "Roller Coaster Naga",
+   "Roller coaster nagamu dengan raungan"
+  ],
+  "guldkassa": [
+   "Kasir Emas",
+   "Pendapatan tiket dua kali lipat selamanya"
+  ],
+  "valv": [
+   "Brankas Permata",
+   "1.200 permata"
+  ],
+  "mogul": [
+   "Raja Taman",
+   "Kas, Naga, Tiket Musim, 1.500 permata, lahan"
+  ],
+  "sasongspass": [
+   "Tiket Musim",
+   "Barang semua musim setahun. Sekali beli."
+  ]
+ }
 }

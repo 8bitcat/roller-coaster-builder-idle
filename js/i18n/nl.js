@@ -512,7 +512,6 @@ export default {
   "Tap where it goes · tap again = build": "Tik de plek · nog eens = bouwen",
   "update ready": "update klaar",
   "A brand new park!": "Een gloednieuw park!",
-  "Brightpier has moved to a big meadow, and now you build everything yourself: paths, rides, stalls and lights. Your coins and gems came along, plus 1,000 coins and 20 gems as a thank you.": "Brightpier is verhuisd naar een grote weide en nu bouw je alles zelf: paden, ritten, kramen en lampen. Je munten en edelstenen kwamen mee, plus 1.000 munten en 20 edelstenen als dank.",
   "Welcome back!": "Welkom terug!",
   "The visitors missed you! A welcome-back gift: {0} coins and 10 gems.": "De bezoekers hebben je gemist! Een welkomstcadeau: {0} munten en 10 edelstenen.",
   "Night falls and the lights come on. Dark paths make visitors uneasy: put up lamp posts!": "Het wordt nacht en de lampjes gaan aan. Donkere paden maken onrustig: zet lantaarns neer!",
@@ -788,4 +787,5 @@ export default {
   "id": "Bahasa Indonesia",
   "ms": "Bahasa Melayu",
   "Lab": "Lab",
+  "Brightpier has moved to a big meadow, and now you build everything yourself: paths, rides, stalls and lights. Your gems and purchases came along. Your coins were converted to the new park's prices, plus 1,000 coins and 20 gems as a thank you.": "Brightpier is verhuisd naar een grote weide en nu bouw je alles zelf: paden, ritten, kramen en lampen. Je edelstenen en aankopen zijn meegekomen. Je munten zijn omgerekend naar de nieuwe prijzen, plus 1.000 munten en 20 edelstenen als dank.",
 };

@@ -1,36 +1,40 @@
 {
-  "store": {
-    "name": "Roller Coaster Builder: Idle",
-    "subtitle": "Costruisci montagne russe",
-    "promo": "Trasforma un molo arrugginito nel parco più bello della costa. Costruisci attrazioni e chioschi, guarda i piccoli visitatori in coda e apri nuove zone con le stelle.",
-    "keywords": "parco divertimenti,tycoon,luna park,giostre,gestionale,simulatore,montagne russe,pixel,carnevale",
-    "whatsNew": "Un look tutto nuovo! Ogni giostra, chiosco, visitatore e menu è stato ridisegnato.\n\n• Cavalli della giostra, cabine della ruota e treni con passeggeri veri\n• Ognuna delle cinque zone ha terreno, sentieri e decorazioni propri\n• L'elenco di costruzione e la mappa mostrano immagini reali delle tue attrazioni\n• Icone più chiare e una nuova icona con Pip",
-    "description": "Benvenuto a Brightpier! Hai ereditato un piccolo parco divertimenti arrugginito in fondo a un molo, dove gira ancora solo la vecchia giostra. Pip, il gatto del parco con il suo berretto blu, ti dà i compiti. Trasformalo nel parco divertimenti più bello della costa.\n\nTANTI PICCOLI VISITATORI\nCentinaia di piccoli visitatori pixel entrano dal cancello, scelgono un'attrazione, fanno la coda, salgono e pagano il biglietto. Urlano sulle montagne russe, si bagnano sui tronchi acquatici, hanno bisogno del bagno e a volte lasciano cadere il gelato. Tocca un visitatore per tirarlo su.\n\nCOSTRUISCI ATTRAZIONI E CHIOSCHI\nInizia con un Chiosco dei gelati e le Tazze rotanti, poi aggiungi una Ruota panoramica, una Ruota dei premi, lo Zucchero filato, le Montagne russe e molto altro. Ogni attrazione ha dieci livelli: biglietti più cari, giri più veloci e più posti.\n\nASSUMI PERSONALE\nGli spazzini tengono puliti i sentieri, i meccanici riparano da soli le attrazioni rotte e la mascotte del parco tira su il morale delle code.\n\nLE STELLE APRONO NUOVE ZONE\nLa barra in alto mostra sempre cosa serve alla prossima stella. Le stelle sbloccano nuove attrazioni e tre stelle aprono la zona successiva sulla mappa del molo: la Valletta Verde con i tronchi acquatici, la Collina Spettrale con una casa dei fantasmi, il Porto Spaziale con un giro dei razzi e la Baia di Cristallo.\n\nLA CASSA CONTINUA A VENDERE\nIl tuo parco vende biglietti fino a 8 ore mentre sei via e anche le altre zone continuano a guadagnare. Accendi i fuochi d'artificio della sera per avere il guadagno doppio per un'ora.\n\nUN NUOVO COMPITO OGNI GIORNO\nPip ti dà tre compiti del parco ogni giorno, un regalo giornaliero che cresce durante la settimana e un giorno saltato a settimana viene perdonato. Ogni settimana arriva un'attrazione a tema da collezionare: Notte di Halloween, Festa d'estate, Luci d'inverno e Fiera di primavera.\n\nGIOCA CON GLI AMICI\nScambia un codice amico di sei cifre e scopri quale parco offre più giri questa settimana nella classifica settimanale. Niente account, niente chat.\n\nPixel art calda fatta a mano, allegra musica di mare e sessioni brevi che stanno in una pausa caffè.\n\nGratis da giocare, senza pubblicità, senza timer di energia e senza tracciamento. Ogni zona e quasi ogni attrazione si raggiungono con monete e tempo; gli acquisti rendono tutto solo più veloce e più bello. Acquisti facoltativi: il Pacchetto Grande Apertura, il Sacchetto di gemme, il Drago sulle rotaie, la Cassa d'oro, il Forziere di gemme e il pacchetto Re del parco.\n\n15 lingue: inglese, svedese, tedesco, francese, spagnolo, italiano, portoghese, olandese, danese, norvegese, finlandese, polacco, turco, indonesiano e malese."
-  },
-  "iap": {
-    "startpaket": [
-      "Pacchetto Grande Apertura",
-      "150 gemme, ruota d'oro, x2 per 24 h"
-    ],
-    "ficka": [
-      "Sacchetto di gemme",
-      "80 gemme per finire i lavori"
-    ],
-    "drake": [
-      "Drago sulle rotaie",
-      "Un drago in ogni zona"
-    ],
-    "guldkassa": [
-      "Cassa d'oro",
-      "Biglietti doppi per sempre"
-    ],
-    "valv": [
-      "Forziere di gemme",
-      "1.200 gemme"
-    ],
-    "mogul": [
-      "Re del parco",
-      "Cassa, Drago, 1.500 gemme, zone"
-    ]
-  }
+ "store": {
+  "name": "Roller Coaster Builder: Idle",
+  "subtitle": "Costruisci montagne russe",
+  "promo": "Ora il parco lo costruisci tutto tu! Posa i sentieri, piazza 26 giostre, disegna le tue montagne russe e guarda i visitatori fare la coda, urlare e perdere il gelato.",
+  "keywords": "parco divertimenti,tycoon,luna park,giostre,gestionale,simulatore,montagne russe,pixel,carnevale",
+  "whatsNew": "L'aggiornamento più grande di sempre: ora il parco lo costruisci tutto tu!\n\n• Posa i tuoi sentieri e metti tutto dove vuoi\n• Disegna le tue montagne russe, pezzo per pezzo\n• 26 giostre, nuovi chioschi, giochi e decorazioni, e un laboratorio\n• Visitatori con i loro desideri e prezzi dei biglietti decisi da te\n• Personale con nomi e abilità, e una parata al tramonto\n• Temi, stagioni, meteo e acqua\n• Tre nuovi parchi con obiettivi e medaglie\n\nGemme, acquisti e serie restano con te. Pip ti mostra il nuovo modo di costruire.",
+  "description": "Benvenuto a Brightpier! Il prato è tuo, il cancello è aperto e i primi visitatori stanno arrivando. Costruisci il tuo parco divertimenti, un sentiero e una giostra alla volta, con la guida di Pip, il gatto del parco con il berretto blu.\n\nCOSTRUISCI A MODO TUO\nTrascina il dito per posare i sentieri, poi metti giostre, chioschi e giochi dove vuoi. Pianta alberi, costruisci vicino allo stagno, fai ponti e accendi le lanterne. Nessun posto fisso: ogni parco è diverso.\n\n26 GIOSTRE E LE TUE MONTAGNE RUSSE\nGiostra, ruota panoramica, autoscontro, casa dei fantasmi, torre a caduta, go-kart, tronchi acquatici e molto altro. Oppure posa la pista delle tue montagne russe pezzo per pezzo, con salite e curve, e scopri quanto la trovano emozionante i visitatori.\n\nPICCOLI VISITATORI CON LE LORO IDEE\nBambini, ragazzi, famiglie e anziani hanno gusti diversi. Scelgono una giostra, fanno la coda, hanno fame, cercano il bagno e ti dicono cosa pensano. Decidi tu il prezzo dei biglietti e guarda chi viene ancora.\n\nLABORATORIO\nInventa nuove giostre, chioschi e decorazioni nel laboratorio. I progetti più lunghi vanno avanti anche quando sei via.\n\nPERSONALE CON UN NOME\nScegli spazzini, meccanici, mascotte e giocolieri tra i candidati. Tocca un sentiero per mostrare dove lavorare e goditi la parata al tramonto.\n\nTEMI, STAGIONI E METEO\nCrea una Baia dei pirati, un Quartiere fantasma, una Base spaziale o un Bosco delle fiabe. D'inverno nevica e ogni stagione porta cose sue da costruire.\n\nALTRI PARCHI CON OBIETTIVI\nMettiti alla prova con una spiaggia senza nemmeno una giostra, un parco chiuso da 30 anni e un luna park dove il sole non sorge mai. Vinci il bronzo, l'argento e l'oro.\n\nRILASSATI, IL PARCO VA AVANTI\nIl parco vende biglietti fino a 8 ore mentre sei via. Tre compiti al giorno, un regalo quotidiano e un giorno saltato a settimana è perdonato. Scambia un codice amico di sei cifre e confronta i parchi nella classifica settimanale. Niente account e niente chat.\n\nCalda pixel art fatta a mano, musica allegra e partite brevi che stanno in una pausa caffè.\n\nGratis da giocare, senza pubblicità e senza timer di energia. Tutto il terreno e quasi ogni giostra si ottengono con monete e tempo; gli acquisti rendono tutto solo più veloce e più bello. Acquisti facoltativi: il Pacchetto Grande Apertura, il Sacchetto di gemme, il Drago sulle rotaie, la Cassa d'oro, il Pass Stagionale, il Forziere di gemme e il pacchetto Re del parco. Il Pass Stagionale si compra una volta sola, non è un abbonamento.\n\n15 lingue: inglese, svedese, tedesco, francese, spagnolo, italiano, portoghese, olandese, danese, norvegese, finlandese, polacco, turco, indonesiano e malese."
+ },
+ "iap": {
+  "startpaket": [
+   "Pacchetto Grande Apertura",
+   "150 gemme, ruota d'oro, x2 per 24 h"
+  ],
+  "ficka": [
+   "Sacchetto di gemme",
+   "80 gemme per finire i lavori"
+  ],
+  "drake": [
+   "Drago sulle rotaie",
+   "Il tuo drago sulle rotaie, con ruggito"
+  ],
+  "guldkassa": [
+   "Cassa d'oro",
+   "Biglietti doppi per sempre"
+  ],
+  "valv": [
+   "Forziere di gemme",
+   "1.200 gemme"
+  ],
+  "mogul": [
+   "Re del parco",
+   "Cassa, Drago, Pass, 1.500 gemme, terreni"
+  ],
+  "sasongspass": [
+   "Pass Stagionale",
+   "Ogni stagione tutto l'anno. Una volta sola."
+  ]
+ }
 }

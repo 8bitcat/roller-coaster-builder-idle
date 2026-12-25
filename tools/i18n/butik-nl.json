@@ -1,36 +1,40 @@
 {
-  "store": {
-    "name": "Roller Coaster Builder: Idle",
-    "subtitle": "Bouw achtbanen en attracties",
-    "promo": "Maak van een roestige pier het mooiste pretpark van de kust. Bouw attracties en kraampjes, zie bezoekers in de rij staan en gillen en open nieuwe zones met sterren.",
-    "keywords": "pretpark,tycoon,attractiepark,kermis,simulator,beheer,achtbaan,pixel,idle,spel",
-    "whatsNew": "Een compleet nieuwe look! Elke attractie, kraam, bezoeker en elk menu is opnieuw getekend.\n\n• Draaimolenpaarden, reuzenradbakjes en achtbaantreinen met echte passagiers\n• Elk van de vijf zones heeft eigen grond, paden en versiering\n• De bouwlijst en de kaart tonen nu echte beelden van je attracties\n• Duidelijkere iconen en een nieuw app-icoon met Pip",
-    "description": "Welkom in Brightpier! Je hebt een roestig pretparkje geërfd aan het eind van een pier, waar alleen de oude draaimolen nog draait. Pip, de parkkat met zijn blauwe pet, geeft de taken. Bouw het uit tot het mooiste pretpark van de kust.\n\nKLEINE BEZOEKERS OVERAL\nHonderden kleine pixelbezoekers lopen door de poort, kiezen een attractie, staan in de rij, gaan erin en betalen voor hun kaartje. Ze gillen in de achtbaan, worden nat in de boomstamglijbaan, moeten naar de wc en laten soms hun ijsje vallen. Tik op een bezoeker om hem op te vrolijken.\n\nBOUW ATTRACTIES EN KRAAMPJES\nBegin met een Ijskraam en Theekopjes en voeg dan een Reuzenrad, een Rad van Fortuin, Suikerspin, de Achtbaan en nog veel meer toe. Elke attractie heeft tien levels: duurdere kaartjes, snellere ritten en meer zitplaatsen.\n\nNEEM PERSONEEL AAN\nVegers houden de paden schoon, monteurs repareren kapotte attracties zelf en de parkmascotte vrolijkt de rijen op.\n\nSTERREN OPENEN NIEUWE ZONES\nDe balk bovenaan laat altijd precies zien wat de volgende ster nodig heeft. Sterren ontgrendelen nieuwe attracties en drie sterren openen de volgende zone op de pierkaart: het Bosdal met zijn boomstamglijbaan, de Spookheuvel met een spookhuis, de Ruimtehaven met een raketrit en de Kristalbaai.\n\nDE KASSA BLIJFT VERKOPEN\nJe park verkoopt tot 8 uur kaartjes terwijl je weg bent, en je andere zones blijven ook verdienen. Steek het avondvuurwerk aan voor dubbel inkomen gedurende een uur.\n\nELKE DAG EEN NIEUWE TAAK\nPip geeft je elke dag drie parktaken, een dagelijks cadeau dat door de week groeit en één gemiste dag per week wordt vergeven. Elke week brengt een thema-attractie om te verzamelen: Halloweennacht, Zomerfeest, Winterlichtjes en Lentekermis.\n\nSPEEL MET VRIENDEN\nWissel een vriendcode van zes cijfers uit en kijk op de weeklijst wiens park deze week de meeste ritjes geeft. Geen accounts, geen chat.\n\nWarme, handgemaakte pixelart, vrolijke zeemuziek en korte sessies die in een koffiepauze passen.\n\nGratis te spelen, zonder advertenties, zonder energietimers en zonder tracking. Elke zone en bijna elke attractie bereik je met munten en tijd; aankopen maken het alleen sneller en mooier. Optionele aankopen: het Openingspakket, het Edelstenenzakje, de Drakenachtbaan, de Gouden Kassa, de Edelstenenkluis en het Parkmagnaat-pakket.\n\n15 talen: Engels, Zweeds, Duits, Frans, Spaans, Italiaans, Portugees, Nederlands, Deens, Noors, Fins, Pools, Turks, Indonesisch en Maleis."
-  },
-  "iap": {
-    "startpaket": [
-      "Openingspakket",
-      "150 edelstenen, gouden rad, x2 24 u"
-    ],
-    "ficka": [
-      "Edelstenenzakje",
-      "80 edelstenen voor bouwwerken"
-    ],
-    "drake": [
-      "Drakenachtbaan",
-      "Een drakenachtbaan in elke zone"
-    ],
-    "guldkassa": [
-      "Gouden Kassa",
-      "Dubbel kaartjesinkomen voor altijd"
-    ],
-    "valv": [
-      "Edelstenenkluis",
-      "1.200 edelstenen"
-    ],
-    "mogul": [
-      "Parkmagnaat",
-      "Kassa, Draak, 1.500 edelstenen"
-    ]
-  }
+ "store": {
+  "name": "Roller Coaster Builder: Idle",
+  "subtitle": "Bouw achtbanen en attracties",
+  "promo": "Nu bouw je het hele park zelf! Leg de paden, plaats 26 attracties, ontwerp je eigen achtbaan en zie kleine bezoekers in de rij staan, gillen en hun ijsje laten vallen.",
+  "keywords": "pretpark,tycoon,attractiepark,kermis,simulator,beheer,achtbaan,pixel,idle,spel",
+  "whatsNew": "De grootste update tot nu toe: nu bouw je het hele park zelf!\n\n• Leg je eigen paden en zet alles waar je wilt\n• Ontwerp je eigen achtbaan, stuk voor stuk\n• 26 attracties, nieuwe kramen, spellen en versieringen, en een onderzoekslab\n• Bezoekers met eigen wensen, en kaartjesprijzen die jij bepaalt\n• Personeel met namen en talenten, en een parade in de schemering\n• Thema's, seizoenen, weer en water\n• Drie nieuwe parken met doelen en medailles\n\nJe edelstenen, aankopen en reeks gaan mee. Pip laat je de nieuwe manier van bouwen zien.",
+  "description": "Welkom in Brightpier! De weide is van jou, de poort is open en de eerste bezoekers zijn onderweg. Bouw je eigen pretpark, pad voor pad en attractie voor attractie, met Pip, de parkkat met zijn blauwe pet, als gids.\n\nBOUW OP JOUW MANIER\nSleep met je vinger om paden te leggen en zet attracties, eetkramen en spellen waar je maar wilt. Plant bomen, bouw bij de vijver, leg bruggen en ontsteek de lantaarns. Geen vaste plekken: elk park ziet er anders uit.\n\n26 ATTRACTIES EN JE EIGEN ACHTBAAN\nDraaimolen, reuzenrad, botsauto's, spookhuis, vrije val, karten, boomstamglijbaan en nog veel meer. Of leg je eigen achtbaan stuk voor stuk, met heuvels en bochten, en ontdek hoe spannend de bezoekers hem vinden.\n\nKLEINE BEZOEKERS MET EEN EIGEN WIL\nKinderen, tieners, gezinnen en senioren houden van verschillende dingen. Ze kiezen een attractie, staan in de rij, krijgen honger, moeten naar de wc en vertellen wat ze ervan vinden. Bepaal zelf de kaartjesprijs en kijk wie er dan nog komt.\n\nONDERZOEKSLAB\nVind in het lab nieuwe attracties, kramen en versieringen uit. Langere projecten gaan door terwijl je weg bent.\n\nPERSONEEL MET EEN NAAM\nKies vegers, monteurs, mascottes en jongleurs uit de sollicitanten. Tik op een pad om te wijzen waar ze moeten werken en bekijk de parade in de schemering.\n\nTHEMA'S, SEIZOENEN EN WEER\nBouw een Piratenbaai, een Spookwijk, een Ruimtebasis of een Sprookjesbos. In de winter sneeuwt het, en elk seizoen heeft eigen dingen om te bouwen.\n\nMEER PARKEN MET DOELEN\nProbeer een strand zonder ook maar één attractie, een park dat al 30 jaar dicht is en een kermis waar de zon nooit opkomt. Win brons, zilver en goud.\n\nDOE RUSTIG AAN, HET PARK DRAAIT DOOR\nJe park verkoopt tot 8 uur kaartjes terwijl je weg bent. Drie taken per dag, een dagelijks cadeau, en één gemiste dag per week wordt vergeven. Wissel een vriendcode van zes cijfers uit en vergelijk parken op de weeklijst. Geen accounts en geen chat.\n\nWarme, handgemaakte pixelart, vrolijke muziek en korte sessies die in een koffiepauze passen.\n\nGratis te spelen, zonder advertenties en zonder energietimers. Alle grond en bijna elke attractie bereik je met munten en tijd; aankopen maken het alleen sneller en mooier. Optionele aankopen: het Openingspakket, het Edelstenenzakje, de Drakenachtbaan, de Gouden Kassa, de Seizoenspas, de Edelstenenkluis en het Parkmagnaat-pakket. De Seizoenspas is een eenmalige aankoop, geen abonnement.\n\n15 talen: Engels, Zweeds, Duits, Frans, Spaans, Italiaans, Portugees, Nederlands, Deens, Noors, Fins, Pools, Turks, Indonesisch en Maleis."
+ },
+ "iap": {
+  "startpaket": [
+   "Openingspakket",
+   "150 edelstenen, gouden rad, x2 24 u"
+  ],
+  "ficka": [
+   "Edelstenenzakje",
+   "80 edelstenen voor bouwwerken"
+  ],
+  "drake": [
+   "Drakenachtbaan",
+   "Je eigen drakenachtbaan, met brul"
+  ],
+  "guldkassa": [
+   "Gouden Kassa",
+   "Dubbel kaartjesinkomen voor altijd"
+  ],
+  "valv": [
+   "Edelstenenkluis",
+   "1.200 edelstenen"
+  ],
+  "mogul": [
+   "Parkmagnaat",
+   "Kassa, Draak, Pas, 1.500 edelstenen, grond"
+  ],
+  "sasongspass": [
+   "Seizoenspas",
+   "Elk seizoen het hele jaar. Eenmalig."
+  ]
+ }
 }

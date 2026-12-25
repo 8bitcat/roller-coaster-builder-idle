@@ -1,36 +1,40 @@
 {
-  "store": {
-    "name": "Roller Coaster Builder: Idle",
-    "subtitle": "Achterbahnen bauen & idle",
-    "promo": "Mach aus einem rostigen Pier den schönsten Freizeitpark der Küste. Baue Fahrgeschäfte und Stände, sieh Besucher kreischen und öffne mit Sternen neue Zonen.",
-    "description": "Willkommen in Brightpier! Du hast einen rostigen kleinen Freizeitpark am Ende eines Piers geerbt, wo sich nur noch das alte Karussell dreht. Pip, die Parkkatze mit der blauen Mütze, verteilt die Aufgaben. Mach daraus den schönsten Freizeitpark der Küste.\n\nWINZIGE BESUCHER ÜBERALL\nHunderte kleine Pixel-Besucher kommen durchs Tor, suchen sich ein Fahrgeschäft aus, stellen sich an, fahren und bezahlen ihr Ticket. Sie kreischen in der Achterbahn, werden in der Wildwasserbahn nass, müssen aufs Klo und lassen manchmal ihr Eis fallen. Tippe einen Besucher an, um ihn aufzumuntern.\n\nBAUE FAHRGESCHÄFTE UND STÄNDE\nStarte mit einem Eisstand und dem Tassenkarussell, dann kommen ein Riesenrad, eine Tombola, Zuckerwatte, die Achterbahn und viele mehr dazu. Jedes Fahrgeschäft hat zehn Stufen: höhere Ticketpreise, schnellere Fahrten und mehr Sitze.\n\nSTELLE PERSONAL EIN\nKehrer halten die Wege sauber, Mechaniker reparieren kaputte Fahrgeschäfte von allein und das Park-Maskottchen muntert die Warteschlangen auf.\n\nSTERNE ÖFFNEN NEUE ZONEN\nDie Leiste oben zeigt immer genau, was der nächste Stern braucht. Sterne schalten neue Attraktionen frei, und drei Sterne öffnen die nächste Zone auf der Pier-Karte: das Waldtal mit seiner Wildwasserbahn, den Gruselhügel mit einem Geisterhaus, den Weltraumhafen mit einer Raketenfahrt und die Kristallbucht.\n\nDIE KASSE VERKAUFT WEITER\nDein Park verkauft bis zu 8 Stunden Tickets, während du weg bist, und deine anderen Zonen verdienen auch weiter. Zünde das Abendfeuerwerk für doppeltes Einkommen für eine Stunde.\n\nJEDEN TAG EINE NEUE AUFGABE\nPip gibt dir jeden Tag drei Parkaufgaben, ein Tagesgeschenk wächst im Lauf der Woche und ein verpasster Tag pro Woche wird verziehen. Jede Woche bringt eine Themenattraktion zum Sammeln: Halloween-Nacht, Sommerfest, Winterlichter und Frühlingsmarkt.\n\nSPIELE MIT FREUNDEN\nTausche einen sechsstelligen Freundescode aus und sieh in der wöchentlichen Bestenliste, wessen Park diese Woche die meisten Fahrten bietet. Keine Konten, kein Chat.\n\nWarme, handgemachte Pixelkunst, fröhliche Musik vom Meer und kurze Spielrunden, die in jede Kaffeepause passen.\n\nKostenlos spielbar, ohne Werbung, ohne Energie-Timer und ohne Tracking. Jede Zone und fast jede Attraktion erreichst du mit Münzen und Zeit; Käufe machen es nur schneller und hübscher. Optionale Käufe: das Eröffnungspaket, der Edelstein-Beutel, die Drachenbahn, die Goldene Kasse, der Edelstein-Tresor und das Parkmogul-Paket.\n\n15 Sprachen: Englisch, Schwedisch, Deutsch, Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch, Dänisch, Norwegisch, Finnisch, Polnisch, Türkisch, Indonesisch und Malaiisch.",
-    "keywords": "Freizeitpark,Tycoon,Vergnügungspark,Parkbauer,Jahrmarkt,Simulation,Manager,Fahrgeschäfte,Pixel",
-    "whatsNew": "Ein ganz neuer Look! Jede Bahn, jeder Stand, jeder Besucher und jedes Menü wurde neu gezeichnet.\n\n• Karussellpferde, Riesenradgondeln und Achterbahnzüge mit echten Fahrgästen\n• Jede der fünf Zonen hat eigenen Boden, eigene Wege und eigene Dekoration\n• Die Bauliste und die Pier-Karte zeigen jetzt echte Bilder deiner Attraktionen\n• Klarere Symbole und ein neues App-Symbol mit Pip"
-  },
-  "iap": {
-    "startpaket": [
-      "Eröffnungspaket",
-      "150 Edelsteine, Goldrad, 2x Geld 24 Std."
-    ],
-    "ficka": [
-      "Edelstein-Beutel",
-      "80 Edelsteine für schnelle Bauten"
-    ],
-    "drake": [
-      "Drachenbahn",
-      "Eine Drachenbahn in jeder Zone"
-    ],
-    "guldkassa": [
-      "Goldene Kasse",
-      "Doppeltes Ticketeinkommen für immer"
-    ],
-    "valv": [
-      "Edelstein-Tresor",
-      "1.200 Edelsteine"
-    ],
-    "mogul": [
-      "Parkmogul",
-      "Goldkasse, Drache, 1.500 Edelsteine, Zonen"
-    ]
-  }
+ "store": {
+  "name": "Roller Coaster Builder: Idle",
+  "subtitle": "Achterbahnen bauen & idle",
+  "promo": "Jetzt baust du den ganzen Park selbst! Lege Wege, stelle 26 Bahnen auf, entwirf deine Achterbahn und sieh winzige Besucher anstehen, kreischen und ihr Eis verlieren.",
+  "description": "Willkommen in Brightpier! Die Wiese gehört dir, das Tor ist offen und die ersten Besucher sind unterwegs. Baue deinen eigenen Freizeitpark, Weg für Weg und Bahn für Bahn, mit Pip, der Parkkatze mit der blauen Mütze, an deiner Seite.\n\nBAUE, WIE DU WILLST\nZieh mit dem Finger Wege und stell dann Bahnen, Essensstände und Spiele hin, wo du magst. Pflanze Bäume, baue am Teich, schlage Brücken und zünde die Laternen an. Keine festen Bauplätze: Jeder Park sieht anders aus.\n\n26 BAHNEN UND DEINE EIGENE ACHTERBAHN\nKarussell, Riesenrad, Autoscooter, Geisterhaus, Freifallturm, Gokarts, Wildwasserbahn und viele mehr. Oder lege deine eigene Achterbahn Stück für Stück, mit Hügeln und Kurven, und sieh, wie aufregend die Besucher sie finden.\n\nWINZIGE BESUCHER MIT EIGENEM KOPF\nKinder, Teenager, Familien und Senioren mögen ganz Verschiedenes. Sie wählen eine Bahn, stehen an, bekommen Hunger, müssen aufs Klo und sagen dir, was sie denken. Lege die Ticketpreise selbst fest und sieh, wer dann noch kommt.\n\nFORSCHUNGSLABOR\nErfinde im Labor neue Bahnen, Stände und Deko. Längere Projekte laufen weiter, während du weg bist.\n\nPERSONAL MIT NAMEN\nSuch dir Kehrer, Mechaniker, Maskottchen und Jongleure unter den Bewerbern aus. Tippe auf einen Weg, um ihnen ihren Platz zu zeigen, und schau dir abends die Parade an.\n\nTHEMEN, JAHRESZEITEN UND WETTER\nBaue eine Piratenbucht, ein Geisterviertel, eine Raumbasis oder einen Märchenwald. Im Winter fällt Schnee, und jede Saison bringt eigene Dinge zum Bauen mit.\n\nMEHR PARKS MIT ZIELEN\nStell dich einem Strand ohne eine einzige Bahn, einem Park, der seit 30 Jahren geschlossen ist, und einem Rummel, auf dem nie die Sonne aufgeht. Hol dir Bronze, Silber und Gold.\n\nLEHN DICH ZURÜCK, DER PARK LÄUFT WEITER\nDein Park verkauft bis zu 8 Stunden lang Tickets, während du weg bist. Drei Aufgaben am Tag, ein Tagesgeschenk, und ein verpasster Tag pro Woche wird verziehen. Tausche einen sechsstelligen Freundescode aus und vergleicht eure Parks in der Wochenliste. Keine Konten und kein Chat.\n\nWarme, handgemachte Pixelkunst, fröhliche Musik und kurze Runden, die in jede Kaffeepause passen.\n\nKostenlos spielbar, ohne Werbung und ohne Energie-Timer. Alles Land und fast jede Bahn erreichst du mit Münzen und Zeit; Käufe machen es nur schneller und hübscher. Optionale Käufe: das Eröffnungspaket, der Edelstein-Beutel, die Drachenbahn, die Goldene Kasse, der Saisonpass, der Edelstein-Tresor und das Parkmogul-Paket. Der Saisonpass ist ein einmaliger Kauf, kein Abo.\n\n15 Sprachen: Englisch, Schwedisch, Deutsch, Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch, Dänisch, Norwegisch, Finnisch, Polnisch, Türkisch, Indonesisch und Malaiisch.",
+  "keywords": "Freizeitpark,Tycoon,Vergnügungspark,Parkbauer,Jahrmarkt,Simulation,Manager,Fahrgeschäfte,Pixel",
+  "whatsNew": "Das bisher größte Update: Jetzt baust du den ganzen Park selbst!\n\n• Lege eigene Wege und stelle alles hin, wo du magst\n• Entwirf deine eigene Achterbahn, Stück für Stück\n• 26 Bahnen, neue Stände, Spiele und Deko und ein Forschungslabor\n• Besucher mit eigenen Wünschen und Ticketpreise, die du selbst festlegst\n• Personal mit Namen und Fähigkeiten und eine Parade am Abend\n• Themen, Jahreszeiten, Wetter und Wasser\n• Drei neue Parks mit Zielen und Medaillen\n\nDeine Edelsteine, Käufe und deine Serie kommen mit. Pip zeigt dir, wie man jetzt baut."
+ },
+ "iap": {
+  "startpaket": [
+   "Eröffnungspaket",
+   "150 Edelsteine, Goldrad, 2x Geld 24 Std."
+  ],
+  "ficka": [
+   "Edelstein-Beutel",
+   "80 Edelsteine für schnelle Bauten"
+  ],
+  "drake": [
+   "Drachenbahn",
+   "Deine eigene Drachenbahn mit Gebrüll"
+  ],
+  "guldkassa": [
+   "Goldene Kasse",
+   "Doppeltes Ticketeinkommen für immer"
+  ],
+  "valv": [
+   "Edelstein-Tresor",
+   "1.200 Edelsteine"
+  ],
+  "mogul": [
+   "Parkmogul",
+   "Kasse, Bahn, Saisonpass, 1.500 Steine, Land"
+  ],
+  "sasongspass": [
+   "Saisonpass",
+   "Jede Saison, das ganze Jahr. Einmalkauf."
+  ]
+ }
 }

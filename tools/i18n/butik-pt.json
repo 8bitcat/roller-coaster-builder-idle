@@ -1,36 +1,40 @@
 {
-  "store": {
-    "name": "Roller Coaster Builder: Idle",
-    "subtitle": "Construa montanhas-russas",
-    "promo": "Transforme um cais enferrujado no melhor parque de diversões da costa. Construa brinquedos e barracas, veja os visitantes na fila e abra novas zonas com estrelas.",
-    "keywords": "parque de diversões,tycoon,parque temático,brinquedos,simulador,gerenciar,pixel,idle,carnaval,jogo",
-    "whatsNew": "Um visual totalmente novo! Cada brinquedo, barraca, visitante e menu foi redesenhado.\n\n• Cavalinhos do carrossel, cabines da roda-gigante e trens com passageiros de verdade\n• Cada uma das cinco zonas tem chão, caminhos e decoração próprios\n• A lista de construção e o mapa mostram imagens reais das suas atrações\n• Ícones mais claros e um novo ícone com o Pip",
-    "description": "Bem-vindo ao Brightpier! Você herdou um pequeno parque de diversões enferrujado no fim de um cais, onde só o velho carrossel ainda gira. O Pip, o gato do parque com seu boné azul, dá as tarefas. Transforme-o no melhor parque de diversões da costa.\n\nVISITANTES MINÚSCULOS POR TODA PARTE\nCentenas de pequenos visitantes em pixel entram pelo portão, escolhem um brinquedo, entram na fila, passeiam e pagam o ingresso. Eles gritam na montanha-russa, se molham no tobogã de troncos, precisam de banheiro e às vezes deixam o sorvete cair. Toque num visitante para animá-lo.\n\nCONSTRUA BRINQUEDOS E BARRACAS\nComece com uma Barraca de Sorvete e Xícaras Giratórias, depois adicione uma Roda-Gigante, uma Roleta de Prêmios, Algodão-Doce, a Montanha-Russa e muito mais. Cada brinquedo tem dez níveis: ingressos mais caros, passeios mais rápidos e mais lugares.\n\nCONTRATE FUNCIONÁRIOS\nVarredores mantêm os caminhos limpos, mecânicos consertam sozinhos os brinquedos quebrados e o mascote do parque anima as filas.\n\nESTRELAS ABREM NOVAS ZONAS\nA barra no topo sempre mostra exatamente o que a próxima estrela pede. Estrelas liberam novas atrações e três estrelas abrem a próxima zona no mapa do cais: o Vale da Floresta com seu tobogã de troncos, a Colina Assombrada com uma casa assombrada, o Porto Espacial com um passeio de foguete e a Enseada de Cristal.\n\nA CAIXA CONTINUA VENDENDO\nSeu parque vende ingressos por até 8 horas enquanto você está fora, e suas outras zonas também continuam rendendo. Acenda os fogos da noite para ter renda em dobro por uma hora.\n\nUMA NOVA TAREFA TODO DIA\nO Pip dá três tarefas do parque por dia, um presente diário cresce ao longo da semana e um dia perdido por semana é perdoado. Toda semana traz uma atração temática para colecionar: Noite de Halloween, Festival de Verão, Luzes de Inverno e Feira da Primavera.\n\nJOGUE COM AMIGOS\nTroque um código de amigo de seis dígitos e veja qual parque oferece mais passeios esta semana na lista semanal. Sem contas, sem chat.\n\nPixel art quentinha feita à mão, música alegre de beira-mar e partidas curtas que cabem numa pausa para o café.\n\nGrátis para jogar, sem anúncios, sem timers de energia e sem rastreamento. Todas as zonas e quase todas as atrações podem ser alcançadas com moedas e tempo; as compras só deixam tudo mais rápido e mais bonito. Compras opcionais: o Pacote de Inauguração, a Bolsa de Gemas, a Montanha do Dragão, a Caixa Dourada, o Cofre de Gemas e o pacote Magnata do Parque.\n\n15 idiomas: inglês, sueco, alemão, francês, espanhol, italiano, português, holandês, dinamarquês, norueguês, finlandês, polonês, turco, indonésio e malaio."
-  },
-  "iap": {
-    "startpaket": [
-      "Pacote de Inauguração",
-      "150 gemas, roda dourada, 2x por 24 h"
-    ],
-    "ficka": [
-      "Bolsa de Gemas",
-      "80 gemas para terminar obras"
-    ],
-    "drake": [
-      "Montanha do Dragão",
-      "Um dragão em cada zona"
-    ],
-    "guldkassa": [
-      "Caixa Dourada",
-      "Ingressos em dobro para sempre"
-    ],
-    "valv": [
-      "Cofre de Gemas",
-      "1.200 gemas"
-    ],
-    "mogul": [
-      "Magnata do Parque",
-      "Caixa, Dragão, 1.500 gemas, zonas"
-    ]
-  }
+ "store": {
+  "name": "Roller Coaster Builder: Idle",
+  "subtitle": "Construa montanhas-russas",
+  "promo": "Agora você constrói o parque todo! Faça os caminhos, coloque 26 brinquedos, desenhe sua montanha-russa e veja os visitantes na fila, gritando e derrubando sorvete.",
+  "keywords": "parque de diversões,tycoon,parque temático,brinquedos,simulador,gerenciar,pixel,idle,carnaval,jogo",
+  "whatsNew": "A maior atualização até agora: agora você constrói o parque todo!\n\n• Faça seus próprios caminhos e coloque tudo onde quiser\n• Desenhe sua montanha-russa, peça por peça\n• 26 brinquedos, novas barracas, jogos e enfeites, e um laboratório\n• Visitantes com desejos próprios e ingressos com o preço que você define\n• Equipe com nomes e habilidades, e uma parada ao anoitecer\n• Temas, temporadas, clima e água\n• Três novos parques com metas e medalhas\n\nSuas gemas, compras e sequência continuam com você. O Pip mostra o novo jeito de construir.",
+  "description": "Bem-vindo a Brightpier! O campo é seu, o portão está aberto e os primeiros visitantes estão a caminho. Construa seu próprio parque de diversões, um caminho e um brinquedo de cada vez, com o Pip, o gato do parque de boné azul, como guia.\n\nCONSTRUA DO SEU JEITO\nArraste o dedo para fazer caminhos e coloque brinquedos, barracas e jogos onde quiser. Plante árvores, construa junto ao lago, faça pontes e acenda as lanternas. Sem lugares marcados: cada parque fica diferente.\n\n26 BRINQUEDOS E SUA MONTANHA-RUSSA\nCarrossel, roda-gigante, carrinhos de trombada, casa assombrada, elevador, kart, tobogã de troncos e muito mais. Ou monte o trilho da sua própria montanha-russa peça por peça, com subidas e curvas, e veja quanta emoção os visitantes sentem.\n\nVISITANTES COM VONTADE PRÓPRIA\nCrianças, adolescentes, famílias e idosos gostam de coisas diferentes. Eles escolhem um brinquedo, entram na fila, sentem fome, precisam de banheiro e contam o que pensam. Defina o preço dos ingressos e veja quem ainda vem.\n\nLABORATÓRIO\nInvente novos brinquedos, barracas e enfeites no laboratório. Os projetos mais longos continuam enquanto você está fora.\n\nUMA EQUIPE COM NOMES\nEscolha varredores, mecânicos, mascotes e malabaristas entre os candidatos. Toque num caminho para mostrar onde trabalhar e assista à parada ao anoitecer.\n\nTEMAS, TEMPORADAS E CLIMA\nCrie uma Enseada Pirata, um Bairro Fantasma, uma Base Espacial ou um Bosque Encantado. Neva no inverno, e cada temporada traz coisas próprias para construir.\n\nMAIS PARQUES COM METAS\nEncare uma praia sem nenhum brinquedo, um parque fechado há 30 anos e um parque de diversões onde o sol nunca nasce. Ganhe bronze, prata e ouro.\n\nRELAXE, O PARQUE NÃO PARA\nSeu parque vende ingressos por até 8 horas enquanto você está fora. Três tarefas por dia, um presente diário, e um dia perdido por semana é perdoado. Troque um código de amigo de seis dígitos e compare os parques no ranking semanal. Sem contas e sem chat.\n\nPixel art quentinha feita à mão, música alegre e partidas curtas que cabem numa pausa para o café.\n\nGrátis para jogar, sem anúncios e sem timers de energia. Todo o terreno e quase todos os brinquedos saem com moedas e tempo; as compras só deixam tudo mais rápido e bonito. Compras opcionais: o Pacote de Inauguração, a Bolsa de Gemas, a Montanha do Dragão, a Caixa Dourada, o Passe de Temporada, o Cofre de Gemas e o pacote Magnata do Parque. O Passe de Temporada é uma compra única, não uma assinatura.\n\n15 idiomas: inglês, sueco, alemão, francês, espanhol, italiano, português, holandês, dinamarquês, norueguês, finlandês, polonês, turco, indonésio e malaio."
+ },
+ "iap": {
+  "startpaket": [
+   "Pacote de Inauguração",
+   "150 gemas, roda dourada, 2x por 24 h"
+  ],
+  "ficka": [
+   "Bolsa de Gemas",
+   "80 gemas para terminar obras"
+  ],
+  "drake": [
+   "Montanha do Dragão",
+   "Sua própria montanha do dragão com rugido"
+  ],
+  "guldkassa": [
+   "Caixa Dourada",
+   "Ingressos em dobro para sempre"
+  ],
+  "valv": [
+   "Cofre de Gemas",
+   "1.200 gemas"
+  ],
+  "mogul": [
+   "Magnata do Parque",
+   "Caixa, Dragão, Passe, 1.500 gemas, terreno"
+  ],
+  "sasongspass": [
+   "Passe de Temporada",
+   "Toda temporada o ano todo. Compra única."
+  ]
+ }
 }

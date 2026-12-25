@@ -1,36 +1,40 @@
 {
-  "store": {
-    "name": "Roller Coaster Builder: Idle",
-    "subtitle": "Bygg berg-og-dal-baner",
-    "promo": "Gjør en rusten brygge til den fineste fornøyelsesparken på kysten. Bygg attraksjoner og boder, se små gjester stå i kø og skrike, og åpne nye soner med stjerner.",
-    "description": "Velkommen til Brightpier! Du har arvet en rusten liten fornøyelsespark ytterst på en brygge, der bare den gamle karusellen fortsatt går. Pip, parkens katt med blå caps, gir deg oppdragene. Bygg den opp til kystens fineste fornøyelsespark.\n\nSMÅ GJESTER OVERALT\nHundrevis av små pikselgjester går inn gjennom porten, velger en attraksjon, står i kø, kjører og betaler for billetten. De skriker i berg-og-dal-banen, blir sprutet våte i tømmerrenna, trenger toalettet og mister av og til isen sin. Trykk på en gjest for å gjøre den glad.\n\nBYGG ATTRAKSJONER OG BODER\nBegynn med en isbod og Tekopper, og legg til et pariserhjul, en tombola, sukkerspinn, berg-og-dal-banen og mange flere. Hver attraksjon har ti nivåer: høyere billettpriser, raskere turer og flere plasser.\n\nANSETT PERSONALE\nFeiere holder stiene rene, mekanikere reparerer ødelagte attraksjoner helt selv, og parkens maskot gjør køene glade.\n\nSTJERNER ÅPNER NYE SONER\nLinjen øverst viser alltid nøyaktig hva neste stjerne krever. Stjerner låser opp nye attraksjoner, og tre stjerner åpner neste sone på bryggekartet: Skogdalen med tømmerrenna, Spøkelsesbakken med et spøkelseshus, Romhavna med en rakettkarusell og Krystallbukta.\n\nKASSA SELGER VIDERE\nParken din selger billetter i opptil 8 timer mens du er borte, og de andre sonene dine tjener også penger. Tenn kveldens fyrverkeri for dobbel inntekt i en time.\n\nET NYTT OPPDRAG HVER DAG\nPip gir deg tre parkoppdrag hver dag, en daglig gave vokser gjennom uka, og en glemt dag i uka tilgis. Hver uke kommer en temaattraksjon å samle: Halloweenkveld, Sommerfest, Vinterlys og Vårmarked.\n\nSPILL MED VENNER\nBytt en sekssifret vennekode og se hvem sin park gir flest turer denne uka på den ukentlige topplisten. Ingen kontoer, ingen chat.\n\nVarm, håndlaget pikselkunst, glad musikk fra kysten og korte økter som passer til en kaffepause.\n\nGratis å spille, uten reklame, uten energitimere og uten sporing. Hver sone og nesten hver attraksjon kan nås med mynter og tid; kjøpene gjør det bare raskere og penere. Valgfrie kjøp: Åpningspakken, Edelsteinpose, Dragebanen, Gullkassa, Edelsteinhvelvet og Parkmogul-pakken.\n\n15 språk: engelsk, svensk, tysk, fransk, spansk, italiensk, portugisisk, nederlandsk, dansk, norsk, finsk, polsk, tyrkisk, indonesisk og malayisk.",
-    "keywords": "fornøyelsespark,tivoli,attraksjoner,berg-og-dal-bane,park,bygge,simulator,manager,tycoon,pixel,idle",
-    "whatsNew": "Et helt nytt utseende! Hver attraksjon, bod, gjest og meny er tegnet på nytt.\n\n• Karusellhester, pariserhjulkurver og berg-og-dal-banetog med ekte passasjerer\n• Hver av de fem sonene har egen bakke, egne stier og egen pynt\n• Byggelisten og kartet viser nå ekte bilder av attraksjonene dine\n• Tydeligere ikoner og et nytt appikon med Pip"
-  },
-  "iap": {
-    "startpaket": [
-      "Åpningspakken",
-      "150 edelsteiner, gullhjul, 2x inntekt 24 t"
-    ],
-    "ficka": [
-      "Edelsteinpose",
-      "80 edelsteiner til ferdige bygg"
-    ],
-    "drake": [
-      "Dragebane",
-      "En dragebane i hver sone"
-    ],
-    "guldkassa": [
-      "Gullkassa",
-      "Dobbel billettinntekt for alltid"
-    ],
-    "valv": [
-      "Edelsteinhvelvet",
-      "1 200 edelsteiner"
-    ],
-    "mogul": [
-      "Parkmogulen",
-      "Gullkasse, Drage, 1 500 edelsteiner"
-    ]
-  }
+ "store": {
+  "name": "Roller Coaster Builder: Idle",
+  "subtitle": "Bygg berg-og-dal-baner",
+  "promo": "Nå bygger du hele parken selv! Legg stiene, plasser 26 attraksjoner, design din egen berg-og-dal-bane, og se små gjester stå i kø, skrike og miste isen.",
+  "description": "Velkommen til Brightpier! Enga er din, porten er åpen, og de første gjestene er på vei. Bygg din egen fornøyelsespark, en sti og en attraksjon om gangen, med Pip, parkkatten med blå caps, som guide.\n\nBYGG PÅ DIN MÅTE\nDra med fingeren for å legge stier, og sett så attraksjoner, matboder og spill hvor du vil. Plant trær, bygg ved dammen, slå broer og tenn lyktene. Det finnes ingen faste tomter, så hver park blir forskjellig.\n\n26 ATTRAKSJONER OG DIN EGEN BANE\nKarusell, pariserhjul, radiobiler, spøkelseshus, fritt fall, gokart, tømmerrenne og mange flere. Eller legg ditt eget berg-og-dal-banespor bit for bit, med bakker og svinger, og se hvor spennende gjestene synes den er.\n\nSMÅ GJESTER MED EGEN VILJE\nBarn, tenåringer, familier og pensjonister liker forskjellige ting. De velger en attraksjon, står i kø, blir sultne, må på do og sier hva de mener. Sett billettprisene selv, og se hvem som fortsatt kommer.\n\nFORSKNINGSLABBEN\nFinn opp nye attraksjoner, boder og pynt i labben. De lange prosjektene fortsetter mens du er borte.\n\nANSATTE MED NAVN\nVelg feiere, mekanikere, maskoter og sjonglører blant søkerne. Trykk på en sti for å vise hvor de skal jobbe, og se paraden i skumringen.\n\nTEMAER, SESONGER OG VÆR\nBygg en piratbukt, et spøkelsesstrøk, en rombase eller en eventyrskog. Om vinteren snør det, og hver sesong har egne ting å bygge.\n\nFLERE PARKER MED MÅL\nPrøv deg på en strand uten en eneste attraksjon, en park som har vært stengt i 30 år og et tivoli der sola aldri står opp. Vinn bronse, sølv og gull.\n\nSLAPP AV, PARKEN GÅR VIDERE\nParken din selger billetter i opptil 8 timer mens du er borte. Tre oppdrag om dagen, en daglig gave, og en glemt dag i uka tilgis. Bytt en sekssifret vennekode, og sammenlign parker på ukelisten. Ingen kontoer og ingen chat.\n\nVarm, håndlaget pikselkunst, glad musikk og korte økter som passer til en kaffepause.\n\nGratis å spille, uten reklame og uten energitimere. All tomt og nesten hver attraksjon kan nås med mynter og tid; kjøpene gjør det bare raskere og penere. Valgfrie kjøp: Åpningspakken, Edelsteinpose, Dragebanen, Gullkassa, Sesongpasset, Edelsteinhvelvet og Parkmogul-pakken. Sesongpasset er et engangskjøp, ikke et abonnement.\n\n15 språk: engelsk, svensk, tysk, fransk, spansk, italiensk, portugisisk, nederlandsk, dansk, norsk, finsk, polsk, tyrkisk, indonesisk og malayisk.",
+  "keywords": "fornøyelsespark,tivoli,attraksjoner,berg-og-dal-bane,park,bygge,simulator,manager,tycoon,pixel,idle",
+  "whatsNew": "Den største oppdateringen hittil: nå bygger du hele parken selv!\n\n• Legg dine egne stier, og plasser alt hvor du vil\n• Design din egen berg-og-dal-bane, bit for bit\n• 26 attraksjoner, nye boder, spill og pynt, og en forskningslab\n• Gjester med egne ønsker, og billettpriser du setter selv\n• Ansatte med navn og evner, og en parade i skumringen\n• Temaer, sesonger, vær og vann\n• Tre nye parker med mål og medaljer\n\nEdelsteinene, kjøpene og rekken din følger med. Pip viser deg den nye måten å bygge på."
+ },
+ "iap": {
+  "startpaket": [
+   "Åpningspakken",
+   "150 edelsteiner, gullhjul, 2x inntekt 24 t"
+  ],
+  "ficka": [
+   "Edelsteinpose",
+   "80 edelsteiner til ferdige bygg"
+  ],
+  "drake": [
+   "Dragebane",
+   "Din egen dragebane med et brøl"
+  ],
+  "guldkassa": [
+   "Gullkassa",
+   "Dobbel billettinntekt for alltid"
+  ],
+  "valv": [
+   "Edelsteinhvelvet",
+   "1 200 edelsteiner"
+  ],
+  "mogul": [
+   "Parkmogulen",
+   "Kasse, Drage, Sesongpass, 1 500 edelst., tomt"
+  ],
+  "sasongspass": [
+   "Sesongpasset",
+   "Alle sesongers ting hele året. Engangskjøp."
+  ]
+ }
 }

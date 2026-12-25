@@ -59,6 +59,7 @@ function franV1(s) {
   b.mynt = Math.round(m <= 5000 ? m : 5000 * (1 + Math.log10(m / 5000))) + 1000;
   b.gem += 20;
   b.sett = { franV1: true };
+  if (b.kop?.own?.mogul) b.karta.omr = OMRADEN.map((o) => o.id);   // Parkmogulen: all mark öppen, även i den nya parken
   return b;
 }
 function lasIn() {

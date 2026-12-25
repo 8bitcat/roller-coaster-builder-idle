@@ -1,36 +1,40 @@
 {
-  "store": {
-    "name": "Roller Coaster Builder: Idle",
-    "subtitle": "Bina taman tema tepi pantai",
-    "promo": "Ubah jeti berkarat menjadi taman tema terbaik di pesisir. Bina tunggangan dan gerai, tengok pelawat kecil beratur dan menjerit, dan buka zon baru dengan bintang.",
-    "description": "Selamat datang ke Brightpier! Anda mewarisi taman tema kecil yang berkarat di hujung jeti, tempat hanya karusel lama yang masih berpusing. Pip, kucing taman bertopi biru, memberi anda tugasan. Jadikannya taman tema terbaik di pesisir.\n\nPELAWAT KECIL DI MERATA TEMPAT\nBeratus-ratus pelawat piksel kecil masuk melalui pintu pagar, memilih tunggangan, beratur, menaiki dan membayar tiket. Mereka menjerit di roller coaster, terpercik di bot kayu, perlukan tandas dan kadang-kadang menjatuhkan aiskrim. Ketik pelawat untuk menghiburkan mereka.\n\nBINA TUNGGANGAN DAN GERAI\nMulakan dengan Gerai Aiskrim dan Cawan Teh, kemudian tambah Roda Ferris, Tombola, Gula-gula Kapas, Roller Coaster dan banyak lagi. Setiap tunggangan ada sepuluh tahap: harga tiket lebih tinggi, pusingan lebih laju dan lebih banyak tempat duduk.\n\nUPAH KAKITANGAN\nPenyapu memastikan laluan bersih, mekanik membaiki tunggangan rosak sendiri dan maskot taman menggembirakan barisan.\n\nBINTANG MEMBUKA ZON BARU\nBar di atas sentiasa menunjukkan dengan tepat apa yang bintang seterusnya perlukan. Bintang membuka tarikan baru, dan tiga bintang membuka zon seterusnya pada peta jeti: Lembah Hutan dengan bot kayu, Bukit Seram dengan rumah hantu, Pelabuhan Angkasa dengan tunggangan roket dan Teluk Kristal.\n\nTABUNG TERUS MENJUAL\nTaman anda menjual tiket sehingga 8 jam semasa anda pergi, dan zon lain anda terus menjana wang. Nyalakan bunga api malam untuk pendapatan dua kali ganda selama sejam.\n\nTUGASAN BARU SETIAP HARI\nPip memberi anda tiga tugasan taman setiap hari, hadiah harian bertambah sepanjang minggu dan satu hari terlepas seminggu dimaafkan. Setiap minggu ada tarikan bertema untuk dikumpul: Malam Halloween, Pesta Musim Panas, Lampu Musim Sejuk dan Pameran Musim Bunga.\n\nBERMAIN BERSAMA KAWAN\nTukar kod kawan enam digit dan lihat taman siapa memberi paling banyak tunggangan minggu ini pada senarai teratas mingguan. Tiada akaun, tiada sembang.\n\nSeni piksel buatan tangan yang hangat, muzik tepi pantai yang ceria dan sesi pendek yang sesuai untuk rehat kopi.\n\nPercuma untuk dimain, tanpa iklan, tanpa pemasa tenaga dan tanpa penjejakan. Setiap zon dan hampir semua tarikan boleh dicapai dengan syiling dan masa; pembelian hanya menjadikannya lebih pantas dan lebih cantik. Pembelian pilihan: Pek Pembukaan Besar, Kantung Permata, Roller Coaster Naga, Tabung Emas, Peti Besi Permata dan bundle Taikun Taman.\n\n15 bahasa: Inggeris, Sweden, Jerman, Perancis, Sepanyol, Itali, Portugis, Belanda, Denmark, Norway, Finland, Poland, Turki, Indonesia dan Melayu.",
-    "keywords": "taman tema,tycoon,simulator,tunggangan,karnival,taman hiburan,pengurus,permainan kanak-kanak,piksel",
-    "whatsNew": "Rupa serba baharu! Setiap tunggangan, gerai, pelawat dan menu dilukis semula.\n\n• Kuda karusel, kabin roda Ferris dan kereta api roller coaster dengan penumpang sebenar\n• Setiap satu daripada lima zon ada tanah, laluan dan hiasan sendiri\n• Senarai bina dan peta kini menunjukkan gambar sebenar tunggangan anda\n• Ikon lebih jelas dan ikon apl baharu dengan Pip"
-  },
-  "iap": {
-    "startpaket": [
-      "Pek Pembukaan Besar",
-      "150 permata, roda emas, 2x pendapatan 24 j"
-    ],
-    "ficka": [
-      "Kantung Permata",
-      "80 permata untuk siapkan binaan"
-    ],
-    "drake": [
-      "Roller Coaster Naga",
-      "Roller coaster naga di setiap zon"
-    ],
-    "guldkassa": [
-      "Tabung Emas",
-      "Pendapatan tiket dua kali ganda selamanya"
-    ],
-    "valv": [
-      "Peti Besi Permata",
-      "1,200 permata"
-    ],
-    "mogul": [
-      "Taikun Taman",
-      "Tabung Emas, Naga, 1,500 permata, zon"
-    ]
-  }
+ "store": {
+  "name": "Roller Coaster Builder: Idle",
+  "subtitle": "Bina taman tema tepi pantai",
+  "promo": "Kini kamu bina seluruh taman sendiri! Pasang laluan, letak 26 tunggangan, reka coaster sendiri dan tengok pelawat kecil beratur, menjerit dan menjatuhkan aiskrim.",
+  "description": "Selamat datang ke Brightpier! Padang ini milik kamu, pintunya terbuka dan pelawat pertama dalam perjalanan. Bina taman tema kamu sendiri, satu laluan dan satu tunggangan pada satu masa, dipandu Pip, kucing taman bertopi biru.\n\nBINA IKUT CARA KAMU\nSeret jari untuk pasang laluan, kemudian letak tunggangan, gerai makanan dan permainan di mana sahaja kamu suka. Tanam pokok, bina di tepi kolam, buat jambatan dan nyalakan tanglung. Tiada petak tetap: setiap taman nampak berbeza.\n\n26 TUNGGANGAN DAN COASTER SENDIRI\nKarusel, Roda Ferris, Kereta Berlanggar, Rumah Hantu, Menara Jatuh, Go-Kart, Bot Kayu dan banyak lagi. Atau pasang trek roller coaster sendiri sepotong demi sepotong, dengan bukit dan selekoh, dan lihat betapa mendebarkannya pada pelawat.\n\nPELAWAT KECIL YANG ADA KEHENDAK SENDIRI\nKanak-kanak, remaja, keluarga dan warga emas suka benda berlainan. Mereka pilih tunggangan, beratur, lapar, perlu ke tandas dan beritahu pendapat mereka. Tetapkan sendiri harga tiket dan lihat siapa yang masih datang.\n\nMAKMAL KAJIAN\nCipta tunggangan, gerai dan hiasan baharu di makmal. Projek yang panjang terus berjalan semasa kamu tiada.\n\nPEKERJA YANG ADA NAMA\nPilih penyapu, mekanik, maskot dan penjugel daripada para pemohon. Ketik laluan untuk tunjuk tempat mereka bekerja, dan tonton perarakan waktu senja.\n\nTEMA, MUSIM DAN CUACA\nBina Teluk Lanun, Daerah Hantu, Pangkalan Angkasa atau Hutan Dongeng. Salji turun pada musim sejuk, dan setiap musim membawa barangnya sendiri.\n\nTAMAN LAIN DENGAN MATLAMAT\nCabar diri dengan pantai tanpa satu pun tunggangan, taman yang ditutup selama 30 tahun dan pesta ria di mana matahari tak pernah terbit. Menangi gangsa, perak dan emas.\n\nSANTAI, TAMAN TERUS BERJALAN\nTaman kamu menjual tiket sehingga 8 jam semasa kamu tiada. Tiga tugasan sehari, hadiah harian, dan satu hari terlepas seminggu dimaafkan. Tukar kod rakan enam digit dan bandingkan taman pada senarai mingguan. Tiada akaun dan tiada sembang.\n\nSeni piksel buatan tangan yang hangat, muzik ceria dan sesi pendek yang sesuai untuk rehat kopi.\n\nPercuma untuk dimain, tanpa iklan dan tanpa pemasa tenaga. Semua tanah dan hampir semua tunggangan boleh dicapai dengan syiling dan masa; pembelian hanya menjadikannya lebih pantas dan cantik. Pembelian pilihan: Pek Pembukaan Besar, Kantung Permata, Roller Coaster Naga, Tabung Emas, Pas Musim, Peti Besi Permata dan pakej Taikun Taman. Pas Musim dibeli sekali sahaja, bukan langganan.\n\n15 bahasa: Inggeris, Sweden, Jerman, Perancis, Sepanyol, Itali, Portugis, Belanda, Denmark, Norway, Finland, Poland, Turki, Indonesia dan Melayu.",
+  "keywords": "taman tema,tycoon,simulator,tunggangan,karnival,taman hiburan,pengurus,permainan kanak-kanak,piksel",
+  "whatsNew": "Kemas kini terbesar setakat ini: kini kamu bina seluruh taman sendiri!\n\n• Pasang laluan sendiri dan letak semuanya di mana kamu suka\n• Reka roller coaster sendiri, sepotong demi sepotong\n• 26 tunggangan, gerai, permainan dan hiasan baharu, serta makmal kajian\n• Pelawat dengan kehendak sendiri, dan harga tiket yang kamu tetapkan\n• Pekerja yang ada nama dan kemahiran, serta perarakan waktu senja\n• Tema, musim, cuaca dan air\n• Tiga taman baharu dengan matlamat dan pingat\n\nPermata, pembelian dan rentetan hari kamu dibawa bersama. Pip tunjukkan cara membina yang baharu."
+ },
+ "iap": {
+  "startpaket": [
+   "Pek Pembukaan Besar",
+   "150 permata, roda emas, 2x pendapatan 24 j"
+  ],
+  "ficka": [
+   "Kantung Permata",
+   "80 permata untuk siapkan binaan"
+  ],
+  "drake": [
+   "Roller Coaster Naga",
+   "Coaster naga sendiri yang mengaum"
+  ],
+  "guldkassa": [
+   "Tabung Emas",
+   "Pendapatan tiket dua kali ganda selamanya"
+  ],
+  "valv": [
+   "Peti Besi Permata",
+   "1,200 permata"
+  ],
+  "mogul": [
+   "Taikun Taman",
+   "Tabung, Naga, Pas Musim, 1,500 permata, tanah"
+  ],
+  "sasongspass": [
+   "Pas Musim",
+   "Barang semua musim setahun. Sekali beli."
+  ]
+ }
 }

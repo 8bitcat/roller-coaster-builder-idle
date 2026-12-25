@@ -18,7 +18,7 @@ const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR,
 const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6849683093';   // Roller Coaster Builder: Idle
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, 1242×2208 (node tools/storebilder.mjs iap)
-const REVIEW = "Open the shop with the red Shop button (far right of the bottom row); the coin and gem counters at the top also open it. Grand Opening Pack (one-time): 150 gems, a golden Ferris wheel and double income for 24 hours; it is also offered once after the first park star, from the third session, for 72 hours. Gem Pouch (consumable): 80 gems. Dragon Coaster (one-time): a dragon coaster plot in every zone. Golden Till (one-time): double ticket income forever. Gem Vault (consumable): 1,200 gems. Park Mogul (one-time bundle): Golden Till, Dragon Coaster, 1,500 gems, all zones open (star goals stay) and golden decorations. Gems only finish building timers faster (1 gem per minute). Everything can also be reached with coins and time. No ads, no random rewards, no loot boxes. Restore purchases is at the bottom of the shop and in the Menu (top left).";
+const REVIEW = "Open the shop with the red Shop button (far right of the bottom row); the coin and gem counters at the top also open it. Grand Opening Pack (one-time): 150 gems, a golden Ferris wheel and double income for 24 hours; it is also offered once after the first park star, from the third session, and is always in the shop. Gem Pouch (consumable): 80 gems. Dragon Coaster (one-time): one extra ride, the dragon coaster, under Build, Rides. Golden Till (one-time): double ticket income forever. Gem Vault (consumable): 1,200 gems. Park Mogul (one-time bundle): Golden Till, Dragon Coaster, Season Pass, 1,500 gems, all land open (star goals stay) and golden decorations; 300 extra gems when bought within 48 hours after it is first offered. Season Pass (one-time, not a subscription): the seasonal rides and decorations can be built all year, four golden decorations and double season gems. Gems finish research and building timers faster and buy cosmetic gold versions of rides. Everything can also be reached with coins and time. No ads, no random rewards, no loot boxes. Restore purchases is at the bottom of the shop and in the Menu (top left).";
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function jwt() {
@@ -54,10 +54,11 @@ const PFX = 'io.eightbitcat.rollercoasterbuilderidle.';
 const PRODUKTER = [
   { sku: PFX + 'startpaket', typ: 'NON_CONSUMABLE', usd: 1.99, loc: { 'en-US': ['Grand Opening Pack', '150 gems, golden wheel, 2x income 24 h'], sv: ['Invigningspaketet', '150 ädelstenar, guldhjul, 2x inkomst 24 h'] } },
   { sku: PFX + 'ficka', typ: 'CONSUMABLE', usd: 0.99, loc: { 'en-US': ['Gem Pouch', '80 gems to finish builds'], sv: ['Ädelstensficka', '80 ädelstenar som gör byggen klara'] } },
-  { sku: PFX + 'drake', typ: 'NON_CONSUMABLE', usd: 3.99, loc: { 'en-US': ['Dragon Coaster', 'A dragon coaster in every zone'], sv: ['Drakbergbanan', 'En drakbergbana i varje zon'] } },
+  { sku: PFX + 'drake', typ: 'NON_CONSUMABLE', usd: 3.99, loc: { 'en-US': ['Dragon Coaster', 'Your own dragon coaster with a roar'], sv: ['Drakbergbanan', 'En egen drakbergbana med eget vrål'] } },
   { sku: PFX + 'guldkassa', typ: 'NON_CONSUMABLE', usd: 5.99, loc: { 'en-US': ['Golden Till', 'Double ticket income forever'], sv: ['Guldkassan', 'Dubbel biljettinkomst för alltid'] } },
   { sku: PFX + 'valv', typ: 'CONSUMABLE', usd: 9.99, loc: { 'en-US': ['Gem Vault', '1,200 gems'], sv: ['Ädelstensvalvet', '1 200 ädelstenar'] } },
-  { sku: PFX + 'mogul', typ: 'NON_CONSUMABLE', usd: 24.99, loc: { 'en-US': ['Park Mogul', 'Golden Till, Dragon, 1,500 gems, all zones'], sv: ['Parkmogulen', 'Guldkassan, Draken, 1 500 stenar, alla zoner'] } },
+  { sku: PFX + 'mogul', typ: 'NON_CONSUMABLE', usd: 24.99, loc: { 'en-US': ['Park Mogul', 'Till, Dragon, Season Pass, 1,500 gems, land'], sv: ['Parkmogulen', 'Guldkassa, Drake, Säsongspass, stenar, mark'] } },
+  { sku: PFX + 'sasongspass', typ: 'NON_CONSUMABLE', usd: 3.99, loc: { 'en-US': ['Season Pass', "Every season's things all year. One-time."], sv: ['Säsongspasset', 'Alla säsongers saker året om. Engångsköp.'] } },
 ];
 // 1.2: köpens namn och text på de övriga 13 språken ur tools/i18n/butik-<id>.json
 {

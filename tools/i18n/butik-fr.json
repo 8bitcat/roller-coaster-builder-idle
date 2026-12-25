@@ -1,36 +1,40 @@
 {
-  "store": {
-    "name": "Roller Coaster Builder: Idle",
-    "subtitle": "Montagnes russes & idle",
-    "promo": "Transforme une jetée rouillée en beau parc d'attractions. Construis des manèges et des stands, regarde les visiteurs crier et ouvre de nouvelles zones avec des étoiles.",
-    "description": "Bienvenue à Brightpier ! Tu as hérité d'un petit parc d'attractions rouillé au bout d'une jetée, où seul le vieux manège tourne encore. Pip, le chat du parc avec sa casquette bleue, te donne les tâches. Fais-en le plus beau parc d'attractions de la côte.\n\nDE MINUSCULES VISITEURS PARTOUT\nDes centaines de petits visiteurs en pixels entrent par la grille, choisissent une attraction, font la queue, montent et paient leur billet. Ils crient dans les montagnes russes, se font éclabousser dans la rivière de bûches, ont besoin des toilettes et font parfois tomber leur glace. Touche un visiteur pour l'égayer.\n\nCONSTRUIS DES MANÈGES ET DES STANDS\nCommence avec un marchand de glaces et les tasses tournantes, puis ajoute une grande roue, une tombola, de la barbe à papa, les montagnes russes et bien d'autres. Chaque attraction a dix niveaux : billets plus chers, tours plus rapides et plus de places.\n\nENGAGE DU PERSONNEL\nLes balayeurs gardent les chemins propres, les mécaniciens réparent tout seuls les attractions en panne et la mascotte du parc égaye les files d'attente.\n\nLES ÉTOILES OUVRENT DE NOUVELLES ZONES\nLa barre en haut montre toujours exactement ce qu'il faut pour la prochaine étoile. Les étoiles débloquent de nouvelles attractions, et trois étoiles ouvrent la zone suivante sur la carte de la jetée : le Vallon de la Forêt avec sa rivière de bûches, la Colline Hantée avec une maison hantée, le Port Spatial avec un manège fusées et la Crique de Cristal.\n\nLA CAISSE CONTINUE DE VENDRE\nTon parc vend des billets jusqu'à 8 heures pendant ton absence, et tes autres zones continuent de rapporter aussi. Allume le feu d'artifice du soir pour doubler les revenus pendant une heure.\n\nUNE NOUVELLE TÂCHE CHAQUE JOUR\nPip te donne trois tâches de parc par jour, un cadeau du jour grandit au fil de la semaine et un jour manqué par semaine est pardonné. Chaque semaine apporte une attraction à thème à collectionner : Nuit d'Halloween, Fête d'été, Lumières d'hiver et Foire du printemps.\n\nJOUE AVEC TES AMIS\nÉchange un code ami à six chiffres et vois quel parc offre le plus de tours cette semaine dans le classement hebdomadaire. Pas de compte, pas de chat.\n\nUn pixel art chaleureux fait main, une musique joyeuse de bord de mer et de courtes parties qui tiennent dans une pause café.\n\nGratuit, sans pub, sans minuteurs d'énergie et sans suivi. Chaque zone et presque chaque attraction s'obtiennent avec des pièces et du temps ; les achats rendent juste tout plus rapide et plus joli. Achats facultatifs : le Pack d'ouverture, la Bourse de gemmes, les Montagnes du dragon, la Caisse en or, le Coffre de gemmes et le pack Roi du parc.\n\n15 langues : anglais, suédois, allemand, français, espagnol, italien, portugais, néerlandais, danois, norvégien, finnois, polonais, turc, indonésien et malais.",
-    "keywords": "parc d'attractions,tycoon,fête foraine,gestion,simulation,manèges,pixel,jetée,jeu enfant",
-    "whatsNew": "Un tout nouveau look ! Chaque manège, stand, visiteur et menu a été redessiné.\n\n• Chevaux de bois, cabines de grande roue et trains avec de vrais passagers\n• Chacune des cinq zones a son sol, ses allées et ses décorations\n• La liste de construction et la carte montrent de vraies images de tes attractions\n• Des icônes plus claires et une nouvelle icône d'app avec Pip"
-  },
-  "iap": {
-    "startpaket": [
-      "Pack d'ouverture",
-      "150 gemmes, roue d'or, revenus x2 24 h"
-    ],
-    "ficka": [
-      "Bourse de gemmes",
-      "80 gemmes pour finir les travaux"
-    ],
-    "drake": [
-      "Montagnes du dragon",
-      "Des montagnes du dragon par zone"
-    ],
-    "guldkassa": [
-      "Caisse en or",
-      "Billets doublés pour toujours"
-    ],
-    "valv": [
-      "Coffre de gemmes",
-      "1 200 gemmes"
-    ],
-    "mogul": [
-      "Roi du parc",
-      "Caisse en or, dragon, 1 500 gemmes, zones"
-    ]
-  }
+ "store": {
+  "name": "Roller Coaster Builder: Idle",
+  "subtitle": "Montagnes russes & idle",
+  "promo": "Maintenant, tu construis tout le parc ! Pose les allées, place 26 manèges, dessine ton grand huit et regarde de tout petits visiteurs crier et faire tomber leur glace.",
+  "description": "Bienvenue à Brightpier ! Le pré est à toi, la grille est ouverte et les premiers visiteurs arrivent. Construis ton propre parc d'attractions, une allée et un manège à la fois, guidé par Pip, le chat du parc à la casquette bleue.\n\nCONSTRUIS À TA FAÇON\nGlisse le doigt pour tracer des allées, puis pose manèges, stands et jeux où tu veux. Plante des arbres, installe-toi près de l'étang, bâtis des ponts et allume les lanternes. Pas d'emplacements imposés : chaque parc est différent.\n\n26 MANÈGES ET TON PROPRE GRAND HUIT\nManège, grande roue, autos tamponneuses, maison hantée, tour de chute, karting, rivière de bûches et bien d'autres. Ou construis ta propre piste de montagnes russes morceau par morceau, avec bosses et virages, et vois si les visiteurs la trouvent palpitante.\n\nDE PETITS VISITEURS QUI ONT DU CARACTÈRE\nEnfants, ados, familles et seniors n'aiment pas les mêmes choses. Ils choisissent un manège, font la queue, ont faim, cherchent les toilettes et te disent ce qu'ils pensent. Fixe toi-même le prix des billets et vois qui vient encore.\n\nLABO DE RECHERCHE\nInvente au labo de nouveaux manèges, stands et décorations. Les longs projets avancent même sans toi.\n\nUNE ÉQUIPE AVEC DES NOMS\nChoisis balayeurs, mécaniciens, mascottes et jongleurs parmi les candidats. Touche une allée pour leur montrer où travailler, et admire la parade au crépuscule.\n\nTHÈMES, SAISONS ET MÉTÉO\nCrée une crique pirate, un quartier fantôme, une base spatiale ou un bois des fées. Il neige en hiver, et chaque saison apporte ses propres constructions.\n\nD'AUTRES PARCS À RELEVER\nAttaque-toi à une plage sans un seul manège, à un parc fermé depuis 30 ans et à une fête foraine où le soleil ne se lève jamais. Décroche le bronze, l'argent et l'or.\n\nDÉTENDS-TOI, LE PARC TOURNE\nTon parc vend des billets jusqu'à 8 heures pendant ton absence. Trois tâches par jour, un cadeau quotidien, et un jour manqué par semaine est pardonné. Échange un code ami à six chiffres et comparez vos parcs dans le classement de la semaine. Pas de compte ni de chat.\n\nUn pixel art chaleureux fait main, une musique joyeuse et de courtes parties qui tiennent dans une pause café.\n\nGratuit, sans pub et sans minuteurs d'énergie. Tout le terrain et presque chaque manège s'obtiennent avec des pièces et du temps ; les achats rendent juste tout plus rapide et plus joli. Achats facultatifs : le Pack d'ouverture, la Bourse de gemmes, les Montagnes du dragon, la Caisse en or, le Pass saisons, le Coffre de gemmes et le pack Roi du parc. Le Pass saisons est un achat unique, pas un abonnement.\n\n15 langues : anglais, suédois, allemand, français, espagnol, italien, portugais, néerlandais, danois, norvégien, finnois, polonais, turc, indonésien et malais.",
+  "keywords": "parc d'attractions,tycoon,fête foraine,gestion,simulation,manèges,pixel,jetée,jeu enfant",
+  "whatsNew": "La plus grosse mise à jour à ce jour : maintenant, tu construis tout le parc !\n\n• Trace tes allées et place tout où tu veux\n• Dessine ton propre grand huit, morceau par morceau\n• 26 manèges, de nouveaux stands, jeux et décors, et un labo de recherche\n• Des visiteurs avec leurs envies, et des prix de billets que tu fixes\n• Une équipe avec des noms et des talents, et une parade au crépuscule\n• Thèmes, saisons, météo et eau\n• Trois nouveaux parcs avec objectifs et médailles\n\nTes gemmes, tes achats et ta série te suivent. Pip te montre la nouvelle façon de construire."
+ },
+ "iap": {
+  "startpaket": [
+   "Pack d'ouverture",
+   "150 gemmes, roue d'or, revenus x2 24 h"
+  ],
+  "ficka": [
+   "Bourse de gemmes",
+   "80 gemmes pour finir les travaux"
+  ],
+  "drake": [
+   "Montagnes du dragon",
+   "Tes montagnes du dragon, et leur rugissement"
+  ],
+  "guldkassa": [
+   "Caisse en or",
+   "Billets doublés pour toujours"
+  ],
+  "valv": [
+   "Coffre de gemmes",
+   "1 200 gemmes"
+  ],
+  "mogul": [
+   "Roi du parc",
+   "Caisse, dragon, Pass, 1 500 gemmes, terrain"
+  ],
+  "sasongspass": [
+   "Pass saisons",
+   "Chaque saison, toute l'année. Achat unique."
+  ]
+ }
 }

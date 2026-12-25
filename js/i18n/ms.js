@@ -512,7 +512,6 @@ export default {
   "Tap where it goes · tap again = build": "Ketik tempatnya · ketik lagi = bina",
   "update ready": "kemas kini sedia",
   "A brand new park!": "Taman serba baharu!",
-  "Brightpier has moved to a big meadow, and now you build everything yourself: paths, rides, stalls and lights. Your coins and gems came along, plus 1,000 coins and 20 gems as a thank you.": "Brightpier pindah ke padang luas, dan kini kamu bina semua sendiri: laluan, tunggangan, gerai, lampu. Syiling dan permata kamu ikut, serta 1,000 syiling dan 20 permata sebagai hadiah.",
   "Welcome back!": "Selamat kembali!",
   "The visitors missed you! A welcome-back gift: {0} coins and 10 gems.": "Pelawat rindukan anda! Hadiah selamat kembali: {0} syiling dan 10 permata.",
   "Night falls and the lights come on. Dark paths make visitors uneasy: put up lamp posts!": "Malam tiba, lampu menyala. Laluan gelap buat pelawat gelisah: pasang lampu jalan!",
@@ -788,4 +787,5 @@ export default {
   "id": "Bahasa Indonesia",
   "ms": "Bahasa Melayu",
   "Lab": "Makmal",
+  "Brightpier has moved to a big meadow, and now you build everything yourself: paths, rides, stalls and lights. Your gems and purchases came along. Your coins were converted to the new park's prices, plus 1,000 coins and 20 gems as a thank you.": "Brightpier pindah ke padang luas, dan kini kamu bina semua sendiri: laluan, tunggangan, gerai, lampu. Permata dan belian anda ikut berpindah. Syiling ditukar mengikut harga taman baharu, serta 1,000 syiling dan 20 permata sebagai terima kasih.",
 };

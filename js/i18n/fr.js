@@ -512,7 +512,6 @@ export default {
   "Tap where it goes · tap again = build": "Touche l'endroit · encore = construire",
   "update ready": "mise à jour prête",
   "A brand new park!": "Un tout nouveau parc !",
-  "Brightpier has moved to a big meadow, and now you build everything yourself: paths, rides, stalls and lights. Your coins and gems came along, plus 1,000 coins and 20 gems as a thank you.": "Brightpier a déménagé sur un grand pré et tu construis tout : allées, manèges, stands et lampes. Tes pièces et gemmes ont suivi, plus 1 000 pièces et 20 gemmes en merci.",
   "Welcome back!": "Bon retour!",
   "The visitors missed you! A welcome-back gift: {0} coins and 10 gems.": "Les visiteurs t'ont manqué ! Un cadeau de retour : {0} pièces et 10 gemmes.",
   "Night falls and the lights come on. Dark paths make visitors uneasy: put up lamp posts!": "La nuit tombe et les lumières s'allument. Les allées sombres inquiètent : pose des lampadaires !",
@@ -788,4 +787,5 @@ export default {
   "id": "id",
   "ms": "ms",
   "Lab": "Labo",
+  "Brightpier has moved to a big meadow, and now you build everything yourself: paths, rides, stalls and lights. Your gems and purchases came along. Your coins were converted to the new park's prices, plus 1,000 coins and 20 gems as a thank you.": "Brightpier a déménagé sur un grand pré et tu construis tout : allées, manèges, stands et lampes. Tes gemmes et tes achats t'ont suivi. Tes pièces ont été converties aux nouveaux prix, plus 1 000 pièces et 20 gemmes en merci.",
 };

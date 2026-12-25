@@ -1409,7 +1409,7 @@ if (lager.nySpelare) mat('ny_spelare');
 (function forstaBilden() {
   if (S.sett.franV1 && !S.sett.franV1Visad) {
     S.sett.franV1Visad = true; S.guide = { steg: 0, del: 0, klar: false }; lager.spara(true); mat('fran_v1');
-    visa('beloning', { titel: T(['A brand new park!', 'En helt ny park!']), ikon: 'pip', text: T(['Brightpier has moved to a big meadow, and now you build everything yourself: paths, rides, stalls and lights. Your coins and gems came along, plus 1,000 coins and 20 gems as a thank you.', 'Brightpier har flyttat till en stor äng, och nu bygger du allt själv: vägar, åk, stånd och lampor. Dina mynt och ädelstenar följde med, plus 1 000 mynt och 20 ädelstenar som tack.']) });
+    visa('beloning', { titel: T(['A brand new park!', 'En helt ny park!']), ikon: 'pip', text: T(['Brightpier has moved to a big meadow, and now you build everything yourself: paths, rides, stalls and lights. Your gems and purchases came along. Your coins were converted to the new park\'s prices, plus 1,000 coins and 20 gems as a thank you.', 'Brightpier har flyttat till en stor äng, och nu bygger du allt själv: vägar, åk, stånd och lampor. Dina ädelstenar och köp följde med. Mynten är omräknade till den nya parkens priser, plus 1 000 mynt och 20 ädelstenar som tack.']) });
     return;
   }
   if (guide.guideAktiv()) { P.nasta = 0.5; return; }

@@ -1,36 +1,40 @@
 {
-  "store": {
-    "name": "Roller Coaster Builder: Idle",
-    "subtitle": "Buduj kolejki i park rozrywki",
-    "promo": "Zamień zardzewiałe molo w najlepszy park rozrywki na wybrzeżu. Buduj atrakcje i stragany, patrz na małych gości w kolejkach i otwieraj nowe strefy gwiazdkami.",
-    "description": "Witaj w Brightpier! Odziedziczyłeś zardzewiały, mały park rozrywki na końcu mola, gdzie kręci się już tylko stara karuzela. Kot parkowy Pip w niebieskiej czapce daje ci zadania. Rozbuduj go w najlepszy park rozrywki na wybrzeżu.\n\nMALI GOŚCIE WSZĘDZIE\nSetki małych pikselowych gości wchodzi przez bramę, wybiera atrakcję, staje w kolejce, jeździ i płaci za bilet. Krzyczą na kolejce górskiej, ochlapują się na spływie kłodą, szukają toalety i czasem upuszczają lody. Dotknij gościa, by go rozweselić.\n\nBUDUJ ATRAKCJE I STRAGANY\nZacznij od Budki z lodami i Filiżanek, potem dodaj Diabelski Młyn, Loterię, Watę cukrową, Kolejkę górską i wiele więcej. Każda atrakcja ma dziesięć poziomów: wyższe ceny biletów, szybsze przejazdy i więcej miejsc.\n\nZATRUDNIAJ PERSONEL\nZamiatacze dbają o czystość ścieżek, mechanicy sami naprawiają zepsute atrakcje, a maskotka parku rozwesela kolejki.\n\nGWIAZDKI OTWIERAJĄ NOWE STREFY\nPasek u góry zawsze pokazuje dokładnie, czego potrzeba na następną gwiazdkę. Gwiazdki odblokowują nowe atrakcje, a trzy gwiazdki otwierają następną strefę na mapie mola: Leśną Dolinę ze spływem kłodą, Upiorne Wzgórze z domem duchów, Kosmiczny Port z rakietami i Kryształową Zatokę.\n\nKASA SPRZEDAJE DALEJ\nTwój park sprzedaje bilety do 8 godzin, gdy cię nie ma, a pozostałe strefy też zarabiają. Odpal wieczorne fajerwerki, by mieć podwójny dochód przez godzinę.\n\nNOWE ZADANIE KAŻDEGO DNIA\nPip daje ci codziennie trzy zadania w parku, codzienny prezent rośnie w ciągu tygodnia, a jeden opuszczony dzień w tygodniu jest wybaczony. Każdy tydzień przynosi tematyczną atrakcję do zebrania: Noc Halloween, Letni Festyn, Zimowe Światła i Wiosenny Jarmark.\n\nGRAJ ZE ZNAJOMYMI\nWymień się sześciocyfrowym kodem znajomego i zobacz, czyj park da najwięcej przejazdów w tym tygodniu na tygodniowej liście najlepszych. Bez kont, bez czatu.\n\nCiepła, ręcznie robiona pikselowa grafika, wesoła muzyka znad morza i krótkie sesje na przerwę na kawę.\n\nDarmowa gra, bez reklam, bez liczników energii i bez śledzenia. Każdą strefę i prawie każdą atrakcję zdobędziesz za monety i czas; zakupy tylko przyspieszają i upiększają. Opcjonalne zakupy: Pakiet Wielkiego Otwarcia, Woreczek diamentów, Smocza kolejka, Złota kasa, Skarbiec diamentów i pakiet Magnat parku.\n\n15 języków: angielski, szwedzki, niemiecki, francuski, hiszpański, włoski, portugalski, holenderski, duński, norweski, fiński, polski, turecki, indonezyjski i malajski.",
-    "keywords": "park rozrywki,symulator,tycoon,wesołe miasteczko,zarządzanie,karuzela,atrakcje,pixel,gra dla dzieci",
-    "whatsNew": "Zupełnie nowy wygląd! Każda atrakcja, budka, gość i menu zostały narysowane od nowa.\n\n• Konie z karuzeli, wagoniki diabelskiego młyna i kolejki z prawdziwymi pasażerami\n• Każda z pięciu stref ma własne podłoże, ścieżki i ozdoby\n• Lista budowy i mapa pokazują teraz prawdziwe obrazki twoich atrakcji\n• Wyraźniejsze ikony i nowa ikona aplikacji z Pipem"
-  },
-  "iap": {
-    "startpaket": [
-      "Pakiet Wielkiego Otwarcia",
-      "150 diamentów, złote koło, 2x dochód 24 h"
-    ],
-    "ficka": [
-      "Woreczek diamentów",
-      "80 diamentów na szybkie budowy"
-    ],
-    "drake": [
-      "Smocza kolejka",
-      "Smocza kolejka w każdej strefie"
-    ],
-    "guldkassa": [
-      "Złota kasa",
-      "Podwójny dochód z biletów na zawsze"
-    ],
-    "valv": [
-      "Skarbiec diamentów",
-      "1200 diamentów"
-    ],
-    "mogul": [
-      "Magnat parku",
-      "Złota kasa, Smok, 1500 diamentów, strefy"
-    ]
-  }
+ "store": {
+  "name": "Roller Coaster Builder: Idle",
+  "subtitle": "Buduj kolejki i park rozrywki",
+  "promo": "Teraz cały park budujesz od zera! Układaj ścieżki, stawiaj 26 atrakcji, projektuj własną kolejkę i patrz, jak mali goście stoją w kolejkach, piszczą i gubią lody.",
+  "description": "Witaj w Brightpier! Łąka jest twoja, brama otwarta, a pierwsi goście już idą. Buduj własny park rozrywki, ścieżka po ścieżce i atrakcja po atrakcji. Poprowadzi cię Pip, parkowy kot w niebieskiej czapce.\n\nBUDUJ PO SWOJEMU\nPrzeciągnij palcem, by ułożyć ścieżki, a potem stawiaj atrakcje, budki z jedzeniem i gry, gdzie tylko chcesz. Sadź drzewa, buduj przy stawie, stawiaj mosty i zapalaj latarnie. Nie ma wyznaczonych działek, więc każdy park wygląda inaczej.\n\n26 ATRAKCJI I WŁASNA KOLEJKA\nKaruzela, diabelski młyn, samochodziki, dom duchów, wieża spadania, gokarty, spływ kłodą i wiele więcej. Możesz też ułożyć własny tor kolejki górskiej, kawałek po kawałku, z górkami i zakrętami, i sprawdzić, jakie emocje budzi w gościach.\n\nMALI GOŚCIE Z WŁASNYM ZDANIEM\nDzieci, nastolatki, rodziny i seniorzy lubią co innego. Wybierają atrakcje, stoją w kolejkach, robią się głodni, szukają toalety i mówią, co myślą. Ustal ceny biletów i zobacz, kto nadal przyjdzie.\n\nLABORATORIUM\nWymyślaj nowe atrakcje, stoiska i ozdoby. Dłuższe projekty trwają dalej, gdy cię nie ma.\n\nEKIPA Z IMIONAMI\nWybieraj zamiataczy, mechaników, maskotki i żonglerów spośród kandydatów. Dotknij ścieżki, by wskazać im miejsce pracy, i oglądaj paradę o zmierzchu.\n\nMOTYWY, SEZONY I POGODA\nZbuduj piracką zatokę, dzielnicę duchów, bazę kosmiczną albo bajkowy las. Zimą pada śnieg, a każdy sezon przynosi własne rzeczy do budowania.\n\nWIĘCEJ PARKÓW Z CELAMI\nZmierz się z plażą bez ani jednej atrakcji, parkiem zamkniętym od 30 lat i festynem, na którym słońce nigdy nie wschodzi. Zdobywaj brąz, srebro i złoto.\n\nNA LUZIE, PARK DZIAŁA DALEJ\nTwój park sprzedaje bilety do 8 godzin, gdy cię nie ma. Trzy zadania dziennie, codzienny prezent, a jeden opuszczony dzień w tygodniu jest wybaczony. Wymieńcie się sześciocyfrowymi kodami znajomych i porównujcie parki na liście tygodnia. Bez kont i bez czatu.\n\nCiepła, ręcznie robiona pikselowa grafika, wesoła muzyka i krótkie sesje w sam raz na przerwę na kawę.\n\nDarmowa gra, bez reklam i bez liczników energii. Cały teren i prawie każdą atrakcję zdobędziesz za monety i czas; zakupy tylko przyspieszają i upiększają. Opcjonalne zakupy: Pakiet Wielkiego Otwarcia, Woreczek diamentów, Smocza kolejka, Złota kasa, Karnet sezonowy, Skarbiec diamentów i pakiet Magnat parku. Karnet sezonowy to zakup jednorazowy, a nie subskrypcja.\n\n15 języków: angielski, szwedzki, niemiecki, francuski, hiszpański, włoski, portugalski, holenderski, duński, norweski, fiński, polski, turecki, indonezyjski i malajski.",
+  "keywords": "park rozrywki,symulator,tycoon,wesołe miasteczko,zarządzanie,karuzela,atrakcje,pixel,gra dla dzieci",
+  "whatsNew": "Największa aktualizacja do tej pory: teraz cały park budujesz od zera!\n\n• Układaj własne ścieżki i stawiaj wszystko, gdzie chcesz\n• Projektuj własną kolejkę górską, kawałek po kawałku\n• 26 atrakcji, nowe stoiska, gry i ozdoby oraz laboratorium\n• Goście z własnymi życzeniami i ceny biletów, które ustalasz\n• Ekipa z imionami i umiejętnościami oraz parada o zmierzchu\n• Motywy, sezony, pogoda i woda\n• Trzy nowe parki z celami i medalami\n\nTwoje diamenty, zakupy i seria zostają z tobą. Pip pokaże ci, jak teraz się buduje."
+ },
+ "iap": {
+  "startpaket": [
+   "Pakiet Wielkiego Otwarcia",
+   "150 diamentów, złote koło, 2x dochód 24 h"
+  ],
+  "ficka": [
+   "Woreczek diamentów",
+   "80 diamentów na szybkie budowy"
+  ],
+  "drake": [
+   "Smocza kolejka",
+   "Twoja smocza kolejka z rykiem"
+  ],
+  "guldkassa": [
+   "Złota kasa",
+   "Podwójny dochód z biletów na zawsze"
+  ],
+  "valv": [
+   "Skarbiec diamentów",
+   "1200 diamentów"
+  ],
+  "mogul": [
+   "Magnat parku",
+   "Kasa, Smok, Karnet, 1500 diamentów, teren"
+  ],
+  "sasongspass": [
+   "Karnet sezonowy",
+   "Wszystkie sezony cały rok. Raz na zawsze."
+  ]
+ }
 }

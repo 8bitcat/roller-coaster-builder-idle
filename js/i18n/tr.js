@@ -512,7 +512,6 @@ export default {
   "Tap where it goes · tap again = build": "Yerine dokun · tekrar dokun = yap",
   "update ready": "güncelleme hazır",
   "A brand new park!": "Yepyeni bir park!",
-  "Brightpier has moved to a big meadow, and now you build everything yourself: paths, rides, stalls and lights. Your coins and gems came along, plus 1,000 coins and 20 gems as a thank you.": "Brightpier büyük bir çayıra taşındı, artık her şeyi sen kuruyorsun: yol, oyuncak, stant, lamba. Altın ve elmasların seninle, üstüne 1.000 altın ve 20 elmas hediye.",
   "Welcome back!": "Tekrar hoş geldin!",
   "The visitors missed you! A welcome-back gift: {0} coins and 10 gems.": "Ziyaretçiler seni özledi! Hoş geldin hediyesi: {0} altın ve 10 elmas.",
   "Night falls and the lights come on. Dark paths make visitors uneasy: put up lamp posts!": "Gece olur, ışıklar yanar. Karanlık yollar tedirgin eder: sokak lambası koy!",
@@ -788,4 +787,5 @@ export default {
   "id": "Bahasa Indonesia",
   "ms": "Bahasa Melayu",
   "Lab": "Lab",
+  "Brightpier has moved to a big meadow, and now you build everything yourself: paths, rides, stalls and lights. Your gems and purchases came along. Your coins were converted to the new park's prices, plus 1,000 coins and 20 gems as a thank you.": "Brightpier büyük bir çayıra taşındı, artık her şeyi sen kuruyorsun: yol, oyuncak, stant, lamba. Elmasların ve satın aldıkların seninle geldi. Altınların yeni parkın fiyatlarına göre çevrildi, ayrıca teşekkür olarak 1.000 altın ve 20 elmas.",
 };

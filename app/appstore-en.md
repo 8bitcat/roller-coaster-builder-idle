@@ -15,37 +15,40 @@ Build coasters & idle rides
 
 **Promotional Text** (max 170)
 ```
-Turn a rusty pier into the finest theme park on the coast. Build rides and stands, watch tiny visitors queue and scream, and open new zones with stars.
+Now you build the whole park yourself! Lay the paths, place 26 rides, design your own coaster and watch tiny visitors queue, scream and drop their ice cream.
 ```
 
 **Description** (max 4,000)
 ```
-Welcome to Brightpier! You have inherited a rusty little theme park at the far end of a pier, where only the old carousel still spins. Pip the park cat in his blue cap hands out the tasks. Build it into the finest theme park on the coast.
+Welcome to Brightpier! The meadow is yours, the gate is open and the first visitors are on their way. Build your own theme park, one path and one ride at a time, with Pip the park cat in his blue cap as your guide.
 
-TINY VISITORS EVERYWHERE
-Hundreds of little pixel visitors walk in through the gate, pick a ride, queue, ride and pay for their ticket. They scream on the coaster, get splashed on the log flume, need the toilet and sometimes drop their ice cream. Tap a visitor to cheer them up.
+BUILD YOUR WAY
+Drag your finger to lay paths, then put rides, food stands and games wherever you like. Plant trees, dig in by the pond, build bridges and light the lanterns. No fixed plots: every park looks different.
 
-BUILD RIDES AND STANDS
-Start with an Ice Cream Stand and Teacups, then add a Ferris wheel, a Tombola, Cotton Candy, the Coaster and many more. Every ride has ten levels: higher ticket prices, faster rides and more seats.
+26 RIDES AND YOUR OWN COASTER
+Carousel, Ferris wheel, bumper cars, haunted house, drop tower, go-karts, log flume and many more. Or lay your own roller coaster track piece by piece, with hills and curves, and see how thrilling the visitors think it is.
 
-HIRE STAFF
-Sweepers keep the paths clean, mechanics fix broken rides on their own and the park mascot cheers up the queues.
+TINY VISITORS WITH A MIND OF THEIR OWN
+Children, teens, families and seniors all like different things. They pick a ride, queue, get hungry, need the toilet and tell you what they think. Set the ticket prices yourself and see who still comes.
 
-STARS OPEN NEW ZONES
-The bar at the top always shows exactly what the next star needs. Stars unlock new attractions, and three stars open the next zone on the pier map: the Forest Dell with its log flume, Spooky Hill with a haunted house, Space Harbour with a rocket ride and Crystal Cove.
+RESEARCH LAB
+Invent new rides, stands and decorations in the lab. Longer projects keep going while you are away.
 
-THE TILL KEEPS SELLING
-Your park sells tickets for up to 8 hours while you are away, and your other zones keep earning too. Light the evening fireworks for double income for an hour.
+A STAFF WITH NAMES
+Pick your sweepers, mechanics, mascots and jugglers from the applicants. Tap a path to show them where to work, and watch the parade at dusk.
 
-A NEW TASK EVERY DAY
-Pip gives you three park tasks every day, a daily gift grows through the week and one missed day a week is forgiven. Every week brings a themed attraction to collect: Halloween Night, Summer Festival, Winter Lights and Spring Fair.
+THEMES, SEASONS AND WEATHER
+Build a pirate cove, a ghost quarter, a space base or a fairytale wood. Snow falls in winter, and every season brings its own things to build.
 
-PLAY WITH FRIENDS
-Swap a six-digit friend code and see whose park gives the most rides this week on the weekly top list. No accounts, no chat.
+MORE PARKS WITH GOALS
+Take on a beach without a single ride, a park that has been closed for 30 years and a funfair where the sun never rises. Win bronze, silver and gold.
 
-Warm hand-made pixel art, cheerful seaside music and short sessions that fit a coffee break.
+RELAX, IT KEEPS RUNNING
+Your park sells tickets for up to 8 hours while you are away. Three tasks a day, a daily gift, and one missed day a week is forgiven. Swap a six-digit friend code and compare parks on the weekly list. No accounts and no chat.
 
-Free to play, with no ads, no energy timers and no tracking. Every zone and almost every attraction can be reached with coins and time; purchases only make it faster and prettier. Optional purchases: the Grand Opening Pack, the Gem Pouch, the Dragon Coaster, the Golden Till, the Gem Vault and the Park Mogul bundle.
+Warm hand-made pixel art, cheerful music and short sessions that fit a coffee break.
+
+Free to play, with no ads and no energy timers. All land and almost every ride can be reached with coins and time; purchases only make it faster and prettier. Optional purchases: the Grand Opening Pack, the Gem Pouch, the Dragon Coaster, the Golden Till, the Season Pass, the Gem Vault and the Park Mogul bundle. The Season Pass is a one-time purchase, not a subscription.
 
 15 languages: English, Swedish, German, French, Spanish, Italian, Portuguese, Dutch, Danish, Norwegian, Finnish, Polish, Turkish, Indonesian and Malay.
 ```
@@ -57,12 +60,17 @@ theme park,tycoon,amusement park,park builder,carnival,fun park,simulator,manage
 
 **What's New**
 ```
-A whole new look! Every ride, stand, visitor and menu has been redrawn.
+The biggest update so far: now you build the whole park yourself!
 
-• Carousel horses, ferris wheel cabins and coaster trains with real riders
-• Each of the five zones has its own ground, paths and decorations
-• The Build list and the pier map now show real pictures of your rides
-• Clearer icons and a new app icon with Pip
+• Lay your own paths and place everything where you like
+• Design your own roller coaster, piece by piece
+• 26 rides, new stands, games and decorations, and a research lab
+• Visitors with their own wishes, and ticket prices you set yourself
+• Staff with names and skills, and a parade at dusk
+• Themes, seasons, weather and water
+• Three new parks with goals and medals
+
+Your gems, purchases and streak come along. Pip shows you the new way to build.
 ```
 
 **Support URL**
@@ -82,15 +90,9 @@ https://8bitcat.github.io/roller-coaster-builder-idle/
 
 **Notes**
 ```
-1) No account or login. The game opens on the theme park seen from above, with the carousel and an empty plot. A short guide with Pip the cat points at the real buttons (the player does the action to continue) and can be skipped; it can be started again under "Menu" (top left) → "How to play".
+1) No account or login. The game opens on the player's own park seen from above: a meadow with a gate, a short path and a carousel. A short guide with Pip the cat points at the real buttons (the player does the action to continue) and can be skipped; it can be started again under "Menu" (top left) → "How to play".
 
-2) How to play (portrait, one hand): visitors walk in through the gate, queue at the rides and pay tickets on their own. Tap an empty plot ("Build here") to build a ride or stand, and tap a built ride to upgrade it. Tap a visitor to cheer them up, litter to pick it up and a broken ride to fix it. The bottom row has "Build", "Staff", "Pier map" (zones), "Tasks" (what the next star needs and Pip's daily tasks) and "Shop". Drag the park to scroll.
+2) How to play (portrait, one hand): "Build" (bottom left) opens the build menu with Paths, Rides, Food, Games, Park and Erase. Drag a finger to lay a path. Choose a ride, tap a spot next to a path and tap "Build". Visitors walk in through the gate, queue at the rides and pay tickets on their own. Tap a ride for its price, upgrades and queue. The bottom row also has "Lab" (invent new things), "Staff", "Land", "Tasks" (what the next star needs and Pip's daily tasks) and "Shop". Drag the map to look around and use + and - to see the whole park.
 
-3) Purpose and audience: a cosy theme park tycoon game for all ages. No violence, no chat, no user generated content, no gambling, no random rewards bought with money and no ads.
-
-4) In-app purchases: the "Shop" button (far right at the bottom; the coin and gem counters at the top also open it). Grand Opening Pack (non-consumable: 150 gems, a golden Ferris wheel and double income for 24 hours; always in the shop, and offered once after the first star from the third session, valid 72 hours). Gem Pouch (consumable: 80 gems). Dragon Coaster (non-consumable: a dragon coaster plot in every zone). Golden Till (non-consumable: double ticket income). Gem Vault (consumable: 1,200 gems). Park Mogul (non-consumable bundle: Golden Till, Dragon Coaster, 1,500 gems, all zones open, golden decorations). Gems only finish building timers faster. "Restore purchases" is in the Shop and in the Menu.
-
-5) Friends (optional, "Friends" button at the top right): no accounts. Each install gets a random six-digit code and a nickname from a built-in list; players cannot type names or messages. Adding a friend's code shows the friend's zone and rides this week. The weekly top list shows the built-in nicknames only. Data is stored on the game's own server coaster.8bitcat.io.
-
-6) Notifications: after the first star the game asks with its own explanation first, then Apple's prompt. Local reminders (the till is full after 8 hours, the daily gift) at most twice a day, never at night. If allowed, the push token, language and time zone are sent to coaster.8bitcat.io, which can send "your friend's park gave 30 rides this week" and a reminder after 3, 7 and 14 days away. Turned off in the Menu.
+3) Purpose and audience: a cosy theme park building game for all ages. No violence, no chat, no gambling, no random rewards bought with money and no ads.
 ```

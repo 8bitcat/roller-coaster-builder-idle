@@ -512,7 +512,6 @@ export default {
   "Tap where it goes · tap again = build": "Napauta paikkaa · uudelleen = rakenna",
   "update ready": "päivitys valmis",
   "A brand new park!": "Upouusi puisto!",
-  "Brightpier has moved to a big meadow, and now you build everything yourself: paths, rides, stalls and lights. Your coins and gems came along, plus 1,000 coins and 20 gems as a thank you.": "Brightpier on muuttanut isolle niitylle, ja nyt rakennat kaiken itse: polut, laitteet, kojut ja valot. Kolikot ja jalokivet tulivat mukana, lisäksi kiitokseksi 1 000 kolikkoa ja 20 jalokiveä.",
   "Welcome back!": "Tervetuloa takaisin!",
   "The visitors missed you! A welcome-back gift: {0} coins and 10 gems.": "Vieraat kaipasivat sinua! Tervetuloa takaisin -lahja: {0} kolikkoa ja 10 jalokiveä.",
   "Night falls and the lights come on. Dark paths make visitors uneasy: put up lamp posts!": "Yö tulee ja valot syttyvät. Pimeät polut huolestuttavat vieraita: lisää lyhtypylväitä!",
@@ -788,4 +787,5 @@ export default {
   "id": "Bahasa Indonesia",
   "ms": "Bahasa Melayu",
   "Lab": "Labra",
+  "Brightpier has moved to a big meadow, and now you build everything yourself: paths, rides, stalls and lights. Your gems and purchases came along. Your coins were converted to the new park's prices, plus 1,000 coins and 20 gems as a thank you.": "Brightpier on muuttanut isolle niitylle, ja nyt rakennat kaiken itse: polut, laitteet, kojut ja valot. Jalokivesi ja ostoksesi seurasivat mukana. Kolikot muunnettiin uuden puiston hintoihin, ja saat kiitokseksi 1 000 kolikkoa ja 20 jalokiveä.",
 };

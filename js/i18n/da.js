@@ -512,7 +512,6 @@ export default {
   "Tap where it goes · tap again = build": "Tryk, hvor den skal stå · tryk igen = byg",
   "update ready": "opdatering klar",
   "A brand new park!": "En helt ny park!",
-  "Brightpier has moved to a big meadow, and now you build everything yourself: paths, rides, stalls and lights. Your coins and gems came along, plus 1,000 coins and 20 gems as a thank you.": "Brightpier er flyttet til en stor eng, og nu bygger du alt selv: stier, ture, boder og lamper. Dine mønter og ædelsten kom med, plus 1.000 mønter og 20 ædelsten som tak.",
   "Welcome back!": "Velkommen tilbage!",
   "The visitors missed you! A welcome-back gift: {0} coins and 10 gems.": "Gæsterne har savnet dig! En velkommen-tilbage-gave: {0} mønter og 10 ædelsten.",
   "Night falls and the lights come on. Dark paths make visitors uneasy: put up lamp posts!": "Natten falder på, og lysene tændes. Mørke stier gør gæsterne utrygge: sæt lygtepæle op!",
@@ -788,4 +787,5 @@ export default {
   "id": "Bahasa Indonesia",
   "ms": "Bahasa Melayu",
   "Lab": "Lab",
+  "Brightpier has moved to a big meadow, and now you build everything yourself: paths, rides, stalls and lights. Your gems and purchases came along. Your coins were converted to the new park's prices, plus 1,000 coins and 20 gems as a thank you.": "Brightpier er flyttet til en stor eng, og nu bygger du alt selv: stier, ture, boder og lamper. Dine ædelsten og køb fulgte med. Mønterne er omregnet til den nye parks priser, plus 1.000 mønter og 20 ædelsten som tak.",
 };

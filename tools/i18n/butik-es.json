@@ -1,36 +1,40 @@
 {
-  "store": {
-    "name": "Roller Coaster Builder: Idle",
-    "subtitle": "Construye montañas rusas idle",
-    "promo": "Convierte un muelle oxidado en el mejor parque de la costa. Construye atracciones y puestos, mira a los visitantes gritar y abre nuevas zonas con estrellas.",
-    "description": "¡Bienvenido a Brightpier! Has heredado un pequeño parque de atracciones oxidado al final de un muelle, donde solo el viejo tiovivo sigue girando. Pip, el gato del parque con su gorra azul, te da las tareas. Conviértelo en el mejor parque de atracciones de la costa.\n\nDIMINUTOS VISITANTES POR TODAS PARTES\nCientos de pequeños visitantes de píxeles entran por la puerta, eligen una atracción, hacen cola, se suben y pagan su entrada. Gritan en la montaña rusa, se mojan en el canal de troncos, necesitan ir al aseo y a veces se les cae el helado. Toca a un visitante para animarlo.\n\nCONSTRUYE ATRACCIONES Y PUESTOS\nEmpieza con un puesto de helados y las tazas giratorias, y luego añade una noria, una tómbola, algodón de azúcar, la montaña rusa y muchas más. Cada atracción tiene diez niveles: entradas más caras, paseos más rápidos y más asientos.\n\nCONTRATA PERSONAL\nLos barrenderos mantienen limpios los caminos, los mecánicos arreglan solos las atracciones averiadas y la mascota del parque anima las colas.\n\nLAS ESTRELLAS ABREN NUEVAS ZONAS\nLa barra de arriba siempre muestra exactamente lo que necesita la próxima estrella. Las estrellas desbloquean nuevas atracciones, y tres estrellas abren la siguiente zona en el mapa del muelle: el Valle del Bosque con su canal de troncos, la Colina Misteriosa con una casa del terror, el Puerto Espacial con un viaje en cohete y la Cala de Cristal.\n\nLA CAJA SIGUE VENDIENDO\nTu parque vende entradas hasta 8 horas mientras no estás, y tus otras zonas también siguen ganando. Enciende los fuegos artificiales de la noche para tener ingresos dobles durante una hora.\n\nUNA TAREA NUEVA CADA DÍA\nPip te da tres tareas del parque cada día, un regalo diario crece a lo largo de la semana y se perdona un día perdido a la semana. Cada semana trae una atracción temática para coleccionar: Noche de Halloween, Fiesta de verano, Luces de invierno y Feria de primavera.\n\nJUEGA CON TUS AMIGOS\nIntercambia un código de amigo de seis dígitos y mira en la lista semanal qué parque da más paseos esta semana. Sin cuentas, sin chat.\n\nPixel art cálido hecho a mano, música alegre de costa y partidas cortas que caben en una pausa para el café.\n\nGratis, sin anuncios, sin temporizadores de energía y sin seguimiento. Cada zona y casi cada atracción se consigue con monedas y tiempo; las compras solo lo hacen más rápido y más bonito. Compras opcionales: el Pack de inauguración, la Bolsa de gemas, la Montaña del dragón, la Caja de oro, la Cámara de gemas y el pack Magnate del parque.\n\n15 idiomas: inglés, sueco, alemán, francés, español, italiano, portugués, neerlandés, danés, noruego, finés, polaco, turco, indonesio y malayo.",
-    "keywords": "parque de atracciones,tycoon,feria,gestión,simulador,atracciones,pixel,muelle,juego niños",
-    "whatsNew": "¡Un aspecto totalmente nuevo! Cada atracción, puesto, visitante y menú se ha redibujado.\n\n• Caballitos, cabinas de la noria y trenes de montaña rusa con pasajeros de verdad\n• Cada una de las cinco zonas tiene su propio suelo, caminos y decoración\n• La lista de construcción y el mapa muestran imágenes reales de tus atracciones\n• Iconos más claros y un nuevo icono con Pip"
-  },
-  "iap": {
-    "startpaket": [
-      "Pack de inauguración",
-      "150 gemas, noria de oro, ingresos x2 24 h"
-    ],
-    "ficka": [
-      "Bolsa de gemas",
-      "80 gemas para terminar obras"
-    ],
-    "drake": [
-      "Montaña del dragón",
-      "Una montaña del dragón en cada zona"
-    ],
-    "guldkassa": [
-      "Caja de oro",
-      "Doble ingreso por entradas para siempre"
-    ],
-    "valv": [
-      "Cámara de gemas",
-      "1.200 gemas"
-    ],
-    "mogul": [
-      "Magnate del parque",
-      "Caja de oro, dragón, 1.500 gemas, zonas"
-    ]
-  }
+ "store": {
+  "name": "Roller Coaster Builder: Idle",
+  "subtitle": "Construye montañas rusas idle",
+  "promo": "¡Ahora construyes todo el parque! Pon caminos, coloca 26 atracciones, diseña tu montaña rusa y mira a los pequeños visitantes hacer cola, gritar y tirar el helado.",
+  "description": "¡Bienvenido a Brightpier! El prado es tuyo, la puerta está abierta y los primeros visitantes ya vienen. Construye tu propio parque de atracciones, camino a camino y atracción a atracción, con Pip, el gato del parque de la gorra azul, como guía.\n\nCONSTRUYE A TU MANERA\nArrastra el dedo para poner caminos y coloca atracciones, puestos de comida y juegos donde quieras. Planta árboles, construye junto al estanque, tiende puentes y enciende las farolas. No hay parcelas fijas: cada parque es distinto.\n\n26 ATRACCIONES Y TU PROPIA MONTAÑA RUSA\nTiovivo, noria, autos de choque, casa del terror, caída libre, karts, canal de troncos y muchas más. O monta tu propia vía de montaña rusa pieza a pieza, con cuestas y curvas, y descubre lo emocionante que les parece a los visitantes.\n\nPEQUEÑOS VISITANTES CON MUCHO CARÁCTER\nNiños, jóvenes, familias y mayores tienen gustos distintos. Eligen atracción, hacen cola, les entra hambre, necesitan el aseo y te dicen lo que piensan. Pon tú el precio de las entradas y mira quién sigue viniendo.\n\nLABORATORIO\nInventa en el laboratorio nuevas atracciones, puestos y adornos. Los proyectos largos avanzan aunque no estés.\n\nPERSONAL CON NOMBRE\nElige barrenderos, mecánicos, mascotas y malabaristas entre los candidatos. Toca un camino para indicarles dónde trabajar y disfruta del desfile al atardecer.\n\nTEMAS, ESTACIONES Y TIEMPO\nCrea una cala pirata, un barrio fantasma, una base espacial o un bosque de hadas. En invierno nieva, y cada temporada trae sus propias cosas para construir.\n\nMÁS PARQUES CON METAS\nAtrévete con una playa sin una sola atracción, un parque cerrado desde hace 30 años y una feria donde nunca sale el sol. Gana bronce, plata y oro.\n\nRELÁJATE, EL PARQUE SIGUE EN MARCHA\nTu parque vende entradas hasta 8 horas mientras no estás. Tres tareas al día, un regalo diario y se perdona un día perdido a la semana. Intercambia un código de amigo de seis cifras y comparad vuestros parques en la lista semanal. Sin cuentas y sin chat.\n\nPixel art cálido hecho a mano, música alegre y partidas cortas que caben en una pausa para el café.\n\nJuega gratis, sin anuncios y sin temporizadores de energía. Todo el terreno y casi todas las atracciones se consiguen con monedas y tiempo; las compras solo lo hacen más rápido y más bonito. Compras opcionales: el Pack de inauguración, la Bolsa de gemas, la Montaña del dragón, la Caja de oro, el Pase anual, la Cámara de gemas y el pack Magnate del parque. El Pase anual es una compra única, no una suscripción.\n\n15 idiomas: inglés, sueco, alemán, francés, español, italiano, portugués, neerlandés, danés, noruego, finés, polaco, turco, indonesio y malayo.",
+  "keywords": "parque de atracciones,tycoon,feria,gestión,simulador,atracciones,pixel,muelle,juego niños",
+  "whatsNew": "La mayor actualización hasta ahora: ¡ahora construyes todo el parque!\n\n• Pon tus propios caminos y coloca todo donde quieras\n• Diseña tu propia montaña rusa, pieza a pieza\n• 26 atracciones, nuevos puestos, juegos y adornos, y un laboratorio\n• Visitantes con sus propios deseos y precios de entrada que pones tú\n• Personal con nombre y habilidades, y un desfile al atardecer\n• Temas, estaciones, tiempo y agua\n• Tres parques nuevos con metas y medallas\n\nTus gemas, compras y racha vienen contigo. Pip te enseña la nueva forma de construir."
+ },
+ "iap": {
+  "startpaket": [
+   "Pack de inauguración",
+   "150 gemas, noria de oro, ingresos x2 24 h"
+  ],
+  "ficka": [
+   "Bolsa de gemas",
+   "80 gemas para terminar obras"
+  ],
+  "drake": [
+   "Montaña del dragón",
+   "Tu propia montaña del dragón, con rugido"
+  ],
+  "guldkassa": [
+   "Caja de oro",
+   "Doble ingreso por entradas para siempre"
+  ],
+  "valv": [
+   "Cámara de gemas",
+   "1.200 gemas"
+  ],
+  "mogul": [
+   "Magnate del parque",
+   "Caja, dragón, Pase, 1.500 gemas, terreno"
+  ],
+  "sasongspass": [
+   "Pase anual",
+   "Todo de cada temporada. Compra única."
+  ]
+ }
 }

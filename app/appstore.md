@@ -14,37 +14,40 @@ Bygg bergbanor och nöjespark
 
 **Promotional Text** (högst 170)
 ```
-Gör en rostig pir till kustens finaste nöjespark. Bygg åk och stånd, se små besökare köa och skrika, och öppna nya zoner med stjärnor.
+Nu bygger du hela parken själv! Lägg vägarna, placera 26 åk, rita din egen berg- och dalbana och se små besökare köa, skrika och tappa glassen.
 ```
 
 **Description** (högst 4 000)
 ```
-Välkommen till Brightpier! Du har ärvt en rostig liten nöjespark längst ut på en pir, där bara den gamla karusellen snurrar. Parkkatten Pip i blå keps delar ut uppdragen. Bygg upp den till kustens finaste nöjespark.
+Välkommen till Brightpier! Ängen är din, grinden är öppen och de första besökarna är på väg. Bygg din egen nöjespark, en väg och ett åk i taget, med parkkatten Pip i blå keps som guide.
 
-SMÅ BESÖKARE ÖVERALLT
-Hundratals små pixelbesökare kommer in genom grinden, väljer ett åk, köar, åker och betalar biljett. De skriker i bergbanan, blir blöta i stockrännan, behöver gå på toaletten och tappar ibland glassen. Tryck på en besökare och pigga upp den.
+BYGG PÅ DITT SÄTT
+Dra med fingret och lägg vägar, och ställ sedan åk, matstånd och spel var du vill. Plantera träd, bygg vid dammen, slå broar och tänd lyktorna. Det finns inga fasta tomter, så varje park blir olik alla andra.
 
-BYGG ÅK OCH STÅND
-Börja med ett glasstånd och tekoppar, och bygg sedan pariserhjul, tombola, sockervadd, bergbana och mycket mer. Varje åk har tio nivåer: dyrare biljetter, snabbare turer och fler platser.
+26 ÅK OCH DIN EGEN BERGBANA
+Karusell, pariserhjul, radiobilar, spökhus, falltorn, gokart, stockränna och många fler. Eller lägg din egen berg- och dalbana bit för bit, med backar och kurvor, och se hur spännande besökarna tycker att den är.
 
-ANSTÄLL PERSONAL
-Sopare håller stigarna rena, mekaniker lagar trasiga åk på egen hand och parkens maskot piggar upp köerna.
+SMÅ BESÖKARE MED EGEN VILJA
+Barn, tonåringar, familjer och pensionärer gillar olika saker. De väljer åk, köar, blir hungriga, behöver gå på toaletten och säger vad de tycker. Sätt biljettpriserna själv och se vilka som ändå kommer.
 
-STJÄRNOR ÖPPNAR NYA ZONER
-Raden överst visar alltid exakt vad nästa stjärna kräver. Stjärnor låser upp nya attraktioner, och tre stjärnor öppnar nästa zon på pirkartan: Skogsdalen med stockränna, Spökkullen med spökhus, Rymdhamnen med raketåk och Kristallviken.
+FORSKNINGSLABBET
+Uppfinn nya åk, stånd och pynt i labbet. De längre projekten fortsätter medan du är borta.
 
-KASSAN SÄLJER VIDARE
-Parken säljer biljetter i upp till 8 timmar medan du är borta, och dina andra zoner fortsätter också att tjäna. Tänd kvällens fyrverkeri för dubbel inkomst i en timme.
+PERSONAL MED NAMN
+Välj städare, mekaniker, maskotar och jonglörer bland de sökande. Tryck på en väg och visa var de ska jobba, och titta på paraden i skymningen.
 
-NYA UPPDRAG VARJE DAG
-Pip ger dig tre parkuppdrag varje dag, dagens gåva växer under veckan och en missad dag i veckan förlåts. Varje vecka kommer en temaattraktion att samla: Halloweenkväll, Sommarfestival, Vinterljus och Vårmarknad.
+TEMAN, SÄSONGER OCH VÄDER
+Bygg en piratvik, ett spökkvarter, en rymdbas eller en sagoskog. På vintern snöar det, och varje säsong har egna saker att bygga.
 
-SPELA MED KOMPISAR
-Byt sexsiffriga kompiskoder och se vems park ger flest turer den här veckan på veckans topplista. Inga konton och ingen chatt.
+FLER PARKER MED MÅL
+Ta dig an en strand utan ett enda åk, en park som varit stängd i 30 år och ett tivoli där solen aldrig går upp. Vinn brons, silver och guld.
 
-Varm handgjord pixelgrafik, glad strandmusik och korta pass som passar en fikapaus.
+TA DET LUGNT, PARKEN RULLAR VIDARE
+Parken säljer biljetter i upp till 8 timmar medan du är borta. Tre uppdrag om dagen, en daglig gåva, och en missad dag i veckan förlåts. Byt en sexsiffrig vänkod och jämför era parker på veckolistan. Inga konton och ingen chatt.
 
-Gratis att spela, utan reklam, utan energitimer och utan spårning. Varje zon och nästan varje attraktion går att nå med mynt och tid; köpen gör det bara snabbare och vackrare. Valfria köp: Invigningspaketet, Ädelstensficka, Drakbergbanan, Guldkassan, Ädelstensvalvet och paketet Parkmogulen.
+Varm handgjord pixelgrafik, glad musik och korta stunder som passar till kaffet.
+
+Gratis att spela, utan reklam och utan energimätare. All mark och nästan alla åk går att nå med mynt och tid; köpen gör det bara snabbare och finare. Frivilliga köp: Invigningspaketet, Ädelstensfickan, Drakbergbanan, Guldkassan, Säsongspasset, Ädelstensvalvet och Parkmogulen. Säsongspasset är ett engångsköp, ingen prenumeration.
 
 15 språk: engelska, svenska, tyska, franska, spanska, italienska, portugisiska, nederländska, danska, norska, finska, polska, turkiska, indonesiska och malajiska.
 ```
@@ -56,12 +59,17 @@ nöjespark,tivoli,berg-och-dalbana,tycoon,idle,simulator,park,karusell,åk,pixel
 
 **What's New**
 ```
-En helt ny look! Varje åk, stånd, besökare och meny är omritad.
+Den största uppdateringen hittills: nu bygger du hela parken själv!
 
-• Karusellhästar, pariserhjulskorgar och bergbanetåg med riktiga åkare
-• Var och en av de fem zonerna har egen mark, egna stigar och eget pynt
-• Bygglistan och pirkartan visar nu riktiga bilder på dina åk
-• Tydligare ikoner och en ny appikon med Pip
+• Lägg egna vägar och placera allt där du vill
+• Rita din egen berg- och dalbana, bit för bit
+• 26 åk, nya stånd, spel och pynt, och ett forskningslabb
+• Besökare med egna önskemål, och biljettpriser du sätter själv
+• Personal med namn och egenskaper, och en parad i skymningen
+• Teman, säsonger, väder och vatten
+• Tre nya parker med mål och medaljer
+
+Dina ädelstenar, köp och din svit följer med. Pip visar hur du bygger på det nya sättet.
 ```
 
 **Support URL**
