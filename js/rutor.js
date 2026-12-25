@@ -119,6 +119,8 @@ function konfetti(r, t) {
 const kort = (s, w) => { if (textW(s) <= w) return s; while (s.length > 3 && textW(s + '.') > w) s = s.slice(0, -1); return s.trimEnd() + '.'; };
 const pris$ = (k) => (H.pris && H.pris(k)) || KOP[k].usd;
 // vad ädelstenar motsvarar i pengar, räknat på Ädelstensfickan i spelarens egen valuta. Tomt om priset inte går att läsa.
+// « · 2,40 kr» efter ett pris i ädelstenar, så att man ser vad det motsvarar
+const iKr = (n) => (iPengar(n) ? ` · ${iPengar(n)}` : '');
 function iPengar(n) {
   const s = pris$('ficka'), m = s.match(/\d[\d.,\s\u00a0\u202f]*\d|\d/);
   if (!m) return '';
@@ -370,7 +372,7 @@ const RUTA = {
     try { if (df.gfx === 'hjul') s.rita(g, x, y, t, L); else ritaGuldig(g, s, df, x, y, t, L); } catch (e) { void e; }
     g.restore();
     stycke(text, r.ix, r.iy + hj + 6, r.iw, { color: ink, align: 'c' });
-    knapp('guld_kop', r.ix, nerY(r), r.iw, kh, T(['{0} gems', '{0} ädelstenar'], c), () => H.kopGuld && H.kopGuld(o), { farg: S.gem >= c ? 'gul' : 'gra', ikon: GR.ikon('gem'), ljud: null, tryckAv: true });
+    knapp('guld_kop', r.ix, nerY(r), r.iw, kh, T(['{0} gems', '{0} ädelstenar'], c) + iKr(c), () => H.kopGuld && H.kopGuld(o), { farg: S.gem >= c ? 'gul' : 'gra', ikon: GR.ikon('gem'), ljud: null, tryckAv: true });
   },
 
   // Din park: inkomsten och vad som höjer den, besökarna och vad som gör dem ledsna (tryck = kartan visar var det är värst)
@@ -410,7 +412,7 @@ const RUTA = {
     const kh = knappH(), r = ark(214, 24 + wrap(text, 194).length * LINE + kh + 22, T(['Celebrity visit', 'Kändisbesök']));
     bild(GR.ikon('stjarna'), V.W / 2 - 6, r.iy);
     stycke(text, r.ix, r.iy + 16, r.iw, { color: ink, align: 'c' });
-    knapp('vip_ja', r.ix, nerY(r), r.iw, kh, T(['{0} gems', '{0} ädelstenar'], VIP_GEM), () => H.vip && H.vip(), { farg: S.gem >= VIP_GEM ? 'bla' : 'gra', ikon: GR.ikon('gem'), ljud: null, tryckAv: true });
+    knapp('vip_ja', r.ix, nerY(r), r.iw, kh, T(['{0} gems', '{0} ädelstenar'], VIP_GEM) + iKr(VIP_GEM), () => H.vip && H.vip(), { farg: S.gem >= VIP_GEM ? 'bla' : 'gra', ikon: GR.ikon('gem'), ljud: null, tryckAv: true });
   },
 
   // säsongen: vad som finns, vad man redan har byggt och hur länge det är kvar
@@ -569,9 +571,12 @@ const RUTA = {
         const del = 1 - Math.max(0, f.klar - nu) / (f.tid * 1000), c = skyndaForskKost(f, nu), ik = motivIkon(f.id);
         bricka(r.ix - 2, y, r.iw + 4, BANK - 2, false, PAL.filt2);
         if (ik) bild(ik, r.ix + 1, y + 1);
-        skriv(kort(T(KATALOG[f.id].namn), r.iw - 100), r.ix + 30, y + 3, { color: ink });
-        stapel(r.ix + 30, y + 14, r.iw - 100, 6, del, PAL.filt1, PAL.pap3);
-        skriv(tidText((f.klar - nu) / 1000), r.ix + r.iw - 66, y + 14, { align: 'r', color: ink2 });
+        const vard = c ? iPengar(c) : '';
+        skriv(kort(T(KATALOG[f.id].namn), r.iw - 100 - (vard ? textW(vard) + 4 : 0)), r.ix + 30, y + 3, { color: ink });
+        if (vard) skriv(vard, r.ix + r.iw - 66, y + 3, { align: 'r', color: ink2 });
+        const kvarT = tidText((f.klar - nu) / 1000);
+        stapel(r.ix + 30, y + 15, r.iw - 100 - textW(kvarT) - 4, 6, del, PAL.filt1, PAL.pap3);
+        skriv(kvarT, r.ix + r.iw - 66, y + 14, { align: 'r', color: ink2 });
         if (f.klar > nu) knapp('fsky_' + i, r.ix + r.iw - 60, y + 2, 58, kh, c ? String(c) : T(['Free', 'Gratis']), () => H.skyndaForsk && H.skyndaForsk(f.id), { farg: S.gem >= c ? 'bla' : 'gra', ikon: c ? GR.ikon('gem') : null, ljud: null, tryckAv: true });
       } else {
         bricka(r.ix - 2, y, r.iw + 4, BANK - 2, false, PAL.gul2);
@@ -626,7 +631,7 @@ const RUTA = {
       if (c != null) knapp('sok_' + i, r.ix + r.iw - 58, y + 14, 58, knappH(), tal(c), () => H.anstall && H.anstall(k, i), { farg: S.mynt >= c ? 'gron' : 'gra', ikon: GR.ikon('mynt'), ljud: null, tryckAv: true });
       y += 58;
     });
-    knapp('topp_sok', r.ix, nerY(r, 2), r.iw, knappH(), T(['Only the best · {0}', 'Bara de bästa · {0}'], SOK_GEM), () => H.toppSok && H.toppSok(k), { farg: S.gem >= SOK_GEM ? 'bla' : 'gra', ikon: GR.ikon('gem'), tryckAv: true, ljud: null });
+    knapp('topp_sok', r.ix, nerY(r, 2), r.iw, knappH(), T(['Only the best · {0}', 'Bara de bästa · {0}'], SOK_GEM) + iKr(SOK_GEM), () => H.toppSok && H.toppSok(k), { farg: S.gem >= SOK_GEM ? 'bla' : 'gra', ikon: GR.ikon('gem'), tryckAv: true, ljud: null });
     knapp('nya_sok', r.ix, nerY(r), r.iw, knappH(), T(['New applicants · {0}', 'Nya sökande · {0}'], tal(SOK_KOST)), () => H.nyaSok && H.nyaSok(k), { farg: S.mynt >= SOK_KOST ? 'papp' : 'gra', ikon: GR.ikon('mynt') });
   },
   // en anställd: färdigheterna, vad hen gör, var hen jobbar, flytta och säga upp
@@ -1047,7 +1052,7 @@ const RUTA = {
         : T(['The next fireworks are ready in {0}.', 'Nästa fyrverkeri är redo om {0}.'], timmar(om));
     y += stycke(s, r.ix, y, r.iw, { color: ink, align: 'c' });
     if (boostKvar() > 0) stycke(T(['Grand Opening bonus: ×2 for {0}.', 'Invigningsbonus: ×2 i {0}.'], timmar(boostKvar())), r.ix, y + 4, r.iw, { color: PAL.filt3, align: 'c' });
-    if (gem) knapp('fyr_gem', r.ix, nerY(r, 2), r.iw, knappH(), T(['Light them now: {0}', 'Tänd nu: {0}'], FYR_GEM), () => { stang(); if (H.tandFyrGem) H.tandFyrGem(); }, { farg: S.gem >= FYR_GEM ? 'bla' : 'gra', ikon: GR.ikon('gem'), ljud: null, tryckAv: true });
+    if (gem) knapp('fyr_gem', r.ix, nerY(r, 2), r.iw, knappH(), T(['Light them now: {0}', 'Tänd nu: {0}'], FYR_GEM) + iKr(FYR_GEM), () => { stang(); if (H.tandFyrGem) H.tandFyrGem(); }, { farg: S.gem >= FYR_GEM ? 'bla' : 'gra', ikon: GR.ikon('gem'), ljud: null, tryckAv: true });
     knapp('fyr_tand', r.ix, nerY(r), r.iw, knappH(), kan ? T(['Light them!', 'Tänd det!']) : 'OK', () => { stang(); if (kan && H.tandFyr) H.tandFyr(); }, { farg: kan ? 'ora' : 'papp', ikon: kan ? GR.ikon('fyr') : null, ljud: null });
   },
   beloning(d, t) {
