@@ -18,7 +18,8 @@ const { zip, sha256 } = JSON.parse(ut.trim().split('\n').pop());
 fs.writeFileSync(path.join(ROOT, 'version.json'), JSON.stringify({ version: V, title, zip, sha256 }, null, 2) + '\n');
 const git = (...a) => execFileSync('git', a, { cwd: ROOT, stdio: 'inherit' });
 git('add', '-A');
-git('commit', '-q', '-m', `chore(release): ${V}${title ? ' – ' + title : ''}\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`);
+git('commit', '-q', '-m', `chore(release): ${V}${title ? ' – ' + title : ''}\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`);
 git('tag', `v${V}`);
-git('push', '-q'); git('push', '-q', 'origin', `v${V}`);
+// 8bitcat-repot kräver 8bitcat-kontots token: tools/push.sh hämtar den utan att byta gh-konto
+execFileSync('bash', ['tools/push.sh', 'origin', 'HEAD:master', `v${V}`], { cwd: ROOT, stdio: 'inherit' });
 console.log(`✓ ${V} släppt: webben om ~1 min, appen vid nästa start (+ en omstart)`);

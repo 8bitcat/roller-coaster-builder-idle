@@ -18,3 +18,4 @@ __pycache__/
 # skärmbilderna till App Store görs om med tools/storebilder.mjs och behövs inte på Pages
 app/store/skarmbilder/
 .tmp/
+tools/out/

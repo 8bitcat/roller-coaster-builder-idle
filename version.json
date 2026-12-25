@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0",
-  "title": "Parken är öppen! Välkommen till Brightpier.",
-  "zip": "",
-  "sha256": ""
+  "version": "1.0.3",
+  "title": "Safer purchases",
+  "zip": "app-paket/coaster-1.0.3.zip",
+  "sha256": "c0a369046c15642456d4a0f7f4b721cd0ba79f7e24b9983bb89ad079152d79d4"
 }

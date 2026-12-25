@@ -1,36 +1,36 @@
 {
- "store": {
-  "name": "Roller Coaster Builder: Idle",
-  "subtitle": "Byg rutsjebaner & forlystelser",
-  "promo": "Gør en rusten mole til den fineste forlystelsespark på kysten. Byg forlystelser og boder, se små gæster stå i kø og skrige, og åbn nye zoner med stjerner.",
-  "description": "Velkommen til Brightpier! Du har arvet en rusten lille forlystelsespark yderst på en mole, hvor kun den gamle karrusel stadig kører. Pip, parkens kat med blå kasket, giver dig opgaverne. Byg den op til kystens fineste forlystelsespark.\n\nSMÅ GÆSTER OVERALT\nHundredvis af små pixelgæster går ind gennem porten, vælger en forlystelse, står i kø, kører og betaler for billetten. De skriger i rutsjebanen, bliver sprøjtet våde i tømmerrutsjen, skal på toilettet og taber nogle gange deres is. Tryk på en gæst for at gøre den glad.\n\nBYG FORLYSTELSER OG BODER\nStart med en isbod og Tekopper, og tilføj så et pariserhjul, en tombola, sukkerspin, rutsjebanen og mange flere. Hver forlystelse har ti niveauer: højere billetpriser, hurtigere ture og flere pladser.\n\nANSÆT PERSONALE\nFejere holder stierne rene, mekanikere reparerer ødelagte forlystelser helt selv, og parkens maskot gør køerne glade.\n\nSTJERNER ÅBNER NYE ZONER\nBjælken øverst viser altid præcis, hvad den næste stjerne kræver. Stjerner låser op for nye forlystelser, og tre stjerner åbner den næste zone på molokortet: Skovdalen med tømmerrutsjen, Spøgelsesbakken med et spøgelseshus, Rumhavnen med en raketkarrusel og Krystalbugten.\n\nKASSEN BLIVER VED MED AT SÆLGE\nDin park sælger billetter i op til 8 timer, mens du er væk, og dine andre zoner tjener også penge. Tænd aftenens fyrværkeri for dobbelt indtægt i en time.\n\nEN NY OPGAVE HVER DAG\nPip giver dig tre parkopgaver hver dag, en daglig gave vokser gennem ugen, og en glemt dag om ugen tilgives. Hver uge kommer en temaforlystelse at samle: Halloweennat, Sommerfest, Vinterlys og Forårsmarked.\n\nSPIL MED VENNER\nByt en sekscifret vennekode og se, hvis park giver flest ture i denne uge på den ugentlige topliste. Ingen konti, ingen chat.\n\nVarm, håndlavet pixelkunst, glad musik fra kysten og korte spil, der passer til en kaffepause.\n\nGratis at spille, uden reklamer, uden energitimere og uden sporing. Hver zone og næsten hver forlystelse kan nås med mønter og tid; køb gør det bare hurtigere og kønnere. Valgfrie køb: Åbningspakken, Ædelstenspose, Dragebanen, Guldkassen, Ædelstensvalvet og Parkmogul-pakken.\n\n15 sprog: engelsk, svensk, tysk, fransk, spansk, italiensk, portugisisk, hollandsk, dansk, norsk, finsk, polsk, tyrkisk, indonesisk og malajisk.",
-  "keywords": "forlystelsespark,tivoli,forlystelser,rutsjebane,park,bygge,simulator,manager,tycoon,pixel,idle",
-  "whatsNew": "Parken er åben! Velkommen til Brightpier."
- },
- "iap": {
-  "startpaket": [
-   "Åbningspakken",
-   "150 ædelsten, guldhjul, 2x indtjening 24 t"
-  ],
-  "ficka": [
-   "Ædelstenspose",
-   "80 ædelsten til færdige bygninger"
-  ],
-  "drake": [
-   "Dragebane",
-   "En dragebane i hver zone"
-  ],
-  "guldkassa": [
-   "Guldkassen",
-   "Dobbelt billetindtægt for altid"
-  ],
-  "valv": [
-   "Ædelstensvalvet",
-   "1.200 ædelsten"
-  ],
-  "mogul": [
-   "Parkmogulen",
-   "Guldkasse, Drage, 1.500 ædelsten, alle zoner"
-  ]
- }
+  "store": {
+    "name": "Roller Coaster Builder: Idle",
+    "subtitle": "Byg rutsjebaner & forlystelser",
+    "promo": "Gør en rusten mole til den fineste forlystelsespark på kysten. Byg forlystelser og boder, se små gæster stå i kø og skrige, og åbn nye zoner med stjerner.",
+    "description": "Velkommen til Brightpier! Du har arvet en rusten lille forlystelsespark yderst på en mole, hvor kun den gamle karrusel stadig kører. Pip, parkens kat med blå kasket, giver dig opgaverne. Byg den op til kystens fineste forlystelsespark.\n\nSMÅ GÆSTER OVERALT\nHundredvis af små pixelgæster går ind gennem porten, vælger en forlystelse, står i kø, kører og betaler for billetten. De skriger i rutsjebanen, bliver sprøjtet våde i tømmerrutsjen, skal på toilettet og taber nogle gange deres is. Tryk på en gæst for at gøre den glad.\n\nBYG FORLYSTELSER OG BODER\nStart med en isbod og Tekopper, og tilføj så et pariserhjul, en tombola, sukkerspin, rutsjebanen og mange flere. Hver forlystelse har ti niveauer: højere billetpriser, hurtigere ture og flere pladser.\n\nANSÆT PERSONALE\nFejere holder stierne rene, mekanikere reparerer ødelagte forlystelser helt selv, og parkens maskot gør køerne glade.\n\nSTJERNER ÅBNER NYE ZONER\nBjælken øverst viser altid præcis, hvad den næste stjerne kræver. Stjerner låser op for nye forlystelser, og tre stjerner åbner den næste zone på molokortet: Skovdalen med tømmerrutsjen, Spøgelsesbakken med et spøgelseshus, Rumhavnen med en raketkarrusel og Krystalbugten.\n\nKASSEN BLIVER VED MED AT SÆLGE\nDin park sælger billetter i op til 8 timer, mens du er væk, og dine andre zoner tjener også penge. Tænd aftenens fyrværkeri for dobbelt indtægt i en time.\n\nEN NY OPGAVE HVER DAG\nPip giver dig tre parkopgaver hver dag, en daglig gave vokser gennem ugen, og en glemt dag om ugen tilgives. Hver uge kommer en temaforlystelse at samle: Halloweennat, Sommerfest, Vinterlys og Forårsmarked.\n\nSPIL MED VENNER\nByt en sekscifret vennekode og se, hvis park giver flest ture i denne uge på den ugentlige topliste. Ingen konti, ingen chat.\n\nVarm, håndlavet pixelkunst, glad musik fra kysten og korte spil, der passer til en kaffepause.\n\nGratis at spille, uden reklamer, uden energitimere og uden sporing. Hver zone og næsten hver forlystelse kan nås med mønter og tid; køb gør det bare hurtigere og kønnere. Valgfrie køb: Åbningspakken, Ædelstenspose, Dragebanen, Guldkassen, Ædelstensvalvet og Parkmogul-pakken.\n\n15 sprog: engelsk, svensk, tysk, fransk, spansk, italiensk, portugisisk, hollandsk, dansk, norsk, finsk, polsk, tyrkisk, indonesisk og malajisk.",
+    "keywords": "forlystelsespark,tivoli,forlystelser,rutsjebane,park,bygge,simulator,manager,tycoon,pixel,idle",
+    "whatsNew": "Et helt nyt udseende! Hver forlystelse, bod, gæst og menu er tegnet om.\n\n• Karruselheste, pariserhjulskurve og rutsjebanetog med rigtige passagerer\n• Hver af de fem zoner har sin egen jord, egne stier og egen pynt\n• Byggelisten og kortet viser nu rigtige billeder af dine forlystelser\n• Tydeligere ikoner og et nyt appikon med Pip"
+  },
+  "iap": {
+    "startpaket": [
+      "Åbningspakken",
+      "150 ædelsten, guldhjul, 2x indtjening 24 t"
+    ],
+    "ficka": [
+      "Ædelstenspose",
+      "80 ædelsten til færdige bygninger"
+    ],
+    "drake": [
+      "Dragebane",
+      "En dragebane i hver zone"
+    ],
+    "guldkassa": [
+      "Guldkassen",
+      "Dobbelt billetindtægt for altid"
+    ],
+    "valv": [
+      "Ædelstensvalvet",
+      "1.200 ædelsten"
+    ],
+    "mogul": [
+      "Parkmogulen",
+      "Guldkasse, Drage, 1.500 ædelsten, alle zoner"
+    ]
+  }
 }

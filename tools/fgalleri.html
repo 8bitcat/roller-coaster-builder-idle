@@ -1,0 +1,8 @@
+<!doctype html><html><body style="margin:0;background:#c8a062"><canvas id="ut" style="image-rendering:pixelated"></canvas><script src="../js/kit.js"></script><script type="module">
+import * as F from '../js/figurer.js'; import { akare } from '../js/rit.js';
+const c = document.getElementById('ut'), g = c.getContext('2d'); c.width = 330; c.height = 150; c.style.width = 1650 + 'px';
+for (let i = 0; i < 18; i++) { [[0, 0], [0, 1], [1, 2], [2, 1], [2, 2]].forEach(([d, b], j) => g.drawImage(F.besokare(i, d, b, i === 17), i * 18 + 2, j * 23)); }
+let x = 2; for (const t of ['sopare', 'mekaniker']) for (const [d, b] of [[0, 0], [2, 1], [2, 2]]) { g.drawImage(F.personal(t, 1, d, b), x, 120); x += 20; }
+for (const a of [F.pip(0), F.pip(1, true), F.maskot(0), F.maskot(1)]) { g.drawImage(a, x, 120); x += 23; } for (let i = 0; i < 9; i++) { g.drawImage(akare(i, i > 5), x, 122); x += 11; }
+window.klar = 1;
+</script></body></html>

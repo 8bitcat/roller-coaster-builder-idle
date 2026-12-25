@@ -1,97 +1,76 @@
-<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#000">
+<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#000"><canvas id="spel" style="display:none"></canvas>
 <script src="../js/kit.js"></script>
 <script type="module">
-// Appikonen och startbilden ritas med spelets egna ritfunktioner (tools/ikon.mjs sparar dem).
-// Drömgården-stilen: ikonen är 64×64 bildpunkter som förstoras ×16 (startbilden ×32) med heltal och utan utjämning.
-// Motivet: en röd loopbana med ett gult tåg fullt av åkare med armarna i luften, på piren över havet, och parkkatten
-// Pip i blå keps som vinkar i förgrunden. Himlen och havet har platta toner och ingen kontur; banan och tåget har
-// sel-out-kontur. Ljuset kommer uppifrån vänster.
-import { pip } from '../js/figurer.js';
-const N = 64;
-const hash = (x, y, s = 0) => { let h = (Math.imul(x + s * 911, 374761393) + Math.imul(y, 668265263)) ^ 0x5bd1e995; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-const TRA = [0xc89060, 0xa46a3a, 0x7c4a2a, 0x5a3420];
-const ROD = [0xff9a84, 0xe8604c, 0xc23e3a, 0x8a2a2a];
-const GUL = [0xfff0a0, 0xf6d050, 0xd8a030, 0xa47020];
-function bakgrund() {
-  const P = window.ARK.Pix(N, N);
-  // himlen i två platta band, ljusast nere vid horisonten
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) P.px(x, y, y < 20 ? 0x8ec4ee : 0xa8d4f4);
-  // solen uppe till vänster
-  P.ellips(9, 9, 5, 5, 0xf6d050); P.ellips(9, 9, 4, 4, 0xfff0a0); P.rect(7, 7, 2, 2, 0xfff8ec);
-  // moln (gräddvita, med ljusblå undersida)
-  const moln = (x, y, w) => { P.rect(x, y, w, 3, 0xfff8ec); P.rect(x + 2, y - 2, w - 5, 2, 0xfff8ec); P.rect(x + 1, y + 3, w - 2, 1, 0xd8ecfa); };
-  moln(44, 6, 14); moln(18, 17, 9);
-  // havet med ljusa krusningar
-  for (let y = 50; y < N; y++) for (let x = 0; x < N; x++) {
-    P.px(x, y, y < 54 ? 0x4ea8dc : 0x3e9ad0);
-    if (hash(x >> 1, y, 4) < 0.07) { P.px(x, y, 0x8ed0f0); }
-  }
-  // piren: plankor med fogar och stolpar ner i havet
-  for (let y = 43; y < 51; y++) for (let x = 0; x < N; x++) {
-    const fog = (y - 43) % 3 === 2, skarv = (x + (((y - 43) / 3) | 0) * 7) % 16 === 0;
-    P.px(x, y, y === 43 ? TRA[0] : fog || skarv ? TRA[2] : TRA[1]);
-  }
-  for (let x = 4; x < N; x += 12) { P.rect(x, 51, 2, 6, TRA[2]); P.rect(x, 51, 1, 6, TRA[1]); }
-  for (let x = 0; x < N; x++) P.px(x, 51, TRA[3]);
-  return P.canvas();
-}
-function bana() {
-  const P = window.ARK.Pix(N, N);
-  const cx = 41, cy = 22, R = 13;
-  // stöden: ett gitter av trä under loopen och stolpar under rakan
-  const ben = (x0, y0, x1, y1) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 0; i <= n; i++) { const x = Math.round(x0 + (x1 - x0) * i / n), y = Math.round(y0 + (y1 - y0) * i / n); P.px(x, y, TRA[2]); P.px(x + 1, y, TRA[1]); } };
-  ben(31, 28, 27, 42); ben(51, 28, 55, 42); ben(29, 35, 53, 35);
-  for (let x = 6; x < 30; x += 7) { P.rect(x, 40, 2, 3, TRA[2]); P.px(x, 40, TRA[1]); }
-  // loopen: yttre räl ljust röd, inre räl mörkröd, gräddvita sliprar emellan
-  for (let y = cy - R - 3; y <= cy + R + 3; y++) for (let x = cx - R - 3; x <= cx + R + 3; x++) {
-    const d = Math.hypot(x - cx, y - cy);
-    if (d > R + 1.6 || d < R - 1.6) continue;
-    const a = Math.atan2(y - cy, x - cx);
-    const slip = Math.abs(((a / (Math.PI * 2) * 22) % 1 + 1) % 1 - 0.5) < 0.18;
-    const ljus = (x - cx) + (y - cy) < 0;
-    P.px(x, y, d > R + 0.6 ? (ljus ? ROD[0] : ROD[1]) : d < R - 0.6 ? (ljus ? ROD[1] : ROD[2]) : slip ? 0xfff8ec : ROD[3]);
-  }
-  // rakan genom loopens fot, från vänster kant till höger
-  for (let x = 0; x < N; x++) { P.px(x, 37, ROD[0]); P.px(x, 38, x % 3 === 0 ? 0xfff8ec : ROD[3]); P.px(x, 39, ROD[2]); }
-  // tåget: tre gula vagnar på rakan, åkare med armarna i luften
-  const HAR = [0x5a3420, 0xf6d050, 0x2a1c1e, 0xe8604c, 0x7c4a2a, 0xc89060];
-  for (let v = 0; v < 3; v++) {
-    const vx = 5 + v * 9, vy = 32;
-    P.rect(vx, vy, 8, 5, GUL[1]); P.rect(vx, vy, 8, 1, GUL[0]); P.rect(vx, vy + 4, 8, 1, GUL[3]); P.rect(vx + 1, vy + 2, 6, 1, ROD[1]);
-    P.px(vx + 1, vy + 5, 0x443e3c); P.px(vx + 6, vy + 5, 0x443e3c);
-    // en åkare per vagn: huvud 3×3 med hår, armarna rakt upp
-    const hx = vx + 2, hy = vy - 4;
-    P.rect(hx, hy, 3, 3, 0xf0b890); P.rect(hx, hy, 3, 1, HAR[v * 2 % HAR.length]); P.px(hx + 1, hy + 1, 0x2a1c1e);
-    P.rect(hx - 2, hy - 3, 1, 4, 0xf0b890); P.rect(hx + 4, hy - 3, 1, 4, 0xf0b890);
-  }
-  // fronten på första vagnen (längst till höger) med en lampa
-  P.rect(30, 33, 2, 4, GUL[2]); P.px(31, 34, 0xfff8ec);
-  P.kontur();
-  return P.canvas();
+// Appikonen och startbilden (tools/ikon.mjs sparar dem). Ritade om med Opus 5.6 2026-12-22 i samma stil som spelet:
+// 128 × 128 bildpunkter × 8 (startbilden 342 × 342 × 8), ljus uppifrån vänster, 4–5 toner per material och sel-out-kontur.
+// Motivet: parkkatten Pip i blå keps sitter i en röd bergbanevagn med tassarna i luften, loopen bakom och havet under.
+import { yta, R } from '../js/rit.js';
+const PALS = [[0xffd08c, 0xf6a04c, 0xd87a34, 0xa85424], [0xb8dcff, 0x5a9ce4, 0x3d74c0, 0x284a88]];
+const [PALS_K, KEPS] = PALS;
+// himlen, solen, molnen, havet och piren; (mx, my) är motivets övre vänstra hörn
+function bakgrund(W, H, mx, my) {
+  const q = yta(W, H, mx, my), x0 = -mx, x1 = W - mx, y0 = -my, y1 = H - my, h = window.ARK.hash;
+  [[-999, 0x4fa4e0], [14, 0x6cb8ec], [40, 0x8eccf4], [64, 0xb4e0fa]].forEach(([y], i, a) => { const s = Math.max(y0, y), e = a[i + 1] ? a[i + 1][0] : y1; q.rect(x0, s, W, e - s, a[i][1]); });
+  q.ellips(18, 20, 13, 13, 0xf6d050); q.ellips(18, 20, 11, 11, 0xfff0a0); q.ellips(15, 17, 5, 5, 0xfff8ec);
+  const moln = (x, y, s) => { q.ellips(x, y, 9 * s, 4 * s, 0xfff8ec); q.ellips(x - 7 * s, y + 2 * s, 6 * s, 3 * s, 0xfff8ec); q.ellips(x + 8 * s, y + 2 * s, 7 * s, 3 * s, 0xfff8ec); q.rect(x - 12 * s, y + 4 * s, 26 * s, 2, 0xd4ecfa); };
+  moln(110, 14, 1); moln(8, 52, 1); if (W > 128) { moln(-50, -30, 2); moln(150, -60, 2); moln(40, -80, 1); moln(185, 20, 1); }
+  for (let y = 84; y < y1; y++) for (let x = x0; x < x1; x++) q.px(x, y, h(x >> 3, y, 4) < 0.1 ? 0x8ed4f4 : y < 90 ? 0x5cb4e4 : y < 110 ? 0x3e9ad0 : 0x2f84c0);
+  if (W > 128) for (let y = 122; y < y1; y++) for (let x = x0; x < x1; x++) { const b = (y - 122) % 12, s = (x + Math.floor((y - 122) / 12) * 37 + 900) % 72; q.px(x, y, y < 124 ? R.tra[0] : b === 0 ? R.tra[0] : b === 11 || s === 0 ? R.tra[3] : h(x >> 4, y, 2) < 0.13 ? R.tra[2] : R.tra[1]); }
+  return q.canvas();
 }
 function motiv() {
-  const k = document.createElement('canvas'); k.width = N; k.height = N; const g = k.getContext('2d');
-  g.imageSmoothingEnabled = false;
-  g.drawImage(bakgrund(), 0, 0);
-  // markskugga under banan och Pip
-  const skugga = (cx, cy, rx) => { g.fillStyle = 'rgba(42,28,30,0.28)'; g.fillRect(cx - rx, cy, rx * 2, 1); g.fillRect(cx - rx + 1, cy + 1, rx * 2 - 2, 1); };
-  skugga(41, 43, 16); skugga(16, 43, 14);
-  g.drawImage(bana(), 0, 0);
-  // Pip vinkar i förgrunden (18×18, samma bildpunktsstorlek)
-  const p = pip(0, true);
-  skugga(10, 49, 6);
-  g.drawImage(p, 2, 33);
-  return k;
+  const q = yta(128, 128);
+  // loopen: vitt gitter utanför och två röda rör med sliprar
+  const cx = 64, cy = 54, r = 45;
+  for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) {
+    const d = Math.hypot(x - cx, y - cy), a = Math.atan2(y - cy, x - cx), ljus = x - cx + y - cy < 0;
+    if (d < r - 6 || d > r + 6) continue;
+    const slip = Math.abs((((a / (Math.PI * 2) * 34) % 1) + 1) % 1 - 0.5) < 0.17, e = d - r;
+    if (e > 2.2) q.px(x, y, e > 4.8 ? R.rod[ljus ? 0 : 2] : e > 3.4 ? R.rod[1] : R.rod[ljus ? 2 : 3]);
+    else if (e < -2.2) q.px(x, y, e < -4.8 ? R.rod[ljus ? 2 : 0] : e < -3.4 ? R.rod[1] : R.rod[ljus ? 3 : 2]);
+    else if (slip) q.px(x, y, ljus ? 0xfff8ec : 0xe4d2b0);
+  }
+  // rakan under vagnen: rälsen kommer mot oss
+  for (let y = 104; y < 128; y++) { const v = (y - 104) / 24, b = 26 + v * 22; if (Math.floor(v * v * 7 + v * 3) % 2 === 0) q.rect(64 - b - 4, y, b * 2 + 9, 1, R.tra[v > 0.5 ? 1 : 2]); for (const s of [-1, 1]) { const x = Math.round(64 + s * b); q.rect(x - 3, y, 7, 1, R.rod[1]); q.rect(x - 3, y, 2, 1, R.rod[0]); q.rect(x + 2, y, 2, 1, R.rod[3]); } }
+  q.kontur();
+  const p = yta(128, 128), O = PALS_K, K = 0x3a2622;
+  // svansen och armarna i luften
+  for (let i = 0; i < 26; i++) { const v = i / 25; for (const s of [-1, 1]) p.ellips(64 + s * (27 + v * 10), 82 - v * 38, 5, 5, s < 0 ? O[1] : O[2]); }
+  for (const s of [-1, 1]) { p.ellips(64 + s * 38, 42, 8, 7, O[s < 0 ? 1 : 2]); p.ellips(64 + s * 38 - 1, 41, 6, 5, O[s < 0 ? 0 : 1]); p.ellips(64 + s * 38, 44, 3, 2, 0xf6a0a0); for (const t of [-4, 0, 4]) p.ellips(64 + s * 38 + t, 38 + Math.abs(t) / 4, 1, 1, 0xf6a0a0); }
+  // öronen
+  for (const s of [-1, 1]) for (let j = 0; j < 20; j++) { const w = Math.round(j * 0.62), ex = 64 + s * (21 - j * 0.12); p.rect(ex - w, 26 + j, w * 2 + 1, 1, O[s < 0 ? 1 : 2]); if (j > 6) p.rect(ex - w + 4, 26 + j, Math.max(0, w * 2 - 7), 1, 0xf6a0a0); if (s < 0) p.rect(ex - w, 26 + j, 2, 1, O[0]); }
+  // huvudet
+  p.ellips(64, 64, 30, 25, O[2]); p.ellips(63, 63, 29, 24, O[1]); p.ellips(56, 56, 18, 12, O[0]); p.ellips(59, 60, 20, 13, O[1]);
+  for (const s of [-1, 1]) for (const y of [66, 72]) { p.rect(s < 0 ? 35 : 86, y, 7, 2, O[3]); }
+  // nosen och munnen
+  p.ellips(64, 75, 16, 11, 0xe4d2b0); p.ellips(64, 74, 16, 10, 0xfff8ec);
+  p.ellips(64, 80, 8, 6, 0x8c2636); p.rect(55, 73, 19, 3, 0xfff8ec); p.ellips(64, 84, 5, 2, 0xf08a80); p.rect(56, 76, 17, 1, K); p.rect(61, 67, 7, 3, 0xe8604c); p.rect(62, 70, 5, 1, 0xc23e3a); p.rect(62, 67, 2, 1, 0xff9a84); p.rect(64, 71, 1, 5, K);
+  // ögonen
+  for (const x of [50, 78]) { p.ellips(x, 62, 5, 7, K); p.rect(x - 3, 57, 4, 4, 0xfff8ec); p.rect(x + 1, 65, 2, 2, 0xfff8ec); }
+  p.ellips(41, 73, 4, 2, 0xf08a70); p.ellips(87, 73, 4, 2, 0xf08a70);
+  // kepsen
+  for (let y = 26; y < 49; y++) { const v = (y - 26) / 22, w = Math.round(27 * Math.sqrt(1 - (1 - v) * (1 - v) * 0.98)); for (let x = -w; x <= w; x++) { const u = x / w; p.px(64 + x, y, u < -0.55 ? KEPS[0] : u < 0.45 ? KEPS[1] : u < 0.82 ? KEPS[2] : KEPS[3]); } }
+  for (const s of [-10, 12]) for (let y = 30; y < 47; y++) p.px(64 + s + Math.round(s * (y - 30) / 40), y, KEPS[2]);
+  p.ellips(64, 26, 3, 2, 0xf6d050); p.rect(62, 25, 3, 1, 0xfff0a0);
+  p.ellips(64, 49, 31, 5, KEPS[3]); p.ellips(64, 48, 31, 4, KEPS[2]); p.ellips(60, 47, 24, 2, KEPS[1]);
+  p.ellips(64, 38, 7, 7, 0xd8a030); p.ellips(64, 38, 6, 6, 0xf6d050); ['..#..', '..#..', '#####', '.###.', '##.##', '#...#'].forEach((r, j) => { for (let i = 0; i < 5; i++) if (r[i] === '#') p.rect(62 + i - 0, 35 + j, 1, 1, 0xfff8ec); });
+  // vagnen
+  const V = R.rod;
+  for (let y = 88; y < 120; y++) { const v = (y - 88) / 31, w = Math.round(38 - Math.max(0, v - 0.45) * 18 - (y < 90 ? 90 - y : 0) * 2); p.rect(64 - w, y, w * 2 + 1, 1, V[1]); p.rect(64 - w, y, 5, 1, V[0]); p.rect(64 + w - 9, y, 10, 1, V[2]); p.rect(64 + w - 3, y, 4, 1, V[3]); }
+  p.rect(28, 89, 73, 4, 0xf6d050); p.rect(28, 89, 73, 1, 0xfff0a0); p.rect(28, 93, 73, 1, 0xa87020); p.rect(92, 90, 9, 3, 0xd8a030);
+  p.rect(38, 115, 53, 5, 0xc0c8c8); p.rect(38, 115, 53, 1, 0xf0f0ea); p.rect(38, 119, 53, 1, 0x5c6874);
+  for (const x of [40, 88]) { p.ellips(x, 104, 6, 6, 0xa87020); p.ellips(x, 104, 5, 5, 0xfff0a0); p.ellips(x - 1, 103, 2, 2, 0xfffff0); }
+  // stjärnan på fronten
+  for (let y = 95; y < 115; y++) for (let x = 53; x < 76; x++) { const a = Math.atan2(x - 64, -(y - 105)), d = Math.hypot(x - 64, y - 105), k = Math.abs((((a / (Math.PI * 2) * 5) % 1) + 1.5) % 1 - 0.5) * 2, m = 4.4 + (10.2 - 4.4) * Math.pow(1 - k, 1.25); if (d <= m) p.px(x, y, x - 64 + y - 105 < -3 ? 0xfff0a0 : x - 64 + y - 105 < 5 ? 0xf6d050 : 0xd8a030); }
+  // tassarna på kanten finns inte: Pip håller händerna i luften, så som man ska
+  p.kontur();
+  const k = document.createElement('canvas'); k.width = k.height = 128; const c = k.getContext('2d'); c.drawImage(q.canvas(), 0, 0);
+  // en mörk halo mellan loopen och Pip, så att siluetten syns i liten storlek
+  c.drawImage(p.canvas(), 0, 0); return k;
 }
-function upp(src, skala, W, H, bg) {
-  const k = document.createElement('canvas'); k.width = W; k.height = H; const c = k.getContext('2d');
-  c.fillStyle = bg; c.fillRect(0, 0, W, H); c.imageSmoothingEnabled = false;
-  const w = src.width * skala, h = src.height * skala;
-  c.drawImage(src, Math.round((W - w) / 2), Math.round((H - h) / 2), w, h);
-  return k.toDataURL('image/png');
+function ut(W, H, skala, mx, my, stor) {
+  const a = document.createElement('canvas'); a.width = W; a.height = H; let c = a.getContext('2d'); c.drawImage(bakgrund(W, H, mx, my), 0, 0); c.drawImage(motiv(), mx, my);
+  const k = document.createElement('canvas'); k.width = k.height = stor; c = k.getContext('2d'); c.imageSmoothingEnabled = false; c.drawImage(a, 0, 0, W * skala, H * skala); return k.toDataURL('image/png');
 }
-window.__ut = {
-  ikon: () => upp(motiv(), 16, 1024, 1024, '#a8d4f4'),
-  splash: () => upp(motiv(), 32, 2732, 2732, '#a8d4f4'),
-};
+window.__ut = { ikon: () => ut(128, 128, 8, 0, 0, 1024), splash: () => ut(342, 342, 8, 107, 100, 2732) };
 </script></body></html>

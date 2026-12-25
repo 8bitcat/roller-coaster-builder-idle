@@ -5,7 +5,7 @@
 // (dra för att se mer), en infolist och längst ner verktygslådan eller byggmenyn.
 import { VERSION, WEB, APP_STORE_ID, BUNDLE, STATS_APP as APPNAMN } from './config.js';
 import * as skarm from './skarm.js';
-import { ikon } from './grafik.js';
+import { ikon, stor } from './grafik.js';
 import * as lager from './lager.js';
 import * as D from './data.js';
 import * as varld from './varld.js';
@@ -534,7 +534,7 @@ async function laddaFlerSpel() {
 }
 
 // ---------- skärmen ----------
-const SKYLT_H = 28, RAD_H = 26, BORD_H = 44, INFO_H = 14;
+const SKYLT_H = 28, RAD_H = 29, BORD_H = 47, INFO_H = 14;
 const BORD = [
   { id: 'bygg', ikon: 'bygg', namn: ['Build', 'Bygg'], gor: () => oppnaMeny(), lampa: () => false },
   { id: 'forska', ikon: 'forska', namn: ['Research', 'Forska'], gor: () => visa('forsk'), lampa: () => S.forsk.pagar.length < lager.forskPlatser() && lager.kvarAttForska().some((k) => lager.forskLage(k) === 'ok') },
@@ -661,10 +661,27 @@ function ritaSkylt(t) {
   skriv(`${S.stj}/5`, sx + sw - 5, y + 10, { align: 'r', color: PAL.ink });
   zon('hud_stj', sx - 2, y + 2, sw + 4, 24, () => visa('uppdrag'));
 }
+// träet i skylten och verktygslådan: plankor med egen ton, ådring, skarvar och spikar. Ritas en gång per storlek.
+const TRAYTOR = new Map();
 function tra(x, y, w, h) {
-  rect(x, y, w, h, PAL.tra3);
-  for (let yy = y + 1; yy < y + h; yy += 8) { rect(x, yy, w, 1, PAL.tra2); rect(x, yy + 7, w, 1, PAL.tra4); }
-  for (let yy = y + 1, n = 0; yy < y + h; yy += 8, n++) for (let xx = x + 20 + ((n * 71) % 97); xx < x + w; xx += 97) { rect(xx, yy + 1, 1, 6, PAL.tra4); px(xx + 1, yy + 1, PAL.tra2); }
+  const k = w + 'x' + h;
+  let c = TRAYTOR.get(k);
+  if (!c) {
+    if (TRAYTOR.size > 6) TRAYTOR.clear();
+    const P = window.ARK.Pix(w, h), hs = window.ARK.hash, F = [0xa46a3a, 0x8c5832, 0x7c4a2a, 0x66401f, 0x56321e];
+    for (let yy = 0, n = 0; yy < h; yy += 9, n++) {
+      let x0 = 0;
+      while (x0 < w) {
+        const lang = 60 + Math.floor(hs(x0, n, 3) * 60), mork = hs(x0, n, 5) > 0.55 ? 1 : 0, x1 = Math.min(w, x0 + lang);
+        P.rect(x0, yy, x1 - x0, 9, F[1 + mork]); P.rect(x0, yy, x1 - x0, 1, F[mork]); P.rect(x0, yy + 8, x1 - x0, 1, F[4]);
+        for (let r = 0; r < 3; r++) { const a = x0 + 6 + Math.floor(hs(x0, n, 7 + r) * (lang - 30)), l = 8 + Math.floor(hs(x0, n, 11 + r) * 16); P.rect(a, yy + 2 + r * 2, Math.min(l, x1 - a - 3), 1, F[2 + mork]); }
+        P.rect(x1 - 1, yy, 1, 9, F[4]); P.px(x0 + 2, yy + 2, F[4]); P.px(x0 + 2, yy + 6, F[4]); P.px(x1 - 4, yy + 2, F[4]); P.px(x1 - 4, yy + 6, F[4]);
+        x0 = x1;
+      }
+    }
+    c = P.canvas(); TRAYTOR.set(k, c);
+  }
+  bild(c, x, y);
 }
 // raden under: nästa stjärna, och märken för gåvan, fyrverkeriet och kompisarna
 function ritaRad(t) {
@@ -715,25 +732,26 @@ function ritaBord(t, y) {
   BORD.forEach((b, i) => {
     const cx = 6 + i * cellW + cellW / 2, id = 'nav_' + b.id;
     const nere = skarm.pek.ner && skarm.pek.zon && skarm.pek.zon.id === id;
-    const fw = Math.min(30, cellW - 4), fx = Math.round(cx - fw / 2), fy = y + 4;
-    rect(fx, fy, fw, 24, PAL.kontur);
-    rect(fx + 1, fy + 1, fw - 2, 22, nere ? PAL.pap1 : b.id === 'bygg' ? PAL.gul1 : PAL.tra1);
-    rect(fx + 1, fy + 1, fw - 2, 1, nere ? PAL.pap0 : b.id === 'bygg' ? PAL.gul0 : PAL.tra0);
-    rect(fx + 1, fy + 22, fw - 2, 1, nere ? PAL.pap3 : PAL.tra2);
-    const ic = ikon(b.ikon);
-    bild(ic, Math.round(cx - ic.width / 2), fy + 6);
+    const fw = Math.min(38, cellW - 3), fx = Math.round(cx - fw / 2), fy = y + 4, dy = nere ? 1 : 0, gul = b.id === 'bygg';
+    // facket: en ljus träplatta med en mörk fördjupning, Bygg i gult
+    skarm.fasad(fx, fy, fw, 28, 2, PAL.kontur);
+    skarm.fasad(fx + 1, fy + 1, fw - 2, 26, 1, nere ? PAL.pap2 : gul ? PAL.gul1 : PAL.tra1);
+    rect(fx + 2, fy + 1, fw - 4, 1, nere ? PAL.tra2 : gul ? PAL.gul0 : PAL.tra0); rect(fx + 1, fy + 2, 1, 23, nere ? PAL.tra2 : gul ? PAL.gul0 : PAL.tra0);
+    rect(fx + 2, fy + 25, fw - 4, 2, gul ? PAL.gul3 : PAL.tra2); rect(fx + fw - 2, fy + 2, 1, 23, gul ? PAL.gul3 : PAL.tra2);
+    const ic = stor(b.ikon);
+    g.save(); g.beginPath(); g.rect(fx + 1, fy - 2, fw - 2, 29); g.clip();
+    bild(ic, Math.round(cx - ic.width / 2), fy + 26 - ic.height + dy); g.restore();
     let s = T(b.namn);
-    while (textW(s) > cellW - 2 && s.length > 3) s = s.slice(0, -2) + '.';
-    skriv(s, Math.round(cx), y + 31, { align: 'c', color: PAL.vit, shadow: PAL.tra4 });
+    while (textW(s) > cellW - 1 && s.length > 3) s = s.slice(0, -2) + '.';
+    skriv(s, Math.round(cx), y + 34, { align: 'c', color: PAL.vit, shadow: PAL.kontur });
     if (b.lampa()) prick(fx + fw - 3, fy + 1);
-    zon(id, Math.round(cx - cellW / 2), y + 2, cellW, 40, b.gor);
+    zon(id, Math.round(cx - cellW / 2), y + 2, cellW, 43, b.gor);
   });
   const bx = V.W - butikW - 4, nereB = skarm.pek.ner && skarm.pek.zon && skarm.pek.zon.id === 'nav_butik', by = y + 4 + (nereB ? 2 : 0);
-  skarm.platta(bx, y + 4, butikW, 37, 'rod', nereB);
+  skarm.platta(bx, y + 4, butikW, 41, 'rod', nereB);
   skriv(T(['Shop', 'Butik']), bx + butikW / 2, by + 5, { align: 'c', color: PAL.vit, shadow: PAL.rod3 });
-  bild(ikon('gem'), bx + butikW / 2 - 14, by + 17);
-  bild(ikon('gava'), bx + butikW / 2 + 2, by + 17);
-  zon('nav_butik', bx - 2, y + 2, butikW + 4, 40, () => visa('butik', { fran: 'knapp' }));
+  bild(stor('butik'), bx + butikW / 2 - 15, by + 12);
+  zon('nav_butik', bx - 2, y + 2, butikW + 4, 43, () => visa('butik', { fran: 'knapp' }));
   void t;
 }
 // byggmenyn: flikarna med namn överst, sakerna som kort med namn och pris i en rad som går att dra i sidled,

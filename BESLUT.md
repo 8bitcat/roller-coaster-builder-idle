@@ -48,3 +48,26 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-19: «fråga inte
 - u7 rutan för ett åk: knappen Flytta (blå, fyra pilar) startar placeringsläget med åket (det gamla syns blekt). Åket tar med sig nivån, slitaget och kön i samma form; får kön inte plats där får det en ny kö på två rutor och resten av köns rutor betalas tillbaka. Flytta kostar inget. Besökarna i kön och på åket går vidare. Tillbaka öppnar rutan igen. Fungerar för stånd, tjänster och dekor också (inte entrén). Raden «Ger: biljett 5 → 6 · +1 plats · fler väljer åket» står över uppgraderingen och «Tjänat i dag» bland raderna (sparas på objektet, börjar om varje dag). Rutans höjd räknas ur raderna, så det tomma fältet är borta, och knapparna är 44 pt (skarm.knappH()).
 
 - 22 dec balansrapport för 1.1 (simulerad på fri-park 9819933): allt upplåst dag 2, 92 % av mynten kommer från bortavaro. Nio förslag (k1–k9) väntar på Carls kryss i https://kingensdator.taildec823.ts.net/rapport/roller-coaster-builder-idle-balans/. Ingen spelkod är ändrad. Exakta siffror: balansagenten/adaptrar/coaster-forslag.py.
+
+## 2026-12-22 – omritningen (Opus 5.6, OMRITNING.md)
+- All grafik i det släppta spelet (piren, 1.0) är omritad i Drömgården-stilen: åken, stånden, figurerna, marken i fem zoner, havet, ikonerna, menyerna, appikonen och startbilden. Spelets regler är oförändrade.
+- Rekommenderat val: grenen `omritning` utgår från `master` (det spelarna har). Grenen `fri-park` (kommande 1.1) är orörd.
+- Rekommenderat val: menyerna visar åken i naturlig storlek i stället för förminskade, eftersom en pixelstorlek ska gälla överallt. Därför är korten i Bygg högre (76 i stället för 54 bildpunkter).
+- Rekommenderat val: självuppdatering 1.0.1 först. Appikonen och App Store-bilderna visar den gamla grafiken, så appversion 1.0.1 skickas in direkt efter.
+- Likheten mot Car Wash sjönk från 29 % till 24 %.
+- Appversion 1.0.1 (3) inskickad 22 dec 18:22 (`f42568c5`), rekommenderat val AFTER_APPROVAL. Inga köp eller priser är ändrade.
+
+## 2026-12-22 – balansen för det släppta spelet (balansrundan, grenen balans-live)
+- Mätningen av 1.0.1: allt var upplåst dag 3 för den som spelar 20 minuter om dagen, och bortavaron gav 20 gånger så mycket som spelandet de två första dagarna. Siffrorna för 1.1 (fri-park) gäller inte här.
+- Nya siffror i `BALANS` (js/data.js): kassan borta 3,2 % i stället för 50 %, zonerna 50 000–22 miljoner mynt, dyrare byggen i zon 2–5, stjärnor som kräver nivåer och byggtider upp till 6 timmar. De fem första minuterna är oförändrade.
+- Rekommenderat val: en zon som redan är öppen i en gammal sparfil behåller sina priser, krav och byggtider (`S.bal.gamla`), även priset på nästa zon. Den som köpt Guldkassan före uppdateringen behåller 50 % borta (`S.bal.guld`).
+- Ädelstenar: mängdrabatt på lång väntan, första hoppet gratis, ett extra fyrverkeri (25) och ett annat temas stånd till samlingen (30). Priset i pengar visas bredvid.
+- Den som börjar efter uppdateringen får färre ädelstenar i zon 2–5 (stjärnorna 5, 5, 10, 10, 20) och från andra speldagen (uppdrag 3, alla tre 5, gåvan hälften). Första dagen är som förut, och den som spelade 1.0.1 behåller alla belöningar (`S.bal.ny`).
+- Butiken: nedräkningen och «Populärast» är borta, högst ett erbjudande per spelpass och Invigningspaketet först. Inga priser i App Store är ändrade.
+- Mätningen: `js/balans8.js` skickar nivå, slut på ädelstenar och inget att köpa, bara för den som börjat efter uppdateringen.
+
+## 2026-12-25 – 1.1 tas upp igen (fri-park)
+- Mergat till fri-park: balans-1.1, omritningen (master 1.0.1), balans 1.0.2 och köpskyddet 1.0.3 (kopkollen). Spelreglerna är fri-parks. Köpskyddet, priserna som hämtas igen och stats8 med köphändelser är från 1.0.3.
+- Rekommenderat val om grafiken: ikonerna, markisen, knapparna, träet, verktygslådan, appikonen och startbilden är omritningens. Åken och stånden är den fria parkens egna: omritningens är 90 bildpunkter breda för pirens tomter och får inte plats på parkens rutor (3×3 = 48). Stil och pixelstorlek är desamma. Labbet fick en ny stor bild (`stor('forska')`).
+- Sparfiler från 1.0.2 (10–14 miljoner mynt, Guldkassan 670 miljoner) ger 22 000–31 000 mynt i den fria parken (`franV1`), alltså inget som hoppar över spelet.
+- friprov.mjs är delat i «guide» och «park», som körs samtidigt.

@@ -1,36 +1,36 @@
 {
- "store": {
-  "name": "Roller Coaster Builder: Idle",
-  "subtitle": "Rakenna vuoristoratoja",
-  "promo": "Tee ruosteisesta laiturista rannikon hienoin huvipuisto. Rakenna laitteita ja kojuja, katso pienten vieraiden jonottavan ja kiljuvan ja avaa uusia alueita tähdillä.",
-  "description": "Tervetuloa Brightpieriin! Olet perinyt ruosteisen pienen huvipuiston laiturin päästä, jossa vain vanha karuselli vielä pyörii. Pip, puiston kissa sinisessä lippalakissa, antaa sinulle tehtävät. Rakenna siitä rannikon hienoin huvipuisto.\n\nPIENIÄ VIERAITA JOKA PUOLELLA\nSatoja pieniä pikselivieraita kävelee portista sisään, valitsee laitteen, jonottaa, ajaa ja maksaa lippunsa. He kiljuvat vuoristoradassa, kastuvat tukkiradalla, tarvitsevat vessaa ja pudottavat joskus jäätelönsä. Napauta vierasta ilahduttaaksesi häntä.\n\nRAKENNA LAITTEITA JA KOJUJA\nAloita jäätelökioskilla ja Teekupeilla ja lisää sitten maailmanpyörä, arpajaiset, hattara, vuoristorata ja paljon muuta. Jokaisella laitteella on kymmenen tasoa: korkeammat lippujen hinnat, nopeammat kyydit ja enemmän paikkoja.\n\nPALKKAA HENKILÖKUNTAA\nLakaisijat pitävät polut puhtaina, mekaanikot korjaavat rikkinäiset laitteet itse ja puiston maskotti ilahduttaa jonoja.\n\nTÄHDET AVAAVAT UUSIA ALUEITA\nYläreunan palkki näyttää aina tarkasti, mitä seuraava tähti vaatii. Tähdet avaavat uusia nähtävyyksiä, ja kolme tähteä avaa seuraavan alueen laiturikartalla: Metsälaakso tukkiratoineen, Aavemäki aavetaloineen, Avaruussatama rakettikarusellineen sekä Kristallilahti.\n\nKASSA MYY KOKO AJAN\nPuistosi myy lippuja jopa 8 tuntia, kun olet poissa, ja muut alueesi ansaitsevat myös. Sytytä illan ilotulitus kaksinkertaisia tuloja varten tunnin ajaksi.\n\nUUSI TEHTÄVÄ JOKA PÄIVÄ\nPip antaa sinulle kolme puistotehtävää joka päivä, päivän lahja kasvaa viikon aikana ja yksi väliin jäänyt päivä viikossa annetaan anteeksi. Joka viikko tuo mukanaan kerättävän teemanähtävyyden: Halloween-yö, Kesäjuhla, Talvivalot ja Kevätmarkkinat.\n\nPELAA KAVEREIDEN KANSSA\nVaihtakaa kuusinumeroiset kaverikoodit ja katso viikoittaiselta kärkilistalta, kenen puisto antaa eniten kyytejä tällä viikolla. Ei tilejä, ei chattia.\n\nLämmintä käsintehtyä pikselitaidetta, iloista rantamusiikkia ja lyhyitä pelikertoja, jotka sopivat kahvitauolle.\n\nIlmainen pelata, ilman mainoksia, ilman energiaajastimia ja ilman seurantaa. Jokaiseen alueeseen ja lähes jokaiseen nähtävyyteen pääsee kolikoilla ja ajalla; ostokset vain nopeuttavat ja kaunistavat. Valinnaiset ostokset: Avajaispaketti, Jalokivipussi, Lohikäärmerata, Kultakassa, Jalokiviholvi ja Puistomoguli-paketti.\n\n15 kieltä: englanti, ruotsi, saksa, ranska, espanja, italia, portugali, hollanti, tanska, norja, suomi, puola, turkki, indonesia ja malaiji.",
-  "keywords": "huvipuisto,tivoli,laitteet,vuoristorata,puisto,rakentaminen,simulaattori,manageri,tycoon,pikseli",
-  "whatsNew": "Puisto on auki! Tervetuloa Brightpieriin."
- },
- "iap": {
-  "startpaket": [
-   "Avajaispaketti",
-   "150 jalokiveä, kultapyörä, 2x tulot 24 h"
-  ],
-  "ficka": [
-   "Jalokivipussi",
-   "80 jalokiveä rakennusten valmistumiseen"
-  ],
-  "drake": [
-   "Lohikäärmerata",
-   "Lohikäärmerata joka alueella"
-  ],
-  "guldkassa": [
-   "Kultakassa",
-   "Kaksinkertaiset lipputulot ikuisesti"
-  ],
-  "valv": [
-   "Jalokiviholvi",
-   "1 200 jalokiveä"
-  ],
-  "mogul": [
-   "Puistomoguli",
-   "Kultakassa, Lohikäärme, 1 500 jalokiveä"
-  ]
- }
+  "store": {
+    "name": "Roller Coaster Builder: Idle",
+    "subtitle": "Rakenna vuoristoratoja",
+    "promo": "Tee ruosteisesta laiturista rannikon hienoin huvipuisto. Rakenna laitteita ja kojuja, katso pienten vieraiden jonottavan ja kiljuvan ja avaa uusia alueita tähdillä.",
+    "description": "Tervetuloa Brightpieriin! Olet perinyt ruosteisen pienen huvipuiston laiturin päästä, jossa vain vanha karuselli vielä pyörii. Pip, puiston kissa sinisessä lippalakissa, antaa sinulle tehtävät. Rakenna siitä rannikon hienoin huvipuisto.\n\nPIENIÄ VIERAITA JOKA PUOLELLA\nSatoja pieniä pikselivieraita kävelee portista sisään, valitsee laitteen, jonottaa, ajaa ja maksaa lippunsa. He kiljuvat vuoristoradassa, kastuvat tukkiradalla, tarvitsevat vessaa ja pudottavat joskus jäätelönsä. Napauta vierasta ilahduttaaksesi häntä.\n\nRAKENNA LAITTEITA JA KOJUJA\nAloita jäätelökioskilla ja Teekupeilla ja lisää sitten maailmanpyörä, arpajaiset, hattara, vuoristorata ja paljon muuta. Jokaisella laitteella on kymmenen tasoa: korkeammat lippujen hinnat, nopeammat kyydit ja enemmän paikkoja.\n\nPALKKAA HENKILÖKUNTAA\nLakaisijat pitävät polut puhtaina, mekaanikot korjaavat rikkinäiset laitteet itse ja puiston maskotti ilahduttaa jonoja.\n\nTÄHDET AVAAVAT UUSIA ALUEITA\nYläreunan palkki näyttää aina tarkasti, mitä seuraava tähti vaatii. Tähdet avaavat uusia nähtävyyksiä, ja kolme tähteä avaa seuraavan alueen laiturikartalla: Metsälaakso tukkiratoineen, Aavemäki aavetaloineen, Avaruussatama rakettikarusellineen sekä Kristallilahti.\n\nKASSA MYY KOKO AJAN\nPuistosi myy lippuja jopa 8 tuntia, kun olet poissa, ja muut alueesi ansaitsevat myös. Sytytä illan ilotulitus kaksinkertaisia tuloja varten tunnin ajaksi.\n\nUUSI TEHTÄVÄ JOKA PÄIVÄ\nPip antaa sinulle kolme puistotehtävää joka päivä, päivän lahja kasvaa viikon aikana ja yksi väliin jäänyt päivä viikossa annetaan anteeksi. Joka viikko tuo mukanaan kerättävän teemanähtävyyden: Halloween-yö, Kesäjuhla, Talvivalot ja Kevätmarkkinat.\n\nPELAA KAVEREIDEN KANSSA\nVaihtakaa kuusinumeroiset kaverikoodit ja katso viikoittaiselta kärkilistalta, kenen puisto antaa eniten kyytejä tällä viikolla. Ei tilejä, ei chattia.\n\nLämmintä käsintehtyä pikselitaidetta, iloista rantamusiikkia ja lyhyitä pelikertoja, jotka sopivat kahvitauolle.\n\nIlmainen pelata, ilman mainoksia, ilman energiaajastimia ja ilman seurantaa. Jokaiseen alueeseen ja lähes jokaiseen nähtävyyteen pääsee kolikoilla ja ajalla; ostokset vain nopeuttavat ja kaunistavat. Valinnaiset ostokset: Avajaispaketti, Jalokivipussi, Lohikäärmerata, Kultakassa, Jalokiviholvi ja Puistomoguli-paketti.\n\n15 kieltä: englanti, ruotsi, saksa, ranska, espanja, italia, portugali, hollanti, tanska, norja, suomi, puola, turkki, indonesia ja malaiji.",
+    "keywords": "huvipuisto,tivoli,laitteet,vuoristorata,puisto,rakentaminen,simulaattori,manageri,tycoon,pikseli",
+    "whatsNew": "Täysin uusi ilme! Jokainen laite, koju, vieras ja valikko on piirretty uudelleen.\n\n• Karusellihevoset, maailmanpyörän korit ja vuoristoradan junat oikeine matkustajineen\n• Jokaisella viidestä alueesta on oma maasto, polut ja koristeet\n• Rakennuslista ja kartta näyttävät nyt oikeat kuvat laitteistasi\n• Selkeämmät kuvakkeet ja uusi sovelluskuvake, jossa on Pip"
+  },
+  "iap": {
+    "startpaket": [
+      "Avajaispaketti",
+      "150 jalokiveä, kultapyörä, 2x tulot 24 h"
+    ],
+    "ficka": [
+      "Jalokivipussi",
+      "80 jalokiveä rakennusten valmistumiseen"
+    ],
+    "drake": [
+      "Lohikäärmerata",
+      "Lohikäärmerata joka alueella"
+    ],
+    "guldkassa": [
+      "Kultakassa",
+      "Kaksinkertaiset lipputulot ikuisesti"
+    ],
+    "valv": [
+      "Jalokiviholvi",
+      "1 200 jalokiveä"
+    ],
+    "mogul": [
+      "Puistomoguli",
+      "Kultakassa, Lohikäärme, 1 500 jalokiveä"
+    ]
+  }
 }
