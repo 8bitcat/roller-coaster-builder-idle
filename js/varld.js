@@ -1,12 +1,13 @@
 // Roller Coaster Builder: Idle – rutnätet: vägarna, allt som står i parken, marken som är köpt, och vägvisningen
 // (avståndsfält längs vägarna till varje byggnad och till entrén). Allt i rutor; en ruta = 16 bildpunkter.
-import { TEMAN, TEMA_ANTAL, TEMA_RUTOR, KATALOG, KARTA, OMRADEN, ENTRE, VAG_KOST, RIV_TILLBAKA } from './data.js';
-import { S, spara, dagRakna, kand, byggKost, byggTid, ager } from './lager.js';
+import { BANA, TEMAN, TEMA_ANTAL, TEMA_RUTOR, KATALOG, KARTA, OMRADEN, ENTRE, VAG_KOST, RIV_TILLBAKA } from './data.js';
+import * as BN from './bana.js';
+import { sparKost, S, spara, dagRakna, kand, byggKost, byggTid, ager } from './lager.js';
 
 export const W = KARTA.W, H = KARTA.H;
 const N = W * H;
 const vag = new Uint8Array(N), agd = new Uint8Array(N), upptagen = new Int32Array(N), koRuta = new Int32Array(N), ljus = new Uint8Array(N), fin = new Uint8Array(N);
-const vatten = new Uint8Array(N);
+const vatten = new Uint8Array(N), sparRuta = new Int32Array(N), sparH = new Uint8Array(N);   // spåret till egna banor: vems, och lägsta höjden i rutan
 let version = 0;
 const objNr = new Map();
 export const varldVersion = () => version;
@@ -26,7 +27,8 @@ export function startKo(id, x, y) { const [ex, ey] = ingang(id, x, y); const ut 
 // utom = objektet som flyttas: rutorna det själv och dess kö står på räknas som lediga
 let utom = 0;
 const tagen = (i) => (upptagen[i] && upptagen[i] !== utom) || (koRuta[i] && koRuta[i] !== utom);
-const torr = (x, y) => arAgd(x, y) && !vag[y * W + x] && !tagen(y * W + x);   // fri ruta, även ute i vattnet (en väg blir en brygga)
+const iSpar = (i) => sparRuta[i] && sparRuta[i] !== utom;
+const torr = (x, y) => arAgd(x, y) && !vag[y * W + x] && !tagen(y * W + x) && !iSpar(y * W + x);   // fri ruta, även ute i vattnet (en väg blir en brygga)
 const ledig = (x, y) => torr(x, y) && !vatten[y * W + x];
 // ---------- sjön, ån och dammen: en del av kartan, sparas inte ----------
 function laggVatten() {
@@ -107,12 +109,13 @@ export function lasVarld() {
     const rr = Array.isArray(o.r[0]) ? o.r : [o.r];
     for (const [x0, y0, w, h] of rr) for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) agd[y * W + x] = 1;
   }
-  laggVatten();
+  laggVatten(); sparRuta.fill(0);
   upptagen.fill(0); koRuta.fill(0); ljus.fill(0); fin.fill(0); objNr.clear();
   for (const o of S.karta.obj) {
     objNr.set(o.n, o);
     const d = KATALOG[o.id];
     if (!d) continue;
+    if (o.id === 'egenbana') { if (!Array.isArray(o.spar)) o.spar = []; for (const r of BN.rutor(o)) if (iKarta(r.x, r.y)) { sparRuta[r.y * W + r.x] = o.n; sparH[r.y * W + r.x] = Math.min(r.h0, r.h1); } }
     if (harKo(o.id) && Array.isArray(o.ko)) for (const [x, y] of o.ko) if (iKarta(x, y)) koRuta[y * W + x] = o.n;
     for (let y = o.y; y < o.y + d.fot[1]; y++) for (let x = o.x; x < o.x + d.fot[0]; x++) if (iKarta(x, y) && !(o.id === 'entre' && arPort(x, y))) upptagen[y * W + x] = o.n;
     const cx = o.x + (d.fot[0] - 1) / 2, cy = o.y + (d.fot[1] - 1) / 2;
@@ -160,7 +163,7 @@ export function kanPlacera(id, x, y) {
   for (let j = 0; j < d.fot[1]; j++) for (let i = 0; i < d.fot[0]; i++) {
     const xx = x + i, yy = y + j;
     if (!arAgd(xx, yy)) return { ok: false, varfor: 'mark' };
-    if (vag[yy * W + xx] || upptagen[yy * W + xx] || koRuta[yy * W + xx]) return { ok: false, varfor: 'upptaget' };
+    if (vag[yy * W + xx] || upptagen[yy * W + xx] || koRuta[yy * W + xx] || sparRuta[yy * W + xx]) return { ok: false, varfor: 'upptaget' };
   }
   { const v = vattenHinder(id, x, y); if (v) return { ok: false, varfor: v }; }
   if (harKo(id)) for (const [xx, yy] of startKo(id, x, y)) {
@@ -223,8 +226,9 @@ export function kanFlytta(o, x, y) {
     for (let j = 0; j < d.fot[1]; j++) for (let i = 0; i < d.fot[0]; i++) {
       const xx = x + i, yy = y + j;
       if (!arAgd(xx, yy)) return { ok: false, varfor: 'mark' };
-      if (vag[yy * W + xx] || tagen(yy * W + xx)) return { ok: false, varfor: 'upptaget' };
+      if (vag[yy * W + xx] || tagen(yy * W + xx) || iSpar(yy * W + xx)) return { ok: false, varfor: 'upptaget' };
     }
+    if (o.spar && o.spar.length) { const mx = x - o.x, my = y - o.y, egna = new Set(); for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) egna.add((y + j) * W + x + i); for (const [a, c] of startKo(o.id, x, y)) egna.add(c * W + a); if (!BN.rutor(o).every((r) => !egna.has((r.y + my) * W + r.x + mx) && sparFri(r.x + mx, r.y + my, r.h0, r.h1))) return { ok: false, varfor: 'spar' }; }
     { const v = vattenHinder(o.id, x, y); if (v) return { ok: false, varfor: v }; }
     if (harKo(o.id)) {
       const dx = x - o.x, dy = y - o.y, samma = (o.ko || []).map(([a, b]) => [a + dx, b + dy]);
@@ -245,13 +249,45 @@ export function flytta(o, x, y) {
   const k = kanFlytta(o, x, y);
   if (!k.ok) return null;
   const fore = (o.ko || []).length;
+  if (o.spar) o.spar = o.spar.map(([a, c, l]) => [a + x - o.x, c + y - o.y, l]);
   o.x = x; o.y = y;
   let tillbaka = 0;
   if (k.koNy) { o.ko = k.koNy; tillbaka = Math.max(0, fore - o.ko.length) * VAG_KOST; S.mynt += tillbaka; }
   lasVarld(); spara(true);
   return { o, tillbaka, vagOk: k.vagOk };
 }
-export function kanVag(x, y) { return torr(x, y); }
+export function kanVag(x, y) { const i = y * W + x; return torr(x, y) || (arAgd(x, y) && !vag[i] && !tagen(i) && sparH[i] >= 2); }   // under en hög bana går det bra
+// ---------- spåret till en egen bana ----------
+export const sparPa = (x, y) => (iKarta(x, y) && sparRuta[y * W + x] ? objNr.get(sparRuta[y * W + x]) || null : null);
+// är rutan fri för spår på höjden h0–h1? Från nivå 2 får banan gå över vägar och köer.
+export function sparFri(x, y, h0, h1) {
+  const i = y * W + x;
+  if (!arAgd(x, y) || iSpar(i) || (upptagen[i] && upptagen[i] !== utom)) return false;
+  return Math.min(h0, h1) >= 2 || (!vag[i] && !(koRuta[i] && koRuta[i] !== utom) && y < ENTRE.y);
+}
+export function kanSpar(o, x, y, l) { return BN.nastaOk(o, x, y, l, sparFri); }
+export function laggSpar(o, x, y, l) {
+  const k = kanSpar(o, x, y, l); if (!k.ok) return k;
+  const c = sparKost(Math.max(k.h0, k.h0 + k.l)); if (S.mynt < c) return { ok: false, varfor: 'mynt', kost: c };
+  S.mynt -= c; o.sk = (o.sk || 0) + c; BN.lagg(o, x, y, k); lasVarld(); spara();
+  return { ...k, kost: c, klar: BN.banKlar(o) };
+}
+// ta bort spåret från ruta k och framåt. del = hur mycket av priset man får tillbaka
+export function kortaSpar(o, k, del = RIV_TILLBAKA) {
+  if (!o?.spar || k < 0 || k >= o.spar.length) return 0;
+  let c = 0; for (let i = k; i < o.spar.length; i++) c += sparKost(Math.max(BN.hojdEfter(o, i - 1), BN.hojdEfter(o, i)));
+  o.spar.length = k; o.sk = Math.max(0, (o.sk || 0) - c);
+  const t = Math.round(c * del); S.mynt += t; lasVarld(); spara();
+  return t;
+}
+// resten av slingan åt spelaren. Svarar { ok, kost, n } eller varför det inte går
+export function slutHem(o, bygg = true) {
+  const v = BN.vagHem(o, sparFri, W, H); if (!v) return { ok: false, varfor: 'ingen' };
+  let h = BN.hojdEfter(o), c = 0; for (const r of v) { c += sparKost(Math.max(h, h + r[2])); h += r[2]; }
+  if (S.mynt < c) return { ok: false, varfor: 'mynt', kost: c };
+  if (bygg) { S.mynt -= c; o.sk = (o.sk || 0) + c; o.spar.push(...v); lasVarld(); spara(true); }
+  return { ok: true, kost: c, n: v.length };
+}
 // göra kön längre: nästa ruta ska ligga intill köns sista ruta (eller vara ingången om kön är tom)
 export function kanKo(o, x, y) {
   if (!o || !harKo(o.id) || !torr(x, y)) return false;
@@ -284,10 +320,11 @@ export function riv(x, y) {
   if (!iKarta(x, y) || !arAgd(x, y)) return null;
   const ko = koPa(x, y);
   if (ko) { const k = ko.ko.findIndex(([a, b]) => a === x && b === y); const n = kortaKo(ko, k); return { ko: true, obj: ko, tillbaka: Math.round(VAG_KOST * RIV_TILLBAKA) * n }; }
-  const o = objPa(x, y);
+  const o = objPa(x, y), sb = !o && !vag[y * W + x] && sparPa(x, y);
+  if (sb) return { spar: true, obj: sb, tillbaka: kortaSpar(sb, sb.spar.findIndex(([a, c]) => a === x && c === y)) };
   if (o) {
     if (o.id === 'entre') return null;
-    const tillbaka = Math.round(byggKost(o.id) * RIV_TILLBAKA);
+    const tillbaka = Math.round((byggKost(o.id) + (o.sk || 0)) * RIV_TILLBAKA);
     S.karta.obj.splice(S.karta.obj.indexOf(o), 1);
     S.mynt += tillbaka;
     lasVarld(); spara(true);

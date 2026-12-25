@@ -2,7 +2,7 @@
 // attraktionernas turer och slitage, städarna, mekanikerna, maskotarna och dygnet. Allt i bildpunkter (en ruta = 16).
 import { VADER, SAS, TEMA_GLAD, TEMA_DRAG, PARAD, KOSTYMER, TYPER, TRIVS_GRANS, VILL_PER_AK, PRIS_TAL, PRIS_LUST, PRIS_MINNE, JONGLOR_RUTOR, KATALOG, GAST_MAX, GAST_BAS, GAST_PER_DRAG, FART, KO_MAX, BEHOV, SKRAP_GLAD, MORKT_GLAD, BALLONG_FLYG, GLAD_GRANS,
   SLITAGE, LAGA_SEK, LAGA_SJALV_SEK, LAGA_AUTO_SEK, SJALV_VANTA, DYGN_SEK, PERS_RADIE } from './data.js';
-import { S, spara, klar, ryktF, pris, prisF, turSek, kap, myntFaktor, dagRakna, ager, idag } from './lager.js';
+import { S, spara, klar, iBruk, defO, ryktF, pris, prisF, turSek, kap, myntFaktor, dagRakna, ager, idag } from './lager.js';
 import { W, H, arVag, objekt, harKo, koLinje, utgang, faltTill, faltEntre, avst, nastaSteg, vandra, atkomstRutor, ljusPa, finPa, varldVersion, hittaObj, iKarta, tema } from './varld.js';
 import { himmel } from './natt.js';
 
@@ -63,7 +63,7 @@ function punktPa(c, s) {
   const l = pts[pts.length - 1]; return [l[0], l[1], 1];
 }
 export const koMax = (o) => (harKo(o.id) ? koInfo(o).plats : KO_MAX);
-const anvandbar = (o, nu) => KATALOG[o.id] && KATALOG[o.id].kat !== 'dekor' && KATALOG[o.id].kat !== 'fast' && klar(o, nu);
+const anvandbar = (o, nu) => KATALOG[o.id] && KATALOG[o.id].kat !== 'dekor' && KATALOG[o.id].kat !== 'fast' && iBruk(o, nu);
 
 // ---------- besökarna ----------
 export function nyGast(o = {}) {
@@ -102,7 +102,7 @@ function valj(g, nu) {
   const lista = kandidater((d, o) => (d.kat === 'ak' || d.kat === 'spel' || d.ger === 'ballong' || (d.ger === 'souvenir' && g.item !== 'souvenir') || (d.ger === 'paraply' && !g.paraply && regnar()) || (d.ger === 'mat' && g.hunger > 35) || (d.ger === 'dricka' && g.torst > 35)) && o.n !== g.senast);
   if (!lista.length) { g.vanta = slump(1, 3); g.akt -= 0.5; return null; }
   if (Math.random() < 0.08) { const v = onskar(g); if (v) bubbla(g, v, 2.4); }
-  const vikt = lista.map((x) => (KATALOG[x.o.id].drag || 0.3) * smak(g.typ, KATALOG[x.o.id]) * vaderF(KATALOG[x.o.id]) * (tema(x.o)?.klar ? TEMA_DRAG : 1) * (prisF(x.o) < 1 ? 1 + (1 - prisF(x.o)) * PRIS_LUST : 1) * (1 + 0.1 * x.o.niva) / (1 + attLage(x.o).ko.length * 0.4) / (1 + x.d * 0.04));
+  const vikt = lista.map((x) => (defO(x.o).drag || 0.3) * smak(g.typ, defO(x.o)) * vaderF(KATALOG[x.o.id]) * (tema(x.o)?.klar ? TEMA_DRAG : 1) * (prisF(x.o) < 1 ? 1 + (1 - prisF(x.o)) * PRIS_LUST : 1) * (1 + 0.1 * x.o.niva) / (1 + attLage(x.o).ko.length * 0.4) / (1 + x.d * 0.04));
   let r = Math.random() * vikt.reduce((a, v) => a + v, 0);
   for (let k = 0; k < lista.length; k++) { r -= vikt[k]; if (r <= 0) return ga(g, lista[k].o); }
   return ga(g, lista[0].o);
@@ -118,9 +118,9 @@ let villT = -9, villC = {};
 export function onskemal() {
   if (P.tid - villT < 1 && P.tid >= villT) return villC;
   villT = P.tid; villC = {};
-  const nu = Date.now(), ak = objekt().filter((o) => KATALOG[o.id]?.kat === 'ak' && klar(o, nu));
+  const nu = Date.now(), ak = objekt().filter((o) => KATALOG[o.id]?.kat === 'ak' && iBruk(o, nu));
   for (const vill of ['lugnt', 'fart']) {
-    const v = P.gaster.filter((g) => (TYPER[g.typ] || TYPER.familj).vill === vill), n = ak.filter((o) => (vill === 'fart' ? KATALOG[o.id].intens >= 0.5 : KATALOG[o.id].intens <= 0.3)).length;
+    const v = P.gaster.filter((g) => (TYPER[g.typ] || TYPER.familj).vill === vill), n = ak.filter((o) => (vill === 'fart' ? defO(o).intens >= 0.5 : defO(o).intens <= 0.3)).length;
     if (v.length > 2 && v.length > n * VILL_PER_AK) villC[vill] = v.length - n * VILL_PER_AK;
   }
   const spel = objekt().filter((o) => KATALOG[o.id]?.kat === 'spel' && klar(o, nu)).length, b = P.gaster.filter((g) => g.typ === 'barn').length;
@@ -284,7 +284,7 @@ function slangSkrap(g, typ, tappat = false) {
 
 // ---------- attraktionerna ----------
 function uppdateraAtt(o, dt, nu) {
-  const d = KATALOG[o.id], a = attLage(o);
+  const d = defO(o), a = attLage(o);
   a.fasT += dt;
   if (a.trasig) {
     if (a.laga > 0) { a.laga -= dt; if (a.laga <= 0) { a.trasig = false; a.slit = 0; a.ute = 0; const sj = !a.auto; a.auto = false; Hn.lagad?.(o, sj); } return; }
@@ -323,7 +323,7 @@ function turKlar(o, a, d) {
     if (pf > 1) g.tal -= (pf - 1) * PRIS_MINNE;   // plånboken krymper: nästa dyra åk lockar mindre
     g.akt -= 1; g.senast = o.n; g.fas = 'val'; g.vanta = slump(0.2, 1); g.mal = null;
     if (pf < 1 && Math.random() < 0.3) bubbla(g, 'fynd', 1.8);
-    if (d.intens > 0.3) { g.gron = Math.max(g.gron, d.intens); if (Math.random() < d.intens * 0.6) bubbla(g, 'yr', 2); }
+    if (d.intens > 0.3) { const yr = d.illa ?? d.intens; g.gron = Math.max(g.gron, yr); if (Math.random() < yr * 0.6) bubbla(g, 'yr', 2); }
     else if (d.kat === 'ak' && Math.random() < 0.5) bubbla(g, 'glad', 1.6);
     if (d.ger === 'wc') g.wc = 0;
     if (d.ger === 'mat') { g.hunger = 0; g.item = d.item; g.itemT = slump(6, 10); g.tappat = false; }
@@ -555,7 +555,7 @@ export function uppdatera(dt) {
   // attraktioner som rivits: släpp kön
   for (const [n, a] of P.att) if (!hittaObj(n)) { for (const g of [...a.ko, ...a.aker, ...a.sitter]) { g.dold = false; g.sitter = false; g.fas = 'val'; g.mal = null; } P.att.delete(n); }
   // nya besökare genom entrén
-  const drag = objekt().reduce((s, o) => s + (anvandbar(o, nu) ? (KATALOG[o.id].drag || 0) * (1 + 0.06 * (o.niva - 1)) / Math.max(0.7, prisF(o)) : 0), 0);
+  const drag = objekt().reduce((s, o) => s + (anvandbar(o, nu) ? (defO(o).drag || 0) * (1 + 0.06 * (o.niva - 1)) / Math.max(0.7, prisF(o)) : 0), 0);
   if (!P.paus && arVag(15, H - 1)) {
     P.nasta -= dt;
     if (P.nasta <= 0) {
@@ -617,7 +617,7 @@ export function parkLage() {
   const nu = Date.now(), ids = new Set(objekt().filter((o) => klar(o, nu)).map((o) => o.id));
   return {
     har: (id) => ids.has(id),
-    ak: objekt().filter((o) => KATALOG[o.id]?.kat === 'ak' && klar(o, nu)).length,
+    ak: objekt().filter((o) => KATALOG[o.id]?.kat === 'ak' && iBruk(o, nu)).length,
     gaster: P.gaster.length,
     gladaPct: P.gaster.length >= 10 ? Math.round(100 * P.glada / P.gaster.length) : 0,
     lampor: objekt().filter((o) => KATALOG[o.id]?.lampa && o.id !== 'entre').length,

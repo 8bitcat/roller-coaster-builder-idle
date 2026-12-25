@@ -80,6 +80,10 @@ export const KATALOG = {
   vildamusen: { kat: 'ak', gfx: 'vildamusen', fot: [5, 3], kost: 28000, tid: 60, stj: 2, pris: 14, kap: 6, sek: 15, glad: 44, intens: 0.8, drag: 2.4,
     namn: ['Wild Mouse', 'Vilda musen'], text: ['Sharp turns that feel like you will fly off.', 'Tvära kurvor där man tror att man flyger av.'] },
 
+  // den egna banan (bana.js): priset, farten och betygen räknas ur spåret som spelaren ritar
+  egenbana: { kat: 'ak', gfx: 'egenbana', fot: [3, 2], kost: 3000, tid: 0, stj: 1, pris: 6, kap: 4, sek: 14, glad: 30, intens: 0.5, drag: 1.6, max: 3,
+    namn: ['Your Own Coaster', 'Egen bana'], text: ['Draw the track yourself: hills, drops and turns.', 'Rita spåret själv: backar, fall och kurvor.'] },
+
   // mat och dryck (stand)
   glass: { kat: 'stand', gfx: 'glass', fot: [2, 1], kost: 120, tid: 2, stj: 0, pris: 2, sek: 1.4, ger: 'mat', item: 'glass', glad: 8, drag: 0.4,
     namn: ['Ice Cream Stand', 'Glasstånd'], text: ['Hungry visitors love a cone. Some drop it.', 'Hungriga besökare älskar en strut. Några tappar den.'] },
@@ -184,12 +188,18 @@ export const KATALOG = {
   haxkittel: { kat: 'dekor', tema: 'spok', gfx: 'haxkittel', fot: [1, 1], kost: 200, tid: 0, stj: 0, namn: ['Witch\'s Cauldron', 'Häxkittel'], text: ['It bubbles and glows green.', 'Den bubblar och lyser grönt.'], lampa: 2, fin: 5, sasong: 'halloween' },
   spoktrad: { kat: 'dekor', tema: 'spok', gfx: 'spoktrad', fot: [1, 1], kost: 150, tid: 0, stj: 0, namn: ['Spooky Tree', 'Spökträd'], text: ['Someone is looking out of the trunk.', 'Någon tittar ut ur stammen.'], lampa: 2, fin: 5, sasong: 'halloween' },
 };
+// ---------- den egna berg- och dalbanan ----------
+// kost = mynt per ruta spår, hojd = extra per höjdnivå. Farten i rutor per sekund: start = ur stationen, kedja = uppför med kedja,
+// minst = långsammast, g = hur mycket ett fall på en nivå ger. Biljetten = prisBas + spänningen × prisSp.
+export const BANA = { kost: 50, hojd: 25, langst: 90, hogst: 5, start: 1.5, kedja: 1.7, minst: 1.6, max: 7, g: 2.6, broms: 0.985, kurvbroms: 0.96, prisBas: 2, prisSp: 1.35 };
+export const BANNAMN = [['Lightning', 'Blixten'], ['Dragon\'s Tail', 'Draksvansen'], ['The Comet', 'Kometen'], ['Screamer', 'Vrålet'], ['The Whirlwind', 'Virvelvinden'], ['Thunder Hill', 'Åskbacken'],
+  ['Pip\'s Express', 'Pips express'], ['The Zigzag', 'Sicksacken'], ['Moon Runner', 'Månlöparen'], ['Tummy Tickler', 'Magpirret'], ['The Wild Goose', 'Vildgåsen'], ['Golden Arrow', 'Guldpilen']];
 // ---------- temaområdena ----------
 export const TEMAN = [
   { id: 'pirat', namn: ['Pirate Cove', 'Piratviken'], ak: ['piratskepp', 'svanbatar', 'radiobatar', 'stockranna', 'forsranning', 'vattenrutschbana'] },
   { id: 'spok', namn: ['Ghost Quarter', 'Spökkvarteret'], ak: ['spokhus', 'labyrint', 'falltorn', 'vildamusen'] },
   { id: 'rymd', namn: ['Space Base', 'Rymdbasen'], ak: ['raketer', 'blackfisk', 'radiobil', 'kedjeflyg'] },
-  { id: 'saga', namn: ['Fairytale Wood', 'Sagoskogen'], ak: ['karusell', 'tekoppar', 'drakbergbana', 'ballongkarusell', 'flygmatta', 'minitag', 'hjul', 'hoppborg'] },
+  { id: 'saga', namn: ['Fairytale Wood', 'Sagoskogen'], ak: ['karusell', 'tekoppar', 'drakbergbana', 'egenbana', 'ballongkarusell', 'flygmatta', 'minitag', 'hjul', 'hoppborg'] },
 ];
 export const TEMA_ANTAL = 3, TEMA_RUTOR = 2, TEMA_GLAD = 1.2, TEMA_DRAG = 1.15;   // tre dekorer inom två rutor från åket
 export const VATTEN_PRIS = 1.25;            // vattenåken ger mer när de ligger vid sjön eller dammen

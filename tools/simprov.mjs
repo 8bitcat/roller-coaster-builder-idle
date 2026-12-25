@@ -14,7 +14,7 @@ await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '
 await pg.route('**/appar.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
 await pg.route('**/coaster.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
 fs.mkdirSync('shots', { recursive: true });
-await pg.addInitScript(() => { if (!sessionStorage.getItem('prov')) { localStorage.clear(); sessionStorage.setItem('prov', '1'); } });
+await pg.addInitScript(() => { window.__datum = '2027-08-01T12:00:00'; if (!sessionStorage.getItem('prov')) { localStorage.clear(); sessionStorage.setItem('prov', '1'); } });
 await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}&notch=1`);
 // ett startfel ska synas direkt, inte efter en minut
 for (let k = 0; !(await pg.evaluate(() => !!(window.__G && window.__zon && window.__vy))); k++) { if (errs.length || k > 300) { console.log('STARTAR INTE', errs.join('\n')); process.exit(1); } await pg.waitForTimeout(200); }

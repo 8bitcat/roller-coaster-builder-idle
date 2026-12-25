@@ -14,6 +14,8 @@ import { P } from './sim.js';
 import * as vy from './vy.js';
 import { KAM, LAGE, GFX } from './vy.js';
 import { himmel } from './natt.js';
+import * as banModul from './bana.js';
+import { bana, banKlar } from './bana.js';
 import * as rutor from './rutor.js';
 import * as ljud from './ljud.js';
 import * as guide from './guide.js';
@@ -78,7 +80,7 @@ sim.simHandelser({
   },
   skrik(o) {
     const nu = performance.now();
-    if (nu - spel.skrikT < 1500 || !['bergbana', 'drakbergbana', 'stockranna', 'falltorn', 'piratskepp', 'radiobil'].includes(o.id)) return;
+    if (nu - spel.skrikT < 1500 || !['bergbana', 'drakbergbana', 'stockranna', 'falltorn', 'piratskepp', 'radiobil', 'egenbana', 'vildamusen'].includes(o.id)) return;
     if (!synlig(o)) return;
     spel.skrikT = nu; ljud.spela(o.id === 'drakbergbana' ? 'vral' : o.id === 'stockranna' ? 'plask' : 'skrik', { ton: 0.9 + Math.random() * 0.3 });
   },
@@ -121,6 +123,56 @@ function koLage(o) {
   spel.meny = false; vy.satLage('ko', o.n); ljud.spela('tap');
   meddela(varld.koSlut(o.ko) ? T(['Drag from the end of the queue to make it longer. Longer queue = more guests wait.', 'Dra från köns slut för att göra den längre. Längre kö = fler gäster kan vänta.']) : T(['No guests can line up: the queue doesn\'t reach a path. Drag from its end to a path.', 'Inga gäster kan ställa sig i kö: kön når ingen väg. Dra från köns slut fram till en väg.']), PAL.gul0, { d: 4 });
 }
+// ---------- den egna banan ----------
+function sparLage(o) {
+  R.ko.length = 0; stang(); spel.meny = false; vy.satLage('spar', o.n); vy.visaRuta(o.x + 1.5, o.y + 1); spel.sparL = 0; ljud.spela('tap'); mat('bana_rita');
+  if (forsta('spar_hjalp')) meddela(T(['Drag the track from the station and back round to the other side.', 'Dra spåret från stationen och runt till andra sidan.']), PAL.gul0, { d: 5 });
+}
+function sparKlart(o) {
+  const b = bana(o);
+  o.ko = o.ko || []; ljud.spela('cheer'); vy.effektPa('klar', o); fest(); mat('bana_klar:' + Math.round(b.spanning)); lager.spara(true);
+  if (forsta('forsta_bana')) mat('forsta_bana');
+  meddela(T(['{0} is ready! Excitement {1}, ticket {2} coins.', '{0} är klar! Spänning {1}, biljett {2} mynt.'], rutor.namnO(o), rutor.bet(b.spanning), tal(b.def.pris)), PAL.gul0, { d: 5 });
+}
+function slutIhop() {
+  const o = varld.hittaObj(LAGE.koN); if (!o) return;
+  if (banKlar(o)) { vy.satLage('titta'); visa('obj', { n: o.n }); return; }
+  const r = varld.slutHem(o);
+  if (r.ok) { sparKlart(o); mat('bana_slutihop'); return; }
+  if (r.varfor === 'mynt') { saknas(r.kost); return; }
+  ljud.spela('warn'); meddela(T(['No free way back to the station from here. Undo a bit or make room.', 'Det finns ingen fri väg tillbaka till stationen härifrån. Ångra lite eller gör plats.']), PAL.ora0, { d: 4 });
+}
+// listen: verktygen överst, sedan betygen som ändras medan man ritar, Ångra och Slut ihop/Klar
+function ritaSparBar(y) {
+  const o = varld.hittaObj(LAGE.koN); if (!o) { vy.satLage('titta'); return; }
+  const kh = KNAPP_H(), b = bana(o), klar = banKlar(o), n = o.spar.length, h = n ? b.rr[n - 1].h1 : 0;
+  const verktyg = [['rakt', 0, T(['Flat', 'Rakt'])], ['backe', 1, T(['Hill', 'Backe'])], ['fall', -1, T(['Drop', 'Fall'])], ['brant', -2, T(['Steep', 'Brant'])]];
+  const bw = Math.floor((V.W - 5) / 4) - 3;
+  verktyg.forEach(([id, l, s], i) => {
+    const x = 4 + i * (bw + 3), vald = (spel.sparL || 0) === l && !LAGE.flytta, ner = vald ? 0 : 0;
+    knapp('spar_' + id, x, y + 4, bw, kh, '', () => { spel.sparL = l; LAGE.flytta = false; }, { farg: vald ? 'gul' : 'papp', ljud: 'tap' });
+    const cx = x + (bw >> 1), my = y + 4 + ((kh - 3) >> 1) - 2 + ner;
+    // en liten räls i knappens lutning
+    const kb = l === -2 ? 5 : 7;
+    for (let k = -kb; k <= kb; k++) { const dy = Math.round(-l * k * 0.4); rect(cx + k, my - 6 + dy, 1, 2, k % 3 ? PAL.rod1 : PAL.rod3); if (k % 3 === 0) rect(cx + k, my - 4 + dy, 1, Math.max(1, 4 - dy > 7 ? 7 : 3), PAL.tra3); }
+    skriv(s, cx, my + 2, { align: 'c', color: PAL.ink });
+  });
+  let ry = y + 4 + kh + 3;
+  const kol = Math.floor((V.W - 8) / 3);
+  [[T(['Thrill', 'Spänning']), b.spanning, PAL.gul1], [T(['Force', 'Intensitet']), b.intensitet, b.intensitet > 8.5 ? PAL.rod1 : PAL.ora1], [T(['Nausea', 'Illamående']), b.illamaende, b.illamaende > 7 ? PAL.rod1 : PAL.filt1]].forEach(([s, v, f], i) => {
+    const x = 4 + i * kol; let nm = s; while (textW(nm) > kol - 24 && nm.length > 3) nm = nm.slice(0, -1);
+    skriv(nm, x, ry, { color: PAL.vit1, shadow: PAL.tra4 }); skriv(rutor.bet(v), x + kol - 5, ry, { align: 'r', color: PAL.vit, shadow: PAL.tra4 }); stapel(x, ry + 10, kol - 5, 5, v / 10, f, PAL.tra4);
+  });
+  ry += 18;
+  const s2 = klar ? T(['Done', 'Klar']) : T(['Close loop', 'Slut ihop']), w2 = Math.max(56, textW(s2) + 14), aw = Math.max(kh, textW(T(['Undo', 'Ångra'])) + 12), fw = kh;
+  knapp('spar_klar', V.W - w2 - 4, ry, w2, kh, s2, slutIhop, { farg: klar ? 'gron' : 'bla', ljud: null });
+  knapp('spar_angra', V.W - w2 - aw - 8, ry, aw, kh, T(['Undo', 'Ångra']), () => { varld.kortaSpar(o, o.spar.length - 1, 1); }, { farg: 'papp', av: !n });
+  knapp('spar_flytta', 4, ry, fw, kh, '', () => { LAGE.flytta = !LAGE.flytta; }, { farg: LAGE.flytta ? 'gul' : 'papp' }); bild(ikon('hand'), 4 + ((fw - 12) >> 1), ry + ((kh - 15) >> 1));
+  knapp('spar_stang', 4 + fw + 3, ry, fw, kh, '✗', () => { vy.satLage('titta'); }, { farg: 'rod', ljud: 'close' });
+  const tx = 4 + 2 * fw + 9;
+  bild(ikon('mynt'), tx, ry + 1); skriv(tal(lager.sparKost(h)), tx + 13, ry + 4, { color: S.mynt < lager.sparKost(h) ? PAL.rod0 : PAL.gul0, shadow: PAL.tra4 });
+  skriv(T(['Height {0}', 'Höjd {0}'], h), tx, ry + 16, { color: PAL.vit1, shadow: PAL.tra4 });
+}
 vy.vyHandelser({
   blockerad: () => oppen(),
   bara: () => !!spel.foto,
@@ -140,7 +192,7 @@ vy.vyHandelser({
   riv(tx, ty, drag) {
     const o = varld.objPa(tx, ty);
     if (drag && o) return;                    // att dra river bara vägar
-    if (drag && varld.koPa(tx, ty)) return;   // kön tas bara bort med ett tryck
+    if (drag && (varld.koPa(tx, ty) || varld.sparPa(tx, ty))) return;   // kön tas bara bort med ett tryck
     if (o && D.KATALOG[o.id].kat !== 'dekor' && !(LAGE.rivMal && LAGE.rivMal[4] === o.n)) {
       const d = D.KATALOG[o.id]; LAGE.rivMal = [o.x, o.y, d.fot[0], d.fot[1], o.n];
       meddela(T(['Tap again to remove the {0}.', 'Tryck igen för att riva {0}.'], namnPa(o.id)), PAL.ora0); return;
@@ -169,6 +221,21 @@ vy.vyHandelser({
     if (!drag) { ljud.spela('warn'); meddela(varld.koPa(tx, ty) || varld.objPa(tx, ty) || varld.arVag(tx, ty) ? T(['The queue grows from its end, next to the green squares.', 'Kön växer från sitt slut, vid de gröna rutorna.']) : varld.arAgd(tx, ty) ? T(['The queue grows from its end, next to the green squares.', 'Kön växer från sitt slut, vid de gröna rutorna.']) : T(['Buy this land first.', 'Köp den här marken först.']), PAL.ora0); }
   },
   koTryck(o) { koLage(o); },
+  // spårläget: dra banan ruta för ruta med det valda verktyget, tillbaka på förra rutan tar bort den sista
+  kanSpar: (o, x, y) => varld.kanSpar(o, x, y, spel.sparL || 0).ok,
+  spar(tx, ty, drag) {
+    const o = varld.hittaObj(LAGE.koN); if (!o) return;
+    const n = o.spar.length, sist = n ? o.spar[n - 1] : null;
+    if (sist && sist[0] === tx && sist[1] === ty) { if (!drag) { varld.kortaSpar(o, n - 1, 1); ljud.spela('tap'); } return; }
+    if (drag && n > 1 && o.spar[n - 2][0] === tx && o.spar[n - 2][1] === ty) { varld.kortaSpar(o, n - 1, 1); ljud.spela('tap'); return; }
+    const r = varld.laggSpar(o, tx, ty, spel.sparL || 0);
+    if (r.ok) { ljud.spela('tap', { ton: 0.9 + 0.12 * (r.h0 + r.l) }); if (r.klar) sparKlart(o); return; }
+    if (r.varfor === 'mynt') { saknas(r.kost); return; }
+    if (drag && r.varfor === 'intill') return;
+    const s = { klar: T(['The loop is closed. Tap Done!', 'Slingan är sluten. Tryck på Klar!']), lang: T(['That\'s the longest track there is.', 'Längre än så här blir ingen bana.']), hogt: T(['Come down to the ground before the station.', 'Kom ner till marken före stationen.']),
+      upptaget: T(['Something is in the way. From height 2 the track can cross paths.', 'Något är i vägen. Från höjd 2 kan banan gå över vägar.']), intill: T(['Drag from the green square.', 'Dra från den gröna rutan.']) }[r.varfor];
+    if (s && (!drag || performance.now() - (spel.sparT || 0) > 2500)) { spel.sparT = performance.now(); if (!drag) ljud.spela('warn'); meddela(s, PAL.ora0); }
+  },
   slapp(x, y) {
     const p = S.personal.find((q) => q.nr === LAGE.persNr); if (!p) { vy.satLage('titta'); return; }
     if (!varld.arVag(x, y)) { ljud.spela('warn'); meddela(T(['Let go on a path. Staff walk on the paths.', 'Släpp på en väg. Personalen går på vägarna.']), PAL.ora0); return; }
@@ -413,6 +480,7 @@ function valjSak(id) {
 const HINDER = {
   vag: ['On a path', 'Står på väg'], ko: ['On a queue', 'Står på en kö'], upptaget: ['Something is in the way', 'Något står i vägen'],
   mark: ['Buy the land first', 'Köp marken först'], komark: ['The queue needs your land', 'Kön behöver din mark'], koplats: ['The queue needs room', 'Kön behöver plats'],
+  spar: ['The track has no room', 'Spåret får inte plats'],
   vatten: ['In the water', 'Står i vattnet'], kravvatten: ['Must be next to water', 'Måste ligga vid vatten'],
   forsk: ['Research it first', 'Forska fram först'], max: ['You already have one', 'Du har redan en'],
 };
@@ -474,6 +542,7 @@ function byggHar() {
     if (tm.klar && !temaFore.includes(q.n)) { ljud.spela('shine'); vy.effektPa('klar', q); mat('tema_' + tm.t.id); meddela(T(['{0}! The riders of {1} get 20% happier.', '{0}! Åkarna på {1} blir 20 % gladare.'], T(tm.t.namn), namnPa(q.id)), PAL.gul0, { d: 4 }); break; }
     if (!tm.klar && tm.n && d.tema === tm.t.id && Math.abs(q.x - o.x) < 9 && Math.abs(q.y - o.y) < 9) meddela(`${T(tm.t.namn)}: ${tm.n}/${D.TEMA_ANTAL}`, PAL.gul0, { d: 2 });
   }
+  if (id === 'egenbana') { o.nn = (Math.random() * D.BANNAMN.length) | 0; o.farg = S.karta.obj.filter((q) => q.id === id).length - 1; sparLage(o); return; }
   if (d.kat === 'dekor') { LAGE.fro = (Math.random() * 1000) | 0; return; }   // fortsätt plantera
   vy.satLage('titta'); spel.meny = !guide.guideAktiv() && k.vagOk !== false;
   // ädelstensfickan: när ett bygge har några minuter kvar och ädelstenarna inte räcker
@@ -530,6 +599,8 @@ rutor.handlingar({
   skyndaForsk(id) { if (lager.skyndaForsk(id)) { ljud.spela('shine'); mat('forsk_skynda'); stang(); kollaForskningNu(); } else { ljud.spela('warn'); valutaSlut(); visa('butik', { fran: 'skynda', markera: 'ficka' }); } },
   laga(o) { if (sim.laga(o)) { ljud.spela('laga'); mat('laga'); } },
   koObj(o) { stang(); koLage(o); },
+  sparObj: (o) => sparLage(o),
+  bytNamn(o) { o.nn = ((o.nn | 0) + 1) % D.BANNAMN.length; lager.spara(); ljud.spela('page'); },
   flyttaObj: (o) => flyttaObj(o),
   rivObj(o) { const res = varld.riv(o.x, o.y); if (res) { ljud.spela('build'); meddela(T(['Removed. You got {0} coins back.', 'Riven. Du fick tillbaka {0} mynt.'], tal(res.tillbaka)), PAL.gul0); } },
   pigga(q) { if (sim.pigga(q)) ljud.spela('pling', { ton: 1.2 }); },
@@ -678,7 +749,7 @@ const BORD = [
 ];
 const KNAPP_H = skarm.knappH;
 // höjden på listen i väg- och placeringsläget: knapparna är 44 pt, med en rad text över eller under
-const lageH = () => (LAGE.typ === 'vag' ? 30 + KNAPP_H() : LAGE.typ === 'placera' ? 26 + KNAPP_H() : Math.max(LAGE.typ === 'pers' ? 36 : 34, 9 + KNAPP_H()));
+const lageH = () => (LAGE.typ === 'vag' ? 30 + KNAPP_H() : LAGE.typ === 'placera' ? 26 + KNAPP_H() : LAGE.typ === 'spar' ? 34 + 2 * KNAPP_H() : Math.max(LAGE.typ === 'pers' ? 36 : 34, 9 + KNAPP_H()));
 const nedreH = () => (spel.meny ? menyH() : LAGE.typ !== 'titta' ? lageH() : BORD_H);
 function ritaAllt(t, dt) {
   if (spel.foto) { ritaFoto(t, dt); return; }
@@ -1062,7 +1133,8 @@ function ritaLageBar(t, y) {
     skarm.wrap(T(o.namn), tx - 24).slice(0, 2).forEach((r, i) => skriv(r, 21, y + 6 + i * 11, { color: PAL.vit, shadow: PAL.tra4 }));
     knapp('mark_tillbaka', tx, y + 4, tw, kh, T(['Back', 'Tillbaka']), () => { vy.satLage('titta'); visa('mark'); }, { farg: 'papp' });
     knapp('mark_kop', V.W - bw - 4, y + 4, bw, kh, ks, () => { if (!kan) { ljud.spela('warn'); meddela(T(['Buy {0} first', 'Köp {0} först'], T(D.OMRADEN.find((x) => x.id === o.kraver).namn)), PAL.ora0); return; } if (S.mynt < o.kost) return saknas(o.kost); kopMark(o.id); }, { farg: kan && S.mynt >= o.kost ? 'gron' : 'gra', ikon: ikon(kan ? 'mynt' : 'las'), ljud: null, tryckAv: true });
-  } else if (LAGE.typ === 'riv') {
+  } else if (LAGE.typ === 'spar') ritaSparBar(y);
+  else if (LAGE.typ === 'riv') {
     bild(menyIkon('riv'), 6, y + 8);
     skriv(T(['Tap what should go', 'Tryck på det som ska bort']), 26, y + 12, { color: PAL.vit, shadow: PAL.tra4 });
     knapp('riv_klar', V.W - klarW - 4, y + 4, klarW, KNAPP_H(), T(['Done', 'Klar']), () => { vy.satLage('titta'); spel.meny = true; spel.kat = 'ak'; }, { farg: 'gron' });
@@ -1242,7 +1314,7 @@ if (lager.nySpelare) mat('ny_spelare');
   // några besökare finns redan i parken när man kommer tillbaka
   for (let i = 0; i < 40; i++) sim.uppdatera(0.5);
 })();
-Object.assign(window, { __visa: visa, __stang: stang, __V: V, __zon: skarm.zonAv, __zoner: skarm.allaZoner, __guide: () => guide.guideSteg(), __sim: (sek) => { for (let i = 0; i < sek * 20; i++) sim.uppdatera(1 / 20); }, __varld: varld, __vy: vy, __lager: lager, __sim$: sim, __fyr: fyrverkeri });
+Object.assign(window, { __visa: visa, __stang: stang, __V: V, __zon: skarm.zonAv, __zoner: skarm.allaZoner, __guide: () => guide.guideSteg(), __sim: (sek) => { for (let i = 0; i < sek * 20; i++) sim.uppdatera(1 / 20); }, __varld: varld, __bana: banModul, __vy: vy, __lager: lager, __sim$: sim, __fyr: fyrverkeri });
 
 // ---------- bildrutan ----------
 let sistaRuta = performance.now(), stjT = 0, varNatt = P.natt > 0.5;

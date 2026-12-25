@@ -7,8 +7,9 @@ import { sasLage, ryktF, kanSalja, saljStart } from './lager.js';
 import { S, ager, klar, pris, turSek, kap, uppgrKost, skyndaKost, antal, folkKost, sokande, sokKost, omradeAgt, omradeKan, gavaKlar, gavaMynt, svitNu, uppdragIdag,
   fyrKvar, fyrOm, boostKvar, myntFaktor, prisF, dagbok, nastaKrav, kravLage, forskar, forskPlatser, forskLage, kvarAttForska, skyndaForskKost } from './lager.js';
 import { KATALOG, OMRADEN, PERSONAL, PERSONAL_ORDNING, KOSTYMER, KOP, GAVOR, KOPORDNING, NIVA_MAX, RIV_TILLBAKA, NAMN, SOK_KOST, omdome,
-  behoverForsk, forskKost, TEMA_ANTAL, GAST_MAX, TYPER, TRIVS_GRANS, PRIS_STEG, STAT_DAGAR, forskTid, FORSK_PLATSER, BANK_GEM } from './data.js';
+  behoverForsk, forskKost, BANNAMN, TEMA_ANTAL, GAST_MAX, TYPER, TRIVS_GRANS, PRIS_STEG, STAT_DAGAR, forskTid, FORSK_PLATSER, BANK_GEM } from './data.js';
 import { hittaObj, harKo, koSlut, tema } from './varld.js';
+import { bana, banKlar, defO } from './bana.js';
 import { koInfo } from './sim.js';
 import { P, attLage, parkLage, tjanatIdag, orsaker, inkomstPerSek, smak, onskemal } from './sim.js';
 import { GFX } from './vy.js';
@@ -185,6 +186,8 @@ function matare(x, y, w, namn, del, f) {
 }
 const gastNamn = (q) => NAMN[q.fro % NAMN.length];
 // vad nästa nivå ger: dyrare biljett, ibland en plats till, och fler besökare väljer åket
+export const namnO = (o) => (o.id === 'egenbana' ? T(BANNAMN[(o.nn | 0) % BANNAMN.length]) : T(KATALOG[o.id].namn));
+export const bet = (v) => { const s = v.toFixed(1); return SPRAK && SPRAK.startsWith && SPRAK.startsWith('en') ? s : s.replace('.', ','); };
 function nastaNiva(o) {
   const n = { ...o, niva: o.niva + 1 }, delar = [T(['ticket {0} → {1}', 'biljett {0} → {1}'], tal(Math.round(pris(o))), tal(Math.round(pris(n))))];
   if (kap(n) > kap(o)) delar.push(T(['+1 seat', '+1 plats']));
@@ -244,7 +247,7 @@ const RUTA = {
   obj(d, t) {
     const o = hittaObj(d.n);
     if (!o) { stang(); return; }
-    const df = KATALOG[o.id], a = attLage(o), nu = Date.now(), ar = klar(o, nu);
+    const df = defO(o), a = attLage(o), nu = Date.now(), ar = klar(o, nu), eb = o.id === 'egenbana' ? bana(o) : null, ebKlar = !eb || banKlar(o);
     const harPris = !!df.pris, ik = motivIkon(o.id, o.guld), kh = knappH();
     const medKo = harKo(o.id) && ar, c = ar ? uppgrKost(o) : null;
     const bw = Math.min(244, V.W - 6, 300) - 20;
@@ -252,8 +255,9 @@ const RUTA = {
     const nastaS = c != null ? nastaNiva(o) : '';
     const hogt = o.id === 'entre' ? 120 : 16 + textH + 10 + (!ar ? 25 + kh + 4
       : (harPris ? 33 + kh + 16 + (df.kat === 'ak' ? 23 : 0) + (tema(o) ? 11 : 0) + (o.vid ? 11 : 0) : df.korg || df.sitt ? 11 : 0) + (a.trasig ? kh + 8 : 0) + (medKo ? kh + 4 : 0)
-        + (c != null ? wrap(nastaS, bw).length * LINE + 3 + kh + 4 : 0) + kh + 4);
-    const r = ark(232, hogt, T(df.namn));
+        + (c != null ? wrap(nastaS, bw).length * LINE + 3 + kh + 4 : 0) + kh + 4 + (eb ? kh + 4 + 18 : 0));
+    const r = ark(232, hogt, eb ? namnO(o) : T(df.namn));
+    if (eb) zon('byt_namn', r.x + 40, r.y - 12, r.w - 80, 24, () => H.bytNamn && H.bytNamn(o));
     let y = r.iy;
     rect(r.ix, y, 28, 28, PAL.kontur); rect(r.ix + 1, y + 1, 26, 26, PAL.pap0);
     if (ik) bild(ik, r.ix + 2, y + 2);
@@ -271,6 +275,13 @@ const RUTA = {
       if (vard) skriv(`${c} = ${vard}`, r.ix + r.iw, y, { align: 'r', color: ink2 });
       knapp('skynda', r.ix, r.y + r.h - 10 - kh, r.iw, kh, T(['Finish now: {0} gems', 'Klart nu: {0} ädelstenar'], c), () => H.skynda && H.skynda(o), { farg: S.gem >= c ? 'bla' : 'gra', ikon: GR.ikon('gem'), ljud: null });
       return;
+    }
+    if (eb) {
+      const kol = Math.floor(r.iw / 3);
+      [[T(['Thrill', 'Spänning']), eb.spanning, PAL.gul2], [T(['Force', 'Intensitet']), eb.intensitet, eb.intensitet > 8.5 ? PAL.rod1 : PAL.ora1], [T(['Nausea', 'Illamående']), eb.illamaende, eb.illamaende > 7 ? PAL.rod1 : PAL.filt1]].forEach(([s, v, f], i) => {
+        const x = r.ix + i * kol; skriv(kort(s, kol - 22), x, y, { color: ink2 }); skriv(bet(v), x + kol - 5, y, { align: 'r', color: ink }); stapel(x, y + 10, kol - 5, 4, v / 10, f, PAL.pap3);
+      });
+      y += 18;
     }
     if (harPris) {
       const rad = (namn, s) => { skriv(namn, r.ix, y, { color: ink2 }); skriv(s, r.ix + r.iw, y, { align: 'r', color: ink }); y += 11; };
@@ -310,6 +321,7 @@ const RUTA = {
       rader.forEach((s, i) => skriv(s, r.ix, by - 3 - rader.length * LINE + i * LINE + 2, { color: PAL.filt3 }));
       by -= rader.length * LINE + 3;
     }
+    if (eb) { by -= kh + 4; knapp('bygg_spar', r.ix, by, r.iw, kh, ebKlar ? T(['Change the track', 'Bygg om spåret']) : T(['Draw the track', 'Rita spåret']), () => H.sparObj && H.sparObj(o), { farg: ebKlar ? 'papp' : 'gul' }); }
     if (medKo) {
       by -= kh + 4;
       const nar = koSlut(o.ko), info = koInfo(o);

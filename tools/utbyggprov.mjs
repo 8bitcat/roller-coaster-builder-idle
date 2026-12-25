@@ -79,6 +79,37 @@ const DELAR = {
     await q.ev(() => window.__visa('obj', { n: window.__S.karta.obj.find((o) => o.id === 'svanbatar').n })); await q.pg.waitForTimeout(400); await q.shot('vid'); await q.stang();
     await q.ev(() => { window.__vy.visaRuta(18, 13, true); window.__vy.zooma(true); }); await q.pg.waitForTimeout(700); await q.shot('ut');
   },
+  async bana() {
+    const q = await sida('bana', '2027-08-01T12:00:00');
+    await q.ev(() => { const V = window.__varld, S = window.__S; S.karta.omr = ['start', 'vast', 'norr']; S.karta.obj = S.karta.obj.filter((o) => o.id === 'entre' || o.y > 24); V.lasVarld(); S.mynt = 9e5; S.forsk.kand.push('egenbana'); const kp = V.kanPlacera('egenbana', 11, 21); if (!kp.ok) throw new Error(JSON.stringify(kp)); window.__p = V.placera('egenbana', 11, 21).n; const o = V.hittaObj(window.__p); o.klar = 0; o.farg = 0; window.__sim(1); window.__visa('obj', { n: window.__p }); });
+    await q.pg.waitForTimeout(500); await q.shot('obj-tom'); await q.tryck('bygg_spar', 700); await q.shot('rita-start');
+    q.koll('spårläget', await q.ev(() => window.__L.typ === 'spar'));
+    const punkt = (x, y) => q.ev(([x, y]) => { const r = document.getElementById('spel').getBoundingClientRect(), k = r.height / window.__V.H, [a, b] = window.__vy.tillSkarm(x * 16 + 8, y * 16 + 8); return [a * k, b * k]; }, [x, y]);
+    const drag = async (l, ps) => { await q.tryck('spar_' + l, 150); let first = true; for (const p of ps) { const [a, b] = await punkt(...p); await q.pg.mouse.move(a, b); if (first) { await q.pg.mouse.down(); first = false; } await q.pg.waitForTimeout(40); } await q.pg.mouse.up(); await q.pg.waitForTimeout(120); };
+    await drag('backe', [[14, 21], [15, 21], [16, 21]]); await drag('rakt', [[17, 21]]); await drag('rakt', [[17, 20], [17, 19]]);
+    q.koll('spåret dras med fingret', (await q.ev(() => window.__varld.hittaObj(window.__p).spar.join(' '))) === '14,21,1 15,21,1 16,21,1 17,21,0 17,20,0 17,19,0', await q.ev(() => window.__varld.hittaObj(window.__p).spar.join(' ')));
+    await q.shot('rita-mitt');
+    const m = await q.ev(() => { const S = window.__S; const o = window.__varld.hittaObj(window.__p); return [S.mynt, o.spar.length]; });
+    await q.tryck('spar_angra', 200); q.koll('ångra ger pengarna tillbaka', await q.ev(([a, n]) => window.__varld.hittaObj(window.__p).spar.length === n - 1 && window.__S.mynt > a, m));
+    await drag('fall', [[17, 19]]); await drag('rakt', [[17, 18]]);
+    await q.tryck('spar_klar', 1600); await q.shot('klar');
+    const r = await q.ev(() => { const o = window.__varld.hittaObj(window.__p), b = window.__bana.bana(o); return { klar: window.__bana.banKlar(o), n: b.n, sp: b.spanning, int: b.intensitet, ill: b.illamaende, pris: b.def.pris, sek: b.def.sek, kap: b.def.kap, spar: o.spar.join(' ') }; });
+    q.koll('slut ihop', r.klar, JSON.stringify(r));
+    await q.ev(() => window.__vy.satLage('titta')); await q.ev(() => window.__visa('obj', { n: window.__p })); await q.pg.waitForTimeout(500); await q.shot('obj'); await q.stang();
+    // en större bana med höga fall, över gången
+    const st = await q.ev(() => { const V = window.__varld, B = window.__bana, o = V.hittaObj(window.__p); V.kortaSpar(o, 0, 1); window.__S.mynt = 9e5; let x = 14, y = 21, dx = 1, dy = 0; const ut = [];
+      const g = (s) => { for (const c of s) { if ('NOSV'.includes(c)) { [dx, dy] = { N: [0, -1], O: [1, 0], S: [0, 1], V: [-1, 0] }[c]; continue; } const n = o.spar.length ? [o.spar.at(-1)[0] + dx, o.spar.at(-1)[1] + dy] : [x, y]; const k = V.laggSpar(o, ...n, { u: 1, r: 0, n: -1, b: -2 }[c]); if (!k.ok) ut.push(c + ':' + n + ':' + k.varfor); } };
+      g('OuuuuurNrrrVrbbruurNrrVrbbrurr'); const s = V.slutHem(o); const b = B.bana(o); return { ut, s, klar: B.banKlar(o), n: b.n, h: b.hogst, fall: b.storst, sp: b.spanning, int: b.intensitet, ill: b.illamaende, pris: b.def.pris, sek: b.def.sek, kap: b.def.kap, v: b.vmax.toFixed(1), spar: o.spar.join(' ') }; });
+    q.koll('stor bana', st.klar, JSON.stringify(st));
+    await q.ev(() => { const o = window.__varld.hittaObj(window.__p); window.__vy.visaRuta(13, 18, true); const f = window.__varld.startKo; window.__sim(30); });
+    await q.pg.waitForTimeout(500); await q.shot('stor1'); await q.ev(() => window.__sim(4)); await q.pg.waitForTimeout(200); await q.shot('stor2');
+    await q.ev(() => window.__sim(40)); const k = await q.ev(() => { const o = window.__varld.hittaObj(window.__p); const a = window.__sim$.attLage(o); return [a && a.fas, a && a.aker.length, (o.ko || []).length]; }); q.koll('besökarna åker', k[0] === 'kor' && k[1] > 0, JSON.stringify(k));
+    await q.ev(() => { window.__S.dygn = 0.8; }); await q.pg.waitForTimeout(400); await q.shot('stor-natt');
+    const f = await q.ev(() => { const V = window.__varld, B = window.__bana, S = window.__S, o = V.hittaObj(window.__p), ut = {}; const h2 = B.rutor(o).find((r) => Math.min(r.h0, r.h1) >= 2), h0 = B.rutor(o).find((r) => Math.max(r.h0, r.h1) === 0);
+      ut.under = V.laggVag(h2.x, h2.y) && V.arVag(h2.x, h2.y); ut.lagt = V.laggVag(h0.x, h0.y) === true; ut.kvar = B.banKlar(o); ut.trad = V.kanPlacera('trad', h2.x, h2.y).ok; V.rivPa?.(h2.x, h2.y);
+      const fx = o.x, m0 = S.mynt, r = V.kanFlytta(o, o.x, o.y - 2); ut.kanFlytta = r.ok || r.varfor; if (r.ok) { V.flytta(o, o.x, o.y - 2); ut.klarEfter = B.banKlar(o); } ut.funk = Object.keys(V).filter((k) => /riv/i.test(k)).join(); return ut; });
+    q.koll('väg under hög bana, flytt', f.under && !f.lagt && f.kvar && !f.trad && (f.kanFlytta !== true || f.klarEfter), JSON.stringify(f));
+  },
   async salj() {
     const q = await sida('salj', '2027-08-01T12:00:00');
     await q.ev(() => { window.__S.stj = 5; window.__S.gem = 77; window.__S.forsk.kand.push('hjul'); window.__lager.sokande('stadare'); window.__lager.anstall('stadare', 0); window.__visa('uppdrag'); }); await q.pg.waitForTimeout(400); await q.shot('uppdrag');

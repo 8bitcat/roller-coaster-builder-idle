@@ -14,7 +14,7 @@ const TAU = Math.PI * 2;
 // mjuk krusning med perioden 16 åt båda hållen (−1 … 1)
 const per = (x, y) => (Math.sin((x + 2 * y) * TAU / 16) * 0.55 + Math.sin((2 * x - y) * TAU / 16 + 1.3) * 0.45);
 // en bukt mitt på rutans kant. Den är noll nära hörnen, så grannrutan märker inget (brinken läser 5 punkter upp i rutan ovanför)
-const bukt = (v, s) => (s <= 1 || s >= 11 ? 0 : [0, 1.1, 1.8, -0.7][v] * Math.sin((s - 1) / 10 * Math.PI));
+const bukt = (v, s) => (s <= 1 || s >= 11 ? 0 : [0.8, 1.7, 2.4, -0.8][v] * Math.sin((s - 1) / 10 * Math.PI));
 const RUND = 7;
 // grannrutorna som rektanglar: [bit, x0, y0]
 const GR = [[1, 0, -16], [2, 16, 0], [4, 0, 16], [8, -16, 0], [16, 16, -16], [32, 16, 16], [64, -16, 16], [128, -16, -16]];
@@ -66,7 +66,7 @@ function nackros(P, x, y, blom) {
 }
 
 // ---------------------------------------------------------------- sjön
-const L0 = 1.7;                                                  // så brett syns gräset inne i vattenrutan
+const L0 = 2;                                                    // så brett syns gräset inne i vattenrutan
 const SJO = V[2], SJO_LJUS = mix(V[1], V[2], 0.45), SJO_GRUND = V[1], SJO_DJUP = mix(V[2], V[3], 0.3);
 function sjoBild(mask, v) {
   return bildAv('sjo' + mask + '_' + v, 16, 16, (P) => {
@@ -80,6 +80,7 @@ function sjoBild(mask, v) {
         continue;
       }
       let k = 1; while (k < 6 && !land(x, y - k)) k++;
+      if (k < 6 && D(x, y - k + 2) - D(x, y - k) < Math.max(0.8, Math.abs(D(x + 1, y - k + 1) - D(x - 1, y - k + 1)))) k = 6;   // bara där stranden vetter nedåt, inte i en sidokants trappsteg
       const e = d - L0, vf = per(x + 5, y + 3) * 0.7;
       if (k === 1) { P.px(x, y, J[2]); continue; }               // jordbrinken under den övre kanten
       if (k === 2) { P.px(x, y, hash(x, 3, 7) < 0.25 ? S[2] : J[3]); continue; }
@@ -92,13 +93,14 @@ function sjoBild(mask, v) {
       else if (e < 6.4 + vf) P.px(x, y, SJO_LJUS);
       else P.px(x, y, e < 11.5 + vf ? SJO : SJO_DJUP);
     }
-    krusning(P, (x, y) => D(x, y) - (mask & 1 ? 0 : 3), v + ((mask * 7) & 3) * 4, SJO_LJUS, V[3]);
+    krusning(P, (x, y) => D(x, y) - (mask & 1 ? 0 : 3), v + ((mask * 7) & 3) * 10, SJO_LJUS, V[3]);
     // det som växer och ligger vid stranden
     const n = !(mask & 1), o = !(mask & 2), s = !(mask & 4), w = !(mask & 8);
     if (s && v === 1) vass(P, w ? 6 : 3, 12, 3, mask);
-    if (s && v === 3) { sten(P, w ? 6 : o ? 5 : 3, 10, 4, 3); if (!w && !o) sten(P, 8, 11, 3, 2); }
+    if (s && v === 3) { sten(P, w ? 6 : o ? 5 : 3, 9, 5, 4); if (!w && !o) sten(P, 9, 11, 3, 2); }
     if (n && !s && v === 2) vass(P, o ? 4 : 7, 14, 2, mask + 1);
-    if (w && !s && !n && v === 0) sten(P, 3, 6, 4, 3);
+    if (w && !s && !n && v === 0) sten(P, 4, 6, 4, 3);
+    if (w && !s && !n && v === 1) vass(P, 4, 11, 2, mask + 3);
     if (o && !s && !n && v === 2) vass(P, 9, 11, 2, mask + 2);
     if (v === 3 && !s && (n || w || o)) nackros(P, w ? 8 : 4, 10, n);
   }, { kontur: false });
@@ -121,7 +123,7 @@ function havBild(mask, v) {
       else if (e < 8 + vf) P.px(x, y, HLJUS);
       else P.px(x, y, e < 11.8 + vf ? HAV : HDJUP);
     }
-    krusning(P, (x, y) => D(x, y) - 2, v + ((mask * 7) & 3) * 4, HLJUS, mix(HAV, V[3], 0.35));
+    krusning(P, (x, y) => D(x, y) - 2, v + ((mask * 7) & 3) * 10, HLJUS, mix(HAV, V[3], 0.35));
   }, { kontur: false });
 }
 
@@ -143,9 +145,9 @@ function bryggaBild(mask, v) {
     for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
       if (!inne(x, y)) continue;
       const a = lodratt ? y : x, b = lodratt ? x : y, i = a >> 2;
-      let c = a % 4 === 3 ? T[3] : [T[1], mix(T[1], T[0], 0.4), mix(T[1], T[2], 0.4), T[1]][(hash(i, v, 5) * 4) | 0];
+      let c = a % 4 === 3 ? mix(T[2], T[3], 0.6) : [T[1], mix(T[1], T[0], 0.4), mix(T[1], T[2], 0.4), T[1]][(hash(i, v, 5) * 4) | 0];
       if (a % 4 === 0) c = mix(c, T[0], 0.45);
-      if (a % 4 === 1 && (b === 4 || b === 10)) c = T[3];        // spikar
+      if (a % 4 === 1 && (b === 4 || b === 10)) c = T[2];        // spikar
       if (a % 4 === 2 && hash(i, b, 40 + v) < 0.12) c = T[2];
       P.px(x, y, c);
     }
@@ -154,19 +156,19 @@ function bryggaBild(mask, v) {
     if (!o) for (let y = 0; y < 16; y++) if (inne(B0, y)) { P.px(13, y, T[3]); P.px(14, y, 0x1e1a14, 0.32); P.px(15, y, 0x1e1a14, 0.18); }
     if (!w) for (let y = 0; y < 16; y++) if (inne(A0, y)) P.px(1, y, T[4]);
     if (!n) for (let x = 0; x < 16; x++) if (inne(x, A0)) P.px(x, 1, T[4]);
-    // rep och stolpar: ett varv om 8 så att de fortsätter i nästa ruta
-    const rep = R.papper[1], repS = R.papper[3];
-    const repH = (y) => { for (let x = 0; x < 16; x++) if (inne(x, y < 8 ? A0 : B0)) { const h = Math.abs(((x + 5) & 7) - 4) < 2 ? 1 : 0; P.px(x, y + h, (x & 1) ? rep : repS); } };
-    const repV = (x) => { for (let y = 0; y < 16; y++) if (inne(x < 8 ? A0 : B0, y)) P.px(x, y, (y & 1) ? rep : repS); };
-    const stolpe = (x, y) => { P.rect(x, y, 2, 4, T[2]); P.rect(x, y, 1, 4, T[1]); P.rect(x, y, 2, 1, R.papper[0]); P.rect(x, y + 3, 2, 1, T[4]); };
-    if (!w) repV(1);
-    if (!o) repV(13);
-    if (!n) repH(0);
-    if (!s) repH(12);
-    if (!n) for (const x of [3, 11]) stolpe(x, 0);
-    if (!w) for (const y of [2, 10]) stolpe(1, y);
-    if (!o) for (const y of [2, 10]) stolpe(13, y);
-    if (!s) for (const x of [3, 11]) stolpe(x, 11);
+    // räcket: en ljus list längs kanten och stolpar med ljus topp, en på 8 så att de fortsätter i nästa ruta
+    const list = (x, y, i) => { P.px(x, y, i & 7 ? T[0] : T[1]); };
+    for (let i = 0; i < 16; i++) {
+      if (!n && inne(i, A0)) { list(i, 1, i); P.px(i, 2, T[3]); }
+      if (!s && inne(i, B0)) { P.px(i, 11, T[2]); list(i, 12, i); }
+      if (!w && inne(A0, i)) { list(1, i, i); P.px(2, i, T[3]); }
+      if (!o && inne(B0, i)) { P.px(12, i, T[2]); list(13, i, i); }
+    }
+    const stolpe = (x, y, h) => { P.rect(x, y, 2, h, T[3]); P.rect(x, y, 1, h, T[2]); P.rect(x, y, 2, 1, R.papper[0]); P.px(x + 1, y, R.papper[2]); P.rect(x, y + h - 1, 2, 1, T[4]); };
+    if (!n) for (const x of [3, 11]) stolpe(x, 0, 4);
+    if (!w) for (const y of [2, 10]) stolpe(1, y, 4);
+    if (!o) for (const y of [2, 10]) stolpe(13, y, 4);
+    if (!s) for (const x of [3, 11]) stolpe(x, 10, 6);
   }, { kontur: false });
 }
 
@@ -186,14 +188,15 @@ function glitterRita(g, x, y, tx, ty, t, natt, mask) {
 }
 
 const hel = Math.round;
-const variant = (tx, ty) => { const h = hash(tx, ty, 61); return h < 0.4 ? 0 : h < 0.6 ? 1 : h < 0.8 ? 2 : 3; };
+// fyra strandvarianter, och tio för öppet vatten där bara vågorna skiljer
+const variant = (tx, ty, mask) => { const h = hash(tx, ty, 61); return (mask & 255) === 255 ? (h * 10) | 0 : h < 0.31 ? 0 : h < 0.56 ? 1 : h < 0.78 ? 2 : 3; };
 export const VATTEN = {
   // motorn ritar gräset under först, precis som för vag()
-  ruta(g, x, y, mask, tx, ty) { g.drawImage(sjoBild(mask & 255, variant(tx, ty)), hel(x), hel(y)); },
+  ruta(g, x, y, mask, tx, ty) { g.drawImage(sjoBild(mask & 255, variant(tx, ty, mask)), hel(x), hel(y)); },
   // ritar själv sanden under
   havRuta(g, x, y, mask, tx, ty) {
     if ((mask & 255) !== 255) SAND.ruta(g, x, y, tx, ty);
-    g.drawImage(havBild(mask & 255, variant(tx, ty)), hel(x), hel(y));
+    g.drawImage(havBild(mask & 255, variant(tx, ty, mask)), hel(x), hel(y));
   },
   // mask är valfri: utan den håller sig glittret mitt i rutan
   glitter(g, x, y, tx, ty, t, natt, mask = 0) { glitterRita(g, x, y, tx, ty, t, natt || 0, mask); },
@@ -209,24 +212,24 @@ function sandRuta(P, v, matt) {
   const h = (i, k) => hash(i + v * 23, k, 81);
   // vindens ränder: korta, svagt böjda streck
   for (let i = 0; i < 3; i++) {
-    if (h(i, 1) < 0.3) continue;
-    const l = 4 + ((h(i, 2) * 4) | 0), x = 1 + ((h(i, 3) * (14 - l)) | 0), y = 2 + i * 5 + ((h(i, 4) * 3) | 0);
+    if (h(i, 1) < 0.42) continue;
+    const l = 4 + ((h(i, 2) * 4) | 0), x = 1 + ((h(i, 3) * (14 - l)) | 0), y = 2 + ((i * 5 + h(9, 4) * 12 + h(i, 4) * 2) % 13 | 0);
     for (let j = 0; j < l; j++) { const yy = y + (j < 1 || j > l - 2 ? 1 : 0); P.px(x + j, yy, ton(SAD)); if (j > 0 && j < l - 1) P.px(x + j, yy - 1, ton(SAL)); }
   }
   for (let i = 0; i < (matt ? 4 : 5); i++) P.px(1 + ((h(i, 5) * 14) | 0), 1 + ((h(i, 6) * 14) | 0), ton(i % 2 ? SAM : SAL));
   const x = 3 + ((h(7, 7) * 8) | 0), y = 4 + ((h(7, 8) * 7) | 0);
   if (matt) {                                                    // torrt strandgräs på den orörda marken
-    if (v % 3 === 1) { const c = mix(G[3], EJ, 0.35), l = mix(G[1], EJ, 0.45); P.px(x, y - 2, l); P.px(x, y - 1, c); P.px(x + 1, y, c); P.px(x + 2, y - 1, c); P.px(x + 3, y - 2, l); P.px(x + 2, y, c); P.px(x + 1, y - 2, l); P.px(x + 1, y - 1, l); }
+    if (v === 4) { const c = mix(G[3], EJ, 0.35), l = mix(G[1], EJ, 0.45); P.px(x, y - 2, l); P.px(x, y - 1, c); P.px(x + 1, y, c); P.px(x + 2, y - 1, c); P.px(x + 3, y - 2, l); P.px(x + 2, y, c); P.px(x + 1, y - 2, l); P.px(x + 1, y - 1, l); }
     return;
   }
-  if (v === 3) { P.px(x, y, R.rosa[1]); P.px(x + 1, y, R.rosa[0]); P.px(x + 1, y - 1, R.vitt[0]); P.px(x, y - 1, R.rosa[0]); P.px(x, y + 1, SAM); P.px(x + 1, y + 1, SAM); }   // mussla
-  if (v === 4) { P.px(x, y, R.vitt[0]); P.px(x + 1, y, R.vitt[2]); P.px(x + 1, y + 1, SAM); P.px(x > 8 ? x - 4 : x + 5, y + 3, S[1]); }                                          // snäcka och sten
-  if (v === 5) { const o = R.ora; P.px(x + 1, y - 1, o[0]); P.rect(x, y, 3, 1, o[1]); P.px(x + 1, y, o[0]); P.px(x, y + 1, o[2]); P.px(x + 2, y + 1, o[2]); P.px(x + 1, y + 1, SAM); }   // sjöstjärna
+  if (v === 6) { P.px(x, y, R.rosa[1]); P.px(x + 1, y, R.rosa[0]); P.px(x + 1, y - 1, R.vitt[0]); P.px(x, y - 1, R.rosa[0]); P.px(x, y + 1, SAM); P.px(x + 1, y + 1, SAM); }   // mussla
+  if (v === 7) { P.px(x, y, R.vitt[0]); P.px(x + 1, y, R.vitt[2]); P.px(x + 1, y + 1, SAM); P.px(x > 8 ? x - 4 : x + 5, y + 3, S[1]); }                                          // snäcka och sten
+  if (v === 8) { const o = R.ora; P.px(x + 1, y - 1, o[1]); P.rect(x, y, 3, 1, o[1]); P.px(x + 1, y, o[2]); P.px(x, y + 1, o[2]); P.px(x + 2, y + 1, o[2]); P.px(x + 1, y + 1, SAM); }   // sjöstjärna
 }
 const sandBild = (v, matt) => bildAv((matt ? 'sandEj' : 'sand') + v, 16, 16, (P) => sandRuta(P, v, matt), { kontur: false });
 export const SAND = {
-  ruta(g, x, y, tx, ty) { const h = hash(tx, ty, 91), v = h < 0.3 ? 0 : h < 0.58 ? 1 : h < 0.85 ? 2 : h < 0.91 ? 3 : h < 0.96 ? 4 : 5; g.drawImage(sandBild(v, false), hel(x), hel(y)); },
-  ejKopt(g, x, y, tx, ty) { g.drawImage(sandBild((hash(tx, ty, 92) * 6) | 0, true), hel(x), hel(y)); },
+  ruta(g, x, y, tx, ty) { const h = hash(tx, ty, 91), v = h < 0.9 ? (h / 0.15) | 0 : h < 0.94 ? 6 : h < 0.98 ? 7 : 8; g.drawImage(sandBild(v, false), hel(x), hel(y)); },
+  ejKopt(g, x, y, tx, ty) { g.drawImage(sandBild((hash(tx, ty, 92) * 8) | 0, true), hel(x), hel(y)); },
 };
 
 // ---------------------------------------------------------------- den gamla parkens ängsmark
@@ -235,7 +238,7 @@ function torrRuta(P, v, matt) {
   const EJ = 0x87874c, bas = matt ? EJ : TO, ton = (c) => (matt ? mix(c, bas, 0.5) : c);
   P.rect(0, 0, 16, 16, bas);
   const h = (i, k) => hash(i + v * 29, k, 83), set = (x, y, c) => { if (x >= 0 && y >= 0 && x < 16 && y < 16) P.px(x, y, ton(c)); };
-  for (let i = 0; i < 3; i++) {                                  // fläckar: torrt gult och lite kvar av det gröna
+  for (let i = v % 3; i < 3; i++) {                              // fläckar: torrt gult och lite kvar av det gröna
     const cx = 3 + ((h(i, 1) * 10) | 0), cy = 2 + ((h(i, 2) * 12) | 0), c = i === 0 ? mix(TO, R.sand[2], 0.35) : i === 1 ? mix(TO, G[2], 0.28) : TOD;
     for (let y = -1; y <= 1; y++) for (let x = -2; x <= 2; x++) if (Math.abs(x) + Math.abs(y) * 1.6 < 2.3 + h(x + 9, y + i * 5 + 9) * 0.8) set(cx + x, cy + y, c);
   }
@@ -251,17 +254,17 @@ function torrRuta(P, v, matt) {
     set(x - 1, y - 2, TOS); set(x + 1, y - 2, TOS); set(x, y - 2, TOD);
     for (let i = -1; i <= 2; i++) set(x + i, y + 1, TOM);
   };
-  if (v !== 0 && v !== 5) tuva(4 + ((h(8, 1) * 8) | 0), 6 + ((h(8, 2) * 7) | 0));
+  if (matt ? v % 4 === 1 : v % 2) tuva(4 + ((h(8, 1) * 8) | 0), 6 + ((h(8, 2) * 7) | 0));
   const lov = [R.ora[1], R.tak[1], R.gul[2], T[2], R.ora[2]];
-  for (let i = 0; i < (matt ? 1 : [0, 1, 3, 1, 1, 5][v]); i++) {   // löv
+  for (let i = 0; i < (matt ? (v % 4 === 2 ? 2 : 0) : [0, 1, 2, 0, 1, 0, 3, 1, 0, 4][v]); i++) {   // löv
     const x = 1 + ((h(i, 11) * 12) | 0), y = 1 + ((h(i, 12) * 12) | 0), c = lov[(h(i, 13) * 5) | 0];
-    set(x, y, c); set(x + 1, y, mix(c, R.gul[0], 0.3)); set(x + 1, y + 1, TOS); if (i % 2) set(x, y - 1, c); else set(x + 2, y, c);
+    set(x, y, c); set(x + 1, y, mix(c, R.gul[0], 0.3)); set(x + 1, y + 1, TOS); if (i % 2) set(x + 1, y - 1, c); else set(x + 2, y, mix(c, TO, 0.4));
   }
 }
 const torrBild = (v, matt) => bildAv((matt ? 'torrEj' : 'torr') + v, 16, 16, (P) => torrRuta(P, v, matt), { kontur: false });
 export const TORR = {
-  ruta(g, x, y, tx, ty) { const h = hash(tx, ty, 93), v = h < 0.28 ? 0 : h < 0.48 ? 1 : h < 0.63 ? 2 : h < 0.8 ? 3 : h < 0.94 ? 4 : 5; g.drawImage(torrBild(v, false), hel(x), hel(y)); },
-  ejKopt(g, x, y, tx, ty) { g.drawImage(torrBild((hash(tx, ty, 94) * 6) | 0, true), hel(x), hel(y)); },
+  ruta(g, x, y, tx, ty) { const v = (hash(tx, ty, 93) * 10) | 0; g.drawImage(torrBild(v, false), hel(x), hel(y)); },
+  ejKopt(g, x, y, tx, ty) { g.drawImage(torrBild((hash(tx, ty, 94) * 10) | 0, true), hel(x), hel(y)); },
 };
 
 // ---------------------------------------------------------------- dekoren (samma mått som i dekorB.js)
@@ -301,7 +304,7 @@ function klot(P, cx, cy, rx, ry, C) {
 const PB = [0xb4dc62, 0x78b848, 0x4c9640, 0x34743a, 0x245434];
 function palmP(P, cx, by, h, fro, r) {
   const sv = [0, 1, 0, -1][r], sida = fro % 2 ? -1 : 1, topp = by - h + 9;
-  const sx = (y) => { const u = (by - y) / (by - topp); return cx - sida * 2 + Math.round(sida * 4 * u * u + sv * 0.6 * u * u); };
+  const sx = (y) => { const u = (by - y) / (by - topp); return cx - sida * 3 + Math.round(sida * 3.4 * u * u + sv * 0.6 * u * u); };
   for (let y = by; y >= topp; y--) {
     const x = sx(y), b = y > by - 3 ? 4 : 3, k = (by - y) % 3;
     P.rect(x - 1, y, b, 1, k === 2 ? T[3] : T[1]); P.px(x - 1, y, k === 2 ? T[2] : T[0]); P.px(x + b - 2, y, k === 2 ? T[4] : T[2]);
@@ -352,20 +355,20 @@ function badbollP(P, cx, by, fro) {
   const F = [[R.rod, R.bla], [R.gul, R.lila], [R.ora, R.turkos], [R.rosa, R.mynta]][fro], K = [SAL, SAM, 0xc8a062, 0xa07c48], MORK = 0x7c5a38;
   // slottet: två torn och en port
   const torn = (x, y, w, h) => { P.rect(x, y, w, h, K[1]); P.rect(x, y, 1, h, K[0]); P.rect(x + w - 1, y, 1, h, K[2]); for (let i = 0; i < w; i += 2) P.px(x + i, y - 1, K[0]); P.rect(x, y + 1, w, 1, K[2]); };
-  torn(cx - 3, by - 7, 7, 7); torn(cx - 5, by - 10, 4, 10); torn(cx + 2, by - 10, 4, 10);
-  P.rect(cx, by - 4, 2, 4, MORK); P.px(cx - 4, by - 6, MORK); P.px(cx + 4, by - 6, MORK);
-  P.rect(cx - 4, by - 16, 1, 5, T[2]); P.rect(cx - 3, by - 16, 3, 2, F[0][1]); P.px(cx - 3, by - 16, F[0][0]);
-  P.rect(cx - 6, by, 13, 1, K[2]); P.rect(cx - 5, by - 1, 3, 1, K[1]);
+  torn(cx - 4, by - 9, 9, 8); torn(cx - 6, by - 13, 5, 12); torn(cx + 2, by - 11, 5, 10);
+  P.rect(cx, by - 6, 2, 5, MORK); P.rect(cx - 4, by - 10, 1, 2, MORK); P.rect(cx + 4, by - 8, 1, 2, MORK);
+  P.rect(cx - 4, by - 19, 1, 5, T[2]); P.rect(cx - 3, by - 19, 4, 2, F[0][1]); P.rect(cx - 3, by - 19, 2, 1, F[0][0]); P.rect(cx - 3, by - 17, 2, 1, F[0][2]);
+  P.rect(cx - 7, by - 1, 15, 1, K[2]);
   // hinken
   P.rect(cx + 4, by - 4, 5, 5, F[1][1]); P.rect(cx + 4, by - 4, 1, 4, F[1][0]); P.rect(cx + 8, by - 4, 1, 5, F[1][2]); P.rect(cx + 3, by - 5, 7, 1, F[1][0]); P.rect(cx + 5, by - 6, 3, 1, K[1]); P.px(cx + 4, by, F[1][2]); P.rect(cx + 5, by - 2, 3, 1, R.vitt[0]);
   // bollen
-  const bx = cx - 5, y0 = by - 2;
-  for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
-    if (Math.hypot(dx, dy) > 4.4) continue;
+  const bx = cx - 5, y0 = by - 2, rr = 3;
+  for (let dy = -rr; dy <= rr; dy++) for (let dx = -rr; dx <= rr; dx++) {
+    if (Math.hypot(dx, dy) > rr + 0.5) continue;
     const a = varv(Math.floor((Math.atan2(dy + 1.2, dx + 0.8) / TAU + 1.05) * 6), 6), C = a % 2 ? R.vitt : F[(a >> 1) % 2], s = dx * 0.5 + dy * 0.85;
-    P.px(bx + dx, y0 + dy, s < -2 ? C[0] : s > 2.2 ? C[2] : C[a % 2 ? 0 : 1]);
+    P.px(bx + dx, y0 + dy, s < -1.6 ? C[0] : s > 1.6 ? C[2] : C[a % 2 ? 0 : 1]);
   }
-  P.px(bx - 1, y0 - 1, R.vitt[0]); P.px(bx - 2, y0 - 3, 0xffffff);
+  P.px(bx - 1, y0 - 2, 0xffffff);
 }
 
 // vraket: karusellhästen (samma form som i dekorB.js) i rost, på sned, med murgröna och en knäckt stång
@@ -387,20 +390,20 @@ function vrakP(P, cx, by, fro) {
       if (c === 'K') f = R.kontur;
       else if (c === 'm' || c === 't') f = (i + j) % 3 ? T[3] : T[2];
       else if (c === 's' || c === 'g') f = R.gul[3];
-      else if (c === 'S' || c === 'r') f = j % 3 ? 0x8c4a48 : 0xa86458;
-      else { const h = hash(i >> 1, j >> 1, 55 + fro); if (h > 0.8) f = hash(i, j, 3) < 0.5 ? RO[0] : RO[1]; else if (h < 0.07) f = RO[2]; }
+      else if (c === 'S' || c === 'r') f = c === 'S' && j < 8 ? 0xb06a5c : 0x8c4a48;
+      else { const h = hash(i >> 1, j >> 1, 55 + fro); if (h > 0.88 && f === B[1]) f = RO[0]; else if (h > 0.84 && f !== B[0]) f = RO[1]; }
       P.px(x0 + i, y0 + j + lut(i), f);
     }
   });
   // murgrönan: en ranka över ryggen, blad vid marken
   const blad = (x, y, k) => { P.rect(x, y, 2, 2, G[2]); P.px(x, y, G[1]); P.px(x + 1, y + 1, G[3]); if (k) P.px(x + 2, y + 1, G[3]); };
-  for (const [a, b, k] of [[6, 13, 0], [7, 10, 1], [8, 7, 0], [10, 5, 1], [12, 8, 0], [13, 11, 1], [14, 5, 1], [11, 13, 1]]) blad(x0 + a, y0 + b + lut(a), k);
-  for (let i = -8; i <= 8; i++) { const h = 1 + ((hash(i, fro, 57) * 3) | 0); for (let j = 0; j < h; j++) P.px(cx + i, by - j, j === h - 1 ? G[2] : j ? G[3] : G[4]); }
-  blad(cx - 6, by - 4, 1); blad(cx + 4, by - 4, 1); blad(cx + 1, by - 6, 0);
+  for (const [a, b, k] of [[15, 13, 0], [14, 11, 1], [15, 8, 0], [13, 6, 1], [5, 13, 0], [4, 11, 0]]) blad(x0 + a, y0 + b + lut(a), k);
+  for (let i = -8; i <= 8; i++) { const h = 1 + ((hash(i, fro, 57) * 2) | 0); for (let j = 0; j < h; j++) P.px(cx + i, by - j, j === h - 1 ? G[2] : j ? G[3] : G[4]); }
+  blad(cx - 7, by - 2, 1); blad(cx + 5, by - 3, 1);
 }
 
-const palm = gor('palm', 25, [7, 2, 1], 4, (t, fro) => ruta(t + fro * 0.7, 4, 0.3), (P, cx, by, fro, r) => palmP(P, cx, by, fro > 1 ? 33 : 37, fro, r), (P, cx, by) => palmP(P, cx, by, 24, 0, 0));
+const palm = gor('palm', 21, [7, 2, 1], 4, (t, fro) => ruta(t + fro * 0.7, 4, 0.3), (P, cx, by, fro, r) => palmP(P, cx, by, fro > 1 ? 29 : 33, fro, r), (P, cx, by) => palmP(P, cx, by, 24, 0, 0));
 const parasoll = gor('parasoll', 11, [9, 2], 4, null, parasollP);
-const badboll = gor('badboll', 4, [8, 2], 4, null, badbollP);
+const badboll = gor('badboll', 7, [8, 2], 4, null, badbollP);
 const vrak = gor('vrak', 13, [8, 2], 3, null, vrakP);
 export const SPRITES = { palm, parasoll, badboll, vrak };

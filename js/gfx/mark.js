@@ -518,9 +518,9 @@ export const MARK = {
   gras(g, x, y, tx, ty) { g.drawImage(grasBild(grasVariant(tx, ty)), Math.round(x), Math.round(y)); },
   // mask: 1 upp, 2 höger, 4 ner, 8 vänster. Valfritt: 16 = uppe till höger, 32 = nere till höger, 64 = nere till vänster,
   // 128 = uppe till vänster är också väg (då ritas ingen hörnsten där, så att torg blir släta).
-  vag(g, x, y, mask, tx = 0, ty = 0) {
+  vag(g, x, y, mask, tx = 0, ty = 0, gras = true) {
     mask &= 255;
-    if (yttreHorn(mask)) MARK.gras(g, x, y, tx, ty);
+    if (gras && yttreHorn(mask)) MARK.gras(g, x, y, tx, ty);
     const h = hash(tx, ty, 23), v = h < 0.72 ? 0 : h < 0.88 ? 1 : 2;
     g.drawImage(vagBild(mask, v), Math.round(x), Math.round(y));
   },

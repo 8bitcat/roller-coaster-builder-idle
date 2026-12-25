@@ -5,9 +5,10 @@
 import { g as skarmG, cv, V, pek, zon, nypBas } from './skarm.js';
 import { SAS, KATALOG, OMRADEN, KARTA, PERS_RADIE, LAGA_AUTO_SEK, LAGA_SJALV_SEK } from './data.js';
 import { S, klar, turSek } from './lager.js';
-import { W, H, arVag, arAgd, objPa, objekt, vagMask, varldVersion, kanPlacera, kanFlytta, kanVag, iKarta, arVatten, bastaPlats, atkomstRutor, koPa, harKo, koMask, koSlut, startKo, ingang, kanKo, hittaObj } from './varld.js';
+import { W, H, arVag, arAgd, objPa, objekt, vagMask, varldVersion, kanPlacera, kanFlytta, kanVag, iKarta, arVatten, sparPa, bastaPlats, atkomstRutor, koPa, harKo, koMask, koSlut, startKo, ingang, kanKo, hittaObj } from './varld.js';
 import { P, attLage, satSort } from './sim.js';
 import { nattTon, glod } from './natt.js';
+import { bana, banKlar, lage as tagLage, vid as tagVid, forstaRuta, sistaRuta } from './bana.js';
 
 const RUTA = 16, M = 4;                       // M = skogens bredd runt kartan, i rutor
 // duken som parken ritas på just nu: spelets duk, eller zoomduken under den när kartan är utzoomad
@@ -104,7 +105,7 @@ let H_ = {};
 export const vyHandelser = (h) => { H_ = h; };
 export function satLage(typ, id = null, flyttN = null) {
   LAGE.typ = typ; LAGE.id = id; LAGE.rivMal = null; LAGE.flytta = false; LAGE.flyttN = typ === 'placera' ? flyttN : null;
-  if (typ === 'ko') LAGE.koN = id;
+  if (typ === 'ko' || typ === 'spar') LAGE.koN = id;
   if (typ === 'pers') { LAGE.persNr = id; LAGE.drag = null; }
   if (typ === 'placera') {
     const d = KATALOG[id], [cx, cy] = [KAM.x + vwK() / 2, KAM.y + vhK() * 0.5];
@@ -147,11 +148,15 @@ function styr(dt) {
     }
     if (!pek.ner && LAGE.drag) { const [x, y] = LAGE.drag; LAGE.drag = null; H_.slapp?.(x, y); }
   }
-  const malar = ((LAGE.typ === 'vag' && !LAGE.flytta) || LAGE.typ === 'riv' || LAGE.typ === 'ko') && pek.ner && inne && !H_.blockerad?.();
+  const malar = ((LAGE.typ === 'vag' && !LAGE.flytta) || LAGE.typ === 'riv' || LAGE.typ === 'ko' || (LAGE.typ === 'spar' && !LAGE.flytta)) && pek.ner && inne && !H_.blockerad?.();
   if (malar && pek.drag) {
     pek.rullar = true;
-    const [tx, ty] = rutaUnder(pek.x, pek.y), k = tx + ',' + ty;
-    if (k !== malade) { malade = k; if (LAGE.typ === 'vag') H_.vag?.(tx, ty, true); else if (LAGE.typ === 'ko') H_.ko?.(tx, ty, true); else H_.riv?.(tx, ty, true); }
+    // alla rutor mellan förra läget och fingret tas med, ruta för ruta, så att ett snabbt drag inte hoppar över någon
+    const [mx, my] = rutaUnder(pek.x, pek.y), steg = [];
+    let [tx, ty] = malade || rutaUnder(pek.x0, pek.y0);
+    if (!malade) steg.push([tx, ty]);
+    while ((tx !== mx || ty !== my) && steg.length < 60) { if (Math.abs(mx - tx) >= Math.abs(my - ty)) tx += Math.sign(mx - tx); else ty += Math.sign(my - ty); steg.push([tx, ty]); }
+    for ([tx, ty] of steg) { malade = [tx, ty]; if (LAGE.typ === 'vag') H_.vag?.(tx, ty, true); else if (LAGE.typ === 'ko') H_.ko?.(tx, ty, true); else if (LAGE.typ === 'spar') H_.spar?.(tx, ty, true); else H_.riv?.(tx, ty, true); }
     // kanten: kameran följer med
     const kant = 18;
     if (pek.x < KAM.vx + kant) KAM.x -= (120 * dt) / z; if (pek.x > KAM.vx + KAM.vw - kant) KAM.x += (120 * dt) / z;
@@ -217,6 +222,7 @@ function tryck() {
   if (LAGE.typ === 'vag') { if (!LAGE.flytta) H_.vag?.(tx, ty, false); return; }
   if (LAGE.typ === 'riv') { H_.riv?.(tx, ty, false); return; }
   if (LAGE.typ === 'ko') { H_.ko?.(tx, ty, false); return; }
+  if (LAGE.typ === 'spar') { H_.spar?.(tx, ty, false); return; }
   // placera personal: ett tryck på en väg räcker (håller fingret kvar en bildruta sköts släppet i styr())
   if (LAGE.typ === 'pers') { if (!LAGE.drag) H_.slapp?.(tx, ty); return; }
   if (LAGE.typ === 'mark') return;
@@ -239,7 +245,7 @@ function tryck() {
   // kön eller skylten «ingen kan köa»: bygg kön längre
   const ko = koPa(tx, ty) || skyltPa(tx, ty);
   if (ko) { H_.koTryck?.(ko); return; }
-  const o = objPa(tx, ty) || hogtObj(mx, my);
+  const o = objPa(tx, ty) || sparPa(tx, ty) || hogtObj(mx, my);
   if (o) { H_.obj?.(o); return; }
   if (iKarta(tx, ty) && !arAgd(tx, ty)) { H_.mark?.(tx, ty); return; }
 }
@@ -279,6 +285,7 @@ function ritaMark() {
     if (arVatten(tx, ty)) {
       const a = (i, j) => (arVatten(tx + i, ty + j) || (!iKarta(tx + i, ty + j) && arVatten(Math.max(0, Math.min(W - 1, tx + i)), Math.max(0, Math.min(H - 1, ty + j)))) ? 1 : 0), VT = GFX.VATTEN;
       const m = a(0, -1) | (a(1, 0) << 1) | (a(0, 1) << 2) | (a(-1, 0) << 3) | (a(1, -1) << 4) | (a(1, 1) << 5) | (a(-1, 1) << 6) | (a(-1, -1) << 7);
+      if (!strand) { if (!arAgd(tx, ty) && GRUND?.ejKopt) GRUND.ejKopt(k, x, y, tx, ty); else if (!arAgd(tx, ty) && MK?.ejKopt) MK.ejKopt(k, x, y, tx, ty); else if (GRUND) GRUND.ruta(k, x, y, tx, ty); else MK?.gras?.(k, x, y, tx, ty); }
       if (VT) (strand ? VT.havRuta : VT.ruta).call(VT, k, x, y, m, tx, ty); else fyll(k, x, y, '#58b0d8');
       const kv = koPa(tx, ty);
       if (kv) { ritaKoRuta(k, x, y, koMask(kv, kv.ko.findIndex(([p, q]) => p === tx && q === ty)), tx, ty); continue; }
@@ -288,7 +295,7 @@ function ritaMark() {
     if (!arAgd(tx, ty) && GRUND?.ejKopt) { GRUND.ejKopt(k, x, y, tx, ty); continue; }
     if (!arAgd(tx, ty)) { if (MK?.ejKopt) MK.ejKopt(k, x, y, tx, ty); else fyll(k, x, y, '#67a63e'); continue; }
     if (GRUND) GRUND.ruta(k, x, y, tx, ty); else if (MK?.gras) MK.gras(k, x, y, tx, ty); else fyll(k, x, y, (tx + ty) % 2 ? '#86c04a' : '#80bc48');
-    if (arVag(tx, ty)) { if (MK?.vag) MK.vag(k, x, y, vagMask(tx, ty), tx, ty); else fyll(k, x, y, '#e2c27e'); }
+    if (arVag(tx, ty)) { if (MK?.vag) MK.vag(k, x, y, vagMask(tx, ty), tx, ty, !GRUND); else fyll(k, x, y, '#e2c27e'); }
     const ko = koPa(tx, ty);
     if (ko) { const i = ko.ko.findIndex(([a, b]) => a === tx && b === ty); ritaKoRuta(k, x, y, koMask(ko, i), tx, ty); }
   }
@@ -533,8 +540,10 @@ function ritaParken(t) {
     const s = GFX.SPR[d.gfx], hojd = (s && s.hojd) || 24;
     const x = ox + o.x * RUTA, y = oy + o.y * RUTA, w = d.fot[0] * RUTA, h = d.fot[1] * RUTA;
     if (x + w + 8 < RV.x || x - 8 > RV.x + RV.w || y + h + 8 < RV.y || y - hojd - 8 > RV.y + RV.h) continue;
+    if (o.id === 'egenbana') { lista.push({ y: y + h, f: () => ritaObj(o, d, s, x, y, t, nu, natt) }); continue; }
     lista.push({ y: y + h, f: () => ritaObj(o, d, s, x, y, t, nu, natt) });
   }
+  for (const o of objekt()) if (o.id === 'egenbana' && klar(o, nu)) listaBana(o, ox, oy, t, natt, lista);
   for (const q of P.gaster) {
     if (q.dold) continue;
     const sx = ox + Math.round(q.sitter ? q.sx : q.x), sy = oy + Math.round(q.sitter ? q.sy : q.y);
@@ -553,6 +562,7 @@ function ritaParken(t) {
   for (const e of lista) e.f();
   // köerna: pilen vid ingången, skylten där kön inte når en väg, och nästa möjliga ruta i köläget
   if (LAGE.typ === 'ko') ritaKoLage(ox, oy, t);
+  if (LAGE.typ === 'spar') ritaSparLage(ox, oy, t);
   if (LAGE.typ === 'pers') ritaPersLage(ox, oy, t);
   for (const o of objekt()) { const r = skyltRuta(o); if (r) skyltLista.push([ox + r[0] * RUTA + 8, oy + r[1] * RUTA + 2]); }
   // förhandsvisningen
@@ -608,6 +618,40 @@ function ritaRing(ox, oy, t) {
     g.fillStyle = (i + ((t * 8) | 0)) % 6 < 3 ? '#fff8ec' : '#f6d050'; g.fillRect(x, y, 1, 1);
   }
 }
+// den egna banan: varje ruta spår och varje vagn sorteras för sig, så att banan kan gå över vägar och bakom träd
+function listaBana(o, ox, oy, t, natt, lista) {
+  const BA = GFX.BANA, b = bana(o), farg = o.farg || 0; if (!BA) return;
+  if (!b.mjuk) { BA.mjuk?.(b.rr, false); b.rr.forEach((r, i) => { r.nr = i; }); b.mjuk = true; }
+  for (const r of b.rr) {
+    const x = ox + r.x * RUTA, y = oy + r.y * RUTA;
+    if (x + RUTA + 4 < RV.x || x - 4 > RV.x + RV.w || y + RUTA < RV.y || y - 64 > RV.y + RV.h) continue;
+    const d = { ...r, farg, natt };
+    lista.push({ y: y + (Math.min(r.h0, r.h1) >= 2 ? RUTA + 1 : 3), f: () => BA.spar(g, x, y, d) });
+    if (natt > 0.02 && BA.lampor) lampLista.push(() => BA.lampor(g, x, y, d, t));
+  }
+  // tåget: vagnarna följer rälsens mitt. Utan sluten slinga står det i stationen.
+  const a = P.att.get(o.n), kor = a && a.fas === 'kor' && banKlar(o), f = kor ? 1 - a.t / Math.max(0.1, turSek(o)) : 0, s0 = tagLage(o, f), n = b.vagnar, ak = kor ? a.aker.length : 0;
+  for (let i = 0; i < n; i++) {
+    const { r, u } = tagVid(o, s0 - i * 0.86), p = BA.delPunkt(r, u), q = BA.delPunkt(r, Math.min(1, u + 0.12)), q0 = BA.delPunkt(r, Math.max(0, u - 0.12)), x = ox + r.x * RUTA + p[0], y = oy + r.y * RUTA + p[1];
+    const h = (h1) => h1 * (BA.NIVA || 10), lut = r.l > 0 ? 1 : r.l < 0 ? -1 : 0, gy = (q[1] - q0[1]) + (h(r.h0 + r.l * Math.min(1, u + 0.12)) - h(r.h0 + r.l * Math.max(0, u - 0.12)));
+    const mark = r.y * RUTA + oy, hog = Math.min(r.h0, r.h1) >= 2, stn = r.y === o.y && r.x >= o.x && r.x <= o.x + 2;
+    lista.push({ y: mark + (hog ? RUTA * 2 + 2 : stn ? RUTA * 2 + 1 : RUTA + 4), f: () => BA.vagn(g, Math.round(x), Math.round(y), { v: Math.atan2(gy, q[0] - q0[0]), lut: r.l, forst: i === 0, akare: Math.max(0, Math.min(2, ak - i * 2)), armar: kor && lut < 0, farg, fro: (o.n * 31 + i * 7 + (a ? a.kunder | 0 : 0)) | 0 }) });
+  }
+}
+// spårläget: nästa möjliga rutor lyser grönt, stationens in- och utfart har pilar
+function ritaSparLage(ox, oy, t) {
+  const o = hittaObj(LAGE.koN); if (!o) return;
+  const puls = 0.35 + 0.2 * Math.sin(t * 6);
+  if (!banKlar(o)) {
+    const n = o.spar.length, [lx, ly] = n ? o.spar[n - 1] : [o.x + 2, o.y];
+    g.fillStyle = '#a8d65a'; g.globalAlpha = puls;
+    for (const [x, y] of n ? [[lx, ly - 1], [lx + 1, ly], [lx, ly + 1], [lx - 1, ly]] : [forstaRuta(o)]) if (H_.kanSpar?.(o, x, y)) g.fillRect(ox + x * RUTA + 1, oy + y * RUTA + 1, RUTA - 2, RUTA - 2);
+    const [ex, ey] = sistaRuta(o); g.globalAlpha = 0.5 + 0.3 * Math.sin(t * 4); g.fillStyle = '#ffe85a';
+    streckRam(ox + ex * RUTA + 1, oy + ey * RUTA + 1, RUTA - 2, RUTA - 2, t); g.fillRect(ox + ex * RUTA + 5, oy + ey * RUTA + 7, 5, 2); g.fillRect(ox + ex * RUTA + 8, oy + ey * RUTA + 5, 2, 6);
+    g.globalAlpha = 1;
+    if (!n && !pek.ner) { const [fx, fy] = forstaRuta(o), a = (t * 0.6) % 1.2; if (a < 1) ritaHand(Math.round(ox + (fx - 0.6 + a * 2.4) * RUTA), Math.round(oy + fy * RUTA + 6)); }
+  }
+}
 function ritaObj(o, d, s, x, y, t, nu, natt) {
   const fw = d.fot[0], fh = d.fot[1];
   if (!klar(o, nu)) {
@@ -618,7 +662,7 @@ function ritaObj(o, d, s, x, y, t, nu, natt) {
   }
   const a = P.att.get(o.n);
   const L = { kor: a && a.fas === 'kor' ? 1 : 0, fas: a && a.fas === 'kor' ? Math.max(0, Math.min(1, 1 - a.t / Math.max(0.1, turSek(o)))) : 0, trasig: !!(a && a.trasig), natt,
-    akare: a ? a.aker.length : 0, niva: o.niva, fro: o.fro || o.n, full: (P.korgar.get(o.n) || 0) >= 5, guld: !!o.guld };
+    akare: a ? a.aker.length : 0, niva: o.niva, farg: o.farg || 0, fro: o.fro || o.n, full: (P.korgar.get(o.n) || 0) >= 5, guld: !!o.guld };
   if (!s) { g.fillStyle = d.kat === 'ak' ? '#c23e3a' : d.kat === 'dekor' ? '#4c8a36' : '#d8a030'; g.fillRect(x + 1, y + 1, fw * RUTA - 2, fh * RUTA - 2); return; }
   // tiden för rörelsen: står attraktionen still fryser snurret där det var
   let at = animT.get(o.n) || 0;
