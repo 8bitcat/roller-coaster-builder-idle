@@ -467,7 +467,6 @@ function kollaHumor() {
 }
 
 // ---------- erbjudandena ----------
-function startpaketKvar() { return S.erbj.start ? Math.max(0, S.erbj.start + D.START_TIMMAR * 36e5 - Date.now()) : 0; }
 // ett erbjudande som visar sig självt kommer högst en gång per spelpass; data.fraga = spelaren tryckte själv
 let erbjudet = false;
 function erbjud(k, data = {}) {
@@ -480,8 +479,8 @@ function erbjud(k, data = {}) {
 function visaErbjudande() {
   if (oppen() || guide.guideAktiv() || lager.ager('startpaket')) return;
   const fran = S.ab === 'b' ? 2 : 3;
-  if (!S.erbj.start && S.stj >= 1 && S.sessioner >= fran) { S.erbj.start = Date.now(); lager.spara(); }
-  if (!startpaketKvar() || S.erbj.startSedd || erbjudet) return;
+  // paketet ligger alltid i butiken till samma pris, så ingen nedräkning
+  if (S.stj < 1 || S.sessioner < fran || S.erbj.startSedd || erbjudet) return;
   S.erbj.startSedd = true; lager.spara();
   erbjud('startpaket');
 }
@@ -750,7 +749,6 @@ rutor.handlingar({
   saknas,
   toast: (s) => meddela(s, PAL.gul0),
   mat: (h) => mat(h),
-  startKvar: startpaketKvar,
   tandFyr() {
     if (!lager.tandFyr()) return;
     mat('fyrverkeri'); ljud.spela('fyr'); fyrverkeri(26, true); setTimeout(() => ljud.spela('fyr'), 700);

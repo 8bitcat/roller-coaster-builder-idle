@@ -376,7 +376,7 @@ export const KOP = {
   valv: { namn: ['Gem Vault', 'Ädelstensvalvet'], text: ['1,200 gems.', '1 200 ädelstenar.'], usd: '$9.99', forbruk: true, gem: 1200 },
   mogul: { namn: ['Park Mogul', 'Parkmogulen'], text: ['Everything: Golden Till, Dragon Coaster, 1,500 gems, all land open (star goals stay), golden decorations, a golden carousel and staff in gold.', 'Allt: Guldkassan, Drakbergbanan, 1 500 ädelstenar, all mark öppen (stjärnkraven är kvar), guldpynt, guldkarusell och personal i guld.'], usd: '$24.99', gem: 1500, basta: true },
 };
-export const KOPORDNING = ['mogul', 'startpaket', 'guldkassa', 'drake', 'sasongspass', 'valv', 'ficka'];
+export const KOPORDNING = ['startpaket', 'mogul', 'guldkassa', 'drake', 'sasongspass', 'valv', 'ficka'];
 export const MOGUL_TIMMAR = 48, MOGUL_BONUS = 300;   // köper man Parkmogulen inom 48 h från stjärna 3 följer extra ädelstenar med
 // ---------- vad ädelstenarna räcker till, utöver att skynda på byggen ----------
 export const FYR_GEM = 10, SOK_GEM = 5, VIP_GEM = 25, VIP_SEK = 240, VIP_LOCK = 1.6, VIP_DRICKS_MIN = 8, VIP_DRICKS = 300;   // kändisen ger så många minuters inkomst direkt (minst VIP_DRICKS × stjärnskalan)
@@ -395,4 +395,3 @@ for (const [id, fran, kop, kost, namn, text] of [
 ]) { KATALOG[id] = { ...KATALOG[fran], kost, stj: 0, namn, text, kop, guld: true, fin: (KATALOG[fran].fin || 1) + 1 }; delete KATALOG[id].sasong; delete KATALOG[id].tema; }
 export const BANK_GEM = 150;              // en extra forskningsbänk för alltid, köps med ädelstenar
 export const GEM_POT = 0.7;                // ädelstenar som gör ett bygge klart: minuterna upphöjt till detta (lång väntan kostar mindre per minut)
-export const START_TIMMAR = 72;

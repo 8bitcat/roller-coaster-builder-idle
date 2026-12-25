@@ -228,10 +228,13 @@ export function uppgr(o) {
   return true;
 }
 // ädelstenar gör ett bygge klart direkt, med mängdrabatt på lång väntan
-export const skyndaKost = (o, nu = Date.now()) => (o && o.klar > nu ? Math.max(1, Math.ceil(Math.pow((o.klar - nu) / 60000, GEM_POT))) : 0);
+// det första som tar minst en minut (ett bygge eller en uppfinning) görs klart gratis, så att spelaren ser vad knappen gör
+export const gratisHopp = (o) => !S.scen && !S.sett.gratisHopp && (o.tid || byggTid(o.id)) >= 60;
+export const skyndaKost = (o, nu = Date.now()) => (o && o.klar > nu && !gratisHopp(o) ? Math.max(1, Math.ceil(Math.pow((o.klar - nu) / 60000, GEM_POT))) : 0);
 export function skynda(o) {
   const c = skyndaKost(o);
-  if (!c || S.gem < c) return false;
+  if (!o || !(o.klar > Date.now()) || S.gem < c) return false;
+  if (!c) S.sett.gratisHopp = true;
   S.gem -= c; o.klar = 0; spara(true);
   return true;
 }
@@ -278,7 +281,8 @@ export function kollaForsk(nu = Date.now()) {
 export const skyndaForskKost = (f, nu = Date.now()) => skyndaKost(f, nu);
 export function skyndaForsk(id) {
   const f = forskar(id), c = skyndaForskKost(f);
-  if (!c || S.gem < c) return false;
+  if (!f || !(f.klar > Date.now()) || S.gem < c) return false;
+  if (!c) S.sett.gratisHopp = true;
   S.gem -= c; f.klar = Date.now(); spara(true);
   return true;
 }

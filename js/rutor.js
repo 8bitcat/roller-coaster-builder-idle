@@ -302,7 +302,7 @@ const RUTA = {
       stapel(r.ix, y, r.iw, 7, del, PAL.gul2, PAL.pap3); y += 14;
       const c = skyndaKost(o), vard = iPengar(c);
       if (vard) skriv(`${c} = ${vard}`, r.ix + r.iw, y, { align: 'r', color: ink2 });
-      knapp('skynda', r.ix, r.y + r.h - 10 - kh, r.iw, kh, T(['Finish now: {0} gems', 'Klart nu: {0} ädelstenar'], c), () => H.skynda && H.skynda(o), { farg: S.gem >= c ? 'bla' : 'gra', ikon: GR.ikon('gem'), ljud: null });
+      knapp('skynda', r.ix, r.y + r.h - 10 - kh, r.iw, kh, c ? T(['Finish now: {0} gems', 'Klart nu: {0} ädelstenar'], c) : T(['Finish now: free', 'Klart nu: gratis']), () => H.skynda && H.skynda(o), { farg: S.gem >= c ? 'bla' : 'gra', ikon: GR.ikon('gem'), ljud: null });
       return;
     }
     if (eb) {
@@ -572,7 +572,7 @@ const RUTA = {
         skriv(kort(T(KATALOG[f.id].namn), r.iw - 100), r.ix + 30, y + 3, { color: ink });
         stapel(r.ix + 30, y + 14, r.iw - 100, 6, del, PAL.filt1, PAL.pap3);
         skriv(tidText((f.klar - nu) / 1000), r.ix + r.iw - 66, y + 14, { align: 'r', color: ink2 });
-        if (c) knapp('fsky_' + i, r.ix + r.iw - 60, y + 2, 58, kh, String(c), () => H.skyndaForsk && H.skyndaForsk(f.id), { farg: S.gem >= c ? 'bla' : 'gra', ikon: GR.ikon('gem'), ljud: null, tryckAv: true });
+        if (f.klar > nu) knapp('fsky_' + i, r.ix + r.iw - 60, y + 2, 58, kh, c ? String(c) : T(['Free', 'Gratis']), () => H.skyndaForsk && H.skyndaForsk(f.id), { farg: S.gem >= c ? 'bla' : 'gra', ikon: c ? GR.ikon('gem') : null, ljud: null, tryckAv: true });
       } else {
         bricka(r.ix - 2, y, r.iw + 4, BANK - 2, false, PAL.gul2);
         bild(GR.ikon('forska'), r.ix + 6, y + 7);
@@ -762,11 +762,9 @@ const RUTA = {
 
   butik(d) {
     const bredd = Math.min(236, V.W - 18), inre = bredd - 8, textB = inre - 92;
-    const klocka = (H.startKvar && H.startKvar()) || 0;
     const mk = mogulKvar(), kopText = (k) => T(KOP[k].text) + (k === 'mogul' && mk ? ' ' + T(['+{0} gems for {1} more.', '+{0} ädelstenar i {1} till.'], MOGUL_BONUS, timmar(mk)) : '');
     const radH = (k) => (CHIPS[k] ? Math.max(52, 46 + plus()) : Math.max(46 + plus(), wrap(kopText(k), textB).length * LINE + 24));
-    const bas = klocka ? ['startpaket', 'mogul', 'guldkassa', 'drake', 'sasongspass', 'valv', 'ficka'] : KOPORDNING;
-    const ordning = bas.filter((k) => KOP[k]).sort((a, b) => Number(ager(a)) - Number(ager(b)));
+    const ordning = KOPORDNING.filter((k) => KOP[k]).sort((a, b) => Number(ager(a)) - Number(ager(b)));
     const fot = T(['No subscriptions and no ads. All land and almost every attraction can be reached with coins and time; purchases only make it faster and prettier.', 'Inga prenumerationer och ingen reklam. All mark och nästan varje attraktion går att nå med mynt och tid; köpen gör det bara snabbare och vackrare.']);
     const innehall = ordning.reduce((s, k) => s + radH(k) + 4, 0) + 30 + plus() + wrap(fot, inre).length * LINE + 16;
     const r = ark(bredd, Math.min(V.H - V.top - V.bot - 36, innehall + 34), T(['Shop', 'Butik']));
@@ -777,7 +775,7 @@ const RUTA = {
     y += 14;
     for (const k of ordning) {
       const p = KOP[k], ag = ager(k), h = radH(k);
-      const lyft = !ag && (d.markera === k || p.basta || (k === 'startpaket' && klocka));
+      const lyft = !ag && (d.markera === k || p.basta);
       rect(r.ix - 2, y, r.iw + 4, h, PAL.kontur);
       rect(r.ix - 1, y + 1, r.iw + 2, h - 2, lyft ? PAL.gul0 : PAL.vit);
       rect(r.ix - 1, y + 1, 3, h - 2, lyft ? PAL.gul2 : PAL.tra2);
