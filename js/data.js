@@ -166,6 +166,11 @@ export const KATALOG = {
   rymdkupol: { kat: 'dekor', gfx: 'rymdkupol', fot: [1, 1], kost: 400, tid: 0, stj: 2, tema: 'rymd', namn: ['Space Dome', 'Rymdkupol'], text: ['Space Base: glowing plants from another planet.', 'Rymdbasen: lysande växter från en annan planet.'], lampa: 2, fin: 6 },
   antenn: { kat: 'dekor', gfx: 'antenn', fot: [1, 1], kost: 250, tid: 0, stj: 2, tema: 'rymd', namn: ['Space Antenna', 'Rymdantenn'], text: ['Space Base: listens for visitors from far away.', 'Rymdbasen: lyssnar efter besökare långt bortifrån.'], fin: 4 },
   svamphus: { kat: 'dekor', gfx: 'svamphus', fot: [1, 1], kost: 220, tid: 0, stj: 1, tema: 'saga', namn: ['Toadstool House', 'Svamphus'], text: ['Fairytale Wood: someone tiny lives here.', 'Sagoskogen: någon mycket liten bor här.'], lampa: 2, fin: 5 },
+  // strandens dekor (vatten.js): går att bygga hemma när målen i Solviken är klarade. Vraket står bara i Rostparken
+  palm: { kat: 'dekor', gfx: 'palm', fot: [1, 1], kost: 90, tid: 0, stj: 0, scen: 'strand', namn: ['Palm Tree', 'Palm'], text: ['Sways in the sea breeze.', 'Vajar i havsbrisen.'], fin: 4 },
+  parasoll: { kat: 'dekor', gfx: 'parasoll', fot: [1, 1], kost: 110, tid: 0, stj: 0, scen: 'strand', namn: ['Beach Umbrella', 'Parasoll'], text: ['A sunbed in the shade. Tired visitors rest here.', 'En solstol i skuggan. Trötta besökare vilar här.'], fin: 3, sitt: true },
+  badboll: { kat: 'dekor', gfx: 'badboll', fot: [1, 1], kost: 60, tid: 0, stj: 0, scen: 'strand', namn: ['Sandcastle', 'Sandslott'], text: ['With a bucket, a spade and a beach ball.', 'Med hink, spade och badboll.'], fin: 3 },
+  vrak: { kat: 'dekor', gfx: 'vrak', fot: [1, 1], kost: 0, tid: 0, stj: 0, scen: 'aldrig', namn: ['Old Wreck', 'Gammalt vrak'], text: ['A rusty horse from the old carousel.', 'En rostig häst från den gamla karusellen.'] },
   // regnet
   paraply: { kat: 'stand', tak: true, gfx: 'paraply', fot: [2, 1], kost: 900, tid: 8, stj: 1, pris: 5, sek: 1.2, ger: 'paraply', glad: 10, drag: 0.2,
     namn: ['Umbrella Stand', 'Paraplystånd'], text: ['When it rains, everyone wants one.', 'När det regnar vill alla ha ett.'] },
@@ -188,6 +193,26 @@ export const KATALOG = {
   haxkittel: { kat: 'dekor', tema: 'spok', gfx: 'haxkittel', fot: [1, 1], kost: 200, tid: 0, stj: 0, namn: ['Witch\'s Cauldron', 'Häxkittel'], text: ['It bubbles and glows green.', 'Den bubblar och lyser grönt.'], lampa: 2, fin: 5, sasong: 'halloween' },
   spoktrad: { kat: 'dekor', tema: 'spok', gfx: 'spoktrad', fot: [1, 1], kost: 150, tid: 0, stj: 0, namn: ['Spooky Tree', 'Spökträd'], text: ['Someone is looking out of the trunk.', 'Någon tittar ut ur stammen.'], lampa: 2, fin: 5, sasong: 'halloween' },
 };
+// ---------- fler parker: tre parker med egna mål, medan hemmaparken väntar ----------
+// krav = målen (samma slags rader som stjärnkraven), saker = det som går att bygga där, mynt = startkassan
+export const SCEN_GULD = 3, SCEN_SILVER = 5, SCEN_GEM = [0, 15, 25, 40];   // dygn för guld och silver; ädelstenar för brons, silver, guld
+const SCEN_BAS = ['karusell', 'tekoppar', 'hoppborg', 'hjul', 'glass', 'dricka', 'popcorn', 'toalett', 'bank', 'korg', 'lykta', 'trad', 'blommor'];
+export const SCEN = [
+  { id: 'strand', stj: 1, typ: 'strand', omr: ['start', 'norr'], mynt: 6000, ikon: 'palm', namn: ['Sunny Cove', 'Solviken'],
+    text: ['A beach with nothing on it but palms. Fill it with happy bathers.', 'En strand med bara palmer. Fyll den med glada badgäster.'],
+    krav: [{ typ: 'ak', n: 6 }, { typ: 'vatten', n: 3 }, { typ: 'gladaN', n: 45 }],
+    saker: [...SCEN_BAS, 'svanbatar', 'radiobatar', 'vattenrutschbana', 'ballongkarusell', 'ankdamm', 'ringkast', 'palm', 'parasoll', 'badboll'] },
+  { id: 'gammal', stj: 2, typ: 'gammal', omr: ['start', 'ost'], mynt: 2500, ikon: 'vrak', namn: ['Rusty Acres', 'Rostparken'],
+    text: ['Closed for thirty years. Mend the rides, sweep the paths and open the gate again.', 'Stängd i trettio år. Laga åken, sopa vägarna och öppna porten igen.'],
+    krav: [{ typ: 'lagade', n: 6 }, { typ: 'stadat', n: 40 }, { typ: 'gaster', n: 45 }, { typ: 'glada', n: 60 }],
+    saker: [...SCEN_BAS, 'kedjeflyg', 'minitag', 'ballongkarusell', 'korv', 'lyckohjul', 'solrosor', 'hack', 'buske', 'slinga'] },
+  { id: 'natt', stj: 3, typ: 'ang', omr: ['start', 'vast'], mynt: 4000, natt: true, ikon: 'lykta', namn: ['Midnight Fair', 'Midnattstivolit'],
+    text: ['The sun never rises here. Only the lamps show the way.', 'Här går solen aldrig upp. Bara lamporna visar vägen.'],
+    krav: [{ typ: 'lampor', n: 15 }, { typ: 'gaster', n: 40 }, { typ: 'tjana', n: 8000 }],
+    saker: [...SCEN_BAS, 'spokhus', 'kedjeflyg', 'radiobil', 'raketer', 'kaffe', 'korv', 'lyckohjul', 'ringkast', 'slinga', 'kvistlykta', 'pumpor', 'spokgravsten', 'klocktorn', 'fontan'] },
+];
+// dyra åk är billigare i de här parkerna, annars skulle ett mål ta dagar
+export const scenKost = (c) => (c <= 800 ? c : Math.round(800 * Math.pow(c / 800, 0.6) / 10) * 10);
 // ---------- den egna berg- och dalbanan ----------
 // kost = mynt per ruta spår, hojd = extra per höjdnivå. Farten i rutor per sekund: start = ur stationen, kedja = uppför med kedja,
 // minst = långsammast, g = hur mycket ett fall på en nivå ger. Biljetten = prisBas + spänningen × prisSp.
@@ -225,7 +250,7 @@ export const PARAD = { start: 0.56, slut: 0.62, fart: 24, avst: 17, langst: 46, 
 // tid, och stjärnorna avgör hur långt man får forska. Klockan går även när spelet är stängt.
 export const START_KAND = ['karusell', 'tekoppar', 'glass', 'dricka', 'toalett', 'popcorn', 'lyckohjul',
   'bank', 'korg', 'lykta', 'trad', 'gran', 'buske', 'blommor', 'hack'];
-export const behoverForsk = (id) => !!KATALOG[id] && KATALOG[id].kat !== 'fast' && !KATALOG[id].kop && !KATALOG[id].sasong && !START_KAND.includes(id);
+export const behoverForsk = (id) => !!KATALOG[id] && KATALOG[id].kat !== 'fast' && !KATALOG[id].kop && !KATALOG[id].sasong && !KATALOG[id].scen && !START_KAND.includes(id);
 export const forskKost = (id) => Math.max(80, Math.round((KATALOG[id]?.kost || 0) * 0.5 / 10) * 10);
 export const forskTid = (id) => [60, 600, 2700, 7200, 21600][KATALOG[id]?.stj || 0];
 export const FORSK_PLATSER = [1, 1, 2, 2, 3, 3];          // så många saker man forskar på samtidigt, per antal stjärnor

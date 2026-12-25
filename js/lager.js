@@ -1,7 +1,7 @@
 // Roller Coaster Builder: Idle – det som sparas (localStorage) och ekonomin runt omkring: mynt, ädelstenar, kartan
 // (vägar och allt som står), marken, personalen, parkbetyget, Pips uppdrag, gåvan, fyrverkeriet och köpen.
 // Själva rutnätet (placera, riva, vägar, vägvisning) ligger i varld.js.
-import { MOGUL_TIMMAR, MOGUL_BONUS, FYR_GEM, SOK_GEM, VIP_GEM, VIP_DRICKS_MIN, VIP_DRICKS, guldPris, BANA, VATTEN_PRIS, SASONGER, SAS, sasongSaker, RYKTE_STJ, SALJ_START, PRIS_STEG, STAT_DAGAR, KATALOG, OMRADEN, NIVA_MAX, NIVA_PRIS, NIVA_FART, NIVA_KOSTF, STJ_KRAV, STJ_BELONING, PERSONAL, NAMN, SOK_ANTAL, SOK_KOST, BORTA_MAX_H, BORTA_F,
+import { SCEN, SCEN_GULD, SCEN_SILVER, SCEN_GEM, scenKost, MOGUL_TIMMAR, MOGUL_BONUS, FYR_GEM, SOK_GEM, VIP_GEM, VIP_DRICKS_MIN, VIP_DRICKS, guldPris, BANA, VATTEN_PRIS, SASONGER, SAS, sasongSaker, RYKTE_STJ, SALJ_START, PRIS_STEG, STAT_DAGAR, KATALOG, OMRADEN, NIVA_MAX, NIVA_PRIS, NIVA_FART, NIVA_KOSTF, STJ_KRAV, STJ_BELONING, PERSONAL, NAMN, SOK_ANTAL, SOK_KOST, BORTA_MAX_H, BORTA_F,
   FYR_TIMMAR, FYR_PAUS_H, UPPDRAG, UPPDRAG_START, UPPDRAG_GEM, UPPDRAG_ALLA_GEM, GAVOR, KOP, GEM_POT, BANK_GEM, KARTA, ENTRE,
   START_KAND, behoverForsk, forskKost, forskTid, FORSK_PLATSER } from './data.js';
 
@@ -69,7 +69,7 @@ function lasIn() {
       const b = ny();
       // forskningen kom senare: det som redan står i parken räknas som uppfunnet
       if (!s.forsk) s.forsk = { kand: [...START_KAND], pagar: [] };
-      for (const o of s.karta?.obj || []) if (!s.forsk.kand.includes(o.id)) s.forsk.kand.push(o.id);
+      for (const o of s.scen ? [] : s.karta?.obj || []) if (!s.forsk.kand.includes(o.id)) s.forsk.kand.push(o.id);
       for (const k of Object.keys(b)) if (s[k] === undefined) s[k] = b[k];
       for (const k of ['dag', 'gava', 'svit', 'kop', 'erbj', 'guide', 'ljud', 'sett']) s[k] = { ...b[k], ...(s[k] || {}) };
       return s;
@@ -125,7 +125,7 @@ export function taGava() {
   svitIdag();
   const gv = GAVOR[S.gava.i % GAVOR.length], bonus = 1 + Math.min(1, Math.max(0, svitNu() - 1) * 0.1);
   const mynt = Math.round(gavaMynt(gv) * bonus);
-  S.mynt += mynt; S.gem += gv.gem || 0;
+  hemMynt(mynt); S.gem += gv.gem || 0;
   S.gava.i++; S.gava.sista = idag();
   spara(true);
   return { mynt, gem: gv.gem || 0 };
@@ -145,7 +145,7 @@ export function betalaVip() { if (S.gem < VIP_GEM) return 0; S.gem -= VIP_GEM; c
 export const vipMynt = () => Math.round(Math.max(VIP_DRICKS * skala(), (S.takt || 0) * VIP_DRICKS_MIN * 60));
 // guldutseendet för en sorts åk: för alltid, även i nästa park
 export const harGuld = (id) => !!(S.guldAk && S.guldAk[id]);
-export function geGuld(id) { if (!S.guldAk) S.guldAk = {}; S.guldAk[id] = true; for (const o of S.karta.obj) if (o.id === id) o.guld = true; }
+export function geGuld(id) { if (!S.guldAk) S.guldAk = {}; S.guldAk[id] = true; for (const k of [S.karta, S.hem?.karta]) for (const o of k?.obj || []) if (o.id === id) o.guld = true; }
 export function kopGuld(id) { const c = guldPris(id); if (harGuld(id) || S.gem < c) return false; S.gem -= c; geGuld(id); spara(true); return true; }
 export const mogulKvar = (nu = Date.now()) => (ager('mogul') || !S.erbj.mogul ? 0 : Math.max(0, S.erbj.mogul + MOGUL_TIMMAR * 36e5 - nu));
 // Guldkassan ×2, fyrverkeriet ×2, Invigningspaketets dygn ×2 (högst ×4 tillsammans)
@@ -161,7 +161,7 @@ export function geProdukt(k) {
   if (forst && k === 'startpaket') { S.boost = Math.max(Date.now(), S.boost || 0) + 24 * 36e5; S.sett.guldhjul = true; geGuld('hjul'); }
   if (k === 'mogul') geGuld('karusell');
   SAS.alla = ager('sasongspass');
-  if (k === 'mogul') OMRADEN.forEach((o) => { if (!S.karta.omr.includes(o.id)) S.karta.omr.push(o.id); });
+  if (k === 'mogul') { const omr = (S.hem?.karta || S.karta).omr; OMRADEN.forEach((o) => { if (!omr.includes(o.id)) omr.push(o.id); }); }
   spara(true);
   return true;
 }
@@ -170,7 +170,7 @@ export function geProdukt(k) {
 export const omradeAgt = (id) => S.karta.omr.includes(id);
 export function omradeKan(id) {
   const o = OMRADEN.find((x) => x.id === id);
-  if (!o || omradeAgt(id)) return false;
+  if (!o || S.scen || omradeAgt(id)) return false;
   return !o.kraver || omradeAgt(o.kraver);
 }
 export function kopOmrade(id) {
@@ -187,9 +187,9 @@ export const def = (id) => KATALOG[id];
 export const klar = (o, nu = Date.now()) => !!o && (!o.klar || nu >= o.klar);
 export const iBruk = (o, nu) => klar(o, nu) && (o.id !== 'egenbana' || banKlar(o));   // en bana utan sluten slinga kör inte
 export const sparKost = (h) => BANA.kost + BANA.hojd * h;
-export const stjLas = (id) => S.stj < (KATALOG[id]?.stj || 0);
-export const byggKost = (id) => KATALOG[id]?.kost || 0;
-export const byggTid = (id) => KATALOG[id]?.tid || 0;
+export const stjLas = (id) => !S.scen && S.stj < (KATALOG[id]?.stj || 0);
+export const byggKost = (id) => { const c = KATALOG[id]?.kost || 0; return S.scen ? scenKost(c) : c; };
+export const byggTid = (id) => { const t = KATALOG[id]?.tid || 0; return S.scen ? Math.min(15, t) : t; };
 export const prisF = (o) => o.pf || 1;          // spelarens eget pris, 0,5–2 gånger det vanliga
 export const vanligtPris = (o) => (defO(o).pris || 0) * (1 + NIVA_PRIS * ((o.niva || 1) - 1)) * (o.vid ? VATTEN_PRIS : 1);
 export const pris = (o) => vanligtPris(o) * prisF(o);
@@ -217,7 +217,11 @@ export function skynda(o) {
 }
 
 // ---------- forskningen ----------
-export const kand = (id) => !behoverForsk(id) || S.forsk.kand.includes(id);
+export function kand(id) {
+  const sc = scenDef(); if (sc) return sc.saker.includes(id);
+  const v = KATALOG[id]?.scen; if (v) return !!(S.medalj && S.medalj[v]);
+  return !behoverForsk(id) || S.forsk.kand.includes(id);
+}
 export const forskPlatser = () => FORSK_PLATSER[Math.min(S.stj, FORSK_PLATSER.length - 1)] + (S.extraBank ? 1 : 0);
 export function kopBank() {
   if (S.extraBank || S.gem < BANK_GEM) return false;
@@ -225,7 +229,7 @@ export function kopBank() {
   return true;
 }
 export const forskar = (id) => S.forsk.pagar.find((f) => f.id === id);
-export const kvarAttForska = () => Object.keys(KATALOG).filter((k) => !kand(k));
+export const kvarAttForska = () => Object.keys(KATALOG).filter((k) => !KATALOG[k].scen && !kand(k));
 // varför man inte kan börja forska på något just nu ('ok' = det går)
 export function forskLage(id) {
   if (kand(id)) return 'kand';
@@ -310,10 +314,15 @@ export function kravLage(k, L) {
     case 'personal': return { har: antal(k.id), mal: k.n };
     case 'lampor': return { har: L.lampor, mal: k.n };
     case 'omrade': return { har: S.karta.omr.length - 1, mal: k.n };
+    case 'gladaN': return { har: L.glada, mal: k.n };
+    case 'vatten': return { har: L.vatten, mal: k.n };
+    case 'lagade': return { har: S.scen?.lagade || 0, mal: k.n };
+    case 'stadat': return { har: S.scen?.stadat || 0, mal: k.n };
+    case 'tjana': return { har: S.intakt - (S.scen?.int0 || 0), mal: k.n };
     default: return { har: 0, mal: 1 };
   }
 }
-export const nastaKrav = () => STJ_KRAV[S.stj] || null;
+export const nastaKrav = () => (S.scen ? scenDef().krav : STJ_KRAV[S.stj] || null);
 export function stjarnaKlar(L) {
   const k = nastaKrav();
   return !!k && k.every((x) => { const l = kravLage(x, L); return l.har >= l.mal; });
@@ -329,11 +338,12 @@ export function geStjarna() {
 
 // ---------- parkryktet: sälj parken och börja om ----------
 export const ryktF = () => 1 + RYKTE_STJ * (S.rykte || 0);
-export const kanSalja = () => S.stj >= STJ_KRAV.length;
+export const kanSalja = () => !S.scen && S.stj >= STJ_KRAV.length;
 export const saljStart = () => SALJ_START * ((S.parker || 0) + 1);
 // ny äng: parken, personalen, stjärnorna och mynten börjar om. Ädelstenar, köp, uppfinningar och ryktet följer med.
 export function saljPark() {
   if (!kanSalja()) return null;
+  delete S.scenPaus;
   const stj = S.stj, mynt = saljStart();
   S.rykte = (S.rykte || 0) + stj; S.parker = (S.parker || 0) + 1;
   S.karta = startKarta();
@@ -341,6 +351,39 @@ export function saljPark() {
   Object.assign(S, { personal: [], sok: {}, mynt, takt: 0, stj: 0, dygn: 0.12 });
   spara(true);
   return { stj, mynt };
+}
+
+// ---------- fler parker ----------
+// S.scen = parken man är i nu { id, d (dygn), lagade, stadat, int0, klar }, S.hem = hemmaparken undanlagd (t = när man åkte),
+// S.scenPaus = en påbörjad park man åkt hem ifrån, S.medalj = bästa medaljen per park (1 brons, 2 silver, 3 guld)
+export const scenDef = () => (S.scen ? SCEN.find((s) => s.id === S.scen.id) : null);
+function hemMynt(n) { if (S.hem) S.hem.mynt += n; else S.mynt += n; }
+const undan = () => ({ karta: S.karta, personal: S.personal, sok: S.sok || {}, mynt: S.mynt, takt: S.takt, dygn: S.dygn });
+export const scenKan = (id) => !S.scen && S.stj >= SCEN.find((s) => s.id === id).stj;
+export function scenStart(id, karta) {
+  if (!scenKan(id)) return false;
+  const sc = SCEN.find((s) => s.id === id), p = S.scenPaus?.scen.id === id ? S.scenPaus : null;
+  S.hem = { ...undan(), t: Date.now() };
+  if (p) { const { tjanat, ...resten } = p; delete S.scenPaus; Object.assign(S, resten); S.scen.int0 = S.intakt - (tjanat || 0); }
+  else Object.assign(S, { karta, personal: [], sok: {}, mynt: sc.mynt, takt: 0, dygn: sc.natt ? 0.8 : 0.12, scen: { id, d: 0, lagade: 0, stadat: 0, int0: S.intakt } });
+  spara(true);
+  return true;
+}
+// hem igen. Är målen inte klara väntar parken till nästa gång. Ger det kassan samlat hemma (samma uträkning som när appen är stängd)
+export function scenHem() {
+  if (!S.scen) return null;
+  if (!S.scen.klar) S.scenPaus = { ...undan(), scen: S.scen, tjanat: S.intakt - S.scen.int0 };
+  const { t, ...hem } = S.hem; Object.assign(S, hem, { borta: t });
+  delete S.scen; delete S.hem;
+  return bortaKassa();
+}
+export const scenMedalj = () => (S.scen.d <= SCEN_GULD ? 3 : S.scen.d <= SCEN_SILVER ? 2 : 1);
+export const scenKlart = (L) => !!S.scen && !S.scen.klar && scenDef().krav.every((k) => { const l = kravLage(k, L); return l.har >= l.mal; });
+export function scenVinst() {
+  const id = S.scen.id, n = scenMedalj(); if (!S.medalj) S.medalj = {};
+  const fore = S.medalj[id] || 0, gem = Math.max(0, SCEN_GEM[n] - SCEN_GEM[fore]);
+  S.scen.klar = true; S.medalj[id] = Math.max(fore, n); S.gem += gem; spara(true);
+  return { id, n, gem, forsta: !fore };
 }
 
 // ---------- säsongerna ----------
@@ -416,7 +459,7 @@ export function taUppdrag(k) {
   if (!u || u.tagen || u.har < u.mal) return null;
   d.klara[k] = true;
   const mynt = Math.max(100 * skala(), Math.round(S.takt * 90));
-  S.gem += UPPDRAG_GEM; S.mynt += mynt;
+  S.gem += UPPDRAG_GEM; hemMynt(mynt);
   let alla = false;
   if (!d.alla && [0, 1, 2].every((i) => d.klara[i])) { d.alla = true; S.gem += UPPDRAG_ALLA_GEM; alla = true; }
   spara(true);
@@ -427,6 +470,7 @@ export const uppdragRedo = () => uppdragIdag().some((u) => !u.tagen && u.har >= 
 // ---------- medan spelaren var borta: kassan samlar biljetter i upp till 8 timmar ----------
 // S.takt = mynt per sekund som parken faktiskt tjänade senast (glidande medel, utan myntfaktorn)
 export function bortaKassa(nu = Date.now()) {
+  if (S.scen) { S.borta = nu; return null; }   // hemmaparken räknas när man åker hem
   const sek = Math.min(BORTA_MAX_H * 3600, Math.max(0, (nu - (S.borta || nu)) / 1000));
   S.borta = nu;
   if (sek < 60) return null;

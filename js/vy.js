@@ -310,7 +310,7 @@ function ritaMark() {
       if (iKarta(tx - 1, ty) && !arAgd(tx - 1, ty)) MK.staket(k, x, y, 'v');
     }
   }
-  if (MK?.saljskylt) for (const o of OMRADEN) {
+  if (MK?.saljskylt && !S.scen) for (const o of OMRADEN) {
     if (S.karta.omr.includes(o.id)) continue;
     const r = Array.isArray(o.r[0]) ? o.r[0] : o.r;
     MK.saljskylt(k, (r[0] + Math.floor(r[2] / 2) + M) * RUTA, (r[1] + Math.floor(r[3] / 2) + M) * RUTA);

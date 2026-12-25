@@ -2,7 +2,7 @@
 // attraktionernas turer och slitage, städarna, mekanikerna, maskotarna och dygnet. Allt i bildpunkter (en ruta = 16).
 import { VIP_SEK, VIP_LOCK, VADER, SAS, TEMA_GLAD, TEMA_DRAG, PARAD, KOSTYMER, TYPER, TRIVS_GRANS, VILL_PER_AK, PRIS_TAL, PRIS_LUST, PRIS_MINNE, JONGLOR_RUTOR, KATALOG, GAST_MAX, GAST_BAS, GAST_PER_DRAG, FART, KO_MAX, BEHOV, SKRAP_GLAD, MORKT_GLAD, BALLONG_FLYG, GLAD_GRANS,
   SLITAGE, LAGA_SEK, LAGA_SJALV_SEK, LAGA_AUTO_SEK, SJALV_VANTA, DYGN_SEK, PERS_RADIE } from './data.js';
-import { S, spara, klar, iBruk, defO, ryktF, pris, prisF, turSek, kap, myntFaktor, dagRakna, ager, idag } from './lager.js';
+import { scenDef, S, spara, klar, iBruk, defO, ryktF, pris, prisF, turSek, kap, myntFaktor, dagRakna, ager, idag } from './lager.js';
 import { W, H, arVag, objekt, harKo, koLinje, utgang, faltTill, faltEntre, avst, nastaSteg, vandra, atkomstRutor, ljusPa, finPa, varldVersion, hittaObj, iKarta, tema } from './varld.js';
 import { himmel } from './natt.js';
 
@@ -27,8 +27,16 @@ let nr = 0;
 // attraktionens läge (kö, åkare, tur, slitage, trasig)
 export function attLage(o) {
   let a = P.att.get(o.n);
-  if (!a) { a = { ko: [], aker: [], fas: 'vant', t: 0, vant: 0, slit: Math.random() * 0.2, trasig: false, laga: 0, mek: null, kunder: 0, sitter: [], fasT: 0 }; P.att.set(o.n, a); }
+  if (!a) { a = { ko: [], aker: [], fas: 'vant', t: 0, vant: 0, slit: Math.random() * 0.2, trasig: !!o.tras, laga: 0, mek: null, kunder: 0, sitter: [], fasT: 0 }; P.att.set(o.n, a); }
   return a;
+}
+// Rostparken: åken är trasiga från början och lagar inte sig själva
+function lagadTras(o) { if (!o.tras) return; delete o.tras; if (S.scen) S.scen.lagade++; spara(); }
+const stadat = (n) => { if (S.scen) S.scen.stadat += n; };
+// skräpet på vägarna när man kommer dit
+export function stokigt(n, typer) {
+  const r = []; for (let y = 0; y < H - 4; y++) for (let x = 0; x < W; x++) if (arVag(x, y)) r.push([x, y]);
+  for (let i = 0; i < n && r.length; i++) { const [tx, ty] = r[(i * 7 + 3) % r.length]; P.skrap.push({ x: Math.round(mitt(tx) + slump(-5, 5)), y: Math.round(mitt(ty) + slump(-4, 5)), tx, ty, typ: typer[i % typer.length] }); }
 }
 // vad åket eller ståndet har tjänat i dag (sparas på objektet och börjar om varje dag)
 function tjanat(o, summa) { const d = idag(); if (!o.tj || o.tj.d !== d) o.tj = { d, m: 0 }; o.tj.m += summa; }
@@ -295,10 +303,10 @@ function uppdateraAtt(o, dt, nu) {
   const d = defO(o), a = attLage(o);
   a.fasT += dt;
   if (a.trasig) {
-    if (a.laga > 0) { a.laga -= dt; if (a.laga <= 0) { a.trasig = false; a.slit = 0; a.ute = 0; const sj = !a.auto; a.auto = false; Hn.lagad?.(o, sj); } return; }
+    if (a.laga > 0) { a.laga -= dt; if (a.laga <= 0) { a.trasig = false; lagadTras(o); a.slit = 0; a.ute = 0; const sj = !a.auto; a.auto = false; Hn.lagad?.(o, sj); } return; }
     // ingen lagar det: efter en minut lagar åket sig självt, långsamt
     a.ute = (a.ute || 0) + dt;
-    if (a.ute > SJALV_VANTA && !a.mek) { a.laga = LAGA_AUTO_SEK; a.auto = true; }
+    if (a.ute > SJALV_VANTA && !a.mek && !o.tras) { a.laga = LAGA_AUTO_SEK; a.auto = true; }
     return;
   }
   if (a.fas === 'kor') {
@@ -468,11 +476,11 @@ function framPersonal(p, nu, skrapRutor) {
   }
 }
 function avslutaHandling(p) {
-  if (p.handling === 'sopar') { const n0 = P.skrap.length; P.skrap = P.skrap.filter((k) => !(k.tx === p.tx && k.ty === p.ty)); Hn.sopat?.(p, n0 - P.skrap.length); }
+  if (p.handling === 'sopar') { const n0 = P.skrap.length; P.skrap = P.skrap.filter((k) => !(k.tx === p.tx && k.ty === p.ty)); stadat(n0 - P.skrap.length); Hn.sopat?.(p, n0 - P.skrap.length); }
   if (p.handling === 'tommer' && p.korg) { P.korgar.set(p.korg, 0); p.korg = null; }
   if (p.handling === 'lagar' && p.jobb) {
     const a = attLage(p.jobb);
-    if (a.trasig) { a.trasig = false; a.laga = 0; a.ute = 0; Hn.lagad?.(p.jobb, false); }
+    if (a.trasig) { a.trasig = false; lagadTras(p.jobb); a.laga = 0; a.ute = 0; Hn.lagad?.(p.jobb, false); }
     a.slit = 0; a.mek = null; p.jobb = null;
   }
   p.handling = null;
@@ -486,7 +494,7 @@ function uppdateraVader(dt) {
   const v = P.vader; v.kvar -= dt;
   if (v.kvar <= 0) {
     if (v.typ === 'regn') { v.typ = 'sol'; v.kvar = slump(...VADER.torrt); Hn.regn?.(false); }
-    else if (S.guide.klar && S.stj >= VADER.stj) borjaRegna(); else v.kvar = 60;
+    else if (S.guide.klar && S.stj >= VADER.stj && !S.scen) borjaRegna(); else v.kvar = 60;
   }
   const mal = v.typ === 'regn' ? 1 : 0; v.s += Math.max(-dt / 5, Math.min(dt / 5, mal - v.s));
 }
@@ -550,6 +558,7 @@ export function uppdatera(dt) {
   const nu = Date.now();
   P.tid += dt;
   S.dygn = ((S.dygn || 0) + dt / DYGN_SEK) % 1;
+  if (S.scen) { if (!S.scen.klar) S.scen.d += dt / DYGN_SEK; if (scenDef().natt) S.dygn = 0.8; }
   const h = himmel(S.dygn); P.natt = h.natt; P.ton = h.ton;
   uppdateraVader(dt); if (P.vader.s > 0 && window.ARK) P.ton = window.ARK.mix(h.ton, 0x8e98b8, (SAS.nu === 'vinter' ? 0.2 : 0.55) * P.vader.s);
   if (S.dygn < 0.5) P.paradGatt = false;
@@ -589,7 +598,7 @@ export function uppdatera(dt) {
 
 // ---------- spelaren trycker ----------
 export function laga(o) { const a = attLage(o); if (!a.trasig || (a.laga > 0 && !a.auto)) return false; a.auto = false; a.laga = a.laga > 0 ? Math.min(a.laga, LAGA_SJALV_SEK) : LAGA_SJALV_SEK; dagRakna('laga', 1); spara(); return true; }
-export function plocka(k) { const n = P.skrap.indexOf(k); if (n < 0) return false; P.skrap.splice(n, 1); dagRakna('skrap', 1); spara(); return true; }
+export function plocka(k) { const n = P.skrap.indexOf(k); if (n < 0) return false; P.skrap.splice(n, 1); stadat(1); dagRakna('skrap', 1); spara(); return true; }
 export function pigga(g) { if (!g || g.dold || g.pigg > 0 || g.fas === 'ut') return false; g.glad = Math.min(100, g.glad + 15); g.pigg = 6; bubbla(g, 'hjarta', 1.6); dagRakna('hjalp', 1); spara(); return true; }
 // vad besökaren tänker på just nu (när man trycker)
 export function tanke(g) {
@@ -627,7 +636,8 @@ export function parkLage() {
   return {
     har: (id) => ids.has(id),
     ak: objekt().filter((o) => KATALOG[o.id]?.kat === 'ak' && iBruk(o, nu)).length,
-    gaster: P.gaster.length,
+    gaster: P.gaster.length, glada: P.glada,
+    vatten: objekt().filter((o) => o.vid && KATALOG[o.id]?.kat === 'ak' && iBruk(o, nu)).length,
     gladaPct: P.gaster.length >= 10 ? Math.round(100 * P.glada / P.gaster.length) : 0,
     lampor: objekt().filter((o) => KATALOG[o.id]?.lampa && o.id !== 'entre').length,
   };

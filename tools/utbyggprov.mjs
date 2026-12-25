@@ -127,6 +127,36 @@ const DELAR = {
     await q.pg.waitForTimeout(500); await q.shot('mogul-park'); q.koll('bonusen 300', await q.ev(() => window.__S.gem === 810 + 1800), await q.ev(() => window.__S.gem));
     await q.ev(() => { window.__datum = '2027-01-10T12:00:00'; window.__lager.kollaSasong(); });
   },
+  async scen() {
+    const q = await sida('scen', '2027-08-01T12:00:00');
+    // roboten: bygger billigast först nära vägen, plockar, lagar och anställer
+    await q.ev(() => { window.__bot = (max) => {
+      const S = window.__S, V = window.__varld, L = window.__lager, m = window.__sim$, P = window.__P; let i = 0;
+      const ratt = ['toalett', 'dricka', 'glass', 'popcorn', 'bank', 'korg', 'svanbatar', 'tekoppar', 'hoppborg', 'radiobatar', 'svanbatar', 'karusell', 'hjul', 'kedjeflyg', 'ballongkarusell', 'toalett', 'radiobatar', 'spokhus', 'bank', 'korg', 'glass', 'dricka'];
+      for (let t = 0; t < max; t += 2) {
+        for (const o of S.karta.obj) o.klar = 0; window.__sim(2); for (const o of S.karta.obj) m.laga(o); for (const k of P.skrap.slice(0, 2)) m.plocka(k);
+        if (S.scen.id === 'natt' && S.karta.obj.filter((o) => o.id === 'lykta').length < 15 && S.mynt > 400) { const p = V.bastaPlats('lykta', 5 + (t * 7) % 17, 33); if (p) V.placera('lykta', ...p); }
+        const id = ratt[i % ratt.length], vat = ['svanbatar', 'radiobatar'].includes(id);
+        if (!L.kand(id) || (['bank', 'korg'].includes(id) && S.karta.obj.filter((o) => o.id === id).length > 7)) { i++; continue; } if (L.antal('stadare') < 3 && S.mynt > 700) L.anstall('stadare', 0);
+        if (S.mynt >= L.byggKost(id)) { const p = (vat && V.bastaPlats(id, 12 + (i % 3) * 5, 12, 5)) || V.bastaPlats(id, 15, 30, 16); if (p) V.placera(id, ...p); i++; }
+        if (L.scenKlart(m.parkLage())) return [t, +S.scen.d.toFixed(2)];
+      } return ['nej', JSON.stringify(L.scenDef().krav.map((k) => L.kravLage(k, m.parkLage()))), S.mynt]; }; });
+    await q.ev(() => { window.__S.stj = 3; window.__visa('mark'); }); await q.pg.waitForTimeout(400); await q.shot('mark'); await q.tryck('mark_scen', 500); await q.shot('lista');
+    const hemma = await q.ev(() => [window.__S.karta.obj.length, window.__S.mynt]);
+    for (const id of ['strand', 'gammal', 'natt']) {
+      await q.ev((i) => { if (!window.__R.namn) window.__visa('scen'); void i; }, id); await q.pg.waitForTimeout(350);
+      if (id === 'strand') await q.tryck('scen_strand', 600); else await q.ev((i) => window.__H.scenStart(i), id);
+      await q.pg.waitForTimeout(700); await q.ev(() => window.__sim(15)); await q.shot(id + '-start'); await q.ev(() => window.__vy.zooma(true)); await q.pg.waitForTimeout(700); await q.shot(id + '-ut'); await q.ev(() => window.__vy.zooma(false));
+      await q.pg.waitForTimeout(500); await q.tryck('nasta_stj', 400); await q.shot(id + '-mal'); await q.stang();
+      if (id === 'strand') { await q.ev(() => { window.__visa('uppdrag'); }); await q.pg.waitForTimeout(300); await q.tryck('scen_hem', 700); q.koll('hem och tillbaka', await q.ev((h) => !window.__S.scen && window.__S.karta.obj.length === h[0] && !!window.__S.scenPaus, hemma)); await q.ev(() => window.__H.scenStart('strand')); q.koll('parken väntade', await q.ev(() => window.__S.scen.id === 'strand' && window.__S.scen.d > 0.01 && !window.__S.scenPaus)); }
+      if (id === 'strand') await q.ev(() => { for (let x = 9; x < 23; x++) window.__varld.laggVag(x, 25); });
+      const r = await q.ev(() => window.__bot(3600)); console.log('   ', id, 'roboten', JSON.stringify(r)); q.koll(id + ' går att klara', r[0] !== 'nej', JSON.stringify(r));
+      await q.pg.waitForTimeout(2600); await q.shot(id + '-klar'); const kl = await q.ev(() => window.__R.namn); if (r[0] !== 'nej') q.koll(id + ' medaljen visas', kl === 'scenklar', kl);
+      if (kl === 'scenklar') await q.tryck('scenklar_kvar', 400); await q.shot(id + '-park'); await q.stang(); await q.ev(() => window.__H.scenHem()); await q.pg.waitForTimeout(900); await q.stang();
+    }
+    q.koll('hemmaparken är kvar', await q.ev((h) => window.__S.karta.obj.length === h[0] && window.__S.mynt >= h[1], hemma), await q.ev(() => JSON.stringify([window.__S.medalj, window.__S.gem, window.__S.mynt])));
+    await q.ev(() => window.__visa('scen')); await q.pg.waitForTimeout(400); await q.shot('lista2'); q.koll('palmen går att bygga hemma', await q.ev(() => window.__lager.kand('palm') && !window.__lager.kand('vrak')));
+  },
   async salj() {
     const q = await sida('salj', '2027-08-01T12:00:00');
     await q.ev(() => { window.__S.stj = 5; window.__S.gem = 77; window.__S.forsk.kand.push('hjul'); window.__lager.sokande('stadare'); window.__lager.anstall('stadare', 0); window.__visa('uppdrag'); }); await q.pg.waitForTimeout(400); await q.shot('uppdrag');

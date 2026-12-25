@@ -3,10 +3,10 @@
 // handlingarna (H), så att modulerna inte importerar varandra i cirkel.
 import { g, V, PAL, rect, px, panel, band, knapp, zon, skriv, stycke, textW, wrap, LINE, stapel, pek, zonAntal, klippZoner, bild, knappH, knappRita } from './skarm.js';
 import * as GR from './grafik.js';
-import { harGuld, vipMynt, mogulKvar, sasLage, ryktF, kanSalja, saljStart } from './lager.js';
+import { scenDef, scenKan, harGuld, vipMynt, mogulKvar, sasLage, ryktF, kanSalja, saljStart } from './lager.js';
 import { S, ager, klar, pris, turSek, kap, uppgrKost, skyndaKost, antal, folkKost, sokande, sokKost, omradeAgt, omradeKan, gavaKlar, gavaMynt, svitNu, uppdragIdag,
   fyrKvar, fyrOm, boostKvar, myntFaktor, prisF, dagbok, nastaKrav, kravLage, forskar, forskPlatser, forskLage, kvarAttForska, skyndaForskKost } from './lager.js';
-import { KATALOG, OMRADEN, PERSONAL, PERSONAL_ORDNING, KOSTYMER, KOP, GAVOR, KOPORDNING, NIVA_MAX, RIV_TILLBAKA, NAMN, SOK_KOST, omdome,
+import { SCEN, SCEN_GULD, SCEN_SILVER, SCEN_GEM, KATALOG, OMRADEN, PERSONAL, PERSONAL_ORDNING, KOSTYMER, KOP, GAVOR, KOPORDNING, NIVA_MAX, RIV_TILLBAKA, NAMN, SOK_KOST, omdome,
   behoverForsk, forskKost, FYR_GEM, SOK_GEM, VIP_GEM, MOGUL_BONUS, guldPris, kanGuld, BANNAMN, TEMA_ANTAL, GAST_MAX, TYPER, TRIVS_GRANS, PRIS_STEG, STAT_DAGAR, forskTid, FORSK_PLATSER, BANK_GEM } from './data.js';
 import { hittaObj, harKo, koSlut, tema } from './varld.js';
 import { bana, banKlar, defO } from './bana.js';
@@ -148,7 +148,7 @@ function chip(x, y, ik, s) {
 }
 const CHIPS = { startpaket: () => [['gem', '150'], ['glad', T(['Gold wheel', 'Guldhjul'])], ['mynt', T(['×2 24 h', '×2 24 h'])]] };
 // en krav-rad: ikon, text, mätare
-const KRAVIKON = { har: 'bygg', ak: 'bygg', gaster: 'glad', glada: 'glad', personal: 'personal', lampor: 'fyr', omrade: 'karta' };
+const KRAVIKON = { har: 'bygg', ak: 'bygg', gaster: 'glad', glada: 'glad', personal: 'personal', lampor: 'fyr', omrade: 'karta', gladaN: 'glad', vatten: 'bygg', lagade: 'nyckel', stadat: 'kvast', tjana: 'mynt' };
 export function kravText(k) {
   switch (k.typ) {
     case 'har': return T(['Build {0}', 'Bygg {0}'], T(KATALOG[k.id].namn));
@@ -158,6 +158,11 @@ export function kravText(k) {
     case 'personal': return T(['Hire a {0}', 'Anställ en {0}'], T(PERSONAL[k.id].namn).toLowerCase());
     case 'lampor': return T(['{0} lamps', '{0} lampor'], k.n);
     case 'omrade': return T(['Buy {0} pieces of land', 'Köp {0} markbitar'], k.n);
+    case 'gladaN': return T(['{0} happy visitors', '{0} glada besökare'], k.n);
+    case 'vatten': return T(['{0} water rides by the sea', '{0} vattenåk vid havet'], k.n);
+    case 'lagade': return T(['Fix {0} old rides', 'Laga {0} gamla åk'], k.n);
+    case 'stadat': return T(['Clean up {0} pieces of litter', 'Städa upp {0} skräp'], k.n);
+    case 'tjana': return T(['Earn {0} coins', 'Tjäna {0} mynt'], tal(k.n));
     default: return '';
   }
 }
@@ -169,6 +174,21 @@ function kravRad(x, y, w, k, L) {
   if (s) skriv(s, x + w, y + 1, { align: 'r', color: ok ? PAL.filt3 : ink2 });
   if (k.typ !== 'har') stapel(x + 15, y + 10, w - 15, 4, l.har / l.mal, ok ? PAL.filt1 : PAL.gul2, PAL.pap3);
   return 17;
+}
+// medaljen: band och en rund skiva i brons, silver eller guld (0 = tom plats)
+const MEDALJ = [null, [PAL.ora1, PAL.tra1, PAL.tra3], [PAL.vit, PAL.sten1, PAL.sten3], [PAL.gul0, PAL.gul1, PAL.gul3]];
+const MEDALJNAMN = [null, ['Bronze', 'Brons'], ['Silver', 'Silver'], ['Gold', 'Guld']];
+export function medalj(x, y, n, z = 1) {
+  const f = MEDALJ[n], q = (a, c, w, h, col) => rect(x + a * z, y + c * z, w * z, h * z, col);
+  if (!f) { q(4, 5, 5, 1, PAL.pap3); q(4, 15, 5, 1, PAL.pap3); q(1, 8, 1, 5, PAL.pap3); q(11, 8, 1, 5, PAL.pap3); for (const [a, c] of [[3, 6], [2, 7], [9, 6], [10, 7], [2, 13], [3, 14], [10, 13], [9, 14]]) q(a, c, 1, 1, PAL.pap3); return; }
+  // bandet: två remsor som möts i en öglan
+  for (let i = 0; i < 6; i++) { q(1 + (i >> 1), i, 4, 1, i ? PAL.rod1 : PAL.rod2); q(8 - (i >> 1), i, 4, 1, i ? PAL.bla2 : PAL.bla3); }
+  // skivan: rund, med ljus kant uppe till vänster och en stjärna i mitten
+  const kant = [4, 2, 1, 1, 0, 0, 0, 0, 1, 1, 2, 4];
+  kant.forEach((a, i) => q(a + 0.5 | 0, 4 + i, 13 - 2 * a, 1, PAL.kontur));
+  kant.slice(1, -1).forEach((a, i) => { q(a + 1, 5 + i, 11 - 2 * a, 1, f[1]); q(a + 1, 5 + i, i < 5 ? 2 : 1, 1, f[0]); q(10 - a + 1, 5 + i, 1, 1, f[2]); });
+  q(3, 14, 7, 1, f[2]);
+  for (const [a, c, w] of [[6, 6, 1], [6, 7, 1], [4, 8, 5], [5, 9, 3], [5, 10, 3], [4, 11, 2], [7, 11, 2]]) q(a, c, w, 1, n === 2 ? PAL.sten4 : PAL.ora3);
 }
 function stjarnRad(x, y, n, max = 5) { for (let i = 0; i < max; i++) { if (i < n) bild(GR.ikon('stjarna'), x + i * 13, y); else { g.globalAlpha = 0.3; bild(GR.ikon('stjarna'), x + i * 13, y); g.globalAlpha = 1; } } }
 // motivets ikon ur grafiken (24 × 24)
@@ -632,10 +652,62 @@ const RUTA = {
   },
 
   // marken: områdena runt parken som går att köpa
+  // fler parker: tre parker med egna mål. Hemmaparken väntar och tjänar mynt under tiden
+  scen(d) {
+    if (S.scen) { stang(); return; }
+    const kh = knappH(), r = ark(236, V.H - V.top - V.bot - 50, T(['More parks', 'Fler parker'])), inre = r.iw - 6, bw = inre - 66;
+    let y = r.iy;
+    y += stycke(T(['Build a park with goals of its own. Your park waits at home and keeps earning.', 'Bygg en park med egna mål. Din park väntar hemma och tjänar mynt så länge.']), r.ix, y, r.iw, { color: ink2 }) + 5;
+    const hojd = (s) => 32 + wrap(T(s.text), inre - 8).length * LINE + s.krav.length * 11 + kh, tot = SCEN.reduce((a, s) => a + hojd(s) + 6, 0);
+    const u = rulla(r.ix, y, r.iw, r.y + r.h - y - 8, tot); let yy = y + u.dy;
+    for (const s of SCEN) {
+      const h = hojd(s), kan = scenKan(s.id), m = (S.medalj && S.medalj[s.id]) || 0, paus = S.scenPaus?.scen.id === s.id;
+      bricka(r.ix - 2, yy, r.iw + 4, h, false, m ? PAL.filt2 : kan ? PAL.gul2 : PAL.sten2);
+      const ic = motivIkon(s.ikon); if (ic) bild(ic, r.ix + 4, yy + 3);
+      skriv(T(s.namn), r.ix + 32, yy + 6, { color: kan ? ink : PAL.gr4 });
+      skriv(m ? T(MEDALJNAMN[m]) : T(['No medal yet', 'Ingen medalj än']), r.ix + 32, yy + 17, { color: ink2 });
+      medalj(r.ix + r.iw - 18, yy + 5, m);
+      let ty = yy + 29; ty += stycke(T(s.text), r.ix + 6, ty, inre - 8, { color: ink2 }) + 2;
+      for (const k of s.krav) { bild(GR.ikon(KRAVIKON[k.typ] || 'stjarna'), r.ix + 4, ty - 2); skriv(kort(kravText(k), inre - 20), r.ix + 19, ty, { color: kan ? ink : PAL.gr4 }); ty += 11; }
+      if (kan) knapp('scen_' + s.id, r.ix + 4, ty, inre - 2, kh, paus ? T(['Continue', 'Fortsätt']) : m ? T(['Play again', 'Spela igen']) : T(['Go there', 'Åk dit']), () => H.scenStart && H.scenStart(s.id), { farg: 'gron', ljud: null });
+      else { bild(GR.ikon('las'), r.ix + 6, ty + 8); skriv(T(['Opens at {0} stars', 'Öppnar vid {0} stjärnor'], s.stj), r.ix + 22, ty + 11, { color: PAL.gr4 }); }
+      yy += h + 6;
+    }
+    rullaKlar(u); void bw; void d;
+  },
+  // målen i parken man är i: ersätter Pips uppdrag så länge
+  scenmal() {
+    const s = scenDef(); if (!s) { stang(); return; }
+    const kh = knappH(), L = parkLage(), r = ark(236, 24 + wrap(T(s.text), 200).length * LINE + s.krav.length * 17 + 74 + kh, T(s.namn));
+    let y = r.iy; y += stycke(T(s.text), r.ix, y, r.iw, { color: ink2 }) + 5;
+    for (const k of s.krav) y += kravRad(r.ix, y, r.iw, k, L);
+    y += 4; rect(r.ix, y, r.iw, 1, PAL.pap3); y += 6;
+    const dag = Math.floor(S.scen.d) + 1;
+    skriv(T(['Day {0}', 'Dygn {0}'], dag), r.ix, y, { color: ink }); y += 12;
+    const kol = Math.floor(r.iw / 3);
+    [[3, T(['{0} days', '{0} dygn'], SCEN_GULD)], [2, T(['{0} days', '{0} dygn'], SCEN_SILVER)], [1, T(['Any time', 'När som'])]].forEach(([n, tx], i) => {
+      const x = r.ix + i * kol, kvar = n === 1 || S.scen.d <= (n === 3 ? SCEN_GULD : SCEN_SILVER);
+      g.globalAlpha = kvar ? 1 : 0.35; medalj(x, y, n); skriv(kort(tx, kol - 16), x + 15, y + 1, { color: ink }); skriv('+' + SCEN_GEM[n], x + 15, y + 11, { color: PAL.bla4 }); g.globalAlpha = 1;
+    });
+    knapp('scen_hem', r.ix, nerY(r), r.iw, kh, S.scen.klar ? T(['Go home', 'Åk hem']) : T(['Go home, continue later', 'Åk hem, fortsätt sen']), () => H.scenHem && H.scenHem(), { farg: S.scen.klar ? 'gron' : 'papp', ljud: null });
+  },
+  scenklar(d) {
+    const s = SCEN.find((q) => q.id === d.id), kh = knappH();
+    const tx = d.n === 3 ? T(['Done in {0} days. Nobody has done it faster!', 'Klart på {0} dygn. Snabbare än så går det knappt!'], d.dag) : T(['Done in {0} days. Come back and try for gold!', 'Klart på {0} dygn. Kom tillbaka och försök ta guld!'], d.dag);
+    const plus2 = d.forsta && d.id === 'strand' ? ' ' + T(['Palms, beach umbrellas and sandcastles can now be built at home too.', 'Palmer, parasoller och sandslott går nu att bygga hemma också.']) : '';
+    const r = ark(220, 124 + wrap(tx + plus2, 196).length * LINE + 2 * kh, T(s.namn), { stang: false });
+    medalj(Math.round(V.W / 2) - 20, r.iy, d.n, 3); let y = r.iy + 54;
+    skriv(T(MEDALJNAMN[d.n]), V.W / 2, y, { align: 'c', color: ink }); y += 14;
+    y += stycke(tx + plus2, r.ix, y, r.iw, { color: ink2, align: 'c' });
+    if (d.gem) skriv('+' + d.gem + ' ' + T(['gems', 'ädelstenar']), V.W / 2, y + 2, { align: 'c', color: PAL.bla4 });
+    knapp('scenklar_hem', r.ix, nerY(r, 2), r.iw, kh, T(['Go home', 'Åk hem']), () => H.scenHem && H.scenHem(), { farg: 'gron', ljud: null });
+    knapp('scenklar_kvar', r.ix, nerY(r), r.iw, kh, T(['Stay a while', 'Stanna kvar en stund']), stang, { farg: 'papp', ljud: 'close' });
+  },
+
   mark() {
     const lista = OMRADEN.filter((o) => o.id !== 'start');
-    const kh = knappH(), mog = !ager('mogul') && lista.some((o) => !omradeAgt(o.id));
-    const r = ark(236, 26 + lista.length * (kh + 11) + (mog ? kh + 6 : 0), T(['Buy land', 'Köp mark']));
+    const kh = knappH(), sc = S.stj >= 1, mog = !ager('mogul') && lista.some((o) => !omradeAgt(o.id));
+    const r = ark(236, 26 + lista.length * (kh + 11) + (mog ? kh + 6 : 0) + (sc ? kh + 6 : 0), T(['Buy land', 'Köp mark']));
     let y = r.iy;
     for (const o of lista) {
       const agd = omradeAgt(o.id), kan = omradeKan(o.id);
@@ -650,10 +722,12 @@ const RUTA = {
       y += kh + 11;
     }
     if (mog) knapp('mark_mogul', r.ix - 2, y, r.iw + 4, kh, T(['Park Mogul opens all land', 'Parkmogulen öppnar all mark']), () => H.mogul && H.mogul('kop_mark'), { farg: 'gul', ikon: GR.ikon('stjarna') });
+    if (sc) knapp('mark_scen', r.ix - 2, y + (mog ? kh + 6 : 0), r.iw + 4, kh, S.scenPaus ? T(['More parks: continue', 'Fler parker: fortsätt']) : T(['More parks with goals', 'Fler parker med mål']), () => H.flerParker && H.flerParker(), { farg: 'bla', ikon: GR.ikon('karta') });
   },
 
   // Pips uppdrag: nästa stjärna, dagens tre uppdrag och gåvan
   uppdrag(d, t) {
+    if (S.scen) { RUTA.scenmal(); return; }
     const krav = nastaKrav(), upp = uppdragIdag(), L = parkLage();
     const kravH = krav ? krav.length * 17 + 30 : 30 + knappH();
     const r = ark(236, Math.min(V.H - V.top - V.bot - 40, kravH + 3 * 40 + 120 + plus()), T(['Pip\'s tasks', 'Pips uppdrag']));

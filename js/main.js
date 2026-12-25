@@ -8,6 +8,7 @@ import * as skarm from './skarm.js';
 import { ikon, stor } from './grafik.js';
 import * as lager from './lager.js';
 import * as D from './data.js';
+import { scenKarta } from './scen.js';
 import * as varld from './varld.js';
 import * as sim from './sim.js';
 import { P } from './sim.js';
@@ -35,7 +36,7 @@ uppd.startaAppuppdatering();
 function mat(h) { try { if (window.stats8) window.stats8.h(h); } catch { /* utan nät */ } }
 try { if (window.stats8) window.stats8.start(APPNAMN, { version: VERSION, befintlig: false, forsta: new Date(S.skapad).toISOString().slice(0, 10) }); } catch { /* ok */ }
 await vy.laddaGrafik();
-varld.lasVarld();
+varld.lasVarld(); scenSkrap();
 
 if (!S.nick) {
   const forled = ['Happy', 'Loopy', 'Sunny', 'Lucky', 'Speedy', 'Breezy', 'Giddy', 'Jolly', 'Sparkly', 'Dizzy', 'Merry', 'Zippy'];
@@ -66,6 +67,30 @@ function siffra(x, y, s, farg = PAL.gul1) { if (spel.siffror.length < 24) spel.s
 function spelaMusik() { ljud.musik(P.parad ? 'parad' : P.natt > 0.5 ? 'skog' : 'piren'); }
 const forsta = (nyckel) => { if (S.sett[nyckel]) return false; S.sett[nyckel] = true; lager.spara(); return true; };
 const namnPa = (id) => T(D.KATALOG[id].namn);
+
+// ---------- fler parker: åk dit, kolla målen, åk hem ----------
+function scenSkrap() { if (S.scen?.id === 'gammal' && !S.scen.klar) sim.stokigt(Math.max(0, 25 - S.scen.stadat), ['papper', 'burk', 'strut', 'glass']); }
+function bytPark() {   // allt på skärmen hör till den gamla parken
+  R.ko.length = 0; stang(); spel.meny = false; spel.kat = 'ak'; vy.satLage('titta'); varld.lasVarld(); sim.nollstall(); scenSkrap();
+  Object.assign(spel, { siffror: [], angra: [], drag: null, meddelande: null }); spel.mynt.visat = null; vy.zooma(false); vy.tillEntren();
+  spel.svep = performance.now();
+}
+function scenStart(id) {
+  if (!lager.scenStart(id, scenKarta(id))) return;
+  bytPark(); mat('scen_start_' + id); ljud.spela('unlock');
+  const s = lager.scenDef(); meddela(T(['Welcome to {0}! Tap the goal at the top.', 'Välkommen till {0}! Tryck på målet högst upp.'], T(s.namn)), PAL.gul0, { d: 5 });
+}
+function scenHem() {
+  const klart = S.scen?.klar, id = S.scen?.id, res = lager.scenHem();
+  bytPark(); mat((klart ? 'scen_hem_' : 'scen_paus_') + id); ljud.spela('page');
+  if (res && res.summa && res.sek > 120) setTimeout(() => visa('bort', { res }), 500);
+}
+function kollaScen() {
+  if (oppen() || spel.foto || !lager.scenKlart(sim.parkLage())) return;
+  const dag = Math.max(1, Math.ceil(S.scen.d)), v = lager.scenVinst(); mat(`scen_klar_${v.id}_${v.n}`);
+  ljud.spela('cheer'); fest(); spel.meny = false; vy.satLage('titta');
+  setTimeout(() => visa('scenklar', { ...v, dag }), 900);
+}
 
 // ---------- parken ----------
 sim.simHandelser({
@@ -254,7 +279,7 @@ vy.vyHandelser({
   },
   personal(p) { vy.visaOvanfor(p.x, p.y - 8); visa('pers', { p: S.personal.find((x) => x.nr === p.nr) || p }); },
   obj(o) { const [mx, my] = vy.mittPa(o); vy.visaOvanfor(mx, my); visa('obj', { n: o.n }); mat('obj_' + o.id); },
-  mark() { visa('mark'); },
+  mark() { if (!S.scen) visa('mark'); },
   // ringen på kartan: det som rutan som är öppen handlar om
   valt() {
     const d = R.data || {};
@@ -275,6 +300,7 @@ const TANKAR = {
 
 // ---------- stjärnorna ----------
 function kollaStjarna() {
+  if (S.scen) { kollaScen(); return; }
   if (oppen() || spel.foto || guide.guideAktiv() || !lager.stjarnaKlar(sim.parkLage())) return;
   const res = lager.geStjarna();
   if (!res) return;
@@ -295,7 +321,7 @@ function kollaStjarna() {
 function kollaSasong() {
   const fore = lager.sasong && lager.sasong.id, s = lager.kollaSasong();
   if ((s && s.id) !== fore) spel.mrull = 0;
-  if (!s || guide.guideAktiv() || oppen() || spel.foto || LAGE.typ !== 'titta' || spel.meny) return;
+  if (!s || S.scen || guide.guideAktiv() || oppen() || spel.foto || LAGE.typ !== 'titta' || spel.meny) return;
   const l = lager.sasLage();
   if (l.l.sedd) return;
   l.l.sedd = true; lager.spara(true); mat('sasong_' + s.id); ljud.spela('shine');
@@ -311,7 +337,7 @@ function sasongByggt(id) {
 // märket i kartans övre vänstra hörn medan säsongen pågår och samlingen inte är klar
 function ritaSasong() {
   const s = lager.sasLage();
-  if (!s || s.l.klar || guide.guideAktiv() || LAGE.typ !== 'titta' || spel.meny) return;
+  if (!s || S.scen || s.l.klar || guide.guideAktiv() || LAGE.typ !== 'titta' || spel.meny) return;
   const kb = KNAPP_H(), y = KAM.vy + 4 + (vy.utzoomad() ? 16 : 0), ic = rutor.motivIkon(s.def.ikon);
   knapp('sasong', 4, y, kb, kb, '', () => visa('sasong'), { farg: 'bla', ljud: 'open' });
   const ner = skarm.pek.ner && skarm.pek.zon && skarm.pek.zon.id === 'sasong' ? 2 : 0;
@@ -563,6 +589,7 @@ function byggHar() {
 // ---------- vad arken kan be om ----------
 const utanNat = () => T(['No connection right now.', 'Inget nät just nu.']);
 rutor.handlingar({
+  scenStart, scenHem, flerParker() { S.sett.scen = true; mat('scen_visa'); R.ko.length = 0; stang(); visa('scen'); },
   foto: () => startaFoto(), kanFoto, saljPark: () => saljParken(),
   sasBygg(id) { stang(); const kt = D.KATALOG[id].kat; spel.meny = true; spel.kat = kt; spel.mrull = 0; valjSak(id); },
   ljud: (n) => ljud.spela(n),
@@ -769,9 +796,12 @@ const BORD = [
   { id: 'bygg', ikon: 'bygg', namn: ['Build', 'Bygg'], gor: () => oppnaMeny(), lampa: () => false },
   { id: 'forska', ikon: 'forska', namn: ['Research', 'Forska'], gor: () => visa('forsk'), lampa: () => S.forsk.pagar.length < lager.forskPlatser() && lager.kvarAttForska().some((k) => lager.forskLage(k) === 'ok') },
   { id: 'personal', ikon: 'personal', namn: ['Staff', 'Personal'], gor: () => visa('personal'), lampa: () => D.PERSONAL_ORDNING.some((k) => { const c = lager.folkKost(k); return c != null && S.mynt >= c && lager.antal(k) === 0; }) },
-  { id: 'mark', ikon: 'karta', namn: ['Land', 'Mark'], gor: () => visa('mark'), lampa: () => D.OMRADEN.some((o) => lager.omradeKan(o.id) && S.mynt >= o.kost) },
+  { id: 'mark', ikon: 'karta', namn: ['Land', 'Mark'], gor: () => visa('mark'), lampa: () => (S.stj >= 1 && !S.sett.scen) || D.OMRADEN.some((o) => lager.omradeKan(o.id) && S.mynt >= o.kost) },
   { id: 'uppdrag', ikon: 'uppdrag', namn: ['Tasks', 'Uppdrag'], gor: () => visa('uppdrag'), lampa: () => lager.uppdragRedo() },
 ];
+// i en annan park: ingen forskning och ingen mark att köpa, men en väg hem
+const BORD_SCEN = [BORD[0], BORD[2], { id: 'uppdrag', ikon: 'uppdrag', namn: ['Goals', 'Mål'], gor: () => visa('uppdrag'), lampa: () => !!S.scen?.klar }, { id: 'hem', ikon: 'karta', namn: ['Home', 'Hem'], gor: () => (S.scen.klar ? scenHem() : visa('uppdrag')), lampa: () => !!S.scen?.klar }];
+const bordNu = () => (S.scen ? BORD_SCEN : BORD);
 const KNAPP_H = skarm.knappH;
 // höjden på listen i väg- och placeringsläget: knapparna är 44 pt, med en rad text över eller under
 const lageH = () => (LAGE.typ === 'vag' ? 30 + KNAPP_H() : LAGE.typ === 'placera' ? 26 + KNAPP_H() : LAGE.typ === 'spar' ? 34 + 2 * KNAPP_H() : Math.max(LAGE.typ === 'pers' ? 36 : 34, 9 + KNAPP_H()));
@@ -937,7 +967,7 @@ function ritaRad(t) {
     const lage = krav.map((k) => ({ k, l: lager.kravLage(k, L) })).filter((x) => x.l.har < x.l.mal);
     const v = lage[0] || { k: krav[0], l: lager.kravLage(krav[0], L) };
     bild(ikon('stjarna'), 8, y + 6);
-    let s = lage.length ? rutor.kravText(v.k) : guide.guideAktiv() ? T(['Star {0}: all done!', 'Stjärna {0}: allt klart!'], S.stj + 1) : T(['The next star is ready!', 'Nästa stjärna är klar!']);
+    let s = lage.length ? rutor.kravText(v.k) : S.scen ? (S.scen.klar ? T(['All goals done!', 'Alla mål klara!']) : T(['Goals', 'Målen'])) : guide.guideAktiv() ? T(['Star {0}: all done!', 'Stjärna {0}: allt klart!'], S.stj + 1) : T(['The next star is ready!', 'Nästa stjärna är klar!']);
     const del = v.k.typ === 'har' || !lage.length ? '' : ` ${tal(Math.min(v.l.har, v.l.mal))}/${tal(v.l.mal)}`;
     while (textW(s + del) > skW - 26 && s.length > 4) s = s.slice(0, -2) + '.';
     skriv(s + del, 23, y + 5, { color: PAL.ink });
@@ -966,8 +996,8 @@ function ritaBord(t, y) {
   rect(0, y, V.W, 1, PAL.kontur);
   tra(0, y + 1, V.W, h - 1);
   rect(0, y + 1, V.W, 1, PAL.tra1);
-  const butikW = 46, yta = V.W - 10 - butikW, cellW = Math.floor(yta / BORD.length);
-  BORD.forEach((b, i) => {
+  const butikW = 46, yta = V.W - 10 - butikW, cellW = Math.floor(yta / bordNu().length);
+  bordNu().forEach((b, i) => {
     const cx = 6 + i * cellW + cellW / 2, id = 'nav_' + b.id;
     const nere = skarm.pek.ner && skarm.pek.zon && skarm.pek.zon.id === id;
     const fw = Math.min(38, cellW - 3), fx = Math.round(cx - fw / 2), fy = y + 4, dy = nere ? 1 : 0, gul = b.id === 'bygg';
@@ -1065,7 +1095,7 @@ function ritaMeny(t, y) {
   knapp('meny_stang', V.W - stangW - 3, y + 3, stangW, fh, '', stangMeny, { farg: 'rod', ljud: 'close' });
   { const cx = V.W - Math.round(stangW / 2) - 3, cy = y + 3 + Math.round((fh - 3) / 2) - 1; for (let i = -3; i <= 3; i++) { rect(cx + i, cy + i, 2, 1, PAL.vit); rect(cx + i, cy - i, 2, 1, PAL.vit); } }
   // korten
-  const lista = D.listaKat(spel.kat).sort((a, b) => (D.KATALOG[b].sasong ? 1 : 0) - (D.KATALOG[a].sasong ? 1 : 0) || (lager.kand(b) ? 1 : 0) - (lager.kand(a) ? 1 : 0)), kw = KORT_W, steg = kw + 3, ky = y + fh + 6, kh = KORT_H;
+  const lista = D.listaKat(spel.kat).filter((k) => (S.scen || D.KATALOG[k].scen ? lager.kand(k) : true)).sort((a, b) => (D.KATALOG[b].sasong ? 1 : 0) - (D.KATALOG[a].sasong ? 1 : 0) || (lager.kand(b) ? 1 : 0) - (lager.kand(a) ? 1 : 0)), kw = KORT_W, steg = kw + 3, ky = y + fh + 6, kh = KORT_H;
   const total = lista.length * steg - 3;
   const max = Math.max(0, total - (V.W - 8));
   if (skarm.pek.ner && skarm.pek.drag && skarm.pek.y0 > ky && skarm.pek.y0 < ky + kh + 4) {
@@ -1340,7 +1370,7 @@ if (lager.nySpelare) mat('ny_spelare');
   // några besökare finns redan i parken när man kommer tillbaka
   for (let i = 0; i < 40; i++) sim.uppdatera(0.5);
 })();
-Object.assign(window, { __visa: visa, __stang: stang, __V: V, __zon: skarm.zonAv, __zoner: skarm.allaZoner, __guide: () => guide.guideSteg(), __sim: (sek) => { for (let i = 0; i < sek * 20; i++) sim.uppdatera(1 / 20); }, __varld: varld, __bana: banModul, __vy: vy, __lager: lager, __sim$: sim, __fyr: fyrverkeri });
+Object.assign(window, { __visa: visa, __stang: stang, __V: V, __zon: skarm.zonAv, __zoner: skarm.allaZoner, __guide: () => guide.guideSteg(), __sim: (sek) => { for (let i = 0; i < sek * 20; i++) sim.uppdatera(1 / 20); }, __varld: varld, __bana: banModul, __vy: vy, __lager: lager, __sim$: sim, __fyr: fyrverkeri, __H: { scenStart, scenHem } });
 
 // ---------- bildrutan ----------
 let sistaRuta = performance.now(), stjT = 0, varNatt = P.natt > 0.5;
@@ -1360,7 +1390,7 @@ function ruta(nu) {
   const natt = P.natt > 0.5;
   if (natt !== varNatt) { varNatt = natt; spelaMusik(); if (natt && forsta('natt_forsta')) mat('natt_forsta'); if (natt && forsta('forsta_natt') && S.guide.klar) meddela(T(['Night falls and the lights come on. Dark paths make visitors uneasy: put up lamp posts!', 'Det blir natt och lamporna tänds. Mörka vägar gör besökarna oroliga: sätt ut lyktstolpar!']), PAL.bla0, { d: 5 }); }
   // parken är full: fler biljetter kommer bara av högre nivåer eller dubbla mynt. Visas en gång
-  if (P.gaster.length >= D.GAST_MAX && !S.sett.park_full && S.guide.klar && !oppen() && !spel.foto && !spel.meny && LAGE.typ === 'titta' && !guide.guideAktiv()) {
+  if (P.gaster.length >= D.GAST_MAX && !S.sett.park_full && !S.scen && S.guide.klar && !oppen() && !spel.foto && !spel.meny && LAGE.typ === 'titta' && !guide.guideAktiv()) {
     S.sett.park_full = true; lager.spara(); mat('park_full');
     const s = T(['The park is full! Upgrade your rides or double the tickets.', 'Parken är full! Uppgradera åken eller dubbla biljetterna.']);
     if (lager.ager('guldkassa')) meddela(T(['The park is full! Upgrade your rides to earn more.', 'Parken är full! Uppgradera åken för att tjäna mer.']), PAL.gul0, { d: 5 }); else erbjud('guldkassa', { fraga: true, plats: 'park_full', skal: s });
