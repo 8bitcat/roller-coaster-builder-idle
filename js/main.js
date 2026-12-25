@@ -85,7 +85,7 @@ sim.simHandelser({
     ljud.spela('warn'); mat('trasig');
     if (forsta('trasig')) meddela(T(['The {0} broke down! Tap it and fix it, or hire a mechanic under Staff. Left alone it takes over a minute.', '{0} gick sönder! Tryck på den och laga, eller anställ en mekaniker under Personal. Annars tar det över en minut.'], namnPa(o.id)), PAL.ora1, { d: 5 });
   },
-  lagad(o, sjalv) { ljud.spela(sjalv ? 'levelup' : 'pling'); void o; },
+  lagad(o, sjalv) { if (synlig(o) || sjalv) ljud.spela(sjalv ? 'levelup' : 'pling'); vy.effektPa('lagad', o); if (synlig(o)) { const [x, y] = vy.mittPa(o); siffra(x, y - 44, T(['Fixed!', 'Lagad!'])); } },
   skrap() { if (S.guide.klar && forsta('skrap')) meddela(T(['Litter on the path! Tap it to pick it up, or hire a sweeper. Bins help too.', 'Skräp på vägen! Tryck och plocka upp det, eller anställ en städare. Papperskorgar hjälper också.']), PAL.gul0, { d: 5 }); },
   ingenWc() { if (S.guide.klar && forsta('ingen_wc')) meddela(T(['A visitor needed a toilet and went home grumpy. Build Toilets!', 'En besökare behövde en toalett och gick hem sur. Bygg toaletter!']), PAL.ora1, { d: 5 }); },
   gick() { mat('besok_gick'); },
@@ -110,6 +110,7 @@ function koLage(o) {
 }
 vy.vyHandelser({
   blockerad: () => oppen(),
+  byggKlar(o) { if (synlig(o)) ljud.spela('pling'); },
   vag(tx, ty, drag) {
     if (varld.arVag(tx, ty)) return;
     if (!varld.kanVag(tx, ty)) { if (!drag) { ljud.spela('warn'); meddela(varld.arAgd(tx, ty) ? T(['Something is in the way.', 'Något står i vägen.']) : T(['Buy this land first.', 'Köp den här marken först.']), PAL.ora0); } return; }
@@ -446,6 +447,7 @@ rutor.handlingar({
   visaPlats(x, y) { stang(); vy.visaRuta(x + 0.5, y + 0.5); ljud.spela('pling'); mat('humor_visa'); },
   guldkassan() { stang(); erbjud('guldkassa', { fraga: true }); },
   kopMark: (id) => kopMark(id),
+  stjarnLjud: () => ljud.spela('unlock'),
   taUppdrag(k) {
     const res = lager.taUppdrag(k);
     if (!res) return;
@@ -460,7 +462,7 @@ rutor.handlingar({
   startKvar: startpaketKvar,
   tandFyr() {
     if (!lager.tandFyr()) return;
-    mat('fyrverkeri'); ljud.spela('fyr'); fyrverkeri(14); setTimeout(() => ljud.spela('fyr'), 700);
+    mat('fyrverkeri'); ljud.spela('fyr'); fyrverkeri(26, true); setTimeout(() => ljud.spela('fyr'), 700);
     meddela(T(['Fireworks! Double income for one hour.', 'Fyrverkeri! Dubbel inkomst i en timme.']), PAL.gul0, { d: 4 });
   },
   gava() {
@@ -587,7 +589,6 @@ function ritaAllt(t, dt) {
   if (spel.meny) ritaMeny(t, bordY);
   else if (LAGE.typ !== 'titta') ritaLageBar(t, bordY);
   else ritaBord(t, bordY);
-  ritaFlygandeMynt(t);
 }
 function ritaSiffror(dt) {
   g.save(); g.beginPath(); g.rect(KAM.vx, KAM.vy, KAM.vw, KAM.vh); g.clip();
@@ -994,8 +995,16 @@ function ritaLageBar(t, y) {
 }
 
 // ---------- fyrverkeri och fest över parken ----------
-function fyrverkeri(n) { for (let i = 0; i < n; i++) spel.fyr.push({ x: 20 + Math.random() * (KAM.vw - 40), y: 30 + Math.random() * 60, t: -i * 0.35, f: [PAL.rod0, PAL.gul0, PAL.bla0, PAL.filt0, PAL.ora0][i % 5] }); }
-function fest() { fyrverkeri(6); }
+const FYR_F = [[PAL.rod1, PAL.ora0], [PAL.gul1, PAL.vit], [PAL.bla1, PAL.bla0], [PAL.filt0, PAL.gul0], [PAL.ora0, PAL.gul0], ['#d878c8', '#fff0f8']];
+const FYR_FORM = ['ring', 'dubbel', 'palm', 'klot', 'stjarna'];
+// stor = fyrverkeriet spelaren tänder själv: större smällar, tätare, och en salva på slutet
+function fyrverkeri(n, stor = false) {
+  for (let i = 0; i < n; i++) {
+    const salva = stor && i >= n - 6;
+    spel.fyr.push({ x: 24 + Math.random() * (KAM.vw - 48), y: 34 + Math.random() * (stor ? KAM.vh * 0.42 : 60), t: -(salva ? (n - 6) * 0.3 + 0.8 + (i - n + 6) * 0.08 : i * 0.3), r: (stor ? 34 : 22) + Math.random() * 12, f: FYR_F[(Math.random() * FYR_F.length) | 0], form: FYR_FORM[(Math.random() * FYR_FORM.length) | 0], v: Math.random() * 6, svaj: (Math.random() - 0.5) * 16, stor });
+  }
+}
+function fest() { fyrverkeri(7); }
 function ritaFyrverkeri(dt, top, bot) {
   if (!spel.fyr.length) { if (lager.fyrKvar() > 0 && P.natt > 0.4 && Math.random() < dt * 0.8) fyrverkeri(1); return; }
   g.save(); g.beginPath(); g.rect(0, top, V.W, bot - top); g.clip();
@@ -1003,11 +1012,35 @@ function ritaFyrverkeri(dt, top, bot) {
     f.t += dt;
     if (f.t < 0) return true;
     const x = Math.round(KAM.vx + f.x), y0 = top + Math.round(f.y);
-    if (f.t < 0.6) { const y = Math.round(bot - (bot - y0) * (f.t / 0.6)); rect(x, y, 1, 3, PAL.gul0); return true; }
-    const a = (f.t - 0.6) / 1.2, r = Math.round(4 + a * 22);
-    for (let k = 0; k < 12; k++) { const v = k / 12 * Math.PI * 2, px2 = Math.round(x + Math.cos(v) * r), py = Math.round(y0 + Math.sin(v) * r + a * a * 8); g.globalAlpha = 1 - a; rect(px2, py, 2, 2, f.f); rect(Math.round(x + Math.cos(v) * r * 0.6), Math.round(y0 + Math.sin(v) * r * 0.6), 1, 1, PAL.vit); }
+    if (f.t < 0.7) {   // raketen med svans av gnistor
+      for (let k = 0; k < 7; k++) {
+        const u = f.t / 0.7 - k * 0.035; if (u < 0) break;
+        const e = 1 - (1 - u) * (1 - u);
+        g.globalAlpha = 1 - k / 7; rect(Math.round(x + f.svaj * (1 - e)) + (k % 2 && k > 2 ? 1 : 0), Math.round(bot - (bot - y0) * e), k < 2 ? 2 : 1, 3, k < 2 ? PAL.vit : f.f[1]);
+      }
+      g.globalAlpha = 1; return true;
+    }
+    const s = f.t - 0.7, a = s / 1.7;
+    if (a >= 1) return false;
+    // blixten lyser upp parken ett ögonblick
+    if (s < 0.12) { g.globalAlpha = (f.stor ? 0.2 : 0.1) * (1 - s / 0.12); rect(0, top, V.W, bot - top, f.f[1]); g.globalAlpha = 1; rect(x - 3, y0 - 3, 7, 7, PAL.vit); rect(x - 5, y0 - 1, 11, 3, PAL.vit); rect(x - 1, y0 - 5, 3, 11, PAL.vit); }
+    const ut = 1 - Math.pow(1 - Math.min(1, a * 1.5), 3), fall = a * a * 26, antal = f.form === 'palm' ? 9 : f.form === 'klot' ? 26 : 18;
+    const prickar = (r, v, storlek, farg) => rect(Math.round(x + Math.cos(v) * r), Math.round(y0 + Math.sin(v) * r + fall), storlek, storlek, farg);
+    g.globalAlpha = a < 0.55 ? 1 : (1 - a) / 0.45;
+    for (let k = 0; k < antal; k++) {
+      const v = f.v + k / antal * Math.PI * 2;
+      let r = f.r * ut;
+      if (f.form === 'klot') r *= 0.35 + 0.65 * ((k * 7) % 13) / 12;
+      else if (f.form === 'stjarna') r *= k % 2 ? 0.55 : 1;
+      prickar(r, v, a < 0.4 ? 3 : 2, f.f[0]);
+      prickar(r * 0.86, v, 2, f.f[1]); prickar(r * 0.72, v, a < 0.6 ? 2 : 1, f.f[0]); if (a < 0.45) prickar(r * 0.56, v, 1, f.f[1]);   // strålen: en svans in mot mitten
+      if (f.form === 'palm') for (let q = 1; q < 5; q++) rect(Math.round(x + Math.cos(v) * r * (1 - q * 0.13)), Math.round(y0 + Math.sin(v) * r * (1 - q * 0.13) + fall * (1 - q * 0.16)), 2, 2, f.f[q % 2]);
+      if (f.form === 'dubbel') prickar(r * 0.5, v + 0.17, 2, f.f[1]);
+    }
+    // glittret som faller och blinkar
+    if (a > 0.3) for (let k = 0; k < 14; k++) if (Math.floor(f.t * 14 + k) % 3) { const v = f.v + k * 2.4; rect(Math.round(x + Math.cos(v) * f.r * (0.3 + (k % 5) * 0.16)), Math.round(y0 + Math.sin(v) * f.r * (0.3 + (k % 4) * 0.18) + (a - 0.3) * (34 + k * 2)), 1, 1, k % 2 ? PAL.vit : PAL.gul0); }
     g.globalAlpha = 1;
-    return a < 1;
+    return true;
   });
   g.restore();
 }
@@ -1095,7 +1128,7 @@ if (lager.nySpelare) mat('ny_spelare');
   // några besökare finns redan i parken när man kommer tillbaka
   for (let i = 0; i < 40; i++) sim.uppdatera(0.5);
 })();
-Object.assign(window, { __visa: visa, __stang: stang, __V: V, __zon: skarm.zonAv, __zoner: skarm.allaZoner, __guide: () => guide.guideSteg(), __sim: (sek) => { for (let i = 0; i < sek * 20; i++) sim.uppdatera(1 / 20); }, __varld: varld, __vy: vy, __lager: lager });
+Object.assign(window, { __visa: visa, __stang: stang, __V: V, __zon: skarm.zonAv, __zoner: skarm.allaZoner, __guide: () => guide.guideSteg(), __sim: (sek) => { for (let i = 0; i < sek * 20; i++) sim.uppdatera(1 / 20); }, __varld: varld, __vy: vy, __lager: lager, __sim$: sim, __fyr: fyrverkeri });
 
 // ---------- bildrutan ----------
 let sistaRuta = performance.now(), stjT = 0, varNatt = P.natt > 0.5;
@@ -1115,6 +1148,7 @@ function ruta(nu) {
   if (natt !== varNatt) { varNatt = natt; spelaMusik(); if (natt && forsta('forsta_natt') && S.guide.klar) meddela(T(['Night falls and the lights come on. Dark paths make visitors uneasy: put up lamp posts!', 'Det blir natt och lamporna tänds. Mörka vägar gör besökarna oroliga: sätt ut lyktstolpar!']), PAL.bla0, { d: 5 }); }
   ritaAllt(t, pausad ? 0 : dt);
   rutor.ritaRuta(t);
+  ritaFlygandeMynt(t);
   guide.ritaGuide({ var: 'spel', ruta: R.namn, argument: [tal(lager.byggKost('tekoppar')), tal(Math.min(S.mynt, lager.byggKost('tekoppar')))] }, t);
   ritaMeddelande(nu);
   skarm.zonerKlara();

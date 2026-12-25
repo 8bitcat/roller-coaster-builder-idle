@@ -110,7 +110,7 @@ const karTak = (i, sned) => B(`kar:tak:${i}:${sned ? 1 : 0}`, 60, 36, (P) => {
   V.rect(23, -20, 3, 3, R.gul[1]); V.px(23, -20, R.gul[0]); V.px(25, -18, R.gul[2]);              // knoppen
   if (!sned) { V.rect(24, -23, 1, 3, R.tra[3]); V.rect(25, -23, 3, 2, R.rod[1]); V.px(25, -23, R.rod[0]); }
 });
-function karLage(t, L) { const a = L.kor && !L.trasig ? t * 0.9 : 0; return { a, e: fart(L) }; }
+function karLage(t, L) { const a = t * 0.9; return { a, e: fart(L) }; }
 const karusell = {
   fot: [3, 3], hojd: 22,
   rita(g, x, y, t, L) {
@@ -208,7 +208,7 @@ const teKanna = (sned) => B('te:kanna:' + (sned ? 1 : 0), 22, 22, (P) => {
 const tekoppar = {
   fot: [3, 3], hojd: 8,
   rita(g, x, y, t, L) {
-    const kor = L.kor && !L.trasig, a = kor ? t * 1.1 : 0, ak = L.akare || 0;
+    const kor = L.kor && !L.trasig, a = t * 1.1, ak = L.akare || 0;
     markskugga(g, x + 24, y + 44, 26, 6);
     lagg(g, teKant(), x - 4, y + 10);
     lagg(g, tePlatta(Math.floor(mod(a * 8 / TAU, 2) * 4) % 8), x, y + 12);
@@ -295,7 +295,7 @@ const hjStativ = (trasig, guld) => B(`hj:stativ:${trasig ? 1 : 0}${guld ? ':g' :
   if (guld) { V.rect(23, HJ_CY - 1, 3, 3, R.vitt[0]); V.px(25, HJ_CY + 1, R.vitt[2]); } else { V.rect(23, HJ_CY - 1, 3, 3, R.rod[1]); V.px(23, HJ_CY - 1, R.rod[0]); }
   if (trasig) { V.rect(33, 22, 6, 5, R.mork[2]); V.rect(34, 23, 2, 2, R.metall[2]); V.px(37, 25, R.gul[2]); V.rect(39, 23, 3, 5, R.metall[1]); V.rect(39, 23, 1, 5, R.metall[0]); }
 });
-const hjSteg = (t, L) => (L.trasig ? 5 : L.kor ? Math.floor(t * 0.4 / HJ_STEG) : 0);
+const hjSteg = (t) => Math.floor(t * 0.4 / HJ_STEG);
 const hjIkon = (guld) => B('hj:ikon' + (guld ? ':g' : ''), 24, 24, (P) => {
   const V = vy(P), ben = guld ? R.gul : R.bla;
   V.linje(11, 10, 5, 22, ben[1]); V.linje(12, 10, 18, 22, ben[2]); V.rect(3, 22, 18, 1, guld ? R.lila[1] : R.rod[1]);
@@ -387,7 +387,7 @@ const kfKedja = (dx, dy) => B(`kf:kedja:${dx}:${dy}`, Math.abs(dx) + 1, dy + 1, 
   for (let i = 0; i <= dy; i++) P.px(x0 + Math.round(dx * i / dy), i, i % 3 === 0 ? R.metall[1] : R.metall[3]);
 }, { kontur: false });
 function kfSaten(x, y, t, L) {
-  const e = fart(L), a = L.kor && !L.trasig ? t * 1.9 : 0, ut = [];
+  const e = fart(L), a = t * 1.9, ut = [];
   for (let i = 0; i < 8; i++) {
     const v = a + i * TAU / 8 + 0.2, vs = v - 0.3 * e, z = Math.cos(v);
     const ax = Math.round(x + 24 + Math.sin(v) * 15), ay = Math.round(y + KF_TOPP + z * 2);
@@ -399,7 +399,7 @@ function kfSaten(x, y, t, L) {
 const kedjeflyg = {
   fot: [3, 3], hojd: 30,
   rita(g, x, y, t, L) {
-    const a = L.kor && !L.trasig ? t * 1.9 : 0, sat = kfSaten(x, y, t, L), ak = L.akare || 0;
+    const a = t * 1.9, sat = kfSaten(x, y, t, L), ak = L.akare || 0;
     markskugga(g, x + 24, y + 43, 20, 5);
     lagg(g, kfBas(), x + 4, y + 30);
     const ett = (s) => {

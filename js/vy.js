@@ -366,7 +366,7 @@ function ritaGast(q, sx, sy, t) {
 function ritaPersonal(p, sx, sy, t) {
   const F = GFX.FOLK;
   if (!F) { g.fillStyle = p.typ === 'stadare' ? '#4c8a36' : p.typ === 'mekaniker' ? '#3d6cb8' : '#c98e52'; g.fillRect(sx - 4, sy - 16, 8, 16); return; }
-  const L = { fro: p.fro ?? p.nr, dir: p.dir, gar: p.gar, handling: p.handling, natt: P.natt };
+  const L = { fro: p.fro ?? p.nr, dir: p.dir, gar: p.gar, handling: p.handling === 'ger' && !p.tar ? 'vinkar' : p.handling, ballong: p.ballong || 0, natt: P.natt };
   if (p.typ === 'maskot') F.maskot(g, sx, sy, p.t, p.kostym || 'bjorn', L); else F.personal(g, sx, sy, p.t, p.typ, L);
   // ett litet märke över huvudet så att personalen syns bland besökarna (hoppar när hen just placerats)
   const hy = sy - (p.typ === 'maskot' ? 30 : 25) - (p.hopp > 0 ? Math.round(Math.abs(Math.sin(p.hopp * 12)) * 3) : 0);
@@ -440,6 +440,7 @@ function ritaParken(t) {
     lista.push({ y: sy, f: () => ritaPersonal(p, sx, sy, t) });
   }
   lista.sort((a, b) => a.y - b.y);
+  bevakaBygget(nu);
   for (const e of lista) e.f();
   // köerna: pilen vid ingången, skylten där kön inte når en väg, och nästa möjliga ruta i köläget
   if (LAGE.typ === 'ko') ritaKoLage(ox, oy, t);
@@ -463,13 +464,14 @@ function ritaParken(t) {
     for (const q of P.gaster) if (q.bubbla && !q.dold) { const sx = ox + Math.round(q.sitter ? q.sx : q.x), sy = oy + Math.round(q.sitter ? q.sy : q.y); F.bubbla(g, sx, sy - (F.HOJD || 18) - 2, q.bubbla.ik); }
     for (const f of P.flyg) F.ballongFlyg(g, ox + f.x, oy + f.y - f.t * 22, f.t, f.farg);
   }
+  ritaEffekter(ox, oy, t);
   for (const [sx, sy] of skyltLista) ritaSkylt(sx, sy, t);
   skyltLista.length = 0;
   for (const o of objekt()) {
     const a = P.att.get(o.n); if (!a || !a.trasig) continue;
     const d = KATALOG[o.id], s = GFX.SPR[d.gfx], x = ox + o.x * RUTA + d.fot[0] * 8, y = oy + o.y * RUTA - Math.min(30, (s && s.hojd) || 10);
     if (F) { F.rok(g, x, y + 6, t); F.verktyg(g, x, y - 6, t); }
-    if (a.laga > 0) { g.fillStyle = '#2a1c1e'; g.fillRect(x - 13, y + 12, 26, 4); g.fillStyle = '#86c04a'; g.fillRect(x - 12, y + 13, Math.round(24 * (1 - Math.min(1, a.laga / (a.auto ? LAGA_AUTO_SEK : LAGA_SJALV_SEK)))), 2); }
+    if (a.laga > 0) { g.fillStyle = '#2a1c1e'; g.fillRect(x - 13, y - 24, 26, 4); g.fillStyle = '#86c04a'; g.fillRect(x - 12, y - 23, Math.round(24 * (1 - Math.min(1, a.laga / (a.auto ? LAGA_AUTO_SEK : LAGA_SJALV_SEK)))), 2); }
   }
   g.restore();
 }
@@ -509,11 +511,15 @@ function ritaObj(o, d, s, x, y, t, nu, natt) {
   if (!s) { g.fillStyle = d.kat === 'ak' ? '#c23e3a' : d.kat === 'dekor' ? '#4c8a36' : '#d8a030'; g.fillRect(x + 1, y + 1, fw * RUTA - 2, fh * RUTA - 2); return; }
   // tiden för rörelsen: står attraktionen still fryser snurret där det var
   let at = animT.get(o.n) || 0;
-  if (L.kor) { at += ramDt; animT.set(o.n, at); }
+  // farten växer mjukt i början av turen och mattas av på slutet, så att inget hoppar tillbaka till sitt utgångsläge
+  if (L.kor) { const m = Math.max(0.04, Math.min(1, L.fas / 0.14, (1 - L.fas) / 0.16)); at += ramDt * m * m * (3 - 2 * m); animT.set(o.n, at); }
   const tt = KATALOG[o.id].kat === 'ak' ? at : t;
   // åket som flyttas syns blekt där det står tills det har en ny plats
   const blek = LAGE.typ === 'placera' && LAGE.flyttN === o.n;
   if (blek) g.globalAlpha = 0.35;
+  // det nybyggda studsar till
+  const ny = nyT.get(o.n);
+  if (ny != null) { if (ny > 0.55) nyT.delete(o.n); else { nyT.set(o.n, ny + ramDt); y -= Math.round(Math.abs(Math.sin(ny * 11.4)) * 5 * (1 - ny / 0.55)); } }
   try { s.rita(g, x, y, tt, L); } catch (e) { void e; }
   g.globalAlpha = 1;
   if (natt > 0.02) {
@@ -561,6 +567,51 @@ function ritaMarkRam(ox, oy, t) {
     g.fillStyle = '#2a1c1e'; streckRam(ox + x * RUTA + 1, oy + y * RUTA + 1, w * RUTA, h * RUTA, t);
     g.fillStyle = '#ffe85a'; streckRam(ox + x * RUTA, oy + y * RUTA, w * RUTA, h * RUTA, t); streckRam(ox + x * RUTA + 1, oy + y * RUTA, w * RUTA - 2, h * RUTA - 1, t);
   }
+}
+// det som händer på kartan: glitter när ett bygge är klart, damm vid rivning, bock och gnistor när något lagats
+const EFF = [], kanda = new Map(), nyT = new Map();
+let kandaV = null;
+export function effekt(typ, x, y, w, h) { EFF.push({ typ, x, y, w, h, t: 0 }); if (EFF.length > 24) EFF.shift(); }
+export function effektPa(typ, o) { const d = KATALOG[o.id]; effekt(typ, o.x * RUTA, o.y * RUTA, d.fot[0] * RUTA, d.fot[1] * RUTA); }
+// jämför med förra bilden: nytt och färdigt = glitter, borta = damm
+function bevakaBygget(nu) {
+  const forsta = kandaV !== S.karta; kandaV = S.karta;
+  if (forsta) kanda.clear();
+  const finns = new Set();
+  for (const o of objekt()) {
+    finns.add(o.n);
+    const ar = klar(o, nu), k = kanda.get(o.n);
+    if (!forsta && ar && (!k || !k.klar)) { effektPa('klar', o); nyT.set(o.n, 0); if (k) H_.byggKlar?.(o); }
+    if (!k || k.klar !== ar || k.x !== o.x || k.y !== o.y) kanda.set(o.n, { klar: ar, x: o.x, y: o.y, id: o.id });
+  }
+  for (const [n, k] of kanda) if (!finns.has(n)) { kanda.delete(n); effektPa('damm', k); }
+}
+function ritaEffekter(ox, oy, t) {
+  for (const e of EFF) {
+    e.t += ramDt;
+    const x = ox + e.x, y = oy + e.y, mx = x + e.w / 2, a = e.t;
+    if (e.typ === 'klar' && a < 1.4) {
+      const n = Math.max(1, Math.round(e.w / 20));
+      for (let i = 0; i < n; i++) GFX.FOLK?.stjarnor(g, Math.round(x + (i + 0.5) * e.w / n), Math.round(y + e.h * 0.4 - (i % 2) * 9), t + i * 0.23);
+    } else if (e.typ === 'damm' && a < 0.8) {
+      const u = a / 0.8;
+      g.globalAlpha = 1 - u;
+      for (let i = 0; i < 18; i++) {
+        const v = i / 18 * 6.283, r = (i % 3 === 0 ? 0.45 : 1) * (4 + e.w * 0.25 + u * (e.w * 0.35)), s = Math.round(5 + (i % 3) + u * 3), px = Math.round(mx + Math.cos(v) * r - s / 2), py = Math.round(y + e.h * 0.65 + Math.sin(v) * r * 0.5 - u * 5 - s / 2);
+        g.fillStyle = '#c0a07e'; g.fillRect(px, py + 1, s, s); g.fillStyle = '#ead8bc'; g.fillRect(px, py, s - 1, s - 1);
+      }
+      g.globalAlpha = 1;
+    } else if (e.typ === 'lagad' && a < 1.3) {
+      const by = Math.round(y - 8 - Math.min(1, a * 5) * 6), bx = Math.round(mx);
+      if (a < 0.5) for (let i = 0; i < 9; i++) { const v = i / 9 * 6.283 + 0.3, r = 5 + a * 44; g.fillStyle = i % 2 ? '#ffe85a' : '#fff8ec'; g.fillRect(Math.round(bx + Math.cos(v) * r), Math.round(by + 7 + Math.sin(v) * r * 0.8 + a * a * 24), 2, 2); }
+      g.globalAlpha = Math.min(1, (1.3 - a) * 4);
+      g.fillStyle = '#2a1c1e'; g.fillRect(bx - 8, by - 6, 17, 13); g.fillRect(bx - 7, by - 7, 15, 15);
+      g.fillStyle = '#4c8a36'; g.fillRect(bx - 7, by - 6, 15, 13); g.fillStyle = '#86c04a'; g.fillRect(bx - 7, by - 6, 15, 2);
+      g.fillStyle = '#fff8ec'; for (let i = 0; i < 3; i++) g.fillRect(bx - 4 + i, by + i, 2, 2); for (let i = 0; i < 6; i++) g.fillRect(bx - 2 + i, by + 2 - i, 2, 2);
+      g.globalAlpha = 1;
+    } else e.slut = true;
+  }
+  for (let i = EFF.length - 1; i >= 0; i--) if (EFF[i].slut) EFF.splice(i, 1);
 }
 const skyltLista = [];
 // placera personal: vägarna där hen får stå lyser gult, arbetsområdet runt platsen grönt, och figuren hänger under fingret

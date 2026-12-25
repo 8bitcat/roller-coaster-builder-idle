@@ -60,7 +60,7 @@ export function nyGast(o = {}) {
   const port = faltEntre();
   void port;
   const g = { id: ++nr, x: mitt(15) + slump(-4, 4), y: H * RUTA + 10, tx: 15, ty: H, fro: (Math.random() * 1e9) | 0, dir: 1, gar: true, t: Math.random() * 9,
-    ox: Math.round(slump(-4, 4)), oy: Math.round(slump(-3, 3)),
+    ox: Math.round(slump(-4, 4)), oy: Math.round(slump(-3, 3)), jx: slump(-2, 2), jy: slump(-1.6, 1.6), takt: slump(0.88, 1.12),   // jx, jy = eget spår inom filen
     hunger: slump(0, 40), torst: slump(0, 40), wc: slump(0, 30), trott: slump(0, 20), glad: slump(55, 70),
     akt: 4 + ((Math.random() * 5) | 0), item: null, itemT: 0, ballong: 0, gron: 0, bubbla: null, mal: null, fas: 'in', steg: [15, H - 1], senast: 0, vanta: 0, pigg: 0, ...o };
   P.gaster.push(g);
@@ -100,6 +100,11 @@ function hem(g) { g.mal = null; g.fas = 'hem'; g.f = faltEntre(); g.fv = varldVe
 
 // gå mot rutan g.steg (rutans mitt + besökarens fil)
 function gaSteg(g, dt, fart = FART) {
+  if (g.jx != null) {   // besökarna håller till höger, var och en i sitt spår, och viker ut för personalen
+    const sx = Math.sign(g.steg[0] - g.tx), sy = Math.sign(g.steg[1] - g.ty), fil = 3.6 + (P.personal.some((p) => Math.abs(p.x - g.x) < 8 && Math.abs(p.y - g.y) < 9) ? 2 : 0);
+    if (sx) { g.oy = sx * fil + g.jy; g.ox = g.jx; } else if (sy) { g.ox = -sy * fil + g.jx; g.oy = g.jy; }
+    fart *= g.takt;
+  }
   const mx = mitt(g.steg[0]) + g.ox, my = mitt(g.steg[1]) + g.oy;
   const dx = mx - g.x, dy = my - g.y, d = Math.hypot(dx, dy), v = fart * dt;
   g.gar = d > 0.5;
@@ -117,6 +122,12 @@ function uppdateraGast(g, dt, nu, skrapRutor) {
   if (g.gron > 0) g.gron = Math.max(0, g.gron - dt * 0.12);
   if (g.pigg > 0) g.pigg -= dt;
   if (g.fas === 'aker' || g.fas === 'anvander') return;
+  if (g.fas === 'kliver') {   // ut från åket, en i taget, från kanten fram till vägen
+    if ((g.utT -= dt) > 0) return;
+    if (g.dold) { g.dold = false; if (g.utB) g.bubbla = g.utB; g.utB = null; }
+    if (gaSteg(g, dt, FART * 0.8)) { g.fas = 'val'; g.vanta = slump(0, 0.4); }
+    return;
+  }
   // behoven växer
   g.hunger += dt * BEHOV.hunger; g.torst += dt * BEHOV.torst; g.wc += dt * BEHOV.wc; g.trott += dt * BEHOV.trott;
   if (g.fas === 'sitter') { g.trott = Math.max(0, g.trott - dt * 20); g.glad = Math.min(100, g.glad + dt * 1.5); g.sittT -= dt; if (g.sittT <= 0) { const a = attLage(g.mal); a.sitter = a.sitter.filter((x) => x !== g); g.sitter = false; g.fas = 'val'; g.senast = g.mal.n; g.mal = null; } return; }
@@ -261,6 +272,7 @@ function uppdateraAtt(o, dt, nu) {
 }
 function turKlar(o, a, d) {
   const gladF = (ager('drake') ? 1.25 : 1) * (1 + 0.05 * P.personal.filter((p) => p.typ === 'maskot').length);
+  let nrUt = 0;
   for (const g of a.aker) {
     g.dold = false;
     g.glad = Math.min(100, g.glad + (d.glad || 0) * gladF * slump(0.8, 1.1));
@@ -278,7 +290,10 @@ function turKlar(o, a, d) {
     if (d.kat === 'ak') {
       const u = harKo(o.id) ? utgang(o) : null;
       if (u) { g.tx = u[0]; g.ty = u[1]; }
-      g.x = mitt(g.tx) + g.ox; g.y = mitt(g.ty) + g.oy; g.steg = [g.tx, g.ty]; g.fran = null;
+      g.steg = [g.tx, g.ty]; g.fran = null;
+      // startar vid åkets kant närmast utgången
+      g.x = Math.max(o.x * RUTA + 6, Math.min((o.x + d.fot[0]) * RUTA - 6, mitt(g.tx) + g.ox)); g.y = Math.max(o.y * RUTA + 8, Math.min((o.y + d.fot[1]) * RUTA - 1, mitt(g.ty)));
+      g.fas = 'kliver'; g.dold = true; g.utT = 0.15 + nrUt++ * 0.32; g.utB = g.bubbla; g.bubbla = null;
     }
   }
   if (d.kat === 'ak' && a.aker.length) Hn.skrik?.(o, a.aker.length);
@@ -330,7 +345,9 @@ function uppdateraPersonal(p, dt, nu, skrapRutor) {
   p.t += dt;
   if (p.hopp > 0) p.hopp -= dt;
   const fart = FART * (0.7 + 0.12 * sk(p, 0));   // städare och mekaniker: första färdigheten är farten
-  if (p.hT > 0) { p.hT -= dt; p.gar = false; if (p.hT <= 0) avslutaHandling(p); return; }
+  if (p.hT > 0) {
+    if (p.tar && p.hT < 0.4) { const m = p.tar; p.tar = null; if (!m.dold && !m.borta) { m.item = 'ballong'; m.ballong = p.ballong; m.glad = Math.min(100, m.glad + 10); bubbla(m, 'hjarta', 1.8); } }
+    p.hT -= dt; p.gar = false; if (p.hT <= 0) avslutaHandling(p); return; }
   // gå längs den planerade vägen
   if (p.vag.length || p.slut) {
     if (gaSteg(p, dt, p.typ === 'maskot' ? FART * 0.9 : fart * (p.typ === 'mekaniker' ? 1.25 : 1.05))) { if (p.vag.length) { p.steg = p.vag.shift(); p.slut = true; } else { p.slut = false; framPersonal(p, nu, skrapRutor); } }
@@ -358,7 +375,7 @@ function uppdateraPersonal(p, dt, nu, skrapRutor) {
       for (const g of nara) { g.glad = Math.min(100, g.glad + 1.5 + sk(p, 0)); }   // charm
       const mottagare = nara.find((g) => g.item !== 'ballong' && g.fas !== 'ko' && g.fas !== 'sitter');
       if (mottagare && Math.random() < 0.25 + 0.1 * sk(p, 1)) {   // givmild
-        mottagare.item = 'ballong'; mottagare.ballong = (Math.random() * 6) | 0; mottagare.glad = Math.min(100, mottagare.glad + 10); bubbla(mottagare, 'hjarta', 1.8);
+        p.tar = mottagare; p.ballong = (Math.random() * 6) | 0; mottagare.vanta = Math.max(mottagare.vanta || 0, 0.6);
         p.handling = 'ger'; p.hT = 0.9; p.dir = mottagare.x < p.x ? 2 : 3; S.ballonger++; dagRakna('ballong', 1); Hn.ballong?.(p, mottagare);
         return;
       }

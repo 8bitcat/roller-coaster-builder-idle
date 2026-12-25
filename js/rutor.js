@@ -643,14 +643,33 @@ const RUTA = {
   // en ny stjärna i parkbetyget
   stjarna(d, t) {
     const r = ark(214, 134 + plus() + wrap(d.text, 194).length * LINE, T(['A new star!', 'En ny stjärna!']), { stang: false });
-    konfetti(r, t);
+    if (d.t0 == null) d.t0 = t;
+    const a = t - d.t0, inne = Math.min(1, Math.max(0, (a - 0.35) / 0.55)), rakna = Math.min(1, Math.max(0, (a - 0.9) / 0.9));
     let y = r.iy + 2;
-    stjarnRad(Math.round(V.W / 2 - 32), y, d.n);
+    const sx0 = Math.round(V.W / 2 - 32), px = sx0 + (d.n - 1) * 13 + 6, py = y + 6;
+    stjarnRad(sx0, y, inne >= 1 ? d.n : d.n - 1);
+    if (inne >= 1 && !d.plingat) { d.plingat = true; H.stjarnLjud && H.stjarnLjud(); }
     y += 18;
     y += stycke(d.text, r.ix, y, r.iw, { color: ink, align: 'c' }) + 4;
-    y += storSumma(d.mynt, y);
-    storSumma(d.gem, y, 'gem');
+    y += storSumma(Math.round(d.mynt * rakna), y);
+    storSumma(Math.round(d.gem * rakna), y, 'gem');
     okKnapp('stj_ok', r, T(['Wonderful!', 'Underbart!']), () => { stang(); if (d.sedan) d.sedan(); });
+    if (inne > 0 && inne < 1) {   // den nya stjärnan faller in, stor först
+      const st = GR.ikon('stjarna'), k = inne < 0.45 ? 4 : inne < 0.72 ? 3 : inne < 0.9 ? 2 : 1, e = inne * inne;
+      const cx = V.W / 2 + (px - V.W / 2) * e, cy = r.y - 70 + (py - r.y + 70) * e;
+      g.imageSmoothingEnabled = false; g.drawImage(st, Math.round(cx - st.width * k / 2), Math.round(cy - st.height * k / 2), st.width * k, st.height * k);
+    } else if (inne >= 1 && a < 1.5) {   // smällen när den landar
+      const u = (a - 0.9) / 0.6;
+      for (let i = 0; i < 12; i++) { const v = i / 12 * 6.283, q = 7 + u * 22; rect(Math.round(px + Math.cos(v) * q), Math.round(py + Math.sin(v) * q), u < 0.5 ? 3 : 2, u < 0.5 ? 3 : 2, i % 2 ? PAL.gul2 : PAL.ora1); }
+    }
+    // konfettin faller framför allt
+    if (inne >= 1 && a < 5) {
+      const F = [PAL.rod1, PAL.gul1, PAL.bla1, PAL.filt1, PAL.ora1], u = a - 0.9;
+      for (let i = 0; i < 46; i++) {
+        const fall = u * (120 + (i * 37) % 70) - (i * 29) % 70, x = Math.round(((i * 97) % V.W) + Math.sin(u * 3 + i) * 7), snurr = Math.floor(u * 7 + i) % 4;
+        if (fall > 0 && fall < V.H) rect(x, Math.round(fall), snurr === 1 ? 1 : 4, snurr === 3 ? 1 : 3, F[i % 5]);
+      }
+    }
   },
 
   // kompisarna och koden
