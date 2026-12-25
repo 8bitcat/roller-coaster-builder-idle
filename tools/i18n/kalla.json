@@ -1868,8 +1868,8 @@
   "sv": "Bygg"
  },
  {
-  "en": "Research",
-  "sv": "Forska"
+  "en": "Lab",
+  "sv": "Labbet"
  },
  {
   "en": "Staff",
@@ -1930,6 +1930,10 @@
  {
   "en": "Shop",
   "sv": "Butik"
+ },
+ {
+  "en": "Research",
+  "sv": "Forska"
  },
  {
   "en": "{0}–{1} of {2} · drag for more",

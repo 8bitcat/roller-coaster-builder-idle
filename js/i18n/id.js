@@ -547,7 +547,7 @@ export default {
   "+1 seat": "+1 kursi",
   "more pick it": "lebih diminati",
   "more visitors stop": "lebih banyak mampir",
-  "Gives: ": "Memberi:",
+  "Gives: ": "Memberi: ",
   "litter on the paths ({0})": "sampah di jalan ({0})",
   "dark paths ({0} tiles)": "jalan gelap ({0} petak)",
   "broken rides ({0})": "wahana rusak ({0})",
@@ -787,4 +787,5 @@ export default {
   "tr": "Türkçe",
   "id": "Bahasa Indonesia",
   "ms": "Bahasa Melayu",
+  "Lab": "Lab",
 };

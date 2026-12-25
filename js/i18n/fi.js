@@ -547,7 +547,7 @@ export default {
   "+1 seat": "+1 paikka",
   "more pick it": "useampi valitsee sen",
   "more visitors stop": "useampi pysähtyy",
-  "Gives: ": "Antaa:",
+  "Gives: ": "Antaa: ",
   "litter on the paths ({0})": "roskia poluilla ({0})",
   "dark paths ({0} tiles)": "pimeitä polkuja ({0} ruutua)",
   "broken rides ({0})": "rikkinäiset ({0})",
@@ -787,4 +787,5 @@ export default {
   "tr": "Türkçe",
   "id": "Bahasa Indonesia",
   "ms": "Bahasa Melayu",
+  "Lab": "Labra",
 };

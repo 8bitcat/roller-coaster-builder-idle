@@ -787,4 +787,5 @@ export default {
   "tr": "tr",
   "id": "id",
   "ms": "ms",
+  "Lab": "Labo",
 };

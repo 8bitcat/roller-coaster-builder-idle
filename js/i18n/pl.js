@@ -547,7 +547,7 @@ export default {
   "+1 seat": "+1 miejsce",
   "more pick it": "więcej chętnych",
   "more visitors stop": "więcej gości staje",
-  "Gives: ": "Daje:",
+  "Gives: ": "Daje: ",
   "litter on the paths ({0})": "śmieci na ścieżkach ({0})",
   "dark paths ({0} tiles)": "ciemne ścieżki (pola: {0})",
   "broken rides ({0})": "zepsute atrakcje ({0})",
@@ -787,4 +787,5 @@ export default {
   "tr": "Türkçe",
   "id": "Bahasa Indonesia",
   "ms": "Bahasa Melayu",
+  "Lab": "Lab",
 };

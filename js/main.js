@@ -855,7 +855,7 @@ async function laddaFlerSpel() {
 const SKYLT_H = 28, RAD_H = 29, BORD_H = 47, INFO_H = 14;
 const BORD = [
   { id: 'bygg', ikon: 'bygg', namn: ['Build', 'Bygg'], gor: () => oppnaMeny(), lampa: () => false },
-  { id: 'forska', ikon: 'forska', namn: ['Research', 'Forska'], gor: () => visa('forsk'), lampa: () => S.forsk.pagar.length < lager.forskPlatser() && lager.kvarAttForska().some((k) => lager.forskLage(k) === 'ok') },
+  { id: 'forska', ikon: 'forska', namn: ['Lab', 'Labbet'], gor: () => visa('forsk'), lampa: () => S.forsk.pagar.length < lager.forskPlatser() && lager.kvarAttForska().some((k) => lager.forskLage(k) === 'ok') },
   { id: 'personal', ikon: 'personal', namn: ['Staff', 'Personal'], gor: () => visa('personal'), lampa: () => D.PERSONAL_ORDNING.some((k) => { const c = lager.folkKost(k); return c != null && S.mynt >= c && lager.antal(k) === 0; }) },
   { id: 'mark', ikon: 'karta', namn: ['Land', 'Mark'], gor: () => visa('mark'), lampa: () => (S.stj >= 1 && !S.sett.scen) || D.OMRADEN.some((o) => lager.omradeKan(o.id) && S.mynt >= o.kost) },
   { id: 'uppdrag', ikon: 'uppdrag', namn: ['Tasks', 'Uppdrag'], gor: () => visa('uppdrag'), lampa: () => lager.uppdragRedo() },

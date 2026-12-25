@@ -547,7 +547,7 @@ export default {
   "+1 seat": "+1 plaats",
   "more pick it": "meer kiezen het",
   "more visitors stop": "meer bezoekers stoppen",
-  "Gives: ": "Geeft:",
+  "Gives: ": "Geeft: ",
   "litter on the paths ({0})": "afval op de paden ({0})",
   "dark paths ({0} tiles)": "donkere paden ({0} tegels)",
   "broken rides ({0})": "kapotte ritten ({0})",
@@ -787,4 +787,5 @@ export default {
   "tr": "Türkçe",
   "id": "Bahasa Indonesia",
   "ms": "Bahasa Melayu",
+  "Lab": "Lab",
 };

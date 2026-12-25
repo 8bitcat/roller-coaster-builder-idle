@@ -50,7 +50,8 @@ if (cmd === 'ut') {
     if (!fs.existsSync(f)) { console.log(`✗ ${k}: js/i18n/${k}.js saknas`); fel++; continue; }
     const ord = (await import('file:///' + f.replace(/\\/g, '/') + '?t=' + Date.now())).default;
     const saknas = l.filter((x) => !(x.en in ord));
-    const plats = l.filter((x) => x.en in ord && (x.en.match(/\{\d\}/g) || []).sort().join() !== (String(ord[x.en]).match(/\{\d\}/g) || []).sort().join());
+    const plats = l.filter((x) => x.en in ord && (x.en.match(/\{\d\}/g) || []).sort().join() !== (String(ord[x.en]).match(/\{\d\}/g) || []).sort().join()
+      || (x.en in ord && /\s$/.test(x.en) !== /\s$/.test(ord[x.en])));
     const tecken = new Set();
     for (const v of Object.values(ord)) for (const ch of String(v).replace(/\{\d\}/g, '')) if (ch !== '\n' && !known(ch)) tecken.add(ch);
     const B = fs.existsSync(path.join(UT, `butik-${k}.json`)) ? JSON.parse(fs.readFileSync(path.join(UT, `butik-${k}.json`), 'utf8')).store : null;

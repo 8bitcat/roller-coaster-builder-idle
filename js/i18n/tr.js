@@ -547,7 +547,7 @@ export default {
   "+1 seat": "+1 koltuk",
   "more pick it": "daha çok seçilir",
   "more visitors stop": "daha çok uğrayan",
-  "Gives: ": "Verir:",
+  "Gives: ": "Verir: ",
   "litter on the paths ({0})": "yollarda çöp ({0})",
   "dark paths ({0} tiles)": "karanlık yollar ({0} kare)",
   "broken rides ({0})": "bozuk oyuncaklar ({0})",
@@ -787,4 +787,5 @@ export default {
   "tr": "Türkçe",
   "id": "Bahasa Indonesia",
   "ms": "Bahasa Melayu",
+  "Lab": "Lab",
 };

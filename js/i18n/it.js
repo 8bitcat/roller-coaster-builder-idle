@@ -547,7 +547,7 @@ export default {
   "+1 seat": "+1 posto",
   "more pick it": "in più la scelgono",
   "more visitors stop": "più ne attira",
-  "Gives: ": "Dà:",
+  "Gives: ": "Dà: ",
   "litter on the paths ({0})": "rifiuti sui sentieri ({0})",
   "dark paths ({0} tiles)": "sentieri bui ({0} caselle)",
   "broken rides ({0})": "giostre rotte ({0})",
@@ -787,4 +787,5 @@ export default {
   "tr": "tr",
   "id": "id",
   "ms": "ms",
+  "Lab": "Lab",
 };
