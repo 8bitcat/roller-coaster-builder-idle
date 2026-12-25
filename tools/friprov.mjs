@@ -41,6 +41,7 @@ async function tryck(id, vanta = 300) {
     if (p) { await pg.mouse.click(p[0], p[1]); await pg.waitForTimeout(vanta); return true; }
     await pg.waitForTimeout(100);
   }
+  console.log('  läget', await ev(() => JSON.stringify([window.__G.mrull, window.__G.mrull0, window.__G.meny, window.__G.kat, window.__R.namn, window.__L.typ, window.__L.id, window.__zoner().filter((z) => /item|meny_/.test(z.id)).map((z) => [z.id, Math.round(z.x), Math.round(z.w)])])));
   throw new Error('hittar inte ' + id + ' (guide ' + await ev(() => window.__guide()) + ')');
 }
 // skärmpunkten (CSS) för mitten av en ruta på kartan; kameran flyttas dit först

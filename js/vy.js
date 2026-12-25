@@ -6,24 +6,26 @@ import { g as skarmG, cv, V, pek, zon, nypBas } from './skarm.js';
 import { KATALOG, OMRADEN, KARTA, PERS_RADIE, LAGA_AUTO_SEK, LAGA_SJALV_SEK } from './data.js';
 import { S, klar, turSek } from './lager.js';
 import { W, H, arVag, arAgd, objPa, objekt, vagMask, varldVersion, kanPlacera, kanFlytta, kanVag, iKarta, bastaPlats, atkomstRutor, koPa, harKo, koMask, koSlut, startKo, ingang, kanKo, hittaObj } from './varld.js';
-import { P, attLage } from './sim.js';
+import { P, attLage, satSort } from './sim.js';
 import { nattTon, glod } from './natt.js';
 
 const RUTA = 16, M = 4;                       // M = skogens bredd runt kartan, i rutor
 // duken som parken ritas på just nu: spelets duk, eller zoomduken under den när kartan är utzoomad
 let g = skarmG;
 export const GFX = { SPR: {}, MARK: null, MENY: {}, FOLK: null, klar: false };
+const UTAN_NIVA = new Set();   // motiven som inte själva ritar nivå 5 och 10: de får flaggor, lampor och guldkant här
 export async function laddaGrafik() {
   const moduler = ['mark', 'dekor', 'akA', 'akB', 'stand', 'folk', 'akC', 'akD', 'standB', 'dekorB'];
   const svar = await Promise.allSettled(moduler.map((m) => import(`./gfx/${m}.js`)));
   svar.forEach((s, i) => {
     if (s.status !== 'fulfilled') { console.warn('grafik saknas:', moduler[i], s.reason?.message); return; }
     const m = s.value;
-    if (m.SPRITES) Object.assign(GFX.SPR, m.SPRITES);
+    if (m.SPRITES) { Object.assign(GFX.SPR, m.SPRITES); if (['akA', 'akB', 'stand'].includes(moduler[i])) for (const k of Object.keys(m.SPRITES)) UTAN_NIVA.add(k); }
     if (m.MARK) GFX.MARK = m.MARK;
     if (m.MENY) GFX.MENY = m.MENY;
     if (m.FOLK) GFX.FOLK = m.FOLK;
   });
+  if (GFX.FOLK?.sort) satSort((fro) => GFX.FOLK.sort(fro));
   GFX.klar = true;
 }
 
@@ -370,7 +372,7 @@ function ritaPersonal(p, sx, sy, t) {
   if (p.typ === 'maskot') F.maskot(g, sx, sy, p.t, p.kostym || 'bjorn', L); else F.personal(g, sx, sy, p.t, p.typ, L);
   // ett litet märke över huvudet så att personalen syns bland besökarna (hoppar när hen just placerats)
   const hy = sy - (p.typ === 'maskot' ? 30 : 25) - (p.hopp > 0 ? Math.round(Math.abs(Math.sin(p.hopp * 12)) * 3) : 0);
-  const f = p.typ === 'stadare' ? '#86c04a' : p.typ === 'mekaniker' ? '#5a8ee0' : '#f6a050';
+  const f = p.typ === 'stadare' ? '#86c04a' : p.typ === 'mekaniker' ? '#5a8ee0' : p.typ === 'jonglor' ? '#e0588c' : '#f6a050';
   g.fillStyle = '#2a1c1e'; g.fillRect(sx - 2, hy - 1, 5, 5); g.fillRect(sx - 1, hy - 2, 3, 7); g.fillRect(sx - 3, hy, 7, 3);
   g.fillStyle = f; g.fillRect(sx - 1, hy, 3, 3); g.fillRect(sx - 2, hy + 1, 5, 1); g.fillRect(sx, hy - 1, 1, 5);
   g.fillStyle = '#fff8ec'; g.fillRect(sx - 1, hy, 1, 1);
@@ -521,11 +523,31 @@ function ritaObj(o, d, s, x, y, t, nu, natt) {
   const ny = nyT.get(o.n);
   if (ny != null) { if (ny > 0.55) nyT.delete(o.n); else { nyT.set(o.n, ny + ramDt); y -= Math.round(Math.abs(Math.sin(ny * 11.4)) * 5 * (1 - ny / 0.55)); } }
   try { s.rita(g, x, y, tt, L); } catch (e) { void e; }
+  const pynt = o.niva >= 5 && UTAN_NIVA.has(d.gfx);
+  if (pynt) ritaNiva(o, d, x, y, t);
   g.globalAlpha = 1;
   if (natt > 0.02) {
     if (s.ljus) try { for (const l of s.ljus(tt, L) || []) ljusLista.push([x + l[0], y + l[1], l[2], l[3], l[4]]); } catch (e) { void e; }
+    if (pynt) { const w = d.fot[0] * RUTA, by = y + d.fot[1] * RUTA - 1; ljusLista.push([x + w / 2, by, w * 0.55, 0xffe0a0, 0.5]); lampLista.push(() => { g.fillStyle = '#fff0a0'; for (let q = x + 6; q < x + w - 6; q += 5) g.fillRect(q, by, 2, 2); }); }
     if (s.lampor) lampLista.push(() => s.lampor(g, x, y, tt, L));
   }
+}
+// nivå 5: två vimplar och en rad lampor längs framkanten. Nivå 10: kanten och stolparna i guld med en stjärna.
+function ritaNiva(o, d, x, y, t) {
+  const w = d.fot[0] * RUTA, h = d.fot[1] * RUTA, guld = o.niva >= 10, by = y + h - 1;
+  const [l, m, s] = guld ? ['#fff0a0', '#f0c040', '#a87020'] : ['#d8b088', '#a8744a', '#6e4428'];
+  g.fillStyle = '#2a1c1e'; g.fillRect(x + 1, by - 1, w - 2, 4);
+  g.fillStyle = m; g.fillRect(x + 2, by, w - 4, 2); g.fillStyle = l; g.fillRect(x + 2, by, w - 4, 1);
+  for (const [px, f, dir] of [[x + 1, '#e8604c', 1], [x + w - 4, '#5a90dc', -1]]) {
+    const ph = 15;
+    g.fillStyle = '#2a1c1e'; g.fillRect(px - 1, by - ph, 4, ph + 3); g.fillStyle = m; g.fillRect(px, by - ph + 1, 2, ph + 1); g.fillStyle = s; g.fillRect(px + 1, by - ph + 1, 1, ph + 1);
+    const v = Math.floor(t * 5 + px) % 2;
+    g.fillStyle = '#2a1c1e'; g.fillRect(dir > 0 ? px + 2 : px - 8, by - ph, 8, 6);
+    g.fillStyle = guld ? '#f0c040' : f; g.fillRect(dir > 0 ? px + 2 : px - 7, by - ph + 1, 7, 2); g.fillRect(dir > 0 ? px + 2 : px - 5 + v, by - ph + 3, 5 - v, 2);
+  }
+  const bl = Math.floor(t * 3);
+  for (let i = 0, q = x + 6; q < x + w - 6; q += 5, i++) { g.fillStyle = (i + bl) % 2 ? '#fff0a0' : '#e8604c'; g.fillRect(q, by, 2, 2); }
+  if (guld) { const mx = x + (w >> 1); [[0, -3, 1], [-1, -2, 3], [-3, -1, 7], [-2, 0, 5], [-2, 1, 2], [1, 1, 2]].forEach(([dx, dy, b]) => { g.fillStyle = '#2a1c1e'; g.fillRect(mx + dx - 1, by + dy - 1, b + 2, 3); }); [[0, -3, 1], [-1, -2, 3], [-3, -1, 7], [-2, 0, 5], [-2, 1, 2], [1, 1, 2]].forEach(([dx, dy, b]) => { g.fillStyle = '#ffe85a'; g.fillRect(mx + dx, by + dy, b, 1); }); }
 }
 function rutnat(ox, oy) {
   g.fillStyle = 'rgba(255,248,236,0.10)';

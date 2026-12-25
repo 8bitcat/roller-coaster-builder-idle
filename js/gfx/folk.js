@@ -22,7 +22,7 @@ const HATT = [[0xff9c84, 0xe8604c, 0xc23e3a], [0xb8d8ff, 0x5a90dc, 0x3d6cb8], [0
   [0xe0b8f0, 0xa874d0, 0x7a4ca8], [0xfff8ec, 0xf0e4cc, 0xd4c4a8]];
 const BALL = [[0xff9a84, 0xe8604c, 0xc23e3a], [0xb8d8ff, 0x5a90dc, 0x3d6cb8], [0xfff0a0, 0xf6d050, 0xd8a030], [0xb4ec84, 0x67b44a, 0x3e8a3a],
   [0xffd0e0, 0xf6a0c0, 0xd8709a], [0xe0b8f0, 0xa874d0, 0x7a4ca8]];
-const OVERALL = { stadare: [0xa8e4b8, 0x52ac70, 0x347e52], mekaniker: [0x9cc4f8, 0x5a90dc, 0x3d6cb8] };
+const OVERALL = { stadare: [0xa8e4b8, 0x52ac70, 0x347e52], mekaniker: [0x9cc4f8, 0x5a90dc, 0x3d6cb8], jonglor: [0xf8a8c4, 0xe0588c, 0xb03468] };
 
 // färgerna i små «bildkartor» (ikoner, saker i handen, skräp)
 const K = { k: 0x56321e, w: 0xfff8ec, v: 0xf0e4cc, e: 0xd8c8ac, r: 0xe8604c, R: 0xc23e3a, q: 0xff9a84, y: 0xf6d050, Y: 0xd8a030, l: 0xfff0a0,
@@ -230,6 +230,11 @@ const SAK = {
   sockervadd: ['.iip.', 'ipppp', 'ipppP', 'pppPP', '.pPP.', '..e..', '..e..'],
   korv: ['.qrrR.', 'oyoyoO', 'ToooOO', '.oOO..'],
   dricka: ['...w.', '..w..', 'cbbbB', 'cbbbB', 'wwwwe', 'cbbbB', '.bbB.'],
+  kaffe: ['.w.w.', '..w..', 'wwwwe', 'tttNe', 'wwwwe', '.wwe.'],
+  pommes: ['y.y.Y', 'yYyYy', 'rrrrR', 'rwwrR', 'rrrrR', '.rrR.'],
+  munk: ['.ipP.', 'ipppP', 'p.k.P', 'oppPO', '.oOO.'],
+  pizza: ['ToooO', 'yryYy', '.yYr.', '.yyY.', '..Y..'],
+  souvenir: ['T.rrr', 'TrrrR', 'Trr..', 'T....', 'n....', 'n....'],
   nalle: ['T...n', 'TtttN', 'tktkN', 'ttvtN', '.ttN.', 'TttNN', '.t.N.'],
 };
 const sakBild = (namn) => kartBild('sak|' + namn, SAK[namn]);
@@ -384,6 +389,11 @@ const IKON = {
   pengar: ['.yyyyy.', 'ylyyyyY', 'yyYYyyY', 'yyYyyyY', 'yyYYyyY', 'yyyyyYY', '.YYYYY.'],
   ballong: ['..rrr..', '.rqrrr.', '.rrrrR.', '.rrrrR.', '..rrR..', '...k...', '..k....'],
   ledsen: ['.bbbbb.', 'bcbbbbb', 'bkbbbkB', 'bbbbbcB', 'bbkkkcB', 'bkbbbkB', '.bBBB..'],
+  dyrt: ['.yyyyy.', 'yykyyyY', 'ykkkyyY', 'yyyyyrr', 'YyyyrrR', 'yYYr.R.', '.YY.r..'],
+  fynd: ['.yyyyy.', 'ylyyyyY', 'yyyyyyY', 'yyyyGYY', 'YyyyGgY', 'gGyGgY.', '.gGg...'],
+  fart: ['....ooo', '...oOo.', '..oOo..', '.oOOOo.', '...oO..', '..oO...', '.oO....'],
+  lugnt: ['...r...', '.rrrrr.', 'rlrlrlr', '...k...', '.o.k.o.', '.b.k.p.', 'kkkkkkk'],
+  spel: ['.rrrrr.', 'rlllllr', 'rlrrrlr', 'rlrkrlr', 'rlrrrlr', 'rlllllr', '.rrrrr.'],
   kart: ['oo.ooo.', 'ooOoooO', 'obOogoO', 'oobbooO', 'ooObrOr', 'ooOoorO', '.oOorOr'],
 };
 function bubbelBild(ikon) {
@@ -456,6 +466,8 @@ function ritaGast(g, x, y, nr, vy, ram, hall, gron) {
 }
 
 export const FOLK = {
+  // sorten ur utseendet: 'barn', 'gra' (gråhårig) eller 'vuxen'
+  sort(fro) { const u = utseende(lookNr(fro)); return u.barn ? 'barn' : u.har === 5 ? 'gra' : 'vuxen'; },
   HOJD: 18,
 
   gast(g, x, y, t, L = {}) {
@@ -474,6 +486,14 @@ export const FOLK = {
     markskugga(g, x, y - 1, 5, 2);
     const G = geom(false, ram), hx = x - 12 + HANDKOL[vy], hy = y - 30 + G.tt + 1, v = vy === 1 || vy === 2, s = v ? -1 : 1;
     const kropp = () => lagg(g, personalBild(typ, nr, vy, ram, 1), x - 12, y - 30);
+    if (typ === 'jonglor') {   // tre bollar i en båge över händerna, eller en boll i handen när hen går
+      kropp();
+      const boll3 = (bx, by, f) => { g.fillStyle = '#2a1c1e'; g.fillRect(bx - 1, by - 2, 3, 5); g.fillRect(bx - 2, by - 1, 5, 3); g.fillStyle = f; g.fillRect(bx - 1, by - 1, 3, 3); g.fillStyle = '#fff8ec'; g.fillRect(bx - 1, by - 1, 1, 1); };
+      const F3 = ['#f6d050', '#5a90dc', '#86c04a', '#e8604c'];
+      if (h === 'jonglerar') for (let i = 0; i < 4; i++) { const p = (((t * 0.9 + i / 4) % 1) + 1) % 1, u = p < 0.7 ? p / 0.7 : 1 - (p - 0.7) / 0.3; boll3(Math.round(x - 8 + u * 16), Math.round(p < 0.7 ? y - 13 - Math.sin(u * Math.PI) * 24 : y - 11 + Math.sin((1 - u) * Math.PI) * 2), F3[i]); }
+      else boll3(hx + s * 2, hy, F3[nr % 4]);
+      return;
+    }
     if (typ === 'mekaniker') {
       kropp();
       const vinkel = h === 'lagar' ? [0, 1, 2, 1][f] : 0, c = nyckelBild(vinkel);

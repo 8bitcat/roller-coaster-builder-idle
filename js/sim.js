@@ -1,14 +1,24 @@
 // Roller Coaster Builder: Idle – parken medan appen är öppen: besökarna (behov, val, köer, turer, skräp, ballonger),
 // attraktionernas turer och slitage, städarna, mekanikerna, maskotarna och dygnet. Allt i bildpunkter (en ruta = 16).
-import { KATALOG, GAST_MAX, GAST_BAS, GAST_PER_DRAG, FART, KO_MAX, BEHOV, SKRAP_GLAD, MORKT_GLAD, BALLONG_FLYG, GLAD_GRANS,
+import { TYPER, TRIVS_GRANS, VILL_PER_AK, PRIS_TAL, PRIS_LUST, PRIS_MINNE, JONGLOR_RUTOR, KATALOG, GAST_MAX, GAST_BAS, GAST_PER_DRAG, FART, KO_MAX, BEHOV, SKRAP_GLAD, MORKT_GLAD, BALLONG_FLYG, GLAD_GRANS,
   SLITAGE, LAGA_SEK, LAGA_SJALV_SEK, LAGA_AUTO_SEK, SJALV_VANTA, DYGN_SEK, PERS_RADIE } from './data.js';
-import { S, spara, klar, pris, turSek, kap, myntFaktor, dagRakna, ager, idag } from './lager.js';
+import { S, spara, klar, pris, prisF, turSek, kap, myntFaktor, dagRakna, ager, idag } from './lager.js';
 import { W, H, arVag, objekt, harKo, koLinje, utgang, faltTill, faltEntre, avst, nastaSteg, vandra, atkomstRutor, ljusPa, finPa, varldVersion, hittaObj, iKarta } from './varld.js';
 import { himmel } from './natt.js';
 
 const RUTA = 16;
 export const P = { gaster: [], att: new Map(), skrap: [], korgar: new Map(), personal: [], flyg: [], tid: 0, nasta: 1, inkomst: [], glada: 0, paus: false, natt: 0, ton: 0xffffff };
 let Hn = {};
+// utseendet avgör sorten (barn, gråhårig eller vuxen): vyn talar om det när bilderna är laddade
+let sort = () => 'vuxen';
+export const satSort = (f) => { sort = f; for (const g of P.gaster) g.typ = typFor(g.fro); };
+function typFor(fro) {
+  const s = sort(fro), r = ((fro >>> 8) % 100) / 100;
+  return s === 'barn' ? 'barn' : s === 'gra' ? 'pensionar' : r < 0.46 ? 'tonaring' : r < 0.86 ? 'familj' : 'pensionar';
+}
+export const smak = (typ, d) => (TYPER[typ] || TYPER.familj).smak(d);
+// det besökarna klagade på i dag, per orsak (statistiken)
+function klaga(id) { dagRakna('turer', 0); const k = S.dag.klag || (S.dag.klag = {}); k[id] = (k[id] || 0) + 1; }
 export const simHandelser = (h) => { Hn = h; };
 const slump = (a, b) => a + Math.random() * (b - a);
 const mitt = (t) => t * RUTA + 8;
@@ -63,6 +73,7 @@ export function nyGast(o = {}) {
     ox: Math.round(slump(-4, 4)), oy: Math.round(slump(-3, 3)), jx: slump(-2, 2), jy: slump(-1.6, 1.6), takt: slump(0.88, 1.12),   // jx, jy = eget spår inom filen
     hunger: slump(0, 40), torst: slump(0, 40), wc: slump(0, 30), trott: slump(0, 20), glad: slump(55, 70),
     akt: 4 + ((Math.random() * 5) | 0), item: null, itemT: 0, ballong: 0, gron: 0, bubbla: null, mal: null, fas: 'in', steg: [15, H - 1], senast: 0, vanta: 0, pigg: 0, ...o };
+  g.typ = typFor(g.fro); g.tal = slump(...PRIS_TAL);
   P.gaster.push(g);
   return g;
 }
@@ -74,12 +85,12 @@ function valj(g, nu) {
   if (g.akt <= 0 || g.glad < 15) return hem(g);
   const har = (o) => { const f = faltTill(o); return avst(f, g.tx, g.ty); };
   const kandidater = (filter) => objekt().filter((o) => anvandbar(o, nu) && filter(KATALOG[o.id], o) && !attLage(o).trasig && attLage(o).ko.length < koMax(o))
-    .map((o) => ({ o, d: har(o) })).filter((x) => x.d >= 0);
+    .map((o) => ({ o, d: har(o) })).filter((x) => x.d >= 0 && !forDyrt(g, x.o));
   const narmast = (lista) => lista.sort((a, b) => a.d - b.d)[0];
   if (g.wc > 70) {
     const t = narmast(kandidater((d) => d.ger === 'wc'));
     if (t) return ga(g, t.o);
-    if (g.wc > 95) { g.glad -= 20; bubbla(g, 'wc', 3); Hn.ingenWc?.(g); return hem(g); }
+    if (g.wc > 95) { g.glad -= 20; bubbla(g, 'wc', 3); klaga('wc'); Hn.ingenWc?.(g); return hem(g); }
     bubbla(g, 'wc', 2);
   }
   if (g.torst > 65) { const t = narmast(kandidater((d) => d.ger === 'dricka')); if (t) return ga(g, t.o); bubbla(g, 'torst', 2); }
@@ -90,11 +101,33 @@ function valj(g, nu) {
   }
   const lista = kandidater((d, o) => (d.kat === 'ak' || d.kat === 'spel' || d.ger === 'ballong' || (d.ger === 'souvenir' && g.item !== 'souvenir') || (d.ger === 'mat' && g.hunger > 35) || (d.ger === 'dricka' && g.torst > 35)) && o.n !== g.senast);
   if (!lista.length) { g.vanta = slump(1, 3); g.akt -= 0.5; return null; }
-  const vikt = lista.map((x) => (KATALOG[x.o.id].drag || 0.3) * (1 + 0.1 * x.o.niva) / (1 + attLage(x.o).ko.length * 0.4) / (1 + x.d * 0.04));
+  if (Math.random() < 0.08) { const v = onskar(g); if (v) bubbla(g, v, 2.4); }
+  const vikt = lista.map((x) => (KATALOG[x.o.id].drag || 0.3) * smak(g.typ, KATALOG[x.o.id]) * (prisF(x.o) < 1 ? 1 + (1 - prisF(x.o)) * PRIS_LUST : 1) * (1 + 0.1 * x.o.niva) / (1 + attLage(x.o).ko.length * 0.4) / (1 + x.d * 0.04));
   let r = Math.random() * vikt.reduce((a, v) => a + v, 0);
   for (let k = 0; k < lista.length; k++) { r -= vikt[k]; if (r <= 0) return ga(g, lista[k].o); }
   return ga(g, lista[0].o);
 }
+// går besökaren med på priset? Annars tänker hen «För dyrt!» och väljer något annat
+function forDyrt(g, o) {
+  if (prisF(o) <= (g.tal || 2)) return false;
+  if (g.dyrt !== o.n) { g.dyrt = o.n; g.dyrtT = 12; if (!g.klagat) { g.klagat = true; klaga('dyrt'); } if (Math.random() < 0.4) bubbla(g, 'dyrt', 2.2); }
+  return true;
+}
+// räcker det med åk som passar besökartypen? Annars önskar sig besökaren ett till
+let villT = -9, villC = {};
+export function onskemal() {
+  if (P.tid - villT < 1 && P.tid >= villT) return villC;
+  villT = P.tid; villC = {};
+  const nu = Date.now(), ak = objekt().filter((o) => KATALOG[o.id]?.kat === 'ak' && klar(o, nu));
+  for (const vill of ['lugnt', 'fart']) {
+    const v = P.gaster.filter((g) => (TYPER[g.typ] || TYPER.familj).vill === vill), n = ak.filter((o) => (vill === 'fart' ? KATALOG[o.id].intens >= 0.5 : KATALOG[o.id].intens <= 0.3)).length;
+    if (v.length > 2 && v.length > n * VILL_PER_AK) villC[vill] = v.length - n * VILL_PER_AK;
+  }
+  const spel = objekt().filter((o) => KATALOG[o.id]?.kat === 'spel' && klar(o, nu)).length, b = P.gaster.filter((g) => g.typ === 'barn').length;
+  if (b > 3 && b > spel * VILL_PER_AK) villC.spel = b - spel * VILL_PER_AK;
+  return villC;
+}
+export const onskar = (g) => { const v = onskemal(), t = (TYPER[g.typ] || TYPER.familj).vill; return v[t] ? t : g.typ === 'barn' && v.spel ? 'spel' : null; };
 function ga(g, o) { g.mal = o; g.fas = 'gar'; g.f = faltTill(o); g.fv = varldVersion(); return o; }
 function hem(g) { g.mal = null; g.fas = 'hem'; g.f = faltEntre(); g.fv = varldVersion(); bubbla(g, g.glad >= GLAD_GRANS ? 'glad' : g.glad < 30 ? 'arg' : 'trott', 2); }
 
@@ -121,6 +154,7 @@ function uppdateraGast(g, dt, nu, skrapRutor) {
   if (g.bubbla && (g.bubbla.t -= dt) <= 0) g.bubbla = null;
   if (g.gron > 0) g.gron = Math.max(0, g.gron - dt * 0.12);
   if (g.pigg > 0) g.pigg -= dt;
+  if (g.dyrtT > 0) g.dyrtT -= dt;
   if (g.fas === 'aker' || g.fas === 'anvander') return;
   if (g.fas === 'kliver') {   // ut från åket, en i taget, från kanten fram till vägen
     if ((g.utT -= dt) > 0) return;
@@ -185,9 +219,9 @@ function uppdateraGast(g, dt, nu, skrapRutor) {
     if (g.koD > mal) g.koD = Math.max(mal, g.koD - FART * 0.6 * dt);
     const [x, y, dir] = punktPa(c, g.koD);
     g.x = x + (k % 2 ? 1 : -1) * 0.5; g.y = y; g.gar = g.koD < fore - 0.01; g.dir = dir;
-    g.koT += dt;
-    if (g.koT > 45) g.glad -= dt * 1.2;
-    if (g.glad < 10 || a.trasig || k >= c.plats + 2) { a.ko.splice(k, 1); bubbla(g, a.trasig ? 'arg' : 'trott', 2.5); g.senast = o.n; g.fas = 'koUt'; Hn.gick?.(g); }
+    const rolig = roligt(g); g.koT += rolig ? dt * 0.25 : dt;
+    if (rolig) g.glad = Math.min(100, g.glad + dt * rolig); else if (g.koT > 45) g.glad -= dt * 1.2;
+    if (g.glad < 10 || a.trasig || k >= c.plats + 2) { a.ko.splice(k, 1); bubbla(g, a.trasig ? 'arg' : 'trott', 2.5); g.senast = o.n; g.fas = 'koUt'; klaga(a.trasig ? 'trasigt' : 'ko'); Hn.gick?.(g); }
     return;
   }
   if (g.fas === 'ko') {
@@ -196,10 +230,15 @@ function uppdateraGast(g, dt, nu, skrapRutor) {
     const p = KO_PLATS[Math.min(k, KO_PLATS.length - 1)], dx = mitt(g.ktx) + p[0] - g.x, dy = mitt(g.kty) + p[1] - g.y, d = Math.hypot(dx, dy);
     if (d > 0.6) { const v = Math.min(d, FART * 0.6 * dt); g.x += dx / d * v; g.y += dy / d * v; g.gar = true; } else g.gar = false;
     g.dir = 1;
-    g.koT += dt;
-    if (g.koT > 35) g.glad -= dt * 1.5;
-    if (g.glad < 10 || a.trasig) { a.ko.splice(k, 1); bubbla(g, a.trasig ? 'arg' : 'trott', 2.5); g.senast = g.mal.n; g.fas = 'val'; g.mal = null; Hn.gick?.(g); }
+    const rolig = roligt(g); g.koT += rolig ? dt * 0.25 : dt;
+    if (rolig) g.glad = Math.min(100, g.glad + dt * rolig); else if (g.koT > 35) g.glad -= dt * 1.5;
+    if (g.glad < 10 || a.trasig) { a.ko.splice(k, 1); bubbla(g, a.trasig ? 'arg' : 'trott', 2.5); g.senast = g.mal.n; g.fas = 'val'; g.mal = null; klaga(a.trasig ? 'trasigt' : 'ko'); Hn.gick?.(g); }
   }
+}
+// står en jonglör som uppträder nära kön? Ger glädjen per sekund, annars 0
+function roligt(g) {
+  for (const p of P.personal) if (p.typ === 'jonglor' && p.handling === 'jonglerar') { const r = JONGLOR_RUTOR(sk(p, 0)) * RUTA; if (Math.abs(p.x - g.x) < r && Math.abs(p.y - g.y) < r) return 0.2 + 0.12 * sk(p, 1); }
+  return 0;
 }
 function vandraLite(g, dt) {
   if (!g.steg || (Math.abs(g.x - mitt(g.steg[0]) - g.ox) < 0.6 && Math.abs(g.y - mitt(g.steg[1]) - g.oy) < 0.6)) {
@@ -275,8 +314,12 @@ function turKlar(o, a, d) {
   let nrUt = 0;
   for (const g of a.aker) {
     g.dold = false;
-    g.glad = Math.min(100, g.glad + (d.glad || 0) * gladF * slump(0.8, 1.1));
+    // rätt sorts åk gör gladare, och ett fyndpris likaså
+    const sm = d.kat === 'ak' ? (smak(g.typ, d) >= TRIVS_GRANS ? 1.12 : smak(g.typ, d) <= 0.5 ? 0.8 : 1) : 1, pf = prisF(o);
+    g.glad = Math.max(0, Math.min(100, g.glad + (d.glad || 0) * gladF * sm * slump(0.8, 1.1) + (pf < 1 ? (1 - pf) * 10 : (1 - pf) * 16)));
+    if (pf > 1) g.tal -= (pf - 1) * PRIS_MINNE;   // plånboken krymper: nästa dyra åk lockar mindre
     g.akt -= 1; g.senast = o.n; g.fas = 'val'; g.vanta = slump(0.2, 1); g.mal = null;
+    if (pf < 1 && Math.random() < 0.3) bubbla(g, 'fynd', 1.8);
     if (d.intens > 0.3) { g.gron = Math.max(g.gron, d.intens); if (Math.random() < d.intens * 0.6) bubbla(g, 'yr', 2); }
     else if (d.kat === 'ak' && Math.random() < 0.5) bubbla(g, 'glad', 1.6);
     if (d.ger === 'wc') g.wc = 0;
@@ -382,6 +425,12 @@ function uppdateraPersonal(p, dt, nu, skrapRutor) {
       if (nara.length && Math.random() < 0.4) { p.handling = 'vinkar'; p.hT = 1.2; p.dir = 0; return; }
     }
   }
+  else if (p.typ === 'jonglor') {
+    const r = JONGLOR_RUTOR(sk(p, 0)) * RUTA, vantar = (x, y) => P.gaster.some((g) => g.fas === 'ko' && Math.abs(g.x - x) < r && Math.abs(g.y - y) < r);
+    if (vantar(p.x, p.y)) { p.handling = 'jonglerar'; p.hT = slump(4, 7); p.dir = 0; return; }
+    const v = sokVag(p.tx, p.ty, (x, y) => iOmr(p, x, y) && vantar(mitt(x), mitt(y)));
+    if (v && v.length) { p.vag = v; p.steg = v.shift(); p.slut = true; return; }
+  }
   // inget att göra: vandra längs vägarna, och gå tillbaka till sin plats om man kommit för långt bort
   if (p.hem && !iOmr(p, p.tx, p.ty) && arVag(p.hem[0], p.hem[1])) {
     const v = sokVag(p.tx, p.ty, (x, y) => x === p.hem[0] && y === p.hem[1]);
@@ -430,7 +479,7 @@ export function uppdatera(dt) {
   // attraktioner som rivits: släpp kön
   for (const [n, a] of P.att) if (!hittaObj(n)) { for (const g of [...a.ko, ...a.aker, ...a.sitter]) { g.dold = false; g.sitter = false; g.fas = 'val'; g.mal = null; } P.att.delete(n); }
   // nya besökare genom entrén
-  const drag = objekt().reduce((s, o) => s + (anvandbar(o, nu) ? (KATALOG[o.id].drag || 0) * (1 + 0.06 * (o.niva - 1)) : 0), 0);
+  const drag = objekt().reduce((s, o) => s + (anvandbar(o, nu) ? (KATALOG[o.id].drag || 0) * (1 + 0.06 * (o.niva - 1)) / Math.max(0.7, prisF(o)) : 0), 0);
   if (!P.paus && arVag(15, H - 1)) {
     P.nasta -= dt;
     if (P.nasta <= 0) {
@@ -459,8 +508,9 @@ export function plocka(k) { const n = P.skrap.indexOf(k); if (n < 0) return fals
 export function pigga(g) { if (!g || g.dold || g.pigg > 0 || g.fas === 'ut') return false; g.glad = Math.min(100, g.glad + 15); g.pigg = 6; bubbla(g, 'hjarta', 1.6); dagRakna('hjalp', 1); spara(); return true; }
 // vad besökaren tänker på just nu (när man trycker)
 export function tanke(g) {
+  if (g.dyrtT > 0) return 'dyrt';
   if (g.wc > 70) return 'wc'; if (g.torst > 70) return 'torst'; if (g.hunger > 70) return 'hunger'; if (g.trott > 75) return 'trott';
-  if (g.gron > 0.4) return 'yr'; if (g.glad >= GLAD_GRANS) return 'glad'; if (g.glad < 30) return 'arg'; return 'hjarta';
+  if (g.gron > 0.4) return 'yr'; { const v = onskar(g); if (v && g.id % 2) return v; } if (g.glad >= GLAD_GRANS) return 'glad'; if (g.glad < 30) return 'arg'; return 'hjarta';
 }
 // vad som gör besökarna ledsna just nu, värst först: [{ id, n, x, y }]. (x, y) = rutan där det är värst.
 export function orsaker() {
@@ -477,6 +527,8 @@ export function orsaker() {
   if (trasiga.length) lagg('trasigt', trasiga.length, 6 * trasiga.length, trasiga[0].x + 1, trasiga[0].y + 1);
   const langKo = objekt().map((o) => [o, (P.att.get(o.n)?.ko || []).filter((g) => (g.koT || 0) > 30).length]).sort((a, c) => c[1] - a[1])[0];
   if (langKo && langKo[1]) lagg('ko', langKo[1], langKo[1] * 1.5, langKo[0].x + 1, langKo[0].y + 1);
+  const dyra = P.gaster.filter((g) => g.dyrtT > 0);
+  if (dyra.length > 2) { const o = hittaObj(dyra[0].dyrt); if (o) lagg('dyrt', dyra.length, dyra.length * 0.8, o.x + 1, o.y + 1); }
   const finns = (f) => objekt().some((o) => klar(o, nu) && f(KATALOG[o.id]) && atkomstRutor(o).length);
   for (const [id, falt, f] of [['wc', 'wc', (d) => d.ger === 'wc'], ['hunger', 'hunger', (d) => d.ger === 'mat'], ['torst', 'torst', (d) => d.ger === 'dricka'], ['trott', 'trott', (d) => d.sitt]]) {
     const v = P.gaster.filter((g) => g[falt] > (finns(f) ? 85 : 60));

@@ -68,6 +68,9 @@ const IKON = {
   vanner: [ // två kompisar
     '............', '..NNN.......', '.NBBBN.RRR..', '.uuuu.RrRRd.', '.pkpk.uuuuu.', '.pppp.pkpkp.',
     '.pppP.ppppP.', '..pP..ppppP.', '.bBBN..pPP..', 'bBBBNNgGGGh.', 'bBBBNgGGGGGh', 'BBBBNGGGGGGh'],
+  jonglor: [ // tre bollar i luften över två händer
+    '....yyY.....', '....yYY.....', '.....Y..RR..', '.bB....rRRd.', 'bBBN....Rd..', '.BN.........',
+    '............', '.pp......pp.', 'pppp....pppp', '.PPp....pPP.', '..RR....RR..', '..dd....dd..'],
   klocka: [ // ett stoppur
     '....SkkS....', '.....kk.....', '...cccccc...', '..cwwwwwwC..', '.cwwwkwwwwC.', '.cwwwkwwwwC.',
     '.cwwwkkkwwC.', '.cwwwwwwwwC.', '.cwwwwwwwwC.', '..cwwwwwwC..', '...CCCCCC...', '............'],

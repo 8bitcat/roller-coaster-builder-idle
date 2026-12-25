@@ -1,7 +1,7 @@
 // Roller Coaster Builder: Idle – det som sparas (localStorage) och ekonomin runt omkring: mynt, ädelstenar, kartan
 // (vägar och allt som står), marken, personalen, parkbetyget, Pips uppdrag, gåvan, fyrverkeriet och köpen.
 // Själva rutnätet (placera, riva, vägar, vägvisning) ligger i varld.js.
-import { KATALOG, OMRADEN, NIVA_MAX, NIVA_PRIS, NIVA_FART, NIVA_KOSTF, STJ_KRAV, STJ_BELONING, PERSONAL, NAMN, SOK_ANTAL, SOK_KOST, BORTA_MAX_H, BORTA_F,
+import { PRIS_STEG, STAT_DAGAR, KATALOG, OMRADEN, NIVA_MAX, NIVA_PRIS, NIVA_FART, NIVA_KOSTF, STJ_KRAV, STJ_BELONING, PERSONAL, NAMN, SOK_ANTAL, SOK_KOST, BORTA_MAX_H, BORTA_F,
   FYR_TIMMAR, FYR_PAUS_H, UPPDRAG, UPPDRAG_START, UPPDRAG_GEM, UPPDRAG_ALLA_GEM, GAVOR, KOP, GEM_POT, BANK_GEM, KARTA, ENTRE,
   START_KAND, behoverForsk, forskKost, forskTid, FORSK_PLATSER } from './data.js';
 
@@ -41,7 +41,7 @@ function ny() {
     borta: Date.now(), fyr: 0, boost: 0,
     kop: { own: {}, tx: [] }, erbj: { start: 0, startSedd: false, guldkassa: false, drake: false, ficka: '' },
     guide: { steg: 0, del: 0, klar: false },
-    dagar: [], sessioner: 0, nick: '', ljud: { musik: 0.7, ljud: 1 }, sett: {}, namnNr: 0,
+    hist: [], dagar: [], sessioner: 0, nick: '', ljud: { musik: 0.7, ljud: 1 }, sett: {}, namnNr: 0,
     ab: Math.random() < 0.5 ? 'a' : 'b',
   };
 }
@@ -172,7 +172,14 @@ export const klar = (o, nu = Date.now()) => !!o && (!o.klar || nu >= o.klar);
 export const stjLas = (id) => S.stj < (KATALOG[id]?.stj || 0);
 export const byggKost = (id) => KATALOG[id]?.kost || 0;
 export const byggTid = (id) => KATALOG[id]?.tid || 0;
-export const pris = (o) => (KATALOG[o.id].pris || 0) * (1 + NIVA_PRIS * ((o.niva || 1) - 1));
+export const prisF = (o) => o.pf || 1;          // spelarens eget pris, 0,5–2 gånger det vanliga
+export const vanligtPris = (o) => (KATALOG[o.id].pris || 0) * (1 + NIVA_PRIS * ((o.niva || 1) - 1));
+export const pris = (o) => vanligtPris(o) * prisF(o);
+export function prisSteg(o, d) {
+  const i = PRIS_STEG.indexOf(prisF(o)), j = Math.max(0, Math.min(PRIS_STEG.length - 1, (i < 0 ? 2 : i) + d));
+  if (PRIS_STEG[j] === prisF(o)) return false;
+  o.pf = PRIS_STEG[j]; spara(); return true;
+}
 export const turSek = (o) => (KATALOG[o.id].sek || 1) / (1 + NIVA_FART * ((o.niva || 1) - 1));
 export const kap = (o) => (KATALOG[o.id].kap || 1) + (KATALOG[o.id].kat === 'ak' ? [3, 6, 9].filter((l) => (o.niva || 1) >= l).length : 0);
 export const uppgrKost = (o) => (!KATALOG[o.id]?.pris || o.niva >= NIVA_MAX ? null : Math.round(Math.max(80, KATALOG[o.id].kost || 400) * 0.6 * Math.pow(NIVA_KOSTF, o.niva - 1) / 5) * 5);
@@ -304,8 +311,18 @@ export function geStjarna() {
 // ---------- Pips uppdrag i dag ----------
 function dagNy() {
   const d = idag();
-  if (S.dag.d !== d) S.dag = { d, turer: 0, bygg: 0, skrap: 0, laga: 0, glada: 0, mynt: 0, hjalp: 0, ballong: 0, klara: [], alla: false };
+  if (S.dag.d !== d) {
+    // dagboken för statistiken: de senaste dagarnas inkomst
+    if (S.dag.d) { S.hist = (S.hist || []).concat({ d: S.dag.d, mynt: Math.round(S.dag.mynt || 0), turer: S.dag.turer || 0 }).slice(-STAT_DAGAR); }
+    S.dag = { d, turer: 0, bygg: 0, skrap: 0, laga: 0, glada: 0, mynt: 0, hjalp: 0, ballong: 0, klara: [], alla: false };
+  }
   return S.dag;
+}
+// de senaste sju dagarna, äldst först: dagar man inte spelade har 0
+export function dagbok() {
+  const i = dagNy(), ut = [];
+  for (let k = STAT_DAGAR - 1; k >= 0; k--) { const d = idag(Date.now() - k * DAG), h = k ? (S.hist || []).find((q) => q.d === d) : i; ut.push({ d, mynt: Math.round(h?.mynt || 0), turer: h?.turer || 0 }); }
+  return ut;
 }
 export function dagRakna(typ, n = 1) {
   const d = dagNy();

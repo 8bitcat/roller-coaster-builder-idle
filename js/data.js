@@ -175,6 +175,21 @@ export const listaKat = (kat) => Object.keys(KATALOG).filter((k) => KATALOG[k].k
 export const VAG_KOST = 10;
 export const RIV_TILLBAKA = 0.5;          // så stor del av priset man får tillbaka när man river
 
+// biljettpriset som spelaren väljer själv: 50–200 % av åkets vanliga pris. lust = hur mycket oftare ett billigt åk väljs
+export const PRIS_STEG = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+export const PRIS_TAL = [1.0, 2.1];        // så många gånger det vanliga priset en besökare går med på (slumpas per besökare)
+export const PRIS_LUST = 0.8, PRIS_MINNE = 0.6;
+// ---------- besökartyperna ----------
+// smak: hur gärna typen väljer ett åk efter hur fartfyllt det är (intens 0–1), och ett spel. trivs = räknas som en önskan som är uppfylld
+export const TYPER = {
+  barn: { namn: ['Child', 'Barn'], fler: ['Children', 'Barn'], smak: (d) => (d.kat === 'spel' ? 1.5 : d.kat !== 'ak' ? 1 : d.intens <= 0.3 ? 1.5 : d.intens >= 0.6 ? 0.4 : 0.9), vill: 'lugnt' },
+  tonaring: { namn: ['Teenager', 'Tonåring'], fler: ['Teenagers', 'Tonåringar'], smak: (d) => (d.kat !== 'ak' ? 1 : d.intens >= 0.5 ? 1.7 : d.intens < 0.15 ? 0.5 : 1), vill: 'fart' },
+  familj: { namn: ['Parent', 'Förälder'], fler: ['Families', 'Familjer'], smak: (d) => (d.kat === 'spel' ? 1.2 : d.kat !== 'ak' ? 1 : d.intens <= 0.4 ? 1.35 : d.intens >= 0.7 ? 0.5 : 0.9), vill: 'lugnt' },
+  pensionar: { namn: ['Senior', 'Pensionär'], fler: ['Seniors', 'Pensionärer'], smak: (d) => (d.kat === 'spel' ? 0.7 : d.kat !== 'ak' ? 1 : d.intens <= 0.15 ? 1.6 : d.intens >= 0.4 ? 0.3 : 0.9), vill: 'lugnt' },
+};
+export const TRIVS_GRANS = 1.3;            // smaken från vilken typen räknar åket som sitt
+export const VILL_PER_AK = 9;              // så många besökare per åk av rätt sort innan de önskar sig ett till
+export const STAT_DAGAR = 7;
 export const NIVA_MAX = 10;
 export const NIVA_PRIS = 0.25;            // +25 % biljett per nivå
 export const NIVA_FART = 0.06;            // +6 % fart per nivå
@@ -200,8 +215,11 @@ export const PERSONAL = {
     skill: [{ id: 'fart', namn: ['Speed', 'Fart'] }, { id: 'skicklig', namn: ['Skill', 'Skicklighet'] }] },
   maskot: { namn: ['Mascot', 'Maskot'], text: ['A costumed friend who hands out balloons.', 'En figur i dräkt som delar ut ballonger.'], kost: [800, 2400, 6000, 14000, 30000, 60000], ikon: 'maskot',
     skill: [{ id: 'charm', namn: ['Charm', 'Charm'] }, { id: 'givmild', namn: ['Generous', 'Givmild'] }] },
+  jonglor: { namn: ['Juggler', 'Jonglör'], text: ['Entertains the queues, so waiting does not make visitors sad.', 'Underhåller köerna, så att ingen blir ledsen av att vänta.'], kost: [600, 1800, 5000, 12000, 26000, 52000], ikon: 'jonglor',
+    skill: [{ id: 'racker', namn: ['Reach', 'Räckvidd'] }, { id: 'rolig', namn: ['Funny', 'Rolig'] }] },
 };
-export const PERSONAL_ORDNING = ['stadare', 'mekaniker', 'maskot'];
+export const PERSONAL_ORDNING = ['stadare', 'mekaniker', 'maskot', 'jonglor'];
+export const JONGLOR_RUTOR = (s) => 2.5 + s * 0.5;   // räckvidden i rutor, efter färdigheten 1–5
 // de sökande: två färdigheter (1–5 stjärnor) som avgör vad de kostar och hur bra de jobbar
 export const SOK_ANTAL = 3, SOK_KOST = 50, PERS_RADIE = 7;   // nya sökande kostar 50 mynt; arbetsområdet är 7 rutor runt platsen
 export const OMDOME = [

@@ -4,12 +4,12 @@
 import { g, V, PAL, rect, px, panel, band, knapp, zon, skriv, stycke, textW, wrap, LINE, stapel, pek, zonAntal, klippZoner, bild, knappH, knappRita } from './skarm.js';
 import * as GR from './grafik.js';
 import { S, ager, klar, pris, turSek, kap, uppgrKost, skyndaKost, antal, folkKost, sokande, sokKost, omradeAgt, omradeKan, gavaKlar, gavaMynt, svitNu, uppdragIdag,
-  fyrKvar, fyrOm, boostKvar, myntFaktor, nastaKrav, kravLage, forskar, forskPlatser, forskLage, kvarAttForska, skyndaForskKost } from './lager.js';
+  fyrKvar, fyrOm, boostKvar, myntFaktor, prisF, dagbok, nastaKrav, kravLage, forskar, forskPlatser, forskLage, kvarAttForska, skyndaForskKost } from './lager.js';
 import { KATALOG, OMRADEN, PERSONAL, PERSONAL_ORDNING, KOSTYMER, KOP, GAVOR, KOPORDNING, NIVA_MAX, RIV_TILLBAKA, NAMN, SOK_KOST, omdome,
-  behoverForsk, forskKost, GAST_MAX, forskTid, FORSK_PLATSER, BANK_GEM } from './data.js';
+  behoverForsk, forskKost, GAST_MAX, TYPER, TRIVS_GRANS, PRIS_STEG, STAT_DAGAR, forskTid, FORSK_PLATSER, BANK_GEM } from './data.js';
 import { hittaObj, harKo, koSlut } from './varld.js';
 import { koInfo } from './sim.js';
-import { P, attLage, parkLage, tjanatIdag, orsaker, inkomstPerSek } from './sim.js';
+import { P, attLage, parkLage, tjanatIdag, orsaker, inkomstPerSek, smak, onskemal } from './sim.js';
 import { GFX } from './vy.js';
 import { T, tal, SPRAKLISTA, SPRAK, sprakNamn, bytSprak } from './sprak.js';
 
@@ -192,18 +192,27 @@ function nastaNiva(o) {
 }
 
 // orsakerna till att besökarna är ledsna: ikon och text
-const ORSAK = { skrap: 'kvast', morkt: 'fyr', trasigt: 'nyckel', ko: 'personal', wc: 'glad', hunger: 'glad', torst: 'glad', trott: 'glad' };
+const ORSAK = { skrap: 'kvast', morkt: 'fyr', trasigt: 'nyckel', ko: 'personal', dyrt: 'mynt', wc: 'glad', hunger: 'glad', torst: 'glad', trott: 'glad' };
 export function orsakText(o) {
   switch (o.id) {
     case 'skrap': return T(['litter on the paths ({0})', 'skräp på vägarna ({0})'], o.n);
     case 'morkt': return T(['dark paths ({0} tiles)', 'mörka vägar ({0} rutor)'], o.n);
     case 'trasigt': return T(['broken rides ({0})', 'trasiga åk ({0})'], o.n);
     case 'ko': return T(['long wait in line ({0})', 'lång väntan i kön ({0})'], o.n);
+    case 'dyrt': return T(['tickets too expensive ({0})', 'för dyra biljetter ({0})'], o.n);
     case 'wc': return T(['need a toilet ({0})', 'behöver en toalett ({0})'], o.n);
     case 'hunger': return T(['hungry ({0})', 'hungriga ({0})'], o.n);
     case 'torst': return T(['thirsty ({0})', 'törstiga ({0})'], o.n);
     default: return T(['tired, need a bench ({0})', 'trötta, behöver en bänk ({0})'], o.n);
   }
+}
+const DAGNAMN = [['Sun', 'Sön'], ['Mon', 'Mån'], ['Tue', 'Tis'], ['Wed', 'Ons'], ['Thu', 'Tor'], ['Fri', 'Fre'], ['Sat', 'Lör']];
+const KLAGO = { dyrt: ['Too expensive', 'För dyrt'], ko: ['The line was too long', 'Kön var för lång'], trasigt: ['The ride was broken', 'Åket var trasigt'], wc: ['Found no toilet', 'Hittade ingen toalett'] };
+const kortTal = (n) => (n >= 1e6 ? (n / 1e6).toFixed(n < 1e7 ? 1 : 0) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(n < 1e4 ? 1 : 0) + 'k' : String(Math.round(n)));
+// det besökarna saknar: «14 vill ha ett fartfyllt åk till»
+export function onskeRader() {
+  const v = onskemal(), TX = { fart: ['{0} want another thrill ride', '{0} vill ha ett fartfyllt åk till'], lugnt: ['{0} want another gentle ride', '{0} vill ha ett lugnt åk till'], spel: ['{0} children want another game', '{0} barn vill ha ett spel till'] };
+  return Object.keys(TX).filter((k) => v[k]).sort((a, c) => v[c] - v[a]).slice(0, 2).map((k) => T(TX[k], v[k]));
 }
 const stort = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -241,7 +250,7 @@ const RUTA = {
     const textH = Math.max(30, wrap(T(df.text), bw - 34).length * LINE) + 4;
     const nastaS = c != null ? nastaNiva(o) : '';
     const hogt = o.id === 'entre' ? 120 : 16 + textH + 10 + (!ar ? 25 + kh + 4
-      : (harPris ? 44 + (df.kat === 'ak' ? 12 : 0) : df.korg || df.sitt ? 11 : 0) + (a.trasig ? kh + 8 : 0) + (medKo ? kh + 4 : 0)
+      : (harPris ? 33 + kh + 16 + (df.kat === 'ak' ? 23 : 0) : df.korg || df.sitt ? 11 : 0) + (a.trasig ? kh + 8 : 0) + (medKo ? kh + 4 : 0)
         + (c != null ? wrap(nastaS, bw).length * LINE + 3 + kh + 4 : 0) + kh + 4);
     const r = ark(232, hogt, T(df.namn));
     let y = r.iy;
@@ -264,7 +273,16 @@ const RUTA = {
     }
     if (harPris) {
       const rad = (namn, s) => { skriv(namn, r.ix, y, { color: ink2 }); skriv(s, r.ix + r.iw, y, { align: 'r', color: ink }); y += 11; };
-      rad(T(['Price', 'Pris']), tal(Math.round(pris(o))) + ' ' + T(['coins', 'mynt']));
+      // priset väljer spelaren själv, och besökarna svarar
+      const pf = prisF(o), pi = PRIS_STEG.indexOf(pf), bw2 = Math.max(kh, 34), mx = r.ix + (r.iw >> 1);
+      knapp('pris_ner', r.ix, y, bw2, kh, '', () => H.prisSteg && H.prisSteg(o, -1), { farg: 'papp', av: pi <= 0, ljud: null });
+      knapp('pris_upp', r.ix + r.iw - bw2, y, bw2, kh, '', () => H.prisSteg && H.prisSteg(o, 1), { farg: 'papp', av: pi >= PRIS_STEG.length - 1, ljud: null });
+      { const my = y + (kh >> 1) - 2, a = r.ix + (bw2 >> 1), z = r.ix + r.iw - (bw2 >> 1); rect(a - 4, my, 9, 2, ink); rect(z - 4, my, 9, 2, ink); rect(z - 1, my - 4, 2, 10, ink); }
+      skriv(T(['Price: {0} coins', 'Pris: {0} mynt'], tal(Math.max(1, Math.round(pris(o))))), mx, y + (kh >> 1) - 10, { align: 'c', color: ink });
+      const svar = pf < 0.9 ? [T(['A bargain! Longer queues.', 'Fynd! Längre köer.']), PAL.filt3] : pf <= 1 ? [T(['Visitors: just right', 'Besökarna: lagom']), PAL.filt3] : pf <= 1.25 ? [T(['A few say no', 'Några säger nej']), PAL.ora3] : pf <= 1.5 ? [T(['Half say no', 'Hälften säger nej']), PAL.ora3] : [T(['Too expensive for most', 'För dyrt för de flesta']), PAL.rod2];
+      wrap(svar[0], r.iw - 2 * bw2 - 6).slice(0, 2).forEach((s2, j) => skriv(s2, mx, y + (kh >> 1) + 2 + j * 10, { align: 'c', color: svar[1] }));
+      y += kh + 5;
+      if (df.kat === 'ak') rad(T(['Favourite of', 'Favorit hos']), kort(Object.keys(TYPER).filter((k) => smak(k, df) >= TRIVS_GRANS).map((k) => T(TYPER[k].fler).toLowerCase()).join(', ') || T(['everyone', 'alla']), r.iw - textW(T(['Favourite of', 'Favorit hos'])) - 8));
       if (df.kat === 'ak') rad(T(['Seats · ride', 'Platser · tur']), `${kap(o)} · ${Math.round(turSek(o))} s`);
       rad(T(['Level · queue', 'Nivå · kö']), `${o.niva}/${NIVA_MAX} · ${a.ko.length}`);
       rad(T(['Earned today', 'Tjänat i dag']), tal(Math.round(tjanatIdag(o))) + ' ' + T(['coins', 'mynt']));
@@ -302,7 +320,8 @@ const RUTA = {
     if (!d.or || nu - d.orT > 1500) { d.or = orsaker().slice(0, 3); d.orT = nu; }
     const kh = knappH(), n = P.gaster.length, pct = n ? Math.round(100 * P.glada / n) : 0, f = myntFaktor(), guld = ager('guldkassa');
     const tips = T(['More rides, higher levels and happier visitors earn more. The till also sells tickets for up to 8 hours while you are away.', 'Fler åk, högre nivåer och gladare besökare ger mer. Kassan säljer också biljetter i upp till 8 timmar medan du är borta.']);
-    const r = ark(230, 16 + 16 + wrap(tips, 210).length * LINE + 6 + (guld ? 0 : kh + 6) + 8 + 28 + 14 + Math.max(1, d.or.length) * (kh + 3) + 8, T(['Your park', 'Din park']));
+    const on = onskeRader(), visaOr = d.or.slice(0, on.length ? 2 : 3);
+    const r = ark(230, 16 + 16 + wrap(tips, 210).length * LINE + 6 + (guld ? 0 : kh + 6) + 8 + 28 + 14 + Math.max(0.5, visaOr.length) * (kh + 3) + (on.length ? on.length * 13 + 4 : 0) + kh + 12, T(['Your park', 'Din park']));
     let y = r.iy;
     bild(GR.ikon('mynt'), r.ix, y - 2); skriv(T(['+{0} coins per second', '+{0} mynt per sekund'], tal(Math.round(inkomstPerSek() * 10) / 10)), r.ix + 16, y, { color: ink });
     if (f > 1) skriv('×' + f, r.ix + r.iw, y, { align: 'r', color: PAL.rod2 });
@@ -313,7 +332,7 @@ const RUTA = {
     bild(GR.ikon('glad'), r.ix, y - 1); skriv(T(['{0} of {1} visitors · {2}% happy', '{0} av {1} besökare · {2} % glada'], n, GAST_MAX, pct), r.ix + 16, y + 1, { color: ink }); y += 14;
     stapel(r.ix, y, r.iw, 6, pct / 100, pct >= 60 ? PAL.filt1 : pct >= 30 ? PAL.gul2 : PAL.rod1, PAL.pap3); y += 12;
     stycke(d.or.length ? T(['This makes them sad:', 'Det här gör dem ledsna:']) : pct >= 60 ? T(['Everyone is having a good time!', 'Alla har det bra!']) : T(['Nothing bothers them. Rides and food cheer them up.', 'Inget stör dem. Åk och mat gör dem gladare.']), r.ix, y, r.iw, { color: d.or.length ? ink : PAL.filt3 }); y += 13;
-    d.or.forEach((o, i) => {
+    visaOr.forEach((o, i) => {
       bricka(r.ix - 2, y, r.iw + 4, kh + 1, false, PAL.rod1);
       const my = y + ((kh - 9) >> 1);
       bild(GR.ikon(ORSAK[o.id]), r.ix + 4, my - 2);
@@ -322,13 +341,45 @@ const RUTA = {
       zon('orsak_' + i, r.ix - 2, y, r.iw + 4, kh, () => H.visaPlats && H.visaPlats(o.x, o.y), { nyp: 1 });
       y += kh + 3;
     });
+    if (on.length) { y += 2; for (const s2 of on) { bild(GR.ikon('stjarna'), r.ix, y - 2); skriv(kort(s2, r.iw - 16), r.ix + 16, y, { color: PAL.bla4 }); y += 13; } }
+    knapp('statistik', r.ix, nerY(r), r.iw, kh, T(['Statistics', 'Statistik']), () => ovanpa('statistik'), { farg: 'papp', ikon: GR.ikon('topp') });
+  },
+
+  // statistiken: inkomsten de senaste dagarna, vad som drar in mest och minst, och vad besökarna klagade på i dag
+  statistik() {
+    const dagar = dagbok(), kh = knappH(), nu = Date.now();
+    const lista = S.karta.obj.filter((o) => KATALOG[o.id]?.pris && klar(o, nu)).map((o) => ({ o, m: Math.round(tjanatIdag(o)) })).sort((a, c) => c.m - a.m);
+    const bast = lista.slice(0, 3), sist = lista.length > 4 ? lista.slice(-Math.min(2, lista.length - 3)) : [];
+    const klag = Object.entries(S.dag.klag || {}).sort((a, c) => c[1] - a[1]).slice(0, 3);
+    const hj = 66, r = ark(230, 14 + hj + 22 + 14 + Math.max(1, bast.length) * 12 + (sist.length ? 18 + sist.length * 12 : 0) + 20 + Math.max(1, klag.length) * 12 + kh + 14, T(['Statistics', 'Statistik']));
+    let y = r.iy;
+    skriv(T(['Income per day', 'Inkomst per dag']), r.ix, y, { color: ink }); y += 13;
+    const mest = Math.max(1, ...dagar.map((q) => q.mynt)), bw = Math.floor(r.iw / STAT_DAGAR);
+    dagar.forEach((q, i) => {
+      const x = r.ix + i * bw, h = Math.round((hj - 26) * q.mynt / mest), idag2 = i === dagar.length - 1;
+      rect(x + 2, y + hj - 12, bw - 4, 1, PAL.pap3);
+      if (h) { rect(x + 3, y + hj - 12 - h, bw - 6, h, idag2 ? PAL.gul2 : PAL.tra1); rect(x + 3, y + hj - 12 - h, bw - 6, 1, idag2 ? PAL.gul0 : PAL.tra0); }
+      if (q.mynt) skriv(kortTal(q.mynt), x + (bw >> 1), y + hj - 22 - h, { align: 'c', color: ink2 });
+      skriv(idag2 ? T(['Today', 'I dag']) : T(DAGNAMN[new Date(q.d + 'T12:00:00').getDay()]), x + (bw >> 1), y + hj - 9, { align: 'c', color: idag2 ? ink : ink2 });
+    });
+    y += hj + 6;
+    const rader = (rubrik, rad2, f) => {
+      skriv(rubrik, r.ix, y, { color: ink }); y += 13;
+      if (!rad2.length) { skriv(T(['Nothing yet', 'Inget än']), r.ix + 4, y, { color: ink2 }); y += 12; }
+      for (const [namn, v] of rad2) { skriv(kort(namn, r.iw - textW(v) - 12), r.ix + 4, y, { color: ink2 }); skriv(v, r.ix + r.iw, y, { align: 'r', color: f }); y += 12; }
+      y += 5;
+    };
+    rader(T(['Earned most today', 'Drog in mest i dag']), bast.map((q) => [T(KATALOG[q.o.id].namn), tal(q.m)]), PAL.filt3);
+    if (sist.length) rader(T(['Earned least today', 'Drog in minst i dag']), sist.map((q) => [T(KATALOG[q.o.id].namn), tal(q.m)]), PAL.rod2);
+    rader(T(['Complaints today', 'Klagomål i dag']), klag.map(([k, n]) => [T(KLAGO[k] || KLAGO.ko), String(n)]), ink);
+    okKnapp('stat_ok', r, T(['OK', 'OK']), () => stang(), 'papp');
   },
 
   // en besökare: vad den tänker och behöver
   gast(d) {
     const q = d.q;
     if (!q || q.borta) { stang(); return; }
-    const r = ark(214, 118 + knappH(), gastNamn(q));
+    const r = ark(214, 118 + knappH(), gastNamn(q) + (q.typ ? ' · ' + T(TYPER[q.typ].namn).toLowerCase() : ''));
     let y = r.iy;
     const tanke = d.tanke ? T(d.tanke) : '';
     y += stycke(tanke, r.ix, y, r.iw, { color: ink, align: 'c' }) + 4;
@@ -354,7 +405,7 @@ const RUTA = {
       bricka(r.ix - 2, y, r.iw + 4, h, false, n ? PAL.filt2 : PAL.tra2);
       bild(GR.ikon(p.ikon), r.ix + 4, y + 4);
       skriv(T(p.namn) + (n ? ` × ${n}` : ''), r.ix + 20, y + 5, { color: ink });
-      wrap(T(p.text), r.iw - 80).slice(0, 2).forEach((s2, j) => skriv(s2, r.ix + 4, y + 17 + j * 10, { color: ink2 }));
+      wrap(T(p.text), r.iw - 80).slice(0, 3).forEach((s2, j) => skriv(s2, r.ix + 4, y + 17 + j * 10, { color: ink2 }));
       if (c == null) skriv(T(['Full team', 'Fullt lag']), r.ix + r.iw - 4, y + 10, { align: 'r', color: PAL.filt3 });
       else knapp('anstall_' + k, r.ix + r.iw - 74, y + 5, 72, kh, T(['Hire', 'Anställ']), () => ovanpa('sok', { typ: k }), { farg: 'gron' });
       let i = 0;

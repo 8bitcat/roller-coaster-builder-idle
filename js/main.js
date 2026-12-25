@@ -187,6 +187,8 @@ const TANKAR = {
   wc: ['I really need a toilet!', 'Jag måste verkligen gå på toa!'], torst: ['I\'m so thirsty…', 'Jag är så törstig …'], hunger: ['I\'m hungry!', 'Jag är hungrig!'],
   trott: ['My feet hurt. Is there a bench?', 'Jag har ont i fötterna. Finns det en bänk?'], yr: ['Everything is spinning…', 'Allt snurrar …'],
   glad: ['What a lovely park!', 'Vilken härlig park!'], arg: ['This park is no fun.', 'Den här parken är inte rolig.'], hjarta: ['I like it here.', 'Jag trivs här.'],
+  dyrt: ['That ticket is way too expensive!', 'Den biljetten är alldeles för dyr!'], fart: ['Isn\'t there anything scary here?', 'Finns det inget läskigt här?'],
+  lugnt: ['I wish there was one more gentle ride.', 'Jag önskar att det fanns ett lugnt åk till.'], spel: ['I want to play a game and win a teddy!', 'Jag vill spela ett spel och vinna en nalle!'],
 };
 
 // ---------- stjärnorna ----------
@@ -401,6 +403,7 @@ rutor.handlingar({
     }
     if (['bort', 'gava', 'stjarna'].includes(namn)) setTimeout(visaErbjudande, 50);
   },
+  prisSteg(o, d) { if (!lager.prisSteg(o, d)) return; ljud.spela('tap'); if (forsta('pris')) mat('pris_andrat'); spel.prisT = performance.now(); },
   uppgr(o) {
     const c = lager.uppgrKost(o);
     if (c != null && S.mynt < c) return saknas(c);
