@@ -12,9 +12,13 @@
 //   POST /byten     {id}                  → {ok, in:[{bid, kod, namn, ge, vill, t}], ut:[{bid, kod, namn, ge, vill, status, t}]}
 //   POST /byte/svar {id, bid, ja}                                           → {ok}   (bara mottagaren, bara öppna byten)
 //   POST /byte/klar {id, bid}                                               → {ok}   (avsändaren har tagit emot svaret)
+//   POST /park      {id, park}                                              → {ok}   (min park som vännerna får besöka, högst 40 kB)
+//   GET  /park?id=&kod=&dag=              → {ok, namn, park, gillad} | {ok:false, fel:'van'|'tom'}   (bara mellan vänner)
+//   POST /gilla     {id, kod, dag}                                          → {ok, ny}  (en per vän och dag, + push till vännen)
+//   POST /gillor    {id}                                                    → {ok, namn:[…]}  (nya gillningar, lämnas ut en gång)
 //   GET  /v/<kod>   landningssida för en delad kompislänk          GET /   → en rad text
 //   POST /test/skicka {nyckel, token} · POST /test/tillbaka {nyckel, nu, koder:[]}   (bara med TEST_NYCKEL)
-// Lagras: id, kod, smeknamn, språk, tidszon, pushkod, rang, streak, dagens resultat och när appen senast hördes av.
+// Lagras: id, kod, smeknamn, språk, tidszon, pushkod, rang, streak, dagens resultat, parken (bara för vännerna) och när appen senast hördes av.
 // Hemligheter: APNS_KEY (Apples .p8), TEST_NYCKEL. Variabler: TEAM_ID, APNS_KEY_ID, TOPIC.
 import { DurableObject } from 'cloudflare:workers';
 
@@ -56,6 +60,23 @@ const TEXT = {
     tr: (n, t) => `${n} parkı bu hafta ${t} tur verdi. Geçebilir misin?`,
     id: (n, t) => `Taman ${n} memberi ${t} wahana minggu ini. Bisa kalahkan?`,
     ms: (n, t) => `Taman ${n} memberi ${t} tunggangan minggu ini. Boleh kamu atasi?`,
+  },
+  gilla: {
+    en: (n) => `${n} visited your park and liked it!`,
+    sv: (n) => `${n} besökte din park och gillade den!`,
+    de: (n) => `${n} war in deinem Park und mochte ihn!`,
+    fr: (n) => `${n} a visité ton parc et l'a aimé !`,
+    es: (n) => `¡${n} ha visitado tu parque y le ha gustado!`,
+    it: (n) => `${n} ha visitato il tuo parco e gli è piaciuto!`,
+    pt: (n) => `${n} visitou seu parque e curtiu!`,
+    nl: (n) => `${n} was in je park en vond het leuk!`,
+    da: (n) => `${n} besøgte din park og kunne lide den!`,
+    nb: (n) => `${n} besøkte parken din og likte den!`,
+    fi: (n) => `${n} kävi puistossasi ja tykkäsi siitä!`,
+    pl: (n) => `Gracz ${n} odwiedza twój park i lubi go!`,
+    tr: (n) => `${n} parkını ziyaret etti ve beğendi!`,
+    id: (n) => `${n} mengunjungi tamanmu dan menyukainya!`,
+    ms: (n) => `${n} melawat taman kamu dan menyukainya!`,
   },
   // «vi saknar dig» (grundregel 15): steg 1 efter 3 dagar, 2 efter 7, 3 efter 14. Spelet ger en välkommen-tillbaka-gåva.
   tillbaka: {
@@ -100,6 +121,22 @@ function rangRen(v) {
   if (typeof v === 'number' && Number.isFinite(v)) return heltal(v, 0, 9999);
   if (typeof v === 'string') return namnRen(v) || null;
   return null;
+}
+// parken en vän får besöka: byggs om fält för fält, så att bara det spelet ritar kommer vidare
+const KARTRUTOR = 32 * 40, MAX_OBJ = 600, ORD = /^[a-zA-Z]{2,20}$/;
+function parkRen(p) {
+  if (!p || typeof p !== 'object' || typeof p.vag !== 'string' || p.vag.length !== KARTRUTOR || !/^[01]+$/.test(p.vag) || !Array.isArray(p.obj)) return null;
+  const ord = (v) => ORD.test(String(v ?? '')), rutor = (l, n, langd) => (Array.isArray(l) ? l : []).slice(0, n).filter(Array.isArray).map((q) => Array.from({ length: langd }, (_, i) => heltal(q[i], -9, 99)));
+  const obj = p.obj.slice(0, MAX_OBJ).filter((o) => o && typeof o === 'object' && ord(o.id)).map((o) => {
+    const r = { id: o.id, x: heltal(o.x, 0, 31), y: heltal(o.y, 0, 39), niva: heltal(o.niva, 1, 10) };
+    if (o.fro) r.fro = heltal(o.fro, 0, 1e6);
+    if (o.guld) r.guld = 1;
+    if (o.ko) r.ko = rutor(o.ko, 30, 2);
+    if (o.spar) { r.spar = rutor(o.spar, 90, 3); r.nn = heltal(o.nn, 0, 99); r.farg = heltal(o.farg, 0, 9); }
+    return r;
+  });
+  const pers = (Array.isArray(p.pers) ? p.pers : []).slice(0, 40).filter((q) => q && ord(q.typ)).map((q) => ({ typ: q.typ, kostym: ord(q.kostym) ? q.kostym : null, fro: heltal(q.fro, 0, 1e6) }));
+  return { v: 1, vag: p.vag, omr: (Array.isArray(p.omr) ? p.omr : []).slice(0, 12).filter(ord), obj, pers, stj: heltal(p.stj, 0, 5), mogul: p.mogul ? 1 : 0 };
 }
 // tz: IANA-namn («Europe/Stockholm») eller Date.getTimezoneOffset() i minuter (UTC − lokal)
 function tzRen(v) {
@@ -167,6 +204,10 @@ async function kompisPush(env, namn, tips, lista) {
   if (bort.length) await hubOf(env).glomToken(bort);
   return res;
 }
+async function gillaPush(env, namn, p) {
+  const r = await skickaPush(env, p.token, text('gilla', p.sprak, namn), 'gilla');
+  if (borta(r)) await hubOf(env).glomToken([p.token]);
+}
 // kom tillbaka-push (Durable Object-larm var 20:e minut): efter 3, 7 och 14 dagar utan besök, sedan tyst
 async function tillbaka(env, nu) {
   const hub = hubOf(env);
@@ -186,7 +227,7 @@ main{padding:32px 24px;max-width:360px}h1{font-size:28px;margin:0 0 8px;letter-s
 .kod{font:700 34px/1 ui-monospace,Menlo,monospace;letter-spacing:6px;color:#4fb3d9;margin:0 0 28px}
 a.knapp{display:block;background:#4fb3d9;color:#2a2233;text-decoration:none;font-weight:700;padding:15px 20px;border-radius:12px;margin:0 0 18px}
 a.lank{color:#e8c48a;font-size:15px}</style></head><body><main>
-<h1>Roller Coaster Builder</h1><p>A friend wants you to dig with them under the meadow of Roller Coaster Builder.</p>
+<h1>Roller Coaster Builder</h1><p>A friend wants to visit your park, and show you theirs.</p>
 <div class="kod">${kod}</div>
 <a class="knapp" href="coaster://v/${kod}">Open Roller Coaster Builder</a>
 <a class="lank" href="${APPSTORE}">Don't have the game? Get it on the App Store</a>
@@ -211,6 +252,11 @@ export default {
         const id = url.searchParams.get('id') || '', dag = url.searchParams.get('dag') || '';
         if (!ID_RE.test(id)) return svar({ ok: false, fel: 'id', kod: null, vanner: [] }, 400);
         return svar(await hub.vanner(id, dagOk(dag, nu) ? dag : null, nu));
+      }
+      if (sok === '/park') {
+        const id = url.searchParams.get('id') || '', kod = url.searchParams.get('kod') || '', dag = url.searchParams.get('dag') || '';
+        if (!ID_RE.test(id) || !KOD_RE.test(kod)) return svar({ ok: false, fel: 'id' }, 400);
+        return svar(await hub.parkHos(id, kod, dagOk(dag, nu) ? dag : new Date(nu).toISOString().slice(0, 10), nu));
       }
       if (sok === '/topp') {
         const id = url.searchParams.get('id') || '', dag = url.searchParams.get('dag') || '';
@@ -238,7 +284,7 @@ export default {
     }
 
     let d;
-    try { const t = await req.text(); if (t.length > 4000) return svar({ ok: false, fel: 'för stort' }, 413); d = JSON.parse(t); } catch { return svar({ ok: false, fel: 'trasig JSON' }, 400); }
+    try { const t = await req.text(); if (t.length > (sok === '/park' ? 60000 : 4000)) return svar({ ok: false, fel: 'för stort' }, 413); d = JSON.parse(t); } catch { return svar({ ok: false, fel: 'trasig JSON' }, 400); }
     if (!d || typeof d !== 'object' || Array.isArray(d)) return svar({ ok: false, fel: 'trasig JSON' }, 400);
     const test = !!env.TEST_NYCKEL && typeof d.nyckel === 'string' && d.nyckel === env.TEST_NYCKEL;
 
@@ -297,6 +343,20 @@ export default {
       return svar({ ok: true });
     }
     if (sok === '/bort') return svar(await hub.bort(id));
+    // besök hos vänner
+    if (sok === '/park') {
+      const p = parkRen(d.park); if (!p) return svar({ ok: false, fel: 'park' }, 400);
+      return svar(await hub.parkSpara(id, JSON.stringify(p), nu));
+    }
+    if (sok === '/gilla') {
+      const kod = String(d.kod ?? ''), dag = String(d.dag || '');
+      if (!KOD_RE.test(kod)) return svar({ ok: false, fel: 'kod' });
+      if (!dagOk(dag, nu)) return svar({ ok: false, fel: 'dag' });
+      const r = await hub.gilla(id, kod, dag, nu);
+      if (r.push && !(test && d.torr)) ctx.waitUntil(gillaPush(env, r.namn, r.push));
+      return svar({ ok: r.ok, ny: !!r.ny, ...(r.fel ? { fel: r.fel } : {}), ...(test && d.torr ? { push: r.push ? text('gilla', r.push.sprak, r.namn) : null } : {}) });
+    }
+    if (sok === '/gillor') return svar(await hub.gillor(id, nu));
     // byten av dubbletter med kompisar (rapporten s3)
     const kortId = (v) => (Number.isInteger(v) && v >= 0 && v < 1000 ? v : null);
     if (sok === '/dubb') {
@@ -342,7 +402,10 @@ export class Hub extends DurableObject {
       CREATE TABLE IF NOT EXISTS byten (bid INTEGER PRIMARY KEY AUTOINCREMENT, fran TEXT NOT NULL, till TEXT NOT NULL, ge INTEGER NOT NULL,
         vill INTEGER NOT NULL, status TEXT NOT NULL, t INTEGER NOT NULL, svar_t INTEGER);
       CREATE INDEX IF NOT EXISTS byten_till ON byten (till, status);
-      CREATE INDEX IF NOT EXISTS byten_fran ON byten (fran);`);
+      CREATE INDEX IF NOT EXISTS byten_fran ON byten (fran);
+      CREATE TABLE IF NOT EXISTS park (id TEXT PRIMARY KEY, t INTEGER NOT NULL, data TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS gilla (fran TEXT NOT NULL, till TEXT NOT NULL, dag TEXT NOT NULL, namn TEXT NOT NULL, t INTEGER NOT NULL, hamtad INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (fran, till, dag));
+      CREATE INDEX IF NOT EXISTS gilla_till ON gilla (till, hamtad);`);
     try { this.sql.exec('ALTER TABLE spelare ADD COLUMN dubb TEXT'); } catch { /* finns redan */ }
   }
   async asn(n, nu) {
@@ -395,11 +458,11 @@ export class Hub extends DurableObject {
   }
   antal(kod) { return this.rad('SELECT COUNT(*) AS n FROM vanner WHERE a = ?', kod).n; }
   lista(kod, dag, nu) {
-    return this.rader(`SELECT s.kod, s.namn, s.rang, s.streak, s.dag, s.stjarnor, s.tips, s.ledtradar, s.dag_t, s.sedd, s.dubb
-      FROM vanner v JOIN spelare s ON s.kod = v.b WHERE v.a = ? ORDER BY v.t`, kod).map((s) => ({
+    return this.rader(`SELECT s.kod, s.namn, s.rang, s.streak, s.dag, s.stjarnor, s.tips, s.ledtradar, s.dag_t, s.sedd, s.dubb, p.t AS park_t
+      FROM vanner v JOIN spelare s ON s.kod = v.b LEFT JOIN park p ON p.id = s.id WHERE v.a = ? ORDER BY v.t`, kod).map((s) => ({
       kod: s.kod, namn: s.namn, rang: s.rang ?? null, streak: s.streak, dubb: (() => { try { return JSON.parse(s.dubb || '[]'); } catch { return []; } })(),
       idag: s.dag && s.dag === dag ? { stjarnor: s.stjarnor, tips: s.tips, ledtradar: s.ledtradar, t: s.dag_t } : null,
-      inne: nu - s.sedd < INNE,
+      inne: nu - s.sedd < INNE, park: !!s.park_t,
     }));
   }
   vanner(id, dag, nu) {
@@ -513,15 +576,52 @@ export class Hub extends DurableObject {
     this.sql.exec("DELETE FROM byten WHERE bid = ? AND fran = ? AND status <> 'ny'", bid, jag.kod);
     return { ok: true };
   }
+  // ---------- besök hos vänner: den senast sparade parken, och en gillning per vän och dag
+  parkSpara(id, data, nu) {
+    if (!this.jag(id, nu)) return { ok: false, fel: 'id' };
+    this.sql.exec('INSERT INTO park (id, t, data) VALUES (?, ?, ?) ON CONFLICT (id) DO UPDATE SET t = excluded.t, data = excluded.data', id, nu, data);
+    return { ok: true };
+  }
+  arVan(a, b) { return !!this.rad('SELECT 1 AS x FROM vanner WHERE a = ? AND b = ?', a, b); }
+  parkHos(id, kod, dag, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id' };
+    if (!this.arVan(jag.kod, kod)) return { ok: false, fel: 'van' };
+    const p = this.rad('SELECT s.namn, p.data FROM spelare s JOIN park p ON p.id = s.id WHERE s.kod = ?', kod);
+    if (!p) return { ok: false, fel: 'tom' };
+    return { ok: true, namn: p.namn, park: JSON.parse(p.data), gillad: !!this.rad('SELECT 1 AS x FROM gilla WHERE fran = ? AND till = ? AND dag = ?', jag.kod, kod, dag) };
+  }
+  gilla(id, kod, dag, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id' };
+    if (!this.arVan(jag.kod, kod)) return { ok: false, fel: 'van' };
+    if (this.rad('SELECT 1 AS x FROM gilla WHERE fran = ? AND till = ? AND dag = ?', jag.kod, kod, dag)) return { ok: true, ny: false };
+    this.sql.exec('INSERT INTO gilla (fran, till, dag, namn, t) VALUES (?, ?, ?, ?, ?)', jag.kod, kod, dag, jag.namn, nu);
+    // samma gräns som kompispushen: högst en per dag, aldrig på natten, och inte till den som spelar just nu
+    const f = this.rad('SELECT id, token, sprak, tz, vpush, sedd FROM spelare WHERE kod = ?', kod), l = f && lokal(nu, f.tz);
+    if (!f?.token || l.h < 8 || l.h >= 22 || f.vpush === l.dag || nu - f.sedd < INNE) return { ok: true, ny: true, namn: jag.namn };
+    this.sql.exec('UPDATE spelare SET vpush = ? WHERE id = ?', l.dag, f.id);
+    return { ok: true, ny: true, namn: jag.namn, push: { token: f.token, sprak: f.sprak } };
+  }
+  gillor(id, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id', namn: [] };
+    const namn = this.rader('SELECT namn FROM gilla WHERE till = ? AND hamtad = 0 ORDER BY t LIMIT 30', jag.kod).map((r) => r.namn);
+    if (namn.length) this.sql.exec('UPDATE gilla SET hamtad = 1 WHERE till = ? AND hamtad = 0', jag.kod);
+    return { ok: true, namn };
+  }
   bort(id) {
+    this.sql.exec('DELETE FROM park WHERE id = ?', id);
     const r = this.rad('SELECT kod FROM spelare WHERE id = ?', id);
-    if (r) { this.sql.exec('DELETE FROM byten WHERE fran = ? OR till = ?', r.kod, r.kod); this.sql.exec('DELETE FROM vanner WHERE a = ? OR b = ?', r.kod, r.kod); this.sql.exec('DELETE FROM spelare WHERE id = ?', id); }
+    if (r) { this.sql.exec('DELETE FROM gilla WHERE fran = ? OR till = ?', r.kod, r.kod); this.sql.exec('DELETE FROM byten WHERE fran = ? OR till = ?', r.kod, r.kod); this.sql.exec('DELETE FROM vanner WHERE a = ? OR b = ?', r.kod, r.kod); this.sql.exec('DELETE FROM spelare WHERE id = ?', id); }
     return { ok: true };
   }
   glomToken(tokens) { for (const t of tokens) this.sql.exec('UPDATE spelare SET token = NULL WHERE token = ?', t); }
   // installationer som varit tysta i ett halvår glöms helt (vi sparar inte mer än funktionen kräver)
   rensa(nu) {
     this.sql.exec('DELETE FROM vanner WHERE a IN (SELECT kod FROM spelare WHERE sedd < ?) OR b IN (SELECT kod FROM spelare WHERE sedd < ?)', nu - GLOM, nu - GLOM);
+    this.sql.exec('DELETE FROM park WHERE id IN (SELECT id FROM spelare WHERE sedd < ?)', nu - GLOM);
+    this.sql.exec('DELETE FROM gilla WHERE t < ?', nu - 30 * DAG);
     this.sql.exec('DELETE FROM spelare WHERE sedd < ?', nu - GLOM);
     this.sql.exec('DELETE FROM byten WHERE t < ?', nu - 30 * DAG);
   }

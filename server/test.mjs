@@ -157,6 +157,24 @@ try {
   check((await post('/byten', { id: T1.id })).ut.length === 0, '/byte/klar tar bort bytet');
   for (let i = 0; i < 5; i++) await post('/byte', { id: T1.id, kod: T2.kod, ge: 2, vill: 9 });
   check((await post('/byte', { id: T1.id, kod: T2.kod, ge: 2, vill: 9 })).fel === 'manga', 'högst fem öppna erbjudanden');
+  // ---- besök hos vänner (s15) ----
+  const G1 = await ny('Park Ett', 'sv', TZ_DAG, tok()), G2 = await ny('Park Två', 'en', TZ_DAG, tok()), G3 = await ny('Park Tre', 'en', 0);
+  await post('/van', { id: G1.id, kod: G2.kod });
+  const park = { vag: '1'.repeat(1280), omr: ['start', '<b>'], obj: [{ id: 'karusell', x: 16, y: 27, niva: 99, ko: [[17, 30], [17, 31, 'x']], ond: '<script>' }, { id: '../x', x: 1, y: 1 }, ...Array(700).fill({ id: 'trad', x: 3, y: 3 })], pers: [{ typ: 'stadare', namn: 'Hemligt', fro: 5 }], stj: 9 };
+  const hos = () => get(`/park?id=${G1.id}&kod=${G2.kod}&dag=${idag}`);
+  check((await hos()).fel === 'tom', 'vännen har ingen park än → tom');
+  check((await post('/park', { id: G2.id, park })).ok, '/park sparar parken');
+  check((await post('/park', { id: G2.id, park: { vag: 'x', obj: [] } })).status === 400, 'en trasig park nekas');
+  const h1 = await hos();
+  check(h1.ok && h1.namn === 'Park Två' && h1.gillad === false && h1.park.stj === 5 && h1.park.obj.length <= 600 && h1.park.obj[0].niva === 10, 'vännen får besöka parken');
+  check(!JSON.stringify(h1.park).match(/script|Hemligt|\.\.|<b>/), '… och bara de kända fälten följer med');
+  check((await get(`/park?id=${G3.id}&kod=${G2.kod}&dag=${idag}`)).fel === 'van', 'den som inte är vän nekas');
+  check((await get(`/vanner?id=${G1.id}&dag=${idag}`)).vanner?.[0]?.park === true, '/vanner säger att det finns en park');
+  const g1 = await post('/gilla', { id: G1.id, kod: G2.kod, dag: idag, nyckel, torr: true });
+  check(g1.ok && g1.ny, 'gilla går en gång'); check(!(await post('/gilla', { id: G1.id, kod: G2.kod, dag: idag })).ny, '… men inte två gånger samma dag');
+  check((await post('/gilla', { id: G3.id, kod: G2.kod, dag: idag })).fel === 'van', 'bara vänner kan gilla');
+  check((await hos()).gillad === true, 'besöket säger att den redan är gillad');
+  check(JSON.stringify((await post('/gillor', { id: G2.id })).namn) === '["Park Ett"]' && (await post('/gillor', { id: G2.id })).namn.length === 0, 'gillningen lämnas ut en gång');
 } catch (e) { check(false, 'testet kraschade: ' + (e?.stack || e)); }
 
 // ---- städning ----
