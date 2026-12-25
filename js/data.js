@@ -237,7 +237,7 @@ export const KATEGORIER = [
   { id: 'dekor', ikon: 'dekor', namn: ['Park', 'Park'] },
   { id: 'riv', ikon: 'riv', namn: ['Remove', 'Riv'], flik: ['Erase', 'Riv'] },   // flik = kortare namn under fliken
 ];
-export const listaKat = (kat) => Object.keys(KATALOG).filter((k) => (KATALOG[k].kat === kat || (kat === 'stand' && KATALOG[k].kat === 'tjanst')) && (!KATALOG[k].sasong || KATALOG[k].sasong === SAS.nu));
+export const listaKat = (kat) => Object.keys(KATALOG).filter((k) => (KATALOG[k].kat === kat || (kat === 'stand' && KATALOG[k].kat === 'tjanst')) && (!KATALOG[k].sasong || KATALOG[k].sasong === SAS.nu || SAS.alla));
 export const VAG_KOST = 10;
 export const RIV_TILLBAKA = 0.5;          // så stor del av priset man får tillbaka när man river
 
@@ -346,10 +346,27 @@ export const KOP = {
   ficka: { namn: ['Gem Pouch', 'Ädelstensficka'], text: ['80 gems to finish builds right away.', '80 ädelstenar som gör byggen klara direkt.'], usd: '$0.99', forbruk: true, gem: 80 },
   drake: { namn: ['Dragon Coaster', 'Drakbergbanan'], text: ['Your own dragon coaster with its own roar. +25% happiness.', 'En egen drakbergbana med eget vrål. +25 % glädje.'], usd: '$3.99' },
   guldkassa: { namn: ['Golden Till', 'Guldkassan'], text: ['Double ticket income forever, also while you are away.', 'Dubbel biljettinkomst för alltid, även när du är borta.'], usd: '$5.99' },
+  sasongspass: { namn: ['Season Pass', 'Säsongspasset'], text: ['Build every season\'s things all year round, four golden decorations and double season gems. Forever.', 'Bygg alla säsongers saker året om, fyra guldpynt och dubbla säsongsädelstenar. För alltid.'], usd: '$3.99' },
   valv: { namn: ['Gem Vault', 'Ädelstensvalvet'], text: ['1,200 gems.', '1 200 ädelstenar.'], usd: '$9.99', forbruk: true, gem: 1200 },
-  mogul: { namn: ['Park Mogul', 'Parkmogulen'], text: ['Everything: Golden Till, Dragon Coaster, 1,500 gems, all land open (star goals stay) and golden decorations.', 'Allt: Guldkassan, Drakbergbanan, 1 500 ädelstenar, all mark öppen (stjärnkraven är kvar) och guldpynt.'], usd: '$24.99', gem: 1500, basta: true },
+  mogul: { namn: ['Park Mogul', 'Parkmogulen'], text: ['Everything: Golden Till, Dragon Coaster, 1,500 gems, all land open (star goals stay), golden decorations, a golden carousel and staff in gold.', 'Allt: Guldkassan, Drakbergbanan, 1 500 ädelstenar, all mark öppen (stjärnkraven är kvar), guldpynt, guldkarusell och personal i guld.'], usd: '$24.99', gem: 1500, basta: true },
 };
-export const KOPORDNING = ['mogul', 'startpaket', 'guldkassa', 'drake', 'valv', 'ficka'];
+export const KOPORDNING = ['mogul', 'startpaket', 'guldkassa', 'drake', 'sasongspass', 'valv', 'ficka'];
+export const MOGUL_TIMMAR = 48, MOGUL_BONUS = 300;   // köper man Parkmogulen inom 48 h från stjärna 3 följer extra ädelstenar med
+// ---------- vad ädelstenarna räcker till, utöver att skynda på byggen ----------
+export const FYR_GEM = 10, SOK_GEM = 5, VIP_GEM = 25, VIP_SEK = 240, VIP_LOCK = 1.6, VIP_DRICKS_MIN = 8, VIP_DRICKS = 300;   // kändisen ger så många minuters inkomst direkt (minst VIP_DRICKS × stjärnskalan)
+export const guldPris = (id) => { const k = KATALOG[id].kost || 420000; return k <= 6400 ? 50 : k <= 32000 ? 100 : k <= 110000 ? 150 : 200; };   // guldutseendet för alla åk av en sort, för alltid
+export const kanGuld = (id) => KATALOG[id]?.kat === 'ak' && id !== 'egenbana' && !KATALOG[id].sasong;
+// guldpyntet: samma motiv i guld. Parkmogulens och Säsongspassets egna saker
+for (const [id, fran, kop, kost, namn, text] of [
+  ['guldstaty', 'staty', 'mogul', 1500, ['Golden Pip Statue', 'Guldstaty av Pip'], ['Only in a Park Mogul\'s park.', 'Finns bara i en Parkmoguls park.']],
+  ['guldfontan', 'fontan', 'mogul', 1200, ['Golden Fountain', 'Guldfontän'], ['Shines day and night.', 'Glänser både dag och natt.']],
+  ['guldlykta', 'lykta', 'mogul', 120, ['Golden Lamp Post', 'Guldlykta'], ['Lights up the paths in style.', 'Lyser upp vägarna med stil.']],
+  ['guldhast', 'hastskulptur', 'mogul', 900, ['Golden Horse', 'Guldhäst'], ['A golden carousel horse.', 'En karusellhäst av guld.']],
+  ['guldgran', 'julgran', 'sasongspass', 400, ['Golden Fairy-Light Tree', 'Guldgran'], ['Comes with the Season Pass.', 'Följer med Säsongspasset.']],
+  ['guldagg', 'paskagg', 'sasongspass', 200, ['Golden Egg', 'Guldägg'], ['Comes with the Season Pass.', 'Följer med Säsongspasset.']],
+  ['guldstang', 'majstang', 'sasongspass', 700, ['Golden Maypole', 'Guldstång'], ['Comes with the Season Pass.', 'Följer med Säsongspasset.']],
+  ['guldpumpor', 'pumpor', 'sasongspass', 150, ['Golden Pumpkins', 'Guldpumpor'], ['Comes with the Season Pass.', 'Följer med Säsongspasset.']],
+]) { KATALOG[id] = { ...KATALOG[fran], kost, stj: 0, namn, text, kop, guld: true, fin: (KATALOG[fran].fin || 1) + 1 }; delete KATALOG[id].sasong; delete KATALOG[id].tema; }
 export const BANK_GEM = 150;              // en extra forskningsbänk för alltid, köps med ädelstenar
 export const GEM_POT = 0.7;                // ädelstenar som gör ett bygge klart: minuterna upphöjt till detta (lång väntan kostar mindre per minut)
 export const START_TIMMAR = 72;

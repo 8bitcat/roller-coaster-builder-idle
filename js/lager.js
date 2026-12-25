@@ -1,7 +1,7 @@
 // Roller Coaster Builder: Idle – det som sparas (localStorage) och ekonomin runt omkring: mynt, ädelstenar, kartan
 // (vägar och allt som står), marken, personalen, parkbetyget, Pips uppdrag, gåvan, fyrverkeriet och köpen.
 // Själva rutnätet (placera, riva, vägar, vägvisning) ligger i varld.js.
-import { BANA, VATTEN_PRIS, SASONGER, SAS, sasongSaker, RYKTE_STJ, SALJ_START, PRIS_STEG, STAT_DAGAR, KATALOG, OMRADEN, NIVA_MAX, NIVA_PRIS, NIVA_FART, NIVA_KOSTF, STJ_KRAV, STJ_BELONING, PERSONAL, NAMN, SOK_ANTAL, SOK_KOST, BORTA_MAX_H, BORTA_F,
+import { MOGUL_TIMMAR, MOGUL_BONUS, FYR_GEM, SOK_GEM, VIP_GEM, VIP_DRICKS_MIN, VIP_DRICKS, guldPris, BANA, VATTEN_PRIS, SASONGER, SAS, sasongSaker, RYKTE_STJ, SALJ_START, PRIS_STEG, STAT_DAGAR, KATALOG, OMRADEN, NIVA_MAX, NIVA_PRIS, NIVA_FART, NIVA_KOSTF, STJ_KRAV, STJ_BELONING, PERSONAL, NAMN, SOK_ANTAL, SOK_KOST, BORTA_MAX_H, BORTA_F,
   FYR_TIMMAR, FYR_PAUS_H, UPPDRAG, UPPDRAG_START, UPPDRAG_GEM, UPPDRAG_ALLA_GEM, GAVOR, KOP, GEM_POT, BANK_GEM, KARTA, ENTRE,
   START_KAND, behoverForsk, forskKost, forskTid, FORSK_PLATSER } from './data.js';
 
@@ -132,11 +132,22 @@ export function taGava() {
 }
 
 // ---------- köp ----------
-export const ager = (k) => !KOP[k]?.forbruk && (!!S.kop.own[k] || (['guldkassa', 'drake'].includes(k) && !!S.kop.own.mogul));
-export const fyrKvar = (nu = Date.now()) => Math.max(0, (S.fyr || 0) + FYR_TIMMAR * 36e5 - nu);
+export const ager = (k) => !KOP[k]?.forbruk && (!!S.kop.own[k] || (['guldkassa', 'drake', 'sasongspass'].includes(k) && !!S.kop.own.mogul));
+// S.fyr = det egna fyrverkeriet var sjätte timme, S.fyrG = det som tänts med ädelstenar
+const fyrSenast = () => Math.max(S.fyr || 0, S.fyrG || 0);
+export const fyrKvar = (nu = Date.now()) => Math.max(0, fyrSenast() + FYR_TIMMAR * 36e5 - nu);
 export const fyrOm = (nu = Date.now()) => Math.max(0, (S.fyr || 0) + FYR_PAUS_H * 36e5 - nu);
 export const boostKvar = (nu = Date.now()) => Math.max(0, (S.boost || 0) - nu);
 export function tandFyr() { if (fyrOm() > 0) return false; S.fyr = Date.now(); spara(true); return true; }
+export function tandFyrGem() { if (fyrKvar() > 0 || S.gem < FYR_GEM) return false; S.gem -= FYR_GEM; S.fyrG = Date.now(); spara(true); return true; }
+// kändisen: betalar sin entré direkt (några minuters inkomst) och går sedan runt i parken. Ger mynten eller 0
+export function betalaVip() { if (S.gem < VIP_GEM) return 0; S.gem -= VIP_GEM; const m = vipMynt(); geMynt(m); spara(true); return m; }
+export const vipMynt = () => Math.round(Math.max(VIP_DRICKS * skala(), (S.takt || 0) * VIP_DRICKS_MIN * 60));
+// guldutseendet för en sorts åk: för alltid, även i nästa park
+export const harGuld = (id) => !!(S.guldAk && S.guldAk[id]);
+export function geGuld(id) { if (!S.guldAk) S.guldAk = {}; S.guldAk[id] = true; for (const o of S.karta.obj) if (o.id === id) o.guld = true; }
+export function kopGuld(id) { const c = guldPris(id); if (harGuld(id) || S.gem < c) return false; S.gem -= c; geGuld(id); spara(true); return true; }
+export const mogulKvar = (nu = Date.now()) => (ager('mogul') || !S.erbj.mogul ? 0 : Math.max(0, S.erbj.mogul + MOGUL_TIMMAR * 36e5 - nu));
 // Guldkassan ×2, fyrverkeriet ×2, Invigningspaketets dygn ×2 (högst ×4 tillsammans)
 export const myntFaktor = (nu = Date.now()) => Math.min(4, (ager('guldkassa') ? 2 : 1) * (fyrKvar(nu) > 0 ? 2 : 1) * (boostKvar(nu) > 0 ? 2 : 1));
 export function geMynt(n) { n = Math.round(n); S.mynt += n; if (n > 0) { S.intakt += n; dagRakna('mynt', n); } spara(); }
@@ -144,10 +155,12 @@ export function geProdukt(k) {
   const p = KOP[k];
   if (!p) return false;
   if (p.forbruk) { S.gem += p.gem || 0; S.kop.antal = (S.kop.antal || 0) + 1; spara(true); return true; }
-  const forst = !S.kop.own[k];
+  const forst = !S.kop.own[k], bonus = k === 'mogul' && mogulKvar() > 0 ? MOGUL_BONUS : 0;
   S.kop.own[k] = Date.now();
-  if (forst && p.gem) S.gem += p.gem;
-  if (forst && k === 'startpaket') { S.boost = Math.max(Date.now(), S.boost || 0) + 24 * 36e5; S.sett.guldhjul = true; }
+  if (forst && p.gem) S.gem += p.gem + bonus;
+  if (forst && k === 'startpaket') { S.boost = Math.max(Date.now(), S.boost || 0) + 24 * 36e5; S.sett.guldhjul = true; geGuld('hjul'); }
+  if (k === 'mogul') geGuld('karusell');
+  SAS.alla = ager('sasongspass');
   if (k === 'mogul') OMRADEN.forEach((o) => { if (!S.karta.omr.includes(o.id)) S.karta.omr.push(o.id); });
   spara(true);
   return true;
@@ -252,10 +265,10 @@ export const antal = (typ) => S.personal.filter((p) => p.typ === typ).length;
 export const folkKost = (typ) => { const c = PERSONAL[typ].kost[antal(typ)]; return c == null ? null : c; };
 export function nyttNamn() { const n = NAMN[S.namnNr % NAMN.length]; S.namnNr++; return n; }
 // de sökande till en roll: tre personer med olika färdigheter, sparade tills någon anställs eller man ber om nya
-export function sokande(typ) {
+export function sokande(typ, topp = false) {
   if (!S.sok) S.sok = {};
   if (S.sok[typ]?.length) return S.sok[typ];
-  const kval = [0.85, 0.5, 0.2].sort(() => Math.random() - 0.5), tagna = new Set(S.personal.map((p) => p.namn));
+  const kval = (topp ? [1, 0.95, 0.85] : [0.85, 0.5, 0.2]).sort(() => Math.random() - 0.5), tagna = new Set(S.personal.map((p) => p.namn));
   const ut = [];
   for (let i = 0; i < SOK_ANTAL; i++) {
     const q = kval[i % kval.length], st = () => Math.max(1, Math.min(5, Math.round(1 + 4 * q + (Math.random() - 0.5) * 2.4)));
@@ -269,6 +282,7 @@ export function sokande(typ) {
 // en sökandes pris: bättre folk kostar mer (0,7–1,5 gånger grundpriset)
 export function sokKost(typ, a) { const c = folkKost(typ); return c == null ? null : Math.max(10, Math.round(c * (0.5 + 0.1 * (a.s[0] + a.s[1])) / 10) * 10); }
 export function nyaSokande(typ) { if (S.mynt < SOK_KOST) return false; S.mynt -= SOK_KOST; if (S.sok) delete S.sok[typ]; spara(); return true; }
+export function toppSokande(typ) { if (S.gem < SOK_GEM) return false; S.gem -= SOK_GEM; if (S.sok) delete S.sok[typ]; sokande(typ, true); spara(true); return true; }
 export function anstall(typ, i = 0) {
   const a = sokande(typ)[i], c = a && sokKost(typ, a);
   if (c == null || S.mynt < c) return null;
@@ -349,6 +363,9 @@ export let sasong = null;
 export function kollaSasong() {
   const d = globalThis.__datum ? new Date(globalThis.__datum) : new Date();
   sasong = sasongVid(d); SAS.nu = sasong ? sasong.id : null;
+  SAS.alla = ager('sasongspass');
+  if (S.sett.guldhjul && !harGuld('hjul')) geGuld('hjul');
+  if (ager('mogul') && !harGuld('karusell')) geGuld('karusell');
   if (sasong) sasong.dagar = Math.max(1, Math.ceil((sasong.slut - d) / DAG));
   return sasong;
 }
@@ -359,9 +376,10 @@ export function sasByggt(id) {
   const s = sasLage(); if (!s || KATALOG[id].sasong !== s.id || s.l.har.includes(id)) return null;
   s.l.har.push(id);
   const klar2 = !s.l.klar && s.saker.every((k) => s.l.har.includes(k));
-  if (klar2) { s.l.klar = true; S.gem += s.def.gem; }
+  const gem = s.def.gem * (ager('sasongspass') ? 2 : 1);
+  if (klar2) { s.l.klar = true; S.gem += gem; }
   spara(true);
-  return { ny: true, klar: klar2, har: s.har + 1, av: s.saker.length, gem: s.def.gem, def: s.def };
+  return { ny: true, klar: klar2, har: s.har + 1, av: s.saker.length, gem, def: s.def };
 }
 
 // ---------- Pips uppdrag i dag ----------
@@ -413,7 +431,7 @@ export function bortaKassa(nu = Date.now()) {
   S.borta = nu;
   if (sek < 60) return null;
   const fran = nu - sek * 1000, dubbel = (slut) => Math.max(0, Math.min(nu, slut) - fran) / 1000;
-  const fyrS = S.fyr ? dubbel(S.fyr + FYR_TIMMAR * 36e5) : 0, boostS = S.boost ? dubbel(S.boost) : 0;
+  const fyrS = fyrSenast() ? dubbel(fyrSenast() + FYR_TIMMAR * 36e5) : 0, boostS = S.boost ? dubbel(S.boost) : 0;
   const takt = (S.takt || 0) * BORTA_F * (ager('guldkassa') ? 2 : 1);
   const summa = Math.round(takt * (sek + Math.min(sek, fyrS) + Math.min(sek, boostS)));
   const full = sek >= BORTA_MAX_H * 3600 - 60;

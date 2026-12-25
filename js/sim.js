@@ -1,6 +1,6 @@
 // Roller Coaster Builder: Idle – parken medan appen är öppen: besökarna (behov, val, köer, turer, skräp, ballonger),
 // attraktionernas turer och slitage, städarna, mekanikerna, maskotarna och dygnet. Allt i bildpunkter (en ruta = 16).
-import { VADER, SAS, TEMA_GLAD, TEMA_DRAG, PARAD, KOSTYMER, TYPER, TRIVS_GRANS, VILL_PER_AK, PRIS_TAL, PRIS_LUST, PRIS_MINNE, JONGLOR_RUTOR, KATALOG, GAST_MAX, GAST_BAS, GAST_PER_DRAG, FART, KO_MAX, BEHOV, SKRAP_GLAD, MORKT_GLAD, BALLONG_FLYG, GLAD_GRANS,
+import { VIP_SEK, VIP_LOCK, VADER, SAS, TEMA_GLAD, TEMA_DRAG, PARAD, KOSTYMER, TYPER, TRIVS_GRANS, VILL_PER_AK, PRIS_TAL, PRIS_LUST, PRIS_MINNE, JONGLOR_RUTOR, KATALOG, GAST_MAX, GAST_BAS, GAST_PER_DRAG, FART, KO_MAX, BEHOV, SKRAP_GLAD, MORKT_GLAD, BALLONG_FLYG, GLAD_GRANS,
   SLITAGE, LAGA_SEK, LAGA_SJALV_SEK, LAGA_AUTO_SEK, SJALV_VANTA, DYGN_SEK, PERS_RADIE } from './data.js';
 import { S, spara, klar, iBruk, defO, ryktF, pris, prisF, turSek, kap, myntFaktor, dagRakna, ager, idag } from './lager.js';
 import { W, H, arVag, objekt, harKo, koLinje, utgang, faltTill, faltEntre, avst, nastaSteg, vandra, atkomstRutor, ljusPa, finPa, varldVersion, hittaObj, iKarta, tema } from './varld.js';
@@ -76,6 +76,14 @@ export function nyGast(o = {}) {
   g.typ = typFor(g.fro); g.tal = slump(...PRIS_TAL);
   P.gaster.push(g);
   return g;
+}
+// kändisen: en besökare som går runt en stund, lockar fler hit och gör dem omkring glada
+export function bjudVip() { const g = nyGast({ vip: VIP_SEK, akt: 99, glad: 95 }); P.vip = g; return g; }
+function vipSteg(dt) {
+  const v = P.vip; if (!v) return;
+  v.vip -= dt; v.glad = Math.max(60, v.glad); v.akt = Math.max(v.akt, 9);
+  if (v.vip <= 0 || v.borta || !P.gaster.includes(v)) { v.akt = 0; P.vip = null; return; }
+  for (const g of P.gaster) if (g !== v && Math.abs(g.x - v.x) < 72 && Math.abs(g.y - v.y) < 72) { g.glad = Math.min(100, g.glad + dt * 1.2); if (!g.bubbla && Math.random() < dt * 0.12) bubbla(g, 'hjarta', 1.6); }
 }
 function bubbla(g, ik, sek = 2.2) { g.bubbla = { ik, t: sek }; }
 
@@ -560,10 +568,11 @@ export function uppdatera(dt) {
     P.nasta -= dt;
     if (P.nasta <= 0) {
       const takt = (GAST_BAS + GAST_PER_DRAG * drag) * (0.8 + 0.1 * S.stj);
-      P.nasta = (1 / takt) * slump(0.6, 1.4);
+      P.nasta = (1 / takt / (P.vip ? VIP_LOCK : 1)) * slump(0.6, 1.4);
       if (P.gaster.length < GAST_MAX) nyGast();
     }
   }
+  vipSteg(dt);
   const skrapRutor = new Map();
   for (const k of P.skrap) skrapRutor.set(k.ty * W + k.tx, (skrapRutor.get(k.ty * W + k.tx) || 0) + 1);
   let glada = 0;

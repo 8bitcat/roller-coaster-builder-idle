@@ -3,16 +3,16 @@
 // handlingarna (H), så att modulerna inte importerar varandra i cirkel.
 import { g, V, PAL, rect, px, panel, band, knapp, zon, skriv, stycke, textW, wrap, LINE, stapel, pek, zonAntal, klippZoner, bild, knappH, knappRita } from './skarm.js';
 import * as GR from './grafik.js';
-import { sasLage, ryktF, kanSalja, saljStart } from './lager.js';
+import { harGuld, vipMynt, mogulKvar, sasLage, ryktF, kanSalja, saljStart } from './lager.js';
 import { S, ager, klar, pris, turSek, kap, uppgrKost, skyndaKost, antal, folkKost, sokande, sokKost, omradeAgt, omradeKan, gavaKlar, gavaMynt, svitNu, uppdragIdag,
   fyrKvar, fyrOm, boostKvar, myntFaktor, prisF, dagbok, nastaKrav, kravLage, forskar, forskPlatser, forskLage, kvarAttForska, skyndaForskKost } from './lager.js';
 import { KATALOG, OMRADEN, PERSONAL, PERSONAL_ORDNING, KOSTYMER, KOP, GAVOR, KOPORDNING, NIVA_MAX, RIV_TILLBAKA, NAMN, SOK_KOST, omdome,
-  behoverForsk, forskKost, BANNAMN, TEMA_ANTAL, GAST_MAX, TYPER, TRIVS_GRANS, PRIS_STEG, STAT_DAGAR, forskTid, FORSK_PLATSER, BANK_GEM } from './data.js';
+  behoverForsk, forskKost, FYR_GEM, SOK_GEM, VIP_GEM, MOGUL_BONUS, guldPris, kanGuld, BANNAMN, TEMA_ANTAL, GAST_MAX, TYPER, TRIVS_GRANS, PRIS_STEG, STAT_DAGAR, forskTid, FORSK_PLATSER, BANK_GEM } from './data.js';
 import { hittaObj, harKo, koSlut, tema } from './varld.js';
 import { bana, banKlar, defO } from './bana.js';
 import { koInfo } from './sim.js';
 import { P, attLage, parkLage, tjanatIdag, orsaker, inkomstPerSek, smak, onskemal } from './sim.js';
-import { GFX } from './vy.js';
+import { GFX, ritaGuldig } from './vy.js';
 import { T, tal, SPRAKLISTA, SPRAK, sprakNamn, bytSprak } from './sprak.js';
 
 // ---------- arkens kö ----------
@@ -127,7 +127,7 @@ function iPengar(n) {
   const t = (v / KOP.ficka.gem) * n;
   return s.replace(m[0], d || t < 10 ? t.toFixed(2).replace('.', d ? d[0][0] : '.') : String(Math.round(t)));
 }
-const KOPIKON = { startpaket: 'gava', ficka: 'gem', drake: 'drake', guldkassa: 'mynt', valv: 'gem', mogul: 'stjarna' };
+const KOPIKON = { sasongspass: 'karta', startpaket: 'gava', ficka: 'gem', drake: 'drake', guldkassa: 'mynt', valv: 'gem', mogul: 'stjarna' };
 const kopIkon = (k) => GR.ikon(KOPIKON[k] || 'mynt');
 const stor = (s, x, y, f) => skriv(s, x, y, { color: f, scale: 2 });
 function storSumma(summa, y, ik = 'mynt') {
@@ -174,7 +174,16 @@ function stjarnRad(x, y, n, max = 5) { for (let i = 0; i < max; i++) { if (i < n
 // motivets ikon ur grafiken (24 × 24)
 export function motivIkon(id, guld) {
   const s = GFX.SPR[KATALOG[id]?.gfx];
-  try { return s && s.ikon ? s.ikon(guld) : null; } catch { return null; }
+  try { const ik = s && s.ikon ? s.ikon(guld) : null; return ik && (KATALOG[id].guld || (guld && KATALOG[id].gfx !== 'hjul')) ? guldIkon(ik, id) : ik; } catch { return null; }
+}
+const guldIk = new Map();
+function guldIkon(ik, id) {
+  let c = guldIk.get(id); if (c) return c;
+  c = document.createElement('canvas'); c.width = ik.width; c.height = ik.height;
+  const k = c.getContext('2d'); k.drawImage(ik, 0, 0);
+  k.globalCompositeOperation = 'color'; k.globalAlpha = 0.86; k.fillStyle = '#f0b428'; k.fillRect(0, 0, c.width, c.height);
+  k.globalCompositeOperation = 'destination-in'; k.globalAlpha = 1; k.drawImage(ik, 0, 0); guldIk.set(id, c);
+  return c;
 }
 const pipBild = () => { try { return GFX.FOLK?.pipPortratt?.() || GR.ikon('pip'); } catch { return GR.ikon('pip'); } };
 export { pipBild };
@@ -310,10 +319,11 @@ const RUTA = {
       y += kh + 8;
     }
     // knapparna nerifrån: Flytta och Riv, uppgraderingen med vad den ger, kön
-    const halv = (r.iw >> 1) - 2;
+    const gu = kanGuld(o.id) && S.guide.klar, tre = gu ? Math.floor(r.iw * 0.29) : 0, halv = gu ? Math.floor((r.iw - tre - 8) / 2) : (r.iw >> 1) - 2;
     let by = r.y + r.h - 10 - kh;
-    knapp('flytta_obj', r.ix, by, halv, kh, T(['Move', 'Flytta']), () => H.flyttaObj && H.flyttaObj(o), { farg: 'bla', ikon: GR.ikon('flytta') });
-    knapp('riv', r.ix + halv + 4, by, r.iw - halv - 4, kh, d.bek ? T(['Sure?', 'Säker?']) : T(['Remove', 'Riv']), () => { if (d.bek) { stang(); if (H.rivObj) H.rivObj(o); } else d.bek = true; }, { farg: d.bek ? 'rod' : 'papp' });
+    knapp('flytta_obj', r.ix, by, halv, kh, T(['Move', 'Flytta']), () => H.flyttaObj && H.flyttaObj(o), { farg: 'bla', ikon: gu ? null : GR.ikon('flytta') });
+    if (gu) knapp('guld_obj', r.ix + halv + 4, by, tre, kh, T(['Gold', 'Guld']), () => (harGuld(o.id) ? H.vaxlaGuld && H.vaxlaGuld(o) : ovanpa('guld', { n: o.n })), { farg: o.guld ? 'gul' : 'papp', ikon: harGuld(o.id) ? null : GR.ikon('gem') });
+    knapp('riv', r.ix + halv + 4 + (gu ? tre + 4 : 0), by, r.iw - halv - 4 - (gu ? tre + 4 : 0), kh, d.bek ? T(['Sure?', 'Säker?']) : T(['Remove', 'Riv']), () => { if (d.bek) { stang(); if (H.rivObj) H.rivObj(o); } else d.bek = true; }, { farg: d.bek ? 'rod' : 'papp' });
     if (c != null) {
       by -= kh + 4;
       knapp('uppgr', r.ix, by, r.iw, kh, T(['Level {0}: {1}', 'Nivå {0}: {1}'], o.niva + 1, tal(c)), () => H.uppgr && H.uppgr(o), { farg: S.mynt >= c ? 'gron' : 'gra', ikon: GR.ikon('mynt'), ljud: null, tryckAv: true });
@@ -329,6 +339,20 @@ const RUTA = {
     }
   },
 
+  // guldutseendet: åket i guld som det kommer att se ut
+  guld(d, t) {
+    const o = hittaObj(d.n); if (!o) { stang(); return; }
+    const df = KATALOG[o.id], s = GFX.SPR[df.gfx], c = guldPris(o.id), kh = knappH(), hj = Math.min(110, (s?.hojd || 50) + df.fot[1] * 16 + 14), text = T(['A golden look for every {0} you build, also in your next park.', 'Guldutseende på alla {0} du bygger, även i nästa park.'], T(df.namn).toLowerCase());
+    const r = ark(214, 20 + hj + wrap(text, 194).length * LINE + kh + 22, T(['In gold', 'I guld']));
+    rect(r.ix, r.iy, r.iw, hj, PAL.filt1); rect(r.ix, r.iy + hj - 3, r.iw, 3, PAL.filt3);
+    g.save(); g.beginPath(); g.rect(r.ix, r.iy, r.iw, hj); g.clip();
+    const x = Math.round(V.W / 2 - df.fot[0] * 8), y = r.iy + hj - 10 - df.fot[1] * 16, L = { kor: 1, fas: (t % 8) / 8, akare: 4, niva: o.niva, farg: o.farg || 0, fro: o.n, guld: true, natt: 0 };
+    try { if (df.gfx === 'hjul') s.rita(g, x, y, t, L); else ritaGuldig(g, s, df, x, y, t, L); } catch (e) { void e; }
+    g.restore();
+    stycke(text, r.ix, r.iy + hj + 6, r.iw, { color: ink, align: 'c' });
+    knapp('guld_kop', r.ix, nerY(r), r.iw, kh, T(['{0} gems', '{0} ädelstenar'], c), () => H.kopGuld && H.kopGuld(o), { farg: S.gem >= c ? 'gul' : 'gra', ikon: GR.ikon('gem'), ljud: null, tryckAv: true });
+  },
+
   // Din park: inkomsten och vad som höjer den, besökarna och vad som gör dem ledsna (tryck = kartan visar var det är värst)
   park(d) {
     const nu = performance.now();
@@ -336,7 +360,7 @@ const RUTA = {
     const kh = knappH(), n = P.gaster.length, pct = n ? Math.round(100 * P.glada / n) : 0, f = myntFaktor(), guld = ager('guldkassa');
     const tips = T(['More rides, higher levels and happier visitors earn more. The till also sells tickets for up to 8 hours while you are away.', 'Fler åk, högre nivåer och gladare besökare ger mer. Kassan säljer också biljetter i upp till 8 timmar medan du är borta.']);
     const on = onskeRader(), visaOr = d.or.slice(0, on.length ? 2 : 3);
-    const r = ark(230, 16 + 16 + wrap(tips, 210).length * LINE + 6 + (guld ? 0 : kh + 6) + 8 + 28 + 14 + Math.max(0.5, visaOr.length) * (kh + 3) + (on.length ? on.length * 13 + 4 : 0) + kh + 12, T(['Your park', 'Din park']));
+    const r = ark(230, 16 + 16 + wrap(tips, 210).length * LINE + 6 + (guld ? 0 : kh + 6) + 8 + 28 + 14 + Math.max(0.5, visaOr.length) * (kh + 3) + (on.length ? on.length * 13 + 4 : 0) + 2 * kh + 16, T(['Your park', 'Din park']));
     let y = r.iy;
     bild(GR.ikon('mynt'), r.ix, y - 2); skriv(T(['+{0} coins per second', '+{0} mynt per sekund'], tal(Math.round(inkomstPerSek() * 10) / 10)), r.ix + 16, y, { color: ink });
     { const rk = S.rykte ? `+${Math.round((ryktF() - 1) * 100)} %` : '', s2 = [f > 1 ? '×' + f : '', rk].filter(Boolean).join(' '); if (s2) skriv(s2, r.ix + r.iw, y, { align: 'r', color: PAL.rod2 }); }
@@ -357,14 +381,23 @@ const RUTA = {
       y += kh + 3;
     });
     if (on.length) { y += 2; for (const s2 of on) { bild(GR.ikon('stjarna'), r.ix, y - 2); skriv(kort(s2, r.iw - 16), r.ix + 16, y, { color: PAL.bla4 }); y += 13; } }
+    knapp('vip', r.ix, nerY(r, 2), r.iw, kh, P.vip ? T(['The celebrity is in your park', 'Kändisen är i din park']) : T(['Invite a celebrity: {0}', 'Bjud in en kändis: {0}'], VIP_GEM), () => ovanpa('vip'), { farg: P.vip ? 'gra' : 'bla', av: !!P.vip, ikon: P.vip ? null : GR.ikon('gem') });
     knapp('statistik', r.ix, nerY(r), r.iw, kh, T(['Statistics', 'Statistik']), () => ovanpa('statistik'), { farg: 'papp', ikon: GR.ikon('topp') });
+  },
+
+  vip() {
+    const text = T(['A celebrity strolls around your park for four minutes. {0} coins right away at the gate, more visitors come to look, and everyone nearby gets happier.', 'En kändis strosar i din park i fyra minuter. {0} mynt direkt i entrén, fler besökare kommer för att titta och alla i närheten blir gladare.'], tal(vipMynt()));
+    const kh = knappH(), r = ark(214, 24 + wrap(text, 194).length * LINE + kh + 22, T(['Celebrity visit', 'Kändisbesök']));
+    bild(GR.ikon('stjarna'), V.W / 2 - 6, r.iy);
+    stycke(text, r.ix, r.iy + 16, r.iw, { color: ink, align: 'c' });
+    knapp('vip_ja', r.ix, nerY(r), r.iw, kh, T(['{0} gems', '{0} ädelstenar'], VIP_GEM), () => H.vip && H.vip(), { farg: S.gem >= VIP_GEM ? 'bla' : 'gra', ikon: GR.ikon('gem'), ljud: null, tryckAv: true });
   },
 
   // säsongen: vad som finns, vad man redan har byggt och hur länge det är kvar
   sasong(d, t) {
     const s = sasLage(); if (!s) { stang(); return; }
     const kh = knappH(), text = T(s.def.text) + ' ' + T(['These can only be built now, but stay in your park.', 'Det här går bara att bygga nu, men står kvar i parken.']), rh = Math.max(30, kh + 3);
-    const r = ark(226, 16 + wrap(text, 206).length * LINE + 18 + s.saker.length * rh + 22, T(s.def.namn));
+    const r = ark(226, 16 + wrap(text, 206).length * LINE + 18 + s.saker.length * rh + 22 + (ager('sasongspass') ? 0 : kh + 5), T(s.def.namn));
     let y = r.iy;
     y += stycke(text, r.ix, y, r.iw, { color: ink }) + 3;
     skriv(s.dagar === 1 ? T(['Last day!', 'Sista dagen!']) : T(['{0} days left', '{0} dagar kvar'], s.dagar), r.ix, y, { color: PAL.rod2 }); skriv(`${s.har}/${s.saker.length}`, r.ix + r.iw, y, { align: 'r', color: ink2 }); y += 13;
@@ -378,7 +411,8 @@ const RUTA = {
       y += rh;
     }
     y += 5;
-    bild(GR.ikon('gem'), r.ix, y - 2); skriv(s.l.klar ? T(['Collected! Well done.', 'Alla samlade! Bra jobbat.']) : T(['Build them all: {0} gems', 'Bygg alla: {0} ädelstenar'], s.def.gem), r.ix + 16, y, { color: s.l.klar ? PAL.filt3 : PAL.bla4 });
+    bild(GR.ikon('gem'), r.ix, y - 2); skriv(s.l.klar ? T(['Collected! Well done.', 'Alla samlade! Bra jobbat.']) : T(['Build them all: {0} gems', 'Bygg alla: {0} ädelstenar'], s.def.gem * (ager('sasongspass') ? 2 : 1)), r.ix + 16, y, { color: s.l.klar ? PAL.filt3 : PAL.bla4 });
+    if (!ager('sasongspass')) knapp('sas_pass', r.ix, nerY(r), r.iw, kh, T(['Season Pass: all year round', 'Säsongspasset: året om']), () => H.pass && H.pass('sasong'), { farg: 'gul' });
     void t; void d;
   },
 
@@ -558,7 +592,7 @@ const RUTA = {
   // de sökande till en roll: välj en av tre, eller be om nya
   sok(d, t) {
     const k = d.typ, p = PERSONAL[k], lista = sokande(k);
-    const r = ark(236, 40 + lista.length * 58 + 30 + plus(), T(['Applicants: {0}', 'Sökande: {0}'], T(p.namn)));
+    const r = ark(236, 40 + lista.length * 58 + 12 + plus() + knappH() + 4, T(['Applicants: {0}', 'Sökande: {0}'], T(p.namn)));
     let y = r.iy - 2;
     lista.forEach((a, i) => {
       const c = sokKost(k, a), om = omdome(a.s);
@@ -572,6 +606,7 @@ const RUTA = {
       if (c != null) knapp('sok_' + i, r.ix + r.iw - 58, y + 14, 58, knappH(), tal(c), () => H.anstall && H.anstall(k, i), { farg: S.mynt >= c ? 'gron' : 'gra', ikon: GR.ikon('mynt'), ljud: null, tryckAv: true });
       y += 58;
     });
+    knapp('topp_sok', r.ix, nerY(r, 2), r.iw, knappH(), T(['Only the best · {0}', 'Bara de bästa · {0}'], SOK_GEM), () => H.toppSok && H.toppSok(k), { farg: S.gem >= SOK_GEM ? 'bla' : 'gra', ikon: GR.ikon('gem'), tryckAv: true, ljud: null });
     knapp('nya_sok', r.ix, nerY(r), r.iw, knappH(), T(['New applicants · {0}', 'Nya sökande · {0}'], tal(SOK_KOST)), () => H.nyaSok && H.nyaSok(k), { farg: S.mynt >= SOK_KOST ? 'papp' : 'gra', ikon: GR.ikon('mynt') });
   },
   // en anställd: färdigheterna, vad hen gör, var hen jobbar, flytta och säga upp
@@ -599,8 +634,8 @@ const RUTA = {
   // marken: områdena runt parken som går att köpa
   mark() {
     const lista = OMRADEN.filter((o) => o.id !== 'start');
-    const r = ark(236, 26 + lista.length * (knappH() + 11), T(['Buy land', 'Köp mark']));
-    const kh = knappH();
+    const kh = knappH(), mog = !ager('mogul') && lista.some((o) => !omradeAgt(o.id));
+    const r = ark(236, 26 + lista.length * (kh + 11) + (mog ? kh + 6 : 0), T(['Buy land', 'Köp mark']));
     let y = r.iy;
     for (const o of lista) {
       const agd = omradeAgt(o.id), kan = omradeKan(o.id);
@@ -614,6 +649,7 @@ const RUTA = {
       if (!agd && kan) knapp('kopmark_' + o.id, r.ix + r.iw - 76, y + 3, 74, kh, tal(o.kost), () => H.kopMark && H.kopMark(o.id), { farg: S.mynt >= o.kost ? 'gron' : 'gra', ikon: GR.ikon('mynt'), ljud: null, tryckAv: true });
       y += kh + 11;
     }
+    if (mog) knapp('mark_mogul', r.ix - 2, y, r.iw + 4, kh, T(['Park Mogul opens all land', 'Parkmogulen öppnar all mark']), () => H.mogul && H.mogul('kop_mark'), { farg: 'gul', ikon: GR.ikon('stjarna') });
   },
 
   // Pips uppdrag: nästa stjärna, dagens tre uppdrag och gåvan
@@ -653,9 +689,9 @@ const RUTA = {
   butik(d) {
     const bredd = Math.min(236, V.W - 18), inre = bredd - 8, textB = inre - 92;
     const klocka = (H.startKvar && H.startKvar()) || 0;
-    const kopText = (k) => T(KOP[k].text);
+    const mk = mogulKvar(), kopText = (k) => T(KOP[k].text) + (k === 'mogul' && mk ? ' ' + T(['+{0} gems for {1} more.', '+{0} ädelstenar i {1} till.'], MOGUL_BONUS, timmar(mk)) : '');
     const radH = (k) => (CHIPS[k] ? Math.max(52, 46 + plus()) : Math.max(46 + plus(), wrap(kopText(k), textB).length * LINE + 24));
-    const bas = klocka ? ['startpaket', 'mogul', 'guldkassa', 'drake', 'valv', 'ficka'] : KOPORDNING;
+    const bas = klocka ? ['startpaket', 'mogul', 'guldkassa', 'drake', 'sasongspass', 'valv', 'ficka'] : KOPORDNING;
     const ordning = bas.filter((k) => KOP[k]).sort((a, b) => Number(ager(a)) - Number(ager(b)));
     const fot = T(['No subscriptions and no ads. All land and almost every attraction can be reached with coins and time; purchases only make it faster and prettier.', 'Inga prenumerationer och ingen reklam. All mark och nästan varje attraktion går att nå med mynt och tid; köpen gör det bara snabbare och vackrare.']);
     const innehall = ordning.reduce((s, k) => s + radH(k) + 4, 0) + 30 + plus() + wrap(fot, inre).length * LINE + 16;
@@ -678,7 +714,7 @@ const RUTA = {
       if (lapp && !ag) { const lw = textW(lapp) + 6, lx = r.ix + r.iw - lw; rect(lx, y + 3, lw, 10, PAL.rod2); skriv(lapp, lx + lw / 2, y + 4, { align: 'c', color: PAL.vit }); }
       if (CHIPS[k]) { let cx = r.ix + 20, cy = y + 16; for (const [ik, s2] of CHIPS[k]()) { const cw = GR.ikon(ik).width + textW(s2) + 7; if (cx > r.ix + 20 && cx + cw > r.ix + r.iw - 68) { cx = r.ix + 20; cy += 17; } cx += chip(cx, cy, ik, s2) + 3; } }
       else stycke(kopText(k), r.ix + 20, y + 16, textB, { color: ink2 });
-      knapp('kop_' + k, r.ix + r.iw - 66, y + h - knappH() - 4, 66, knappH(), ag ? T(['Owned', 'Köpt']) : pris$(k), () => H.kop && H.kop(k, 'butik'), { farg: ag ? 'gra' : 'gron', av: ag, ljud: null });
+      knapp('kop_' + k, r.ix + r.iw - 66, y + h - knappH() - 4, 66, knappH(), ag ? T(['Owned', 'Köpt']) : pris$(k), () => H.kop && H.kop(k, d.fran || 'butik'), { farg: ag ? 'gra' : 'gron', av: ag, ljud: null });
       y += h + 4;
     }
     knapp('aterstall', r.ix, y + 2, r.iw, knappH(), T(['Restore purchases', 'Återställ köp']), () => H.aterstall && H.aterstall(), { farg: 'papp' });
@@ -915,7 +951,7 @@ const RUTA = {
     skriv(T(p.namn), V.W / 2, y, { align: 'c', color: ink }); y += 12;
     if (d.skal) y += stycke(d.skal, r.ix, y, r.iw, { color: PAL.ora3, align: 'c' }) + 3;
     stycke(T(p.text), r.ix, y, r.iw, { color: ink2, align: 'c' });
-    knapp('erbj_kop', r.ix, nerY(r, 2), r.iw, knappH(), pris$(d.k), () => H.kop && H.kop(d.k, 'erbjudande'), { farg: 'gron', ljud: null });
+    knapp('erbj_kop', r.ix, nerY(r, 2), r.iw, knappH(), pris$(d.k), () => H.kop && H.kop(d.k, d.plats || 'erbjudande'), { farg: 'gron', ljud: null });
     knapp('erbj_nej', r.ix, nerY(r), r.iw, knappH(), T(['Not now', 'Inte nu']), stang, { farg: 'papp' });
   },
   notis() {
@@ -926,14 +962,15 @@ const RUTA = {
   },
   // fyrverkeriet: dubbel inkomst i en timme, var sjätte timme
   fyr() {
-    const kvar = fyrKvar(), om = fyrOm(), kan = om <= 0;
-    const r = ark(214, 100 + knappH(), T(['Fireworks', 'Fyrverkeri']));
+    const kvar = fyrKvar(), om = fyrOm(), kan = om <= 0 && kvar <= 0, gem = !kan && kvar <= 0;
+    const r = ark(214, gem ? 62 + 2 * knappH() : 100 + knappH(), T(['Fireworks', 'Fyrverkeri']));
     let y = r.iy + 2;
     const s = kvar > 0 ? T(['The sky is full of fireworks! Double income for {0} more.', 'Himlen är full av fyrverkerier! Dubbel inkomst i {0} till.'], timmar(kvar))
       : kan ? T(['Light the evening fireworks: double income for one hour, also when you close the app.', 'Tänd kvällens fyrverkeri: dubbel inkomst i en timme, även när du stänger appen.'])
         : T(['The next fireworks are ready in {0}.', 'Nästa fyrverkeri är redo om {0}.'], timmar(om));
     y += stycke(s, r.ix, y, r.iw, { color: ink, align: 'c' });
     if (boostKvar() > 0) stycke(T(['Grand Opening bonus: ×2 for {0}.', 'Invigningsbonus: ×2 i {0}.'], timmar(boostKvar())), r.ix, y + 4, r.iw, { color: PAL.filt3, align: 'c' });
+    if (gem) knapp('fyr_gem', r.ix, nerY(r, 2), r.iw, knappH(), T(['Light them now: {0}', 'Tänd nu: {0}'], FYR_GEM), () => { stang(); if (H.tandFyrGem) H.tandFyrGem(); }, { farg: S.gem >= FYR_GEM ? 'bla' : 'gra', ikon: GR.ikon('gem'), ljud: null, tryckAv: true });
     knapp('fyr_tand', r.ix, nerY(r), r.iw, knappH(), kan ? T(['Light them!', 'Tänd det!']) : 'OK', () => { stang(); if (kan && H.tandFyr) H.tandFyr(); }, { farg: kan ? 'ora' : 'papp', ikon: kan ? GR.ikon('fyr') : null, ljud: null });
   },
   beloning(d, t) {

@@ -110,6 +110,23 @@ const DELAR = {
       const fx = o.x, m0 = S.mynt, r = V.kanFlytta(o, o.x, o.y - 2); ut.kanFlytta = r.ok || r.varfor; if (r.ok) { V.flytta(o, o.x, o.y - 2); ut.klarEfter = B.banKlar(o); } ut.funk = Object.keys(V).filter((k) => /riv/i.test(k)).join(); return ut; });
     q.koll('väg under hög bana, flytt', f.under && !f.lagt && f.kvar && !f.trad && (f.kanFlytta !== true || f.klarEfter), JSON.stringify(f));
   },
+  async kop() {
+    const q = await sida('kop', '2027-08-01T12:00:00');
+    await q.ev(() => { const S = window.__S; S.gem = 900; S.mynt = 5000; S.stj = 3; window.__visa('obj', { n: S.karta.obj.find((o) => o.id === 'tekoppar').n }); });
+    await q.pg.waitForTimeout(400); await q.shot('obj'); await q.tryck('guld_obj', 500); await q.shot('guld'); await q.tryck('guld_kop', 900);
+    q.koll('guldet köps och kostar 50', await q.ev(() => window.__S.gem === 850 && window.__S.karta.obj.find((o) => o.id === 'tekoppar').guld)); await q.shot('guld-kartan');
+    await q.ev(() => window.__visa('park')); await q.pg.waitForTimeout(300); await q.shot('park'); await q.tryck('vip', 400); await q.shot('vip'); const m0 = await q.ev(() => window.__S.mynt); await q.tryck('vip_ja', 500);
+    q.koll('kändisen kommer och betalar', await q.ev((m) => !!window.__P.vip && window.__S.gem === 825 && window.__S.mynt > m, m0)); await q.ev(() => window.__sim(9)); await q.pg.waitForTimeout(300); await q.ev(() => { const v = window.__P.vip; window.__vy.visaRuta(v.x / 16, v.y / 16, true); }); await q.pg.waitForTimeout(300); await q.shot('vip-kartan');
+    q.koll('kändisen går hem', await q.ev(() => { window.__sim(245); return !window.__P.vip; }));
+    await q.shot('efter-vip'); await q.stang(); await q.ev(() => window.__visa('sok', { typ: 'stadare' })); await q.pg.waitForTimeout(300); await q.tryck('topp_sok', 400); await q.shot('sok'); q.koll('de bästa sökande', await q.ev(() => window.__S.sok.stadare.every((a) => a.s[0] + a.s[1] >= 7) && window.__S.gem === 820)); await q.stang();
+    await q.ev(() => { window.__S.fyr = Date.now() - 2 * 36e5; window.__visa('fyr'); }); await q.pg.waitForTimeout(300); await q.shot('fyr'); await q.tryck('fyr_gem', 400); q.koll('fyrverkeriet för 10', await q.ev(() => window.__S.gem === 810 && window.__lager.myntFaktor() === 2 && window.__lager.fyrOm() < 4.1 * 36e5));
+    await q.ev(() => { window.__stang(); window.__visa('mark'); }); await q.pg.waitForTimeout(300); await q.shot('mark'); await q.tryck('mark_mogul', 400); await q.shot('mogul'); await q.stang();
+    await q.ev(() => { window.__S.erbj.mogul = Date.now(); window.__visa('butik'); }); await q.pg.waitForTimeout(300); await q.shot('butik'); await q.stang();
+    await q.ev(() => { window.__S.mynt = 5; window.__visa('obj', { n: window.__S.karta.obj.find((o) => o.id === 'karusell').n }); }); await q.pg.waitForTimeout(300); await q.tryck('uppgr', 300); await q.stang(); await q.pg.waitForTimeout(400); await q.shot('saknas'); q.koll('knappen Dubbla mynten', await q.ev(() => !!window.__zon('saknas_guld')));
+    await q.ev(() => { window.__lager.geProdukt('mogul'); const V = window.__varld; window.__S.mynt = 1e6; let x = 9; for (const id of ['guldstaty', 'guldlykta', 'guldhast', 'guldgran', 'guldagg', 'guldpumpor']) V.placera(id, x++, 33, 1); V.placera('guldfontan', 9, 35, 1); V.placera('guldstang', 12, 35, 1); const p = V.bastaPlats('karusell', 20, 33); V.placera('karusell', ...p); for (const o of window.__S.karta.obj) o.klar = 0; for (const k of ['stadare', 'mekaniker']) { window.__lager.sokande(k); window.__lager.anstall(k, 0); } window.__sim(3); window.__vy.visaRuta(15, 32, true); });
+    await q.pg.waitForTimeout(500); await q.shot('mogul-park'); q.koll('bonusen 300', await q.ev(() => window.__S.gem === 810 + 1800), await q.ev(() => window.__S.gem));
+    await q.ev(() => { window.__datum = '2027-01-10T12:00:00'; window.__lager.kollaSasong(); });
+  },
   async salj() {
     const q = await sida('salj', '2027-08-01T12:00:00');
     await q.ev(() => { window.__S.stj = 5; window.__S.gem = 77; window.__S.forsk.kand.push('hjul'); window.__lager.sokande('stadare'); window.__lager.anstall('stadare', 0); window.__visa('uppdrag'); }); await q.pg.waitForTimeout(400); await q.shot('uppdrag');

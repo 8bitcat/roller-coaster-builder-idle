@@ -209,7 +209,7 @@ export function placera(id, x, y, fro) {
   S.mynt -= byggKost(id);
   const o = { n: S.karta.nr++, id, x, y, niva: 1, klar: tid ? Date.now() + tid * 1000 : 0 };
   if (fro != null) o.fro = fro; else if (d.kat === 'dekor') o.fro = (Math.random() * 1000) | 0;
-  if (id === 'hjul' && S.sett.guldhjul && !S.karta.obj.some((q) => q.guld)) o.guld = true;
+  if (S.guldAk && S.guldAk[id]) o.guld = true;
   if (harKo(id)) o.ko = startKo(id, x, y);
   S.karta.obj.push(o);
   dagRakna('bygg', 1);

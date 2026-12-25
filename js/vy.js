@@ -4,7 +4,7 @@
 // Grafiken kommer från js/gfx/ (Fable, Drömgården-stilen). Saknas en modul ritas enkla lådor.
 import { g as skarmG, cv, V, pek, zon, nypBas } from './skarm.js';
 import { SAS, KATALOG, OMRADEN, KARTA, PERS_RADIE, LAGA_AUTO_SEK, LAGA_SJALV_SEK } from './data.js';
-import { S, klar, turSek } from './lager.js';
+import { S, klar, turSek, ager } from './lager.js';
 import { W, H, arVag, arAgd, objPa, objekt, vagMask, varldVersion, kanPlacera, kanFlytta, kanVag, iKarta, arVatten, sparPa, bastaPlats, atkomstRutor, koPa, harKo, koMask, koSlut, startKo, ingang, kanKo, hittaObj } from './varld.js';
 import { P, attLage, satSort } from './sim.js';
 import { nattTon, glod } from './natt.js';
@@ -332,6 +332,23 @@ function snoa(k, w, h, grans = 0) {
   }
   k.putImageData(im, 0, 0);
 }
+// guldutseendet: motivet ritas på en egen yta, färgas i guld med ljus och skugga kvar och läggs tillbaka. Går för alla motiv och följer rörelsen
+let guldA = null, guldB = null;
+export function ritaGuldig(mal, s, d, x, y, t, L) {
+  const w = d.fot[0] * RUTA + 40, h = (s.hojd || 60) + d.fot[1] * RUTA + 44, ox = 20, oy = (s.hojd || 60) + 20;
+  if (!guldA) { guldA = document.createElement('canvas'); guldB = document.createElement('canvas'); }
+  if (guldA.width < w || guldA.height < h) { guldA.width = guldB.width = Math.max(w, guldA.width); guldA.height = guldB.height = Math.max(h, guldA.height); }
+  const a = guldA.getContext('2d'), k = guldB.getContext('2d'); a.imageSmoothingEnabled = k.imageSmoothingEnabled = false;
+  a.clearRect(0, 0, w, h); s.rita(a, ox, oy, t, L);
+  k.globalCompositeOperation = 'copy'; k.drawImage(guldA, 0, 0);
+  k.globalCompositeOperation = 'color'; k.globalAlpha = 0.86; k.fillStyle = '#f0b428'; k.fillRect(0, 0, w, h);
+  k.globalCompositeOperation = 'soft-light'; k.globalAlpha = 0.5; k.fillStyle = '#ffe890'; k.fillRect(0, 0, w, h);
+  k.globalAlpha = 1; k.globalCompositeOperation = 'destination-in'; k.drawImage(guldA, 0, 0); k.globalCompositeOperation = 'source-over';
+  mal.drawImage(guldB, 0, 0, w, h, x - ox, y - oy, w, h);
+  // en glimt som vandrar
+  const n = Math.floor(performance.now() / 260), bw = d.fot[0] * RUTA, bh = (s.hojd || 20) * 0.8;
+  for (let i = 0; i < 2; i++) { const q = (n + i * 3) % 6; if (q > 2) continue; const f = Math.floor((n + i * 3) / 6) * 37 + i * 91, gx = Math.round(x + 2 + (f * 13) % (bw - 4)), gy = Math.round(y + d.fot[1] * RUTA - 6 - (f * 29) % (bh + 8)), r = q === 1 ? 2 : 1; mal.fillStyle = '#fff8ec'; mal.fillRect(gx - r, gy, r * 2 + 1, 1); mal.fillRect(gx, gy - r, 1, r * 2 + 1); }
+}
 const SNOIGA = new Set(['trad', 'gran', 'buske', 'hack', 'korsbar']), snoBild = new Map();
 // ett träd med snö: bladens ljusa delar och varje överkant blir vita. (x, y) som för motivets egen rita()
 function ritaSnoig(id, s, x, y, L) {
@@ -432,8 +449,16 @@ function fyll(k, x, y, f) { k.fillStyle = f; k.fillRect(x, y, RUTA, RUTA); }
 // ---------- figurerna ----------
 function ritaGast(q, sx, sy, t) {
   const F = GFX.FOLK;
-  if (F) { F.gast(g, sx, sy, q.t, { fro: q.fro, dir: q.dir, gar: q.gar, item: q.item, ballong: q.ballong, gron: q.gron, sitter: q.sitter, natt: P.natt }); if (q.paraply && P.vader.s > 0.25 && !SAS_VINTER()) ritaParaply(q, sx, sy); return; }
+  if (F) { F.gast(g, sx, sy, q.t, { fro: q.fro, dir: q.dir, gar: q.gar, item: q.item, ballong: q.ballong, gron: q.gron, sitter: q.sitter, natt: P.natt }); if (q.paraply && P.vader.s > 0.25 && !SAS_VINTER()) ritaParaply(q, sx, sy); if (q.vip) ritaVip(sx, sy, t); return; }
   g.fillStyle = '#e8604c'; g.fillRect(sx - 3, sy - 12, 6, 12);
+}
+// kändisen: en guldstjärna över huvudet och kamerablixtar runt om
+function ritaVip(sx, sy, t) {
+  const y = sy - 36 + Math.round(Math.sin(t * 3)), S5 = [[0, -4, 1], [0, -3, 1], [-1, -2, 3], [-4, -1, 9], [-3, 0, 7], [-2, 1, 5], [-2, 2, 5], [-3, 3, 2], [2, 3, 2]];
+  g.fillStyle = '#2a1c1e'; for (const [a, c, w] of S5) g.fillRect(sx + a - 1, y + c - 1, w + 2, 3);
+  g.fillStyle = '#f6c840'; for (const [a, c, w] of S5) g.fillRect(sx + a, y + c, w, 1);
+  g.fillStyle = '#fff4b8'; g.fillRect(sx - 3, y - 1, 3, 1); g.fillRect(sx - 1, y - 2, 1, 2); g.fillRect(sx, y - 4, 1, 1);
+  const n = Math.floor(t * 5); if (n % 3 === 0) { const a = (n * 47) % 34 - 17, c = -6 - (n * 31) % 20; g.fillStyle = '#ffffff'; g.fillRect(sx + a - 3, sy + c, 7, 1); g.fillRect(sx + a, sy + c - 3, 1, 7); g.fillRect(sx + a - 1, sy + c - 1, 3, 3); }
 }
 const SAS_VINTER = () => SAS.nu === 'vinter';
 const PARAPLY = [['#ff9a84', '#e8604c', '#c23e3a'], ['#c4ecf8', '#5a8ee0', '#3d6cb8'], ['#fff0a0', '#f6d050', '#d8a030'], ['#d0f0a8', '#86c04a', '#4c8a36'], ['#ffd0e0', '#f6a0c0', '#c86a94']];
@@ -461,7 +486,7 @@ function ritaRegn(t, s) {
 function ritaPersonal(p, sx, sy, t) {
   const F = GFX.FOLK;
   if (!F) { g.fillStyle = p.typ === 'stadare' ? '#4c8a36' : p.typ === 'mekaniker' ? '#3d6cb8' : '#c98e52'; g.fillRect(sx - 4, sy - 16, 8, 16); return; }
-  const L = { fro: p.fro ?? p.nr, dir: p.dir, gar: p.gar, handling: p.handling === 'ger' && !p.tar ? 'vinkar' : p.handling, ballong: p.ballong || 0, natt: P.natt };
+  const L = { fro: p.fro ?? p.nr, dir: p.dir, gar: p.gar, handling: p.handling === 'ger' && !p.tar ? 'vinkar' : p.handling, ballong: p.ballong || 0, natt: P.natt, guld: ager('mogul') };
   if (p.typ === 'maskot') F.maskot(g, sx, sy, p.t, p.kostym || 'bjorn', L); else F.personal(g, sx, sy, p.t, p.typ, L);
   // ett litet märke över huvudet så att personalen syns bland besökarna (hoppar när hen just placerats)
   const hy = sy - (p.typ === 'maskot' ? 30 : 25) - (p.hopp > 0 ? Math.round(Math.abs(Math.sin(p.hopp * 12)) * 3) : 0);
@@ -662,7 +687,7 @@ function ritaObj(o, d, s, x, y, t, nu, natt) {
   }
   const a = P.att.get(o.n);
   const L = { kor: a && a.fas === 'kor' ? 1 : 0, fas: a && a.fas === 'kor' ? Math.max(0, Math.min(1, 1 - a.t / Math.max(0.1, turSek(o)))) : 0, trasig: !!(a && a.trasig), natt,
-    akare: a ? a.aker.length : 0, niva: o.niva, farg: o.farg || 0, fro: o.fro || o.n, full: (P.korgar.get(o.n) || 0) >= 5, guld: !!o.guld };
+    akare: a ? a.aker.length : 0, niva: o.niva, farg: o.farg || 0, fro: o.fro || o.n, full: (P.korgar.get(o.n) || 0) >= 5, guld: !!o.guld || !!d.guld };
   if (!s) { g.fillStyle = d.kat === 'ak' ? '#c23e3a' : d.kat === 'dekor' ? '#4c8a36' : '#d8a030'; g.fillRect(x + 1, y + 1, fw * RUTA - 2, fh * RUTA - 2); return; }
   // tiden för rörelsen: står attraktionen still fryser snurret där det var
   let at = animT.get(o.n) || 0;
@@ -675,7 +700,7 @@ function ritaObj(o, d, s, x, y, t, nu, natt) {
   // det nybyggda studsar till
   const ny = nyT.get(o.n);
   if (ny != null) { if (ny > 0.55) nyT.delete(o.n); else { nyT.set(o.n, ny + ramDt); y -= Math.round(Math.abs(Math.sin(ny * 11.4)) * 5 * (1 - ny / 0.55)); } }
-  try { if (snoNu && SNOIGA.has(d.gfx)) ritaSnoig(d.gfx, s, x, y, L); else s.rita(g, x, y, tt, L); } catch (e) { void e; }
+  try { if (L.guld && d.gfx !== 'hjul') ritaGuldig(g, s, d, x, y, tt, L); else if (snoNu && SNOIGA.has(d.gfx)) ritaSnoig(d.gfx, s, x, y, L); else s.rita(g, x, y, tt, L); } catch (e) { void e; }
   const pynt = o.niva >= 5 && UTAN_NIVA.has(d.gfx);
   if (pynt) ritaNiva(o, d, x, y, t);
   g.globalAlpha = 1;

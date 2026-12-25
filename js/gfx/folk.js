@@ -22,7 +22,7 @@ const HATT = [[0xff9c84, 0xe8604c, 0xc23e3a], [0xb8d8ff, 0x5a90dc, 0x3d6cb8], [0
   [0xe0b8f0, 0xa874d0, 0x7a4ca8], [0xfff8ec, 0xf0e4cc, 0xd4c4a8]];
 const BALL = [[0xff9a84, 0xe8604c, 0xc23e3a], [0xb8d8ff, 0x5a90dc, 0x3d6cb8], [0xfff0a0, 0xf6d050, 0xd8a030], [0xb4ec84, 0x67b44a, 0x3e8a3a],
   [0xffd0e0, 0xf6a0c0, 0xd8709a], [0xe0b8f0, 0xa874d0, 0x7a4ca8]];
-const OVERALL = { stadare: [0xa8e4b8, 0x52ac70, 0x347e52], mekaniker: [0x9cc4f8, 0x5a90dc, 0x3d6cb8], jonglor: [0xf8a8c4, 0xe0588c, 0xb03468] };
+const OVERALL = { stadare: [0xa8e4b8, 0x52ac70, 0x347e52], mekaniker: [0x9cc4f8, 0x5a90dc, 0x3d6cb8], jonglor: [0xf8a8c4, 0xe0588c, 0xb03468], guld: [0xfff0a0, 0xf0c040, 0xb8802c] };
 
 // färgerna i små «bildkartor» (ikoner, saker i handen, skräp)
 const K = { k: 0x56321e, w: 0xfff8ec, v: 0xf0e4cc, e: 0xd8c8ac, r: 0xe8604c, R: 0xc23e3a, q: 0xff9a84, y: 0xf6d050, Y: 0xd8a030, l: 0xfff0a0,
@@ -486,7 +486,7 @@ export const FOLK = {
     x = Math.round(x); y = Math.round(y);
     markskugga(g, x, y - 1, 5, 2);
     const G = geom(false, ram), hx = x - 12 + HANDKOL[vy], hy = y - 30 + G.tt + 1, v = vy === 1 || vy === 2, s = v ? -1 : 1;
-    const kropp = () => lagg(g, personalBild(typ, nr, vy, ram, 1), x - 12, y - 30);
+    const kropp = () => lagg(g, personalBild(L.guld ? 'guld' : typ, nr, vy, ram, 1), x - 12, y - 30);
     if (typ === 'jonglor') {   // tre bollar i en båge över händerna, eller en boll i handen när hen går
       kropp();
       const boll3 = (bx, by, f) => { g.fillStyle = '#2a1c1e'; g.fillRect(bx - 1, by - 2, 3, 5); g.fillRect(bx - 2, by - 1, 5, 3); g.fillStyle = f; g.fillRect(bx - 1, by - 1, 3, 3); g.fillStyle = '#fff8ec'; g.fillRect(bx - 1, by - 1, 1, 1); };
