@@ -1,7 +1,7 @@
 // Roller Coaster Builder: Idle – det som sparas (localStorage) och ekonomin runt omkring: mynt, ädelstenar, kartan
 // (vägar och allt som står), marken, personalen, parkbetyget, Pips uppdrag, gåvan, fyrverkeriet och köpen.
 // Själva rutnätet (placera, riva, vägar, vägvisning) ligger i varld.js.
-import { SASONGER, SAS, sasongSaker, RYKTE_STJ, SALJ_START, PRIS_STEG, STAT_DAGAR, KATALOG, OMRADEN, NIVA_MAX, NIVA_PRIS, NIVA_FART, NIVA_KOSTF, STJ_KRAV, STJ_BELONING, PERSONAL, NAMN, SOK_ANTAL, SOK_KOST, BORTA_MAX_H, BORTA_F,
+import { VATTEN_PRIS, SASONGER, SAS, sasongSaker, RYKTE_STJ, SALJ_START, PRIS_STEG, STAT_DAGAR, KATALOG, OMRADEN, NIVA_MAX, NIVA_PRIS, NIVA_FART, NIVA_KOSTF, STJ_KRAV, STJ_BELONING, PERSONAL, NAMN, SOK_ANTAL, SOK_KOST, BORTA_MAX_H, BORTA_F,
   FYR_TIMMAR, FYR_PAUS_H, UPPDRAG, UPPDRAG_START, UPPDRAG_GEM, UPPDRAG_ALLA_GEM, GAVOR, KOP, GEM_POT, BANK_GEM, KARTA, ENTRE,
   START_KAND, behoverForsk, forskKost, forskTid, FORSK_PLATSER } from './data.js';
 
@@ -173,7 +173,7 @@ export const stjLas = (id) => S.stj < (KATALOG[id]?.stj || 0);
 export const byggKost = (id) => KATALOG[id]?.kost || 0;
 export const byggTid = (id) => KATALOG[id]?.tid || 0;
 export const prisF = (o) => o.pf || 1;          // spelarens eget pris, 0,5–2 gånger det vanliga
-export const vanligtPris = (o) => (KATALOG[o.id].pris || 0) * (1 + NIVA_PRIS * ((o.niva || 1) - 1));
+export const vanligtPris = (o) => (KATALOG[o.id].pris || 0) * (1 + NIVA_PRIS * ((o.niva || 1) - 1)) * (o.vid ? VATTEN_PRIS : 1);
 export const pris = (o) => vanligtPris(o) * prisF(o);
 export function prisSteg(o, d) {
   const i = PRIS_STEG.indexOf(prisF(o)), j = Math.max(0, Math.min(PRIS_STEG.length - 1, (i < 0 ? 2 : i) + d));

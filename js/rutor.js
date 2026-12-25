@@ -7,8 +7,8 @@ import { sasLage, ryktF, kanSalja, saljStart } from './lager.js';
 import { S, ager, klar, pris, turSek, kap, uppgrKost, skyndaKost, antal, folkKost, sokande, sokKost, omradeAgt, omradeKan, gavaKlar, gavaMynt, svitNu, uppdragIdag,
   fyrKvar, fyrOm, boostKvar, myntFaktor, prisF, dagbok, nastaKrav, kravLage, forskar, forskPlatser, forskLage, kvarAttForska, skyndaForskKost } from './lager.js';
 import { KATALOG, OMRADEN, PERSONAL, PERSONAL_ORDNING, KOSTYMER, KOP, GAVOR, KOPORDNING, NIVA_MAX, RIV_TILLBAKA, NAMN, SOK_KOST, omdome,
-  behoverForsk, forskKost, GAST_MAX, TYPER, TRIVS_GRANS, PRIS_STEG, STAT_DAGAR, forskTid, FORSK_PLATSER, BANK_GEM } from './data.js';
-import { hittaObj, harKo, koSlut } from './varld.js';
+  behoverForsk, forskKost, TEMA_ANTAL, GAST_MAX, TYPER, TRIVS_GRANS, PRIS_STEG, STAT_DAGAR, forskTid, FORSK_PLATSER, BANK_GEM } from './data.js';
+import { hittaObj, harKo, koSlut, tema } from './varld.js';
 import { koInfo } from './sim.js';
 import { P, attLage, parkLage, tjanatIdag, orsaker, inkomstPerSek, smak, onskemal } from './sim.js';
 import { GFX } from './vy.js';
@@ -251,7 +251,7 @@ const RUTA = {
     const textH = Math.max(30, wrap(T(df.text), bw - 34).length * LINE) + 4;
     const nastaS = c != null ? nastaNiva(o) : '';
     const hogt = o.id === 'entre' ? 120 : 16 + textH + 10 + (!ar ? 25 + kh + 4
-      : (harPris ? 33 + kh + 16 + (df.kat === 'ak' ? 23 : 0) : df.korg || df.sitt ? 11 : 0) + (a.trasig ? kh + 8 : 0) + (medKo ? kh + 4 : 0)
+      : (harPris ? 33 + kh + 16 + (df.kat === 'ak' ? 23 : 0) + (tema(o) ? 11 : 0) + (o.vid ? 11 : 0) : df.korg || df.sitt ? 11 : 0) + (a.trasig ? kh + 8 : 0) + (medKo ? kh + 4 : 0)
         + (c != null ? wrap(nastaS, bw).length * LINE + 3 + kh + 4 : 0) + kh + 4);
     const r = ark(232, hogt, T(df.namn));
     let y = r.iy;
@@ -285,6 +285,8 @@ const RUTA = {
       y += kh + 5;
       if (df.kat === 'ak') rad(T(['Favourite of', 'Favorit hos']), kort(Object.keys(TYPER).filter((k) => smak(k, df) >= TRIVS_GRANS).map((k) => T(TYPER[k].fler).toLowerCase()).join(', ') || T(['everyone', 'alla']), r.iw - textW(T(['Favourite of', 'Favorit hos'])) - 8));
       if (df.kat === 'ak') rad(T(['Seats · ride', 'Platser · tur']), `${kap(o)} · ${Math.round(turSek(o))} s`);
+      { const tm = tema(o); if (tm) rad(T(tm.t.namn), tm.klar ? T(['+20% happier', '+20 % gladare']) : T(['{0} of {1} decorations', '{0} av {1} dekorer'], tm.n, TEMA_ANTAL)); }
+      if (o.vid) rad(T(['By the water', 'Vid vattnet']), T(['+25% ticket', '+25 % biljett']));
       rad(T(['Level · queue', 'Nivå · kö']), `${o.niva}/${NIVA_MAX} · ${a.ko.length}`);
       rad(T(['Earned today', 'Tjänat i dag']), tal(Math.round(tjanatIdag(o))) + ' ' + T(['coins', 'mynt']));
       if (df.kat === 'ak') { skriv(T(['Wear', 'Slitage']), r.ix, y, { color: ink2 }); stapel(r.ix + 52, y + 1, r.iw - 52, 6, Math.min(1, a.slit), a.slit > 0.7 ? PAL.rod1 : PAL.gul2, PAL.pap3); y += 12; }

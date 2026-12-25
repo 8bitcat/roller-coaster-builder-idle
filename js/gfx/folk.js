@@ -394,6 +394,7 @@ const IKON = {
   fart: ['....ooo', '...oOo.', '..oOo..', '.oOOOo.', '...oO..', '..oO...', '.oO....'],
   lugnt: ['...r...', '.rrrrr.', 'rlrlrlr', '...k...', '.o.k.o.', '.b.k.p.', 'kkkkkkk'],
   spel: ['.rrrrr.', 'rlllllr', 'rlrrrlr', 'rlrkrlr', 'rlrrrlr', 'rlllllr', '.rrrrr.'],
+  regn: ['..bbb..', '.bcbbB.', 'bbbbbbB', 'BBBBBBB', '.n..n..', '...n..n', '.n..n..'],
   kart: ['oo.ooo.', 'ooOoooO', 'obOogoO', 'oobbooO', 'ooObrOr', 'ooOoorO', '.oOorOr'],
 };
 function bubbelBild(ikon) {

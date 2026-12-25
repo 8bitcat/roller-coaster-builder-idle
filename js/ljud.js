@@ -173,6 +173,21 @@ export function musik(namn, tvinga = false) {
     lasFil(`audio/music/${namn}.m4a`).then((b) => { A.latar[namn] = b; if (orgel.spelar === namn) musik(namn, true); }).catch(() => {});
   }
 }
+// regnet: ett mjukt brus som tonas in och ut
+let regnV = null;
+export function regn(pa) {
+  const c = A.ctx; if (!c) return;
+  if (!regnV) {
+    if (!pa) return;
+    const n = c.sampleRate * 2, buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (Math.random() < 0.004 ? 1 : 0.45);
+    const k = c.createBufferSource(), f = c.createBiquadFilter(); regnV = c.createGain(); regnV.gain.value = 0;
+    k.buffer = buf; k.loop = true; f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = 0.5;
+    k.connect(f); f.connect(regnV); regnV.connect(A.huvud); k.start();
+  }
+  const v = regnV.gain; v.cancelScheduledValues(c.currentTime); v.setValueAtTime(v.value, c.currentTime);
+  v.linearRampToValueAtTime(pa && S.ljud.ljud > 0 ? 0.07 * S.ljud.ljud : 0, c.currentTime + 4);
+}
 export function vaxlaMusik() {
   S.ljud.musik = S.ljud.musik > 0 ? 0 : 0.7;
   spara();
@@ -180,7 +195,7 @@ export function vaxlaMusik() {
   if (S.ljud.musik > 0 && !orgel.spelar && orgel.vill) musik(orgel.vill, true);
   else tona(S.ljud.musik * MUSIKSTYRKA, 0.3);
 }
-export function vaxlaLjud() { S.ljud.ljud = S.ljud.ljud > 0 ? 0 : 1; spara(); spela('tap'); }
+export function vaxlaLjud() { S.ljud.ljud = S.ljud.ljud > 0 ? 0 : 1; spara(); if (!S.ljud.ljud) regn(false); spela('tap'); }
 // appen i bakgrunden: allt tyst, och valsen schemaläggs om när appen kommer tillbaka
 export function tyst(av) {
   const c = A.ctx;

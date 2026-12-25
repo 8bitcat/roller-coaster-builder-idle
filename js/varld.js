@@ -1,11 +1,12 @@
 // Roller Coaster Builder: Idle – rutnätet: vägarna, allt som står i parken, marken som är köpt, och vägvisningen
 // (avståndsfält längs vägarna till varje byggnad och till entrén). Allt i rutor; en ruta = 16 bildpunkter.
-import { KATALOG, KARTA, OMRADEN, ENTRE, VAG_KOST, RIV_TILLBAKA } from './data.js';
+import { TEMAN, TEMA_ANTAL, TEMA_RUTOR, KATALOG, KARTA, OMRADEN, ENTRE, VAG_KOST, RIV_TILLBAKA } from './data.js';
 import { S, spara, dagRakna, kand, byggKost, byggTid, ager } from './lager.js';
 
 export const W = KARTA.W, H = KARTA.H;
 const N = W * H;
 const vag = new Uint8Array(N), agd = new Uint8Array(N), upptagen = new Int32Array(N), koRuta = new Int32Array(N), ljus = new Uint8Array(N), fin = new Uint8Array(N);
+const vatten = new Uint8Array(N);
 let version = 0;
 const objNr = new Map();
 export const varldVersion = () => version;
@@ -13,6 +14,7 @@ export const varldVersion = () => version;
 export const iKarta = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
 export const arVag = (x, y) => iKarta(x, y) && vag[y * W + x] === 1;
 export const arAgd = (x, y) => iKarta(x, y) && agd[y * W + x] === 1;
+export const arVatten = (x, y) => iKarta(x, y) && vatten[y * W + x] === 1;
 export const objPa = (x, y) => (iKarta(x, y) && upptagen[y * W + x] ? objNr.get(upptagen[y * W + x]) || null : null);
 // kön: åkattraktionerna har en kö-väg (o.ko = rutor från ingången och utåt). koPa ger attraktionen vars kö ligger på rutan.
 export const koPa = (x, y) => (iKarta(x, y) && koRuta[y * W + x] ? objNr.get(koRuta[y * W + x]) || null : null);
@@ -24,7 +26,42 @@ export function startKo(id, x, y) { const [ex, ey] = ingang(id, x, y); const ut 
 // utom = objektet som flyttas: rutorna det själv och dess kö står på räknas som lediga
 let utom = 0;
 const tagen = (i) => (upptagen[i] && upptagen[i] !== utom) || (koRuta[i] && koRuta[i] !== utom);
-const ledig = (x, y) => arAgd(x, y) && !vag[y * W + x] && !tagen(y * W + x);
+const torr = (x, y) => arAgd(x, y) && !vag[y * W + x] && !tagen(y * W + x);   // fri ruta, även ute i vattnet (en väg blir en brygga)
+const ledig = (x, y) => torr(x, y) && !vatten[y * W + x];
+// ---------- sjön, ån och dammen: en del av kartan, sparas inte ----------
+function laggVatten() {
+  vatten.fill(0);
+  const typ = S.karta.typ || 'ang', satt = (x, y) => { if (iKarta(x, y)) vatten[y * W + x] = 1; };
+  const sjo = (cx, cy, rx, ry) => { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 + Math.sin(x * 1.3 + y * 2.1) * 0.12 < 1) satt(x, y); };
+  if (typ === 'ang') {
+    sjo(13.5, 2.4, 8.6, 2.7);
+    for (let x = 20; x < W; x++) { const y = Math.round(2.6 + Math.sin(x * 0.55) * 1.3); satt(x, y); satt(x, y + 1); }   // ån ut mot öster
+    sjo(3, 28, 2.5, 2.3);                                                                                                  // dammen i Västra lunden
+  } else if (typ === 'strand') {
+    for (let x = 0; x < W; x++) for (let y = 0; y < 13 + Math.round(Math.sin(x * 0.42) * 1.6); y++) satt(x, y);
+  } else if (typ === 'gammal') sjo(23, 25, 2.6, 1.8);
+}
+export const vidVatten = (id, x, y) => { const [w, h] = KATALOG[id].fot; for (let j = -1; j <= h; j++) for (let i = -1; i <= w; i++) if (arVatten(x + i, y + j)) return true; return false; };
+// får motivet stå på just de här rutorna, med tanke på vattnet? null = ja
+function vattenHinder(id, x, y) {
+  const d = KATALOG[id];
+  if (d.vatten === 'kraver' && !vidVatten(id, x, y)) return 'kravvatten';
+  if (!d.vatten) for (let j = 0; j < d.fot[1]; j++) for (let i = 0; i < d.fot[0]; i++) if (arVatten(x + i, y + j)) return 'vatten';
+  return null;
+}
+// ---------- temaområdena: dekor ur samma tema inom två rutor från åket ----------
+const temaAv = new Map();
+function raknaTeman() {
+  temaAv.clear();
+  const dek = S.karta.obj.filter((o) => KATALOG[o.id]?.tema);
+  for (const o of S.karta.obj) {
+    const T0 = TEMAN.find((t) => t.ak.includes(o.id)); if (!T0) continue;
+    const [w, h] = KATALOG[o.id].fot;
+    const n = dek.filter((q) => KATALOG[q.id].tema === T0.id && Math.max(o.x - q.x, q.x - (o.x + w - 1)) <= TEMA_RUTOR && Math.max(o.y - q.y, q.y - (o.y + h - 1)) <= TEMA_RUTOR).length;
+    temaAv.set(o.n, { t: T0, n, klar: n >= TEMA_ANTAL });
+  }
+}
+export const tema = (o) => temaAv.get(o.n) || null;
 // vägrutan där kön börjar: en väg intill köns sista ruta (rakt fram först)
 export function koSlut(ko) {
   if (!ko || !ko.length) return null;
@@ -70,6 +107,7 @@ export function lasVarld() {
     const rr = Array.isArray(o.r[0]) ? o.r : [o.r];
     for (const [x0, y0, w, h] of rr) for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) agd[y * W + x] = 1;
   }
+  laggVatten();
   upptagen.fill(0); koRuta.fill(0); ljus.fill(0); fin.fill(0); objNr.clear();
   for (const o of S.karta.obj) {
     objNr.set(o.n, o);
@@ -87,6 +125,8 @@ export function lasVarld() {
     o.ko = [];
     for (const [x, y] of startKo(o.id, o.x, o.y)) { if (!ledig(x, y)) break; o.ko.push([x, y]); koRuta[y * W + x] = o.n; }
   }
+  for (const o of S.karta.obj) if (KATALOG[o.id]?.vatten) o.vid = vidVatten(o.id, o.x, o.y);
+  raknaTeman();
   version++;
   falt.clear();
 }
@@ -122,9 +162,10 @@ export function kanPlacera(id, x, y) {
     if (!arAgd(xx, yy)) return { ok: false, varfor: 'mark' };
     if (vag[yy * W + xx] || upptagen[yy * W + xx] || koRuta[yy * W + xx]) return { ok: false, varfor: 'upptaget' };
   }
+  { const v = vattenHinder(id, x, y); if (v) return { ok: false, varfor: v }; }
   if (harKo(id)) for (const [xx, yy] of startKo(id, x, y)) {
     if (!arAgd(xx, yy)) return { ok: false, varfor: 'komark' };
-    if (!ledig(xx, yy)) return { ok: false, varfor: 'koplats' };
+    if (!torr(xx, yy)) return { ok: false, varfor: 'koplats' };
   }
   if (S.mynt < byggKost(id)) return { ok: false, varfor: 'mynt' };
   if (harKo(id)) return { ok: true, vagOk: !!koSlut(startKo(id, x, y)), ko: true };
@@ -137,9 +178,9 @@ export function bastaPlats(id, cx, cy, max = 12) {
     const av = Math.hypot(x + d.fot[0] / 2 - cx, y + d.fot[1] / 2 - cy);
     if (av >= bd) continue;
     let fri = true;
-    for (let j = 0; j < d.fot[1] && fri; j++) for (let i = 0; i < d.fot[0]; i++) if (!ledig(x + i, y + j)) { fri = false; break; }
-    if (!fri) continue;
-    if (harKo(id)) { const ko = startKo(id, x, y); if (!ko.every(([a, b]) => ledig(a, b)) || !koSlut(ko)) continue; }
+    for (let j = 0; j < d.fot[1] && fri; j++) for (let i = 0; i < d.fot[0]; i++) if (!torr(x + i, y + j)) { fri = false; break; }
+    if (!fri || vattenHinder(id, x, y)) continue;
+    if (harKo(id)) { const ko = startKo(id, x, y); if (!ko.every(([a, b]) => torr(a, b)) || !koSlut(ko)) continue; }
     // ståndens disk vetter nedåt: vägen ska helst ligga framför den
     else if (d.kat !== 'dekor') { let fram = false; for (let i = 0; i < d.fot[0]; i++) if (arVag(x + i, y + d.fot[1])) fram = true; if (!fram) continue; }
     bast = [x, y]; bd = av;
@@ -184,14 +225,15 @@ export function kanFlytta(o, x, y) {
       if (!arAgd(xx, yy)) return { ok: false, varfor: 'mark' };
       if (vag[yy * W + xx] || tagen(yy * W + xx)) return { ok: false, varfor: 'upptaget' };
     }
+    { const v = vattenHinder(o.id, x, y); if (v) return { ok: false, varfor: v }; }
     if (harKo(o.id)) {
       const dx = x - o.x, dy = y - o.y, samma = (o.ko || []).map(([a, b]) => [a + dx, b + dy]);
-      let ko = samma.length && samma.every(([a, b]) => ledig(a, b)) ? samma : null;
+      let ko = samma.length && samma.every(([a, b]) => torr(a, b)) ? samma : null;
       if (!ko) {
         ko = startKo(o.id, x, y);
         for (const [xx, yy] of ko) {
           if (!arAgd(xx, yy)) return { ok: false, varfor: 'komark' };
-          if (!ledig(xx, yy)) return { ok: false, varfor: 'koplats' };
+          if (!torr(xx, yy)) return { ok: false, varfor: 'koplats' };
         }
       }
       return { ok: true, vagOk: !!koSlut(ko), ko: true, koNy: ko };
@@ -209,10 +251,10 @@ export function flytta(o, x, y) {
   lasVarld(); spara(true);
   return { o, tillbaka, vagOk: k.vagOk };
 }
-export function kanVag(x, y) { return ledig(x, y); }
+export function kanVag(x, y) { return torr(x, y); }
 // göra kön längre: nästa ruta ska ligga intill köns sista ruta (eller vara ingången om kön är tom)
 export function kanKo(o, x, y) {
-  if (!o || !harKo(o.id) || !ledig(x, y)) return false;
+  if (!o || !harKo(o.id) || !torr(x, y)) return false;
   if ((o.ko || []).length >= KO_LANGST) return false;
   if (!o.ko.length) { const [ex, ey] = ingang(o.id, o.x, o.y); return x === ex && y === ey; }
   const [lx, ly] = o.ko[o.ko.length - 1];

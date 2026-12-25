@@ -90,6 +90,12 @@ sim.simHandelser({
   skrap() { if (S.guide.klar && forsta('skrap')) meddela(T(['Litter on the path! Tap it to pick it up, or hire a sweeper. Bins help too.', 'Skräp på vägen! Tryck och plocka upp det, eller anställ en städare. Papperskorgar hjälper också.']), PAL.gul0, { d: 5 }); },
   ingenWc() { if (S.guide.klar && forsta('ingen_wc')) meddela(T(['A visitor needed a toilet and went home grumpy. Build Toilets!', 'En besökare behövde en toalett och gick hem sur. Bygg toaletter!']), PAL.ora1, { d: 5 }); },
   gick() { mat('besok_gick'); },
+  regn(pa) {
+    ljud.regn(pa);
+    if (!pa) return;
+    mat('regn');
+    if (forsta('regn')) meddela(T(['It\'s raining! Rides with a roof fill up, and an umbrella stand sells well.', 'Det regnar! Åk med tak fylls, och ett paraplystånd säljer bra.']), PAL.bla0, { d: 5 });
+  },
   parad(pa) {
     spelaMusik();
     if (!pa) return;
@@ -195,6 +201,7 @@ const TANKAR = {
   wc: ['I really need a toilet!', 'Jag måste verkligen gå på toa!'], torst: ['I\'m so thirsty…', 'Jag är så törstig …'], hunger: ['I\'m hungry!', 'Jag är hungrig!'],
   trott: ['My feet hurt. Is there a bench?', 'Jag har ont i fötterna. Finns det en bänk?'], yr: ['Everything is spinning…', 'Allt snurrar …'],
   glad: ['What a lovely park!', 'Vilken härlig park!'], arg: ['This park is no fun.', 'Den här parken är inte rolig.'], hjarta: ['I like it here.', 'Jag trivs här.'],
+  regn: ['I\'m getting soaked!', 'Jag blir alldeles blöt!'],
   dyrt: ['That ticket is way too expensive!', 'Den biljetten är alldeles för dyr!'], fart: ['Isn\'t there anything scary here?', 'Finns det inget läskigt här?'],
   lugnt: ['I wish there was one more gentle ride.', 'Jag önskar att det fanns ett lugnt åk till.'], spel: ['I want to play a game and win a teddy!', 'Jag vill spela ett spel och vinna en nalle!'],
 };
@@ -406,6 +413,7 @@ function valjSak(id) {
 const HINDER = {
   vag: ['On a path', 'Står på väg'], ko: ['On a queue', 'Står på en kö'], upptaget: ['Something is in the way', 'Något står i vägen'],
   mark: ['Buy the land first', 'Köp marken först'], komark: ['The queue needs your land', 'Kön behöver din mark'], koplats: ['The queue needs room', 'Kön behöver plats'],
+  vatten: ['In the water', 'Står i vattnet'], kravvatten: ['Must be next to water', 'Måste ligga vid vatten'],
   forsk: ['Research it first', 'Forska fram först'], max: ['You already have one', 'Du har redan en'],
 };
 const hinderText = (h) => T(HINDER[h] || ['Can\'t build here', 'Går inte att bygga här']);
@@ -430,6 +438,7 @@ function ritaHinderSkylt() {
   panel(x, y, w, hh, 'mork');
   skriv(s, x + w / 2, y + 3, { align: 'c', color: PAL.ora0 });
 }
+const d0tema = (id) => !!D.KATALOG[id].tema || D.TEMAN.some((t) => t.ak.includes(id));
 function byggHar() {
   if (LAGE.typ !== 'placera') return;
   if (LAGE.flyttN != null) return flyttaHit();
@@ -437,7 +446,8 @@ function byggHar() {
   if (!k.ok) {
     if (k.varfor === 'mynt') return saknas(lager.byggKost(id));
     ljud.spela('warn');
-    meddela({ mark: T(['Buy this land first (Land).', 'Köp den här marken först (Mark).']), upptaget: T(['Something is in the way.', 'Något står i vägen.']),
+    meddela({ vatten: T(['Only water rides can stand in the water. Paths become a bridge.', 'Bara vattenåk kan stå i vattnet. Vägar blir en brygga.']), kravvatten: T(['This ride needs water. There is a pond in West Grove and a lake at Lakeside Top.', 'Åket behöver vatten. Det finns en damm i Västra lunden och en sjö i Sjötoppen.']),
+      mark: T(['Buy this land first (Land).', 'Köp den här marken först (Mark).']), upptaget: T(['Something is in the way.', 'Något står i vägen.']),
       komark: T(['The queue needs two squares of your own land in front of the arrow.', 'Kön behöver två rutor egen mark framför pilen.']),
       koplats: T(['The queue needs two free squares in front of the arrow.', 'Kön behöver två lediga rutor framför pilen.']) }[k.varfor] || T(['Can\'t build here.', 'Går inte att bygga här.']), PAL.ora0);
     return;
@@ -447,6 +457,7 @@ function byggHar() {
     meddela(k.ko ? T(['The red queue doesn\'t reach a path. Tap a spot closer to one.', 'Den röda kön når ingen väg. Tryck på en plats närmare en väg.']) : T(['No path reaches it there. Tap a spot next to a path.', 'Ingen väg når fram dit. Tryck på en plats bredvid en väg.']), PAL.ora0, { d: 4 });
     return;
   }
+  const temaFore = d0tema(id) ? S.karta.obj.filter((q) => varld.tema(q)?.klar).map((q) => q.n) : null;
   const o = varld.placera(id, LAGE.gx, LAGE.gy, LAGE.fro);
   if (o) spel.meddelande = null;
   if (!o) return;
@@ -458,6 +469,11 @@ function byggHar() {
   else if (d.tid && o.klar) meddela(T(['The builders start on the {0}. Ready in {1}.', 'Byggarna börjar på {0}. Klart om {1}.'], namnPa(id), rutor.tidText(d.tid)), PAL.gul0);
   guide.guideHandelse('placerad_' + id);
   if (d.sasong) sasongByggt(id);
+  if (temaFore) for (const q of S.karta.obj) {
+    const tm = varld.tema(q); if (!tm) continue;
+    if (tm.klar && !temaFore.includes(q.n)) { ljud.spela('shine'); vy.effektPa('klar', q); mat('tema_' + tm.t.id); meddela(T(['{0}! The riders of {1} get 20% happier.', '{0}! Åkarna på {1} blir 20 % gladare.'], T(tm.t.namn), namnPa(q.id)), PAL.gul0, { d: 4 }); break; }
+    if (!tm.klar && tm.n && d.tema === tm.t.id && Math.abs(q.x - o.x) < 9 && Math.abs(q.y - o.y) < 9) meddela(`${T(tm.t.namn)}: ${tm.n}/${D.TEMA_ANTAL}`, PAL.gul0, { d: 2 });
+  }
   if (d.kat === 'dekor') { LAGE.fro = (Math.random() * 1000) | 0; return; }   // fortsätt plantera
   vy.satLage('titta'); spel.meny = !guide.guideAktiv() && k.vagOk !== false;
   // ädelstensfickan: när ett bygge har några minuter kvar och ädelstenarna inte räcker
@@ -746,8 +762,12 @@ function ritaInfo(y, t) {
   let rx = V.W - 5;
   if (mf > 1) { const s = '×' + mf, w = textW(s) + 8; rect(rx - w, y + 2, w, 10, PAL.rod2); skriv(s, rx - w / 2, y + 3, { align: 'c', color: PAL.vit }); rx -= w + 4; }
   skriv(kl, rx, y + 4, { align: 'r', color: P.natt > 0.5 ? PAL.bla0 : PAL.gul0 }); rx -= kw + 3;
-  solMane(rx - 8, y + 3, P.natt > 0.5, t);
+  if (P.vader.s > 0.4) moln(rx - 9, y + 3, t); else solMane(rx - 8, y + 3, P.natt > 0.5, t);
   zon('info', 0, y, V.W, h, () => visa('park'));
+}
+function moln(x, y, t) {
+  rect(x + 2, y, 4, 5, PAL.sten0); rect(x, y + 2, 9, 3, PAL.sten0); rect(x, y + 4, 9, 1, PAL.sten1);
+  const f = Math.floor(t * 5) % 3; for (let i = 0; i < 3; i++) rect(x + 1 + i * 3, y + 5 + ((i + f) % 3), 1, 2, PAL.bla0);
 }
 function solMane(x, y, natt, t) {
   if (natt) { rect(x + 1, y, 5, 8, PAL.gul0); rect(x, y + 1, 7, 6, PAL.gul0); rect(x + 3, y, 4, 6, PAL.tra4); px(x + 6, y + 2, PAL.gul1); return; }

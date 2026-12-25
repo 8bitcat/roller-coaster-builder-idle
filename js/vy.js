@@ -5,17 +5,17 @@
 import { g as skarmG, cv, V, pek, zon, nypBas } from './skarm.js';
 import { SAS, KATALOG, OMRADEN, KARTA, PERS_RADIE, LAGA_AUTO_SEK, LAGA_SJALV_SEK } from './data.js';
 import { S, klar, turSek } from './lager.js';
-import { W, H, arVag, arAgd, objPa, objekt, vagMask, varldVersion, kanPlacera, kanFlytta, kanVag, iKarta, bastaPlats, atkomstRutor, koPa, harKo, koMask, koSlut, startKo, ingang, kanKo, hittaObj } from './varld.js';
+import { W, H, arVag, arAgd, objPa, objekt, vagMask, varldVersion, kanPlacera, kanFlytta, kanVag, iKarta, arVatten, bastaPlats, atkomstRutor, koPa, harKo, koMask, koSlut, startKo, ingang, kanKo, hittaObj } from './varld.js';
 import { P, attLage, satSort } from './sim.js';
 import { nattTon, glod } from './natt.js';
 
 const RUTA = 16, M = 4;                       // M = skogens bredd runt kartan, i rutor
 // duken som parken ritas på just nu: spelets duk, eller zoomduken under den när kartan är utzoomad
 let g = skarmG;
-export const GFX = { SPR: {}, MARK: null, MENY: {}, FOLK: null, klar: false };
+export const GFX = { SPR: {}, MARK: null, MENY: {}, FOLK: null, VATTEN: null, SAND: null, TORR: null, BANA: null, klar: false };
 const UTAN_NIVA = new Set();   // motiven som inte själva ritar nivå 5 och 10: de får flaggor, lampor och guldkant här
 export async function laddaGrafik() {
-  const moduler = ['mark', 'dekor', 'akA', 'akB', 'stand', 'folk', 'akC', 'akD', 'standB', 'dekorB', 'sasong'];
+  const moduler = ['mark', 'dekor', 'akA', 'akB', 'stand', 'folk', 'akC', 'akD', 'standB', 'dekorB', 'sasong', 'vatten', 'bana'];
   const svar = await Promise.allSettled(moduler.map((m) => import(`./gfx/${m}.js`)));
   svar.forEach((s, i) => {
     if (s.status !== 'fulfilled') { console.warn('grafik saknas:', moduler[i], s.reason?.message); return; }
@@ -24,6 +24,7 @@ export async function laddaGrafik() {
     if (m.MARK) GFX.MARK = m.MARK;
     if (m.MENY) GFX.MENY = m.MENY;
     if (m.FOLK) GFX.FOLK = m.FOLK;
+    for (const k of ['VATTEN', 'SAND', 'TORR', 'BANA']) if (m[k]) GFX[k] = m[k];
   });
   if (GFX.FOLK?.sort) satSort((fro) => GFX.FOLK.sort(fro));
   GFX.klar = true;
@@ -261,19 +262,32 @@ function hogtObj(mx, my) {
 
 // ---------- marken (ritas en gång per ändring) ----------
 let mark = null, markV = -1, markOmr = '';
+const vattenRutor = [];
 function ritaMark() {
   const bw = (W + 2 * M) * RUTA, bh = (H + 2 * M) * RUTA;
   if (!mark) { mark = document.createElement('canvas'); mark.width = bw; mark.height = bh; }
   const k = mark.getContext('2d'); k.imageSmoothingEnabled = false;
-  const MK = GFX.MARK;
+  const MK = GFX.MARK, strand = S.karta.typ === 'strand', GRUND = strand ? GFX.SAND : S.karta.typ === 'gammal' ? GFX.TORR : null;
+  vattenRutor.length = 0; for (let ty = 0; ty < H; ty++) for (let tx = 0; tx < W; tx++) if (arVatten(tx, ty) && !arVag(tx, ty) && !objPa(tx, ty) && !koPa(tx, ty)) vattenRutor.push([tx, ty]);
   for (let ty = -M; ty < H + M; ty++) for (let tx = -M; tx < W + M; tx++) {
     const x = (tx + M) * RUTA, y = (ty + M) * RUTA;
     const ute = !iKarta(tx, ty);
     // vägen ut från entrén fortsätter ner genom skogen
     if (ute && tx === 15 && ty >= H) { MK?.gras ? MK.gras(k, x, y, tx, ty) : fyll(k, x, y, '#86c04a'); MK?.vag ? MK.vag(k, x, y, 5, tx, ty) : fyll(k, x, y, '#e2c27e'); continue; }
+    if (ute && strand && arVatten(Math.max(0, Math.min(W - 1, tx)), Math.max(0, ty)) && GFX.VATTEN) { GFX.VATTEN.havRuta(k, x, y, 255, tx, ty); continue; }
     if (ute) { if (MK?.skog) MK.skog(k, x, y, tx, ty, 0); else fyll(k, x, y, '#386c2e'); continue; }
+    if (arVatten(tx, ty)) {
+      const a = (i, j) => (arVatten(tx + i, ty + j) || (!iKarta(tx + i, ty + j) && arVatten(Math.max(0, Math.min(W - 1, tx + i)), Math.max(0, Math.min(H - 1, ty + j)))) ? 1 : 0), VT = GFX.VATTEN;
+      const m = a(0, -1) | (a(1, 0) << 1) | (a(0, 1) << 2) | (a(-1, 0) << 3) | (a(1, -1) << 4) | (a(1, 1) << 5) | (a(-1, 1) << 6) | (a(-1, -1) << 7);
+      if (VT) (strand ? VT.havRuta : VT.ruta).call(VT, k, x, y, m, tx, ty); else fyll(k, x, y, '#58b0d8');
+      const kv = koPa(tx, ty);
+      if (kv) { ritaKoRuta(k, x, y, koMask(kv, kv.ko.findIndex(([p, q]) => p === tx && q === ty)), tx, ty); continue; }
+      if (arVag(tx, ty)) { if (VT?.brygga) VT.brygga(k, x, y, vagMask(tx, ty), tx, ty); else MK.vag(k, x, y, vagMask(tx, ty), tx, ty); }
+      continue;
+    }
+    if (!arAgd(tx, ty) && GRUND?.ejKopt) { GRUND.ejKopt(k, x, y, tx, ty); continue; }
     if (!arAgd(tx, ty)) { if (MK?.ejKopt) MK.ejKopt(k, x, y, tx, ty); else fyll(k, x, y, '#67a63e'); continue; }
-    if (MK?.gras) MK.gras(k, x, y, tx, ty); else fyll(k, x, y, (tx + ty) % 2 ? '#86c04a' : '#80bc48');
+    if (GRUND) GRUND.ruta(k, x, y, tx, ty); else if (MK?.gras) MK.gras(k, x, y, tx, ty); else fyll(k, x, y, (tx + ty) % 2 ? '#86c04a' : '#80bc48');
     if (arVag(tx, ty)) { if (MK?.vag) MK.vag(k, x, y, vagMask(tx, ty), tx, ty); else fyll(k, x, y, '#e2c27e'); }
     const ko = koPa(tx, ty);
     if (ko) { const i = ko.ko.findIndex(([a, b]) => a === tx && b === ty); ritaKoRuta(k, x, y, koMask(ko, i), tx, ty); }
@@ -411,8 +425,31 @@ function fyll(k, x, y, f) { k.fillStyle = f; k.fillRect(x, y, RUTA, RUTA); }
 // ---------- figurerna ----------
 function ritaGast(q, sx, sy, t) {
   const F = GFX.FOLK;
-  if (F) { F.gast(g, sx, sy, q.t, { fro: q.fro, dir: q.dir, gar: q.gar, item: q.item, ballong: q.ballong, gron: q.gron, sitter: q.sitter, natt: P.natt }); return; }
+  if (F) { F.gast(g, sx, sy, q.t, { fro: q.fro, dir: q.dir, gar: q.gar, item: q.item, ballong: q.ballong, gron: q.gron, sitter: q.sitter, natt: P.natt }); if (q.paraply && P.vader.s > 0.25 && !SAS_VINTER()) ritaParaply(q, sx, sy); return; }
   g.fillStyle = '#e8604c'; g.fillRect(sx - 3, sy - 12, 6, 12);
+}
+const SAS_VINTER = () => SAS.nu === 'vinter';
+const PARAPLY = [['#ff9a84', '#e8604c', '#c23e3a'], ['#c4ecf8', '#5a8ee0', '#3d6cb8'], ['#fff0a0', '#f6d050', '#d8a030'], ['#d0f0a8', '#86c04a', '#4c8a36'], ['#ffd0e0', '#f6a0c0', '#c86a94']];
+// ett uppfällt paraply över besökaren: fem våder, ljust till vänster
+function ritaParaply(q, sx, sy) {
+  const [l, m, d] = PARAPLY[q.fro % 5], barn = GFX.FOLK.sort(q.fro) === 'barn', y = sy - (barn ? 24 : 28), x = sx - 7;
+  g.fillStyle = '#5a3a2c'; g.fillRect(sx, y + 5, 1, 12);
+  g.fillStyle = '#2a1c1e'; g.fillRect(x + 4, y - 1, 7, 1); g.fillRect(x + 2, y, 11, 1); g.fillRect(x + 1, y + 1, 13, 2); g.fillRect(x, y + 3, 15, 3); g.fillRect(sx, y - 2, 1, 1);
+  g.fillStyle = m; g.fillRect(x + 4, y, 7, 1); g.fillRect(x + 2, y + 1, 11, 2); g.fillRect(x + 1, y + 3, 13, 2);
+  g.fillStyle = l; g.fillRect(x + 4, y, 3, 1); g.fillRect(x + 2, y + 1, 4, 2); g.fillRect(x + 1, y + 3, 3, 2);
+  g.fillStyle = d; g.fillRect(x + 10, y + 1, 3, 2); g.fillRect(x + 11, y + 3, 3, 2); g.fillRect(x + 6, y + 2, 1, 3); g.fillRect(x + 9, y + 3, 1, 2);
+}
+// regnet: snabba sneda streck, och små ringar där dropparna slår i marken
+function ritaRegn(t, s) {
+  const n = Math.round(RV.w * RV.h / 520 * s);
+  for (let i = 0; i < n; i++) {
+    const v = 210 + (i % 5) * 26, x = RV.x + ((((i * 61.7 - t * v * 0.22 - KAM.x) % RV.w) + RV.w) % RV.w), y = RV.y + ((((i * 37.3 + t * v - KAM.y) % RV.h) + RV.h) % RV.h);
+    g.fillStyle = i % 3 ? 'rgba(210,228,246,0.55)' : 'rgba(240,248,255,0.75)'; g.fillRect(Math.round(x), Math.round(y), 1, 4); g.fillRect(Math.round(x) - 1, Math.round(y) + 4, 1, 2);
+  }
+  for (let i = 0; i < n / 5; i++) {
+    const f = (t * 2.6 + i * 0.37) % 1, k = Math.floor(t * 2.6 + i * 0.37) * 53 + i * 97, x = Math.round(RV.x + (((k * 7.3 - KAM.x) % RV.w) + RV.w) % RV.w), y = Math.round(RV.y + (((k * 11.9 - KAM.y) % RV.h) + RV.h) % RV.h);
+    g.fillStyle = `rgba(225,238,250,${0.6 * (1 - f)})`; const r = f < 0.4 ? 1 : 2; g.fillRect(x - r, y, 1, 1); g.fillRect(x + r, y, 1, 1); g.fillRect(x - r + 1, y - 1, r * 2 - 1, 1); g.fillRect(x - r + 1, y + 1, r * 2 - 1, 1);
+  }
 }
 function ritaPersonal(p, sx, sy, t) {
   const F = GFX.FOLK;
@@ -475,6 +512,7 @@ function ritaParken(t) {
     if (p) { p.setTransform(new DOMMatrix().translate(ox, oy)); g.fillStyle = p; g.fillRect(RV.x, RV.y, RV.w, RV.h); }
   }
   g.drawImage(mark, ox - M * RUTA, oy - M * RUTA);
+  if (GFX.VATTEN?.glitter) for (const [tx, ty] of vattenRutor) { const x = ox + tx * RUTA, y = oy + ty * RUTA; if (x > RV.x - RUTA && x < RV.x + RV.w && y > RV.y - RUTA && y < RV.y + RV.h) GFX.VATTEN.glitter(g, x, y, tx, ty, t, P.natt); }
   // rutnätet i byggläget
   if (LAGE.typ !== 'titta' && LAGE.typ !== 'mark') rutnat(ox, oy);
   // pilen vid varje ingång (under besökarna som står först i kön)
@@ -523,6 +561,7 @@ function ritaParken(t) {
   if (LAGE.typ === 'mark') ritaMarkRam(ox, oy, t);
   if (LAGE.typ === 'riv' && LAGE.rivMal) { const [rx, ry, rw, rh] = LAGE.rivMal; g.globalAlpha = 0.35 + 0.15 * Math.sin(t * 8); g.fillStyle = '#e8604c'; g.fillRect(ox + rx * RUTA, oy + ry * RUTA, rw * RUTA, rh * RUTA); g.globalAlpha = 1; }
   // natten: mörkret, ljuspölarna och det som lyser
+  if (natt <= 0.02 && P.ton !== 0xffffff) nattTon(g, RV.x + RV.w, RV.y + RV.h, P.ton);
   if (natt > 0.02) {
     nattTon(g, RV.x + RV.w, RV.y + RV.h, P.ton);
     for (const l of ljusLista) glod(g, l[0], l[1], l[2], l[3], (l[4] == null ? 1 : l[4]) * Math.min(1, natt * 1.4));
@@ -536,7 +575,7 @@ function ritaParken(t) {
     for (const f of P.flyg) F.ballongFlyg(g, ox + f.x, oy + f.y - f.t * 22, f.t, f.farg);
   }
   ritaEffekter(ox, oy, t);
-  if (snoNu) ritaSnofall(t, Math.round(RV.w * RV.h / 1600));
+  if (snoNu) ritaSnofall(t, Math.round(RV.w * RV.h / 1600 * (1 + 4 * P.vader.s))); else if (P.vader.s > 0.05) ritaRegn(t, P.vader.s);
   for (const [sx, sy] of skyltLista) ritaSkylt(sx, sy, t);
   skyltLista.length = 0;
   for (const o of objekt()) {

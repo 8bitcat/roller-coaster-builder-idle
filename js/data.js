@@ -28,7 +28,7 @@ export const KATALOG = {
   // parkens enda entré (mark.js), står fast
   entre: { kat: 'fast', gfx: 'entre', fot: [5, 2], kost: 0, tid: 0, stj: 0, lampa: 5, namn: ['Entrance', 'Entré'], text: ['Visitors arrive here. Paths must connect to it.', 'Här kommer besökarna in. Vägarna måste hänga ihop med den.'] },
   // åkattraktionerna (akA, akB)
-  karusell: { kat: 'ak', gfx: 'karusell', fot: [3, 3], kost: 300, tid: 4, stj: 0, pris: 3, kap: 8, sek: 9, glad: 18, intens: 0.05, drag: 1.0,
+  karusell: { kat: 'ak', tak: true, gfx: 'karusell', fot: [3, 3], kost: 300, tid: 4, stj: 0, pris: 3, kap: 8, sek: 9, glad: 18, intens: 0.05, drag: 1.0,
     namn: ['Carousel', 'Karusell'], text: ['Painted horses that go round and round.', 'Målade hästar som snurrar runt.'] },
   tekoppar: { kat: 'ak', gfx: 'tekoppar', fot: [3, 3], kost: 300, tid: 6, stj: 0, pris: 4, kap: 8, sek: 9, glad: 20, intens: 0.55, drag: 1.0,
     namn: ['Teacups', 'Tekoppar'], text: ['Spinning cups. Riders come off a little green.', 'Snurrande koppar. Åkarna blir lite gröna.'] },
@@ -36,15 +36,15 @@ export const KATALOG = {
     namn: ['Ferris Wheel', 'Pariserhjul'], text: ['A slow ride with a view over the whole park.', 'En lugn tur med utsikt över hela parken.'] },
   kedjeflyg: { kat: 'ak', gfx: 'kedjeflyg', fot: [3, 3], kost: 5200, tid: 30, stj: 1, pris: 7, kap: 8, sek: 12, glad: 28, intens: 0.4, drag: 1.4,
     namn: ['Chair Swings', 'Kedjekarusell'], text: ['The seats fly out wide when it spins fast.', 'Sätena flyger ut när den snurrar fort.'] },
-  radiobil: { kat: 'ak', gfx: 'radiobil', fot: [4, 3], kost: 16800, tid: 45, stj: 2, pris: 8, kap: 6, sek: 12, glad: 30, intens: 0.2, drag: 1.6,
+  radiobil: { kat: 'ak', tak: true, gfx: 'radiobil', fot: [4, 3], kost: 16800, tid: 45, stj: 2, pris: 8, kap: 6, sek: 12, glad: 30, intens: 0.2, drag: 1.6,
     namn: ['Bumper Cars', 'Radiobilar'], text: ['Bump, spin and laugh.', 'Krocka, snurra och skratta.'] },
   piratskepp: { kat: 'ak', gfx: 'piratskepp', fot: [4, 2], kost: 26000, tid: 60, stj: 2, pris: 9, kap: 8, sek: 13, glad: 32, intens: 0.6, drag: 1.7,
     namn: ['Pirate Ship', 'Piratskepp'], text: ['A big swinging ship. Hold on to your hat!', 'Ett stort gungande skepp. Håll i hatten!'] },
-  spokhus: { kat: 'ak', gfx: 'spokhus', fot: [3, 3], kost: 63000, tid: 90, stj: 3, pris: 10, kap: 6, sek: 14, glad: 34, intens: 0.15, drag: 1.8,
+  spokhus: { kat: 'ak', tak: true, gfx: 'spokhus', fot: [3, 3], kost: 63000, tid: 90, stj: 3, pris: 10, kap: 6, sek: 14, glad: 34, intens: 0.15, drag: 1.8,
     namn: ['Ghost House', 'Spökhus'], text: ['Creaking doors and a friendly ghost. Lovely at night.', 'Knarrande dörrar och ett snällt spöke. Mysigast på natten.'] },
   falltorn: { kat: 'ak', gfx: 'falltorn', fot: [2, 2], kost: 98000, tid: 120, stj: 3, pris: 12, kap: 8, sek: 12, glad: 38, intens: 0.8, drag: 2.0,
     namn: ['Drop Tower', 'Fritt fall'], text: ['Up, up, up … and down!', 'Upp, upp, upp … och ner!'] },
-  stockranna: { kat: 'ak', gfx: 'stockranna', fot: [5, 4], kost: 264000, tid: 180, stj: 4, pris: 13, kap: 6, sek: 16, glad: 40, intens: 0.35, drag: 2.2,
+  stockranna: { kat: 'ak', vatten: 'kraver', gfx: 'stockranna', fot: [5, 4], kost: 264000, tid: 180, stj: 4, pris: 13, kap: 6, sek: 16, glad: 40, intens: 0.35, drag: 2.2,
     namn: ['Log Flume', 'Stockränna'], text: ['A log boat and one big splash.', 'En stockbåt och ett stort plask.'] },
   bergbana: { kat: 'ak', gfx: 'bergbana', fot: [6, 4], kost: 420000, tid: 240, stj: 4, pris: 15, kap: 9, sek: 18, glad: 46, intens: 0.75, drag: 2.6,
     namn: ['Roller Coaster', 'Berg- och dalbana'], text: ['Hills, drops and a lot of screaming.', 'Backar, fall och väldigt mycket skrik.'] },
@@ -53,17 +53,17 @@ export const KATALOG = {
   // nya åk som forskas fram (akC: lugna, akD: fartfyllda)
   hoppborg: { kat: 'ak', gfx: 'hoppborg', fot: [3, 2], kost: 800, tid: 12, stj: 0, pris: 4, kap: 6, sek: 10, glad: 22, intens: 0.2, drag: 1.1,
     namn: ['Bouncy Castle', 'Hoppborg'], text: ['Jump, bounce and giggle.', 'Hoppa, studsa och fnissa.'] },
-  svanbatar: { kat: 'ak', gfx: 'svanbatar', fot: [4, 3], kost: 3600, tid: 25, stj: 1, pris: 5, kap: 8, sek: 16, glad: 24, intens: 0.02, drag: 1.3,
+  svanbatar: { kat: 'ak', vatten: 'gillar', gfx: 'svanbatar', fot: [4, 3], kost: 3600, tid: 25, stj: 1, pris: 5, kap: 8, sek: 16, glad: 24, intens: 0.02, drag: 1.3,
     namn: ['Swan Boats', 'Svanbåtar'], text: ['Pedal a swan round the pond.', 'Trampa runt dammen i en svan.'] },
   ballongkarusell: { kat: 'ak', gfx: 'ballongkarusell', fot: [3, 3], kost: 4400, tid: 28, stj: 1, pris: 6, kap: 8, sek: 12, glad: 26, intens: 0.15, drag: 1.4,
     namn: ['Balloon Ride', 'Ballongkarusell'], text: ['Little hot-air balloons that rise as they spin.', 'Små luftballonger som stiger när de snurrar.'] },
   minitag: { kat: 'ak', gfx: 'minitag', fot: [5, 3], kost: 6400, tid: 40, stj: 1, pris: 6, kap: 10, sek: 18, glad: 26, intens: 0.05, drag: 1.5,
     namn: ['Mini Train', 'Minitåget'], text: ['Choo choo! A little train through a tunnel.', 'Tut tut! Ett litet tåg genom en tunnel.'] },
-  labyrint: { kat: 'ak', gfx: 'labyrint', fot: [3, 3], kost: 15200, tid: 45, stj: 2, pris: 7, kap: 6, sek: 16, glad: 28, intens: 0.05, drag: 1.5,
+  labyrint: { kat: 'ak', tak: true, gfx: 'labyrint', fot: [3, 3], kost: 15200, tid: 45, stj: 2, pris: 7, kap: 6, sek: 16, glad: 28, intens: 0.05, drag: 1.5,
     namn: ['Mirror Maze', 'Spegellabyrint'], text: ['Find your way past a hundred of yourself.', 'Hitta ut förbi hundra av dig själv.'] },
-  lustigahuset: { kat: 'ak', gfx: 'lustigahuset', fot: [3, 3], kost: 20800, tid: 60, stj: 2, pris: 8, kap: 6, sek: 14, glad: 30, intens: 0.25, drag: 1.6,
+  lustigahuset: { kat: 'ak', tak: true, gfx: 'lustigahuset', fot: [3, 3], kost: 20800, tid: 60, stj: 2, pris: 8, kap: 6, sek: 14, glad: 30, intens: 0.25, drag: 1.6,
     namn: ['Fun House', 'Lustiga huset'], text: ['Wobbly floors and a rolling barrel.', 'Vingliga golv och en rullande tunna.'] },
-  radiobatar: { kat: 'ak', gfx: 'radiobatar', fot: [4, 3], kost: 23200, tid: 60, stj: 2, pris: 8, kap: 6, sek: 12, glad: 30, intens: 0.2, drag: 1.6,
+  radiobatar: { kat: 'ak', vatten: 'gillar', gfx: 'radiobatar', fot: [4, 3], kost: 23200, tid: 60, stj: 2, pris: 8, kap: 6, sek: 12, glad: 30, intens: 0.2, drag: 1.6,
     namn: ['Bumper Boats', 'Radiobåtar'], text: ['Bump and splash on the water.', 'Krocka och plaska på vattnet.'] },
   gokart: { kat: 'ak', gfx: 'gokart', fot: [5, 4], kost: 32000, tid: 80, stj: 2, pris: 10, kap: 4, sek: 14, glad: 34, intens: 0.35, drag: 1.8,
     namn: ['Go-Karts', 'Gokart'], text: ['Race round the track. Who wins?', 'Kör runt banan. Vem vinner?'] },
@@ -75,7 +75,7 @@ export const KATALOG = {
     namn: ['Space Rockets', 'Rymdraketerna'], text: ['Blast off and circle the tower.', 'Lyft och flyg runt tornet.'] },
   vattenrutschbana: { kat: 'ak', gfx: 'vattenrutschbana', fot: [3, 4], kost: 216000, tid: 150, stj: 4, pris: 12, kap: 4, sek: 10, glad: 40, intens: 0.45, drag: 2.0,
     namn: ['Water Slide', 'Vattenrutschbana'], text: ['Round and round and SPLASH!', 'Runt, runt och PLASK!'] },
-  forsranning: { kat: 'ak', gfx: 'forsranning', fot: [5, 4], kost: 312000, tid: 200, stj: 4, pris: 14, kap: 6, sek: 16, glad: 42, intens: 0.4, drag: 2.3,
+  forsranning: { kat: 'ak', vatten: 'kraver', gfx: 'forsranning', fot: [5, 4], kost: 312000, tid: 200, stj: 4, pris: 14, kap: 6, sek: 16, glad: 42, intens: 0.4, drag: 2.3,
     namn: ['River Rapids', 'Forsränning'], text: ['Round rafts down a foaming river.', 'Runda flottar nedför en skummande flod.'] },
   vildamusen: { kat: 'ak', gfx: 'vildamusen', fot: [5, 3], kost: 28000, tid: 60, stj: 2, pris: 14, kap: 6, sek: 15, glad: 44, intens: 0.8, drag: 2.4,
     namn: ['Wild Mouse', 'Vilda musen'], text: ['Sharp turns that feel like you will fly off.', 'Tvära kurvor där man tror att man flyger av.'] },
@@ -144,15 +144,27 @@ export const KATALOG = {
   damm: { kat: 'dekor', gfx: 'damm', fot: [2, 2], kost: 400, tid: 0, stj: 2, namn: ['Duck Pond', 'Andamm'], text: ['Water lilies and a duck.', 'Näckrosor och en anka.'], fin: 6 },
   hack: { kat: 'dekor', gfx: 'hack', fot: [1, 1], kost: 20, tid: 0, stj: 0, namn: ['Hedge', 'Häck'], text: ['A neat green hedge.', 'En prydlig grön häck.'], fin: 1 },
   solrosor: { kat: 'dekor', gfx: 'solrosor', fot: [1, 1], kost: 35, tid: 0, stj: 0, namn: ['Sunflowers', 'Solrosor'], text: ['Tall and sunny.', 'Höga och soliga.'], fin: 3 },
-  pumpor: { kat: 'dekor', gfx: 'pumpor', fot: [1, 1], kost: 45, tid: 0, stj: 1, namn: ['Pumpkins', 'Pumpor'], text: ['A cosy pile of pumpkins.', 'En mysig hög pumpor.'], fin: 3 },
+  pumpor: { kat: 'dekor', tema: 'spok', gfx: 'pumpor', fot: [1, 1], kost: 45, tid: 0, stj: 1, namn: ['Pumpkins', 'Pumpor'], text: ['A cosy pile of pumpkins.', 'En mysig hög pumpor.'], fin: 3 },
   fagelbad: { kat: 'dekor', gfx: 'fagelbad', fot: [1, 1], kost: 150, tid: 0, stj: 1, namn: ['Bird Bath', 'Fågelbad'], text: ['A little bird comes to splash.', 'En liten fågel kommer och plaskar.'], fin: 4 },
-  blomsterbage: { kat: 'dekor', gfx: 'blomsterbage', fot: [1, 1], kost: 220, tid: 0, stj: 1, namn: ['Rose Arch', 'Rosenbåge'], text: ['Climbing roses on a white arch.', 'Klätterrosor på en vit båge.'], fin: 5 },
+  blomsterbage: { kat: 'dekor', tema: 'saga', gfx: 'blomsterbage', fot: [1, 1], kost: 220, tid: 0, stj: 1, namn: ['Rose Arch', 'Rosenbåge'], text: ['Climbing roses on a white arch.', 'Klätterrosor på en vit båge.'], fin: 5 },
   ballongbage: { kat: 'dekor', gfx: 'ballongbage', fot: [2, 1], kost: 300, tid: 0, stj: 1, namn: ['Balloon Arch', 'Ballongbåge'], text: ['A rainbow of balloons.', 'En regnbåge av ballonger.'], fin: 5 },
-  hastskulptur: { kat: 'dekor', gfx: 'hastskulptur', fot: [1, 1], kost: 700, tid: 0, stj: 2, namn: ['Carousel Horse', 'Karusellhäst'], text: ['A painted horse on a plinth.', 'En målad häst på en sockel.'], fin: 7 },
+  hastskulptur: { kat: 'dekor', tema: 'saga', gfx: 'hastskulptur', fot: [1, 1], kost: 700, tid: 0, stj: 2, namn: ['Carousel Horse', 'Karusellhäst'], text: ['A painted horse on a plinth.', 'En målad häst på en sockel.'], fin: 7 },
   klocktorn: { kat: 'dekor', gfx: 'klocktorn', fot: [1, 1], kost: 900, tid: 0, stj: 2, namn: ['Park Clock', 'Parkklocka'], text: ['A tall clock that glows at night.', 'En hög klocka som lyser på natten.'], lampa: 3, fin: 6 },
   lekplats: { kat: 'dekor', gfx: 'lekplats', fot: [2, 2], kost: 1200, tid: 0, stj: 2, namn: ['Playground', 'Lekplats'], text: ['Slide, swing and sandpit.', 'Rutschkana, gunga och sandlåda.'], fin: 9 },
-  karusellstaty: { kat: 'dekor', gfx: 'karusellstaty', fot: [1, 1], kost: 1800, tid: 0, stj: 3, namn: ['Music Box', 'Speldosa'], text: ['A tiny carousel that turns and twinkles.', 'En liten karusell som snurrar och tindrar.'], lampa: 2, fin: 10 },
+  karusellstaty: { kat: 'dekor', tema: 'saga', gfx: 'karusellstaty', fot: [1, 1], kost: 1800, tid: 0, stj: 3, namn: ['Music Box', 'Speldosa'], text: ['A tiny carousel that turns and twinkles.', 'En liten karusell som snurrar och tindrar.'], lampa: 2, fin: 10 },
   staty: { kat: 'dekor', gfx: 'staty', fot: [1, 1], kost: 1500, tid: 0, stj: 3, namn: ['Pip Statue', 'Pip-staty'], text: ['A statue of the park cat.', 'En staty av parkkatten.'], fin: 10 },
+
+  // temadekoren (dekorB, sasong): tre saker ur samma tema intill ett åk som passar gör åkarna gladare
+  piratflagga: { kat: 'dekor', gfx: 'piratflagga', fot: [1, 1], kost: 120, tid: 0, stj: 1, tema: 'pirat', namn: ['Pirate Flag', 'Piratflagga'], text: ['Pirate Cove: put it by the Pirate Ship or a water ride.', 'Piratviken: ställ den vid Piratskeppet eller ett vattenåk.'], fin: 3 },
+  skattkista: { kat: 'dekor', gfx: 'skattkista', fot: [1, 1], kost: 160, tid: 0, stj: 1, tema: 'pirat', namn: ['Treasure Chest', 'Skattkista'], text: ['Pirate Cove: full of gold, but nailed down.', 'Piratviken: full av guld, men fastspikad.'], fin: 4 },
+  spokgravsten: { kat: 'dekor', gfx: 'spokgravsten', fot: [1, 1], kost: 140, tid: 0, stj: 2, tema: 'spok', namn: ['Ghost Stone', 'Spöksten'], text: ['Ghost Quarter: a small ghost peeks out.', 'Spökkvarteret: ett litet spöke tittar fram.'], fin: 3 },
+  kvistlykta: { kat: 'dekor', gfx: 'kvistlykta', fot: [1, 1], kost: 130, tid: 0, stj: 2, tema: 'spok', namn: ['Twig Lantern', 'Kvistlykta'], text: ['Ghost Quarter: swings and glows at night.', 'Spökkvarteret: gungar och lyser på natten.'], lampa: 3, fin: 3 },
+  rymdkupol: { kat: 'dekor', gfx: 'rymdkupol', fot: [1, 1], kost: 400, tid: 0, stj: 2, tema: 'rymd', namn: ['Space Dome', 'Rymdkupol'], text: ['Space Base: glowing plants from another planet.', 'Rymdbasen: lysande växter från en annan planet.'], lampa: 2, fin: 6 },
+  antenn: { kat: 'dekor', gfx: 'antenn', fot: [1, 1], kost: 250, tid: 0, stj: 2, tema: 'rymd', namn: ['Space Antenna', 'Rymdantenn'], text: ['Space Base: listens for visitors from far away.', 'Rymdbasen: lyssnar efter besökare långt bortifrån.'], fin: 4 },
+  svamphus: { kat: 'dekor', gfx: 'svamphus', fot: [1, 1], kost: 220, tid: 0, stj: 1, tema: 'saga', namn: ['Toadstool House', 'Svamphus'], text: ['Fairytale Wood: someone tiny lives here.', 'Sagoskogen: någon mycket liten bor här.'], lampa: 2, fin: 5 },
+  // regnet
+  paraply: { kat: 'stand', tak: true, gfx: 'paraply', fot: [2, 1], kost: 900, tid: 8, stj: 1, pris: 5, sek: 1.2, ger: 'paraply', glad: 10, drag: 0.2,
+    namn: ['Umbrella Stand', 'Paraplystånd'], text: ['When it rains, everyone wants one.', 'När det regnar vill alla ha ett.'] },
 
   // säsongens saker: går bara att bygga medan säsongen pågår, men står sedan kvar i parken (gfx/sasong.js, dekorB)
   isbana: { kat: 'ak', gfx: 'isbana', fot: [4, 3], kost: 2400, tid: 20, stj: 0, pris: 5, kap: 6, sek: 14, glad: 26, intens: 0.2, drag: 1.4, sasong: 'vinter',
@@ -169,9 +181,21 @@ export const KATALOG = {
   majstang: { kat: 'dekor', gfx: 'majstang', fot: [2, 2], kost: 600, tid: 0, stj: 0, namn: ['Maypole', 'Midsommarstång'], text: ['Flowers, ribbons and dancing.', 'Blommor, band och dans.'], fin: 9, sasong: 'midsommar' },
   godisbod: { kat: 'stand', gfx: 'godisbod', fot: [2, 1], kost: 900, tid: 8, stj: 0, pris: 4, sek: 1.5, ger: 'mat', item: 'munk', glad: 13, drag: 0.45, sasong: 'halloween',
     namn: ['Pumpkin Sweets', 'Godispumpan'], text: ['Trick or treat, straight from the pumpkin.', 'Bus eller godis, direkt ur pumpan.'] },
-  haxkittel: { kat: 'dekor', gfx: 'haxkittel', fot: [1, 1], kost: 200, tid: 0, stj: 0, namn: ['Witch\'s Cauldron', 'Häxkittel'], text: ['It bubbles and glows green.', 'Den bubblar och lyser grönt.'], lampa: 2, fin: 5, sasong: 'halloween' },
-  spoktrad: { kat: 'dekor', gfx: 'spoktrad', fot: [1, 1], kost: 150, tid: 0, stj: 0, namn: ['Spooky Tree', 'Spökträd'], text: ['Someone is looking out of the trunk.', 'Någon tittar ut ur stammen.'], lampa: 2, fin: 5, sasong: 'halloween' },
+  haxkittel: { kat: 'dekor', tema: 'spok', gfx: 'haxkittel', fot: [1, 1], kost: 200, tid: 0, stj: 0, namn: ['Witch\'s Cauldron', 'Häxkittel'], text: ['It bubbles and glows green.', 'Den bubblar och lyser grönt.'], lampa: 2, fin: 5, sasong: 'halloween' },
+  spoktrad: { kat: 'dekor', tema: 'spok', gfx: 'spoktrad', fot: [1, 1], kost: 150, tid: 0, stj: 0, namn: ['Spooky Tree', 'Spökträd'], text: ['Someone is looking out of the trunk.', 'Någon tittar ut ur stammen.'], lampa: 2, fin: 5, sasong: 'halloween' },
 };
+// ---------- temaområdena ----------
+export const TEMAN = [
+  { id: 'pirat', namn: ['Pirate Cove', 'Piratviken'], ak: ['piratskepp', 'svanbatar', 'radiobatar', 'stockranna', 'forsranning', 'vattenrutschbana'] },
+  { id: 'spok', namn: ['Ghost Quarter', 'Spökkvarteret'], ak: ['spokhus', 'labyrint', 'falltorn', 'vildamusen'] },
+  { id: 'rymd', namn: ['Space Base', 'Rymdbasen'], ak: ['raketer', 'blackfisk', 'radiobil', 'kedjeflyg'] },
+  { id: 'saga', namn: ['Fairytale Wood', 'Sagoskogen'], ak: ['karusell', 'tekoppar', 'drakbergbana', 'ballongkarusell', 'flygmatta', 'minitag', 'hjul', 'hoppborg'] },
+];
+export const TEMA_ANTAL = 3, TEMA_RUTOR = 2, TEMA_GLAD = 1.2, TEMA_DRAG = 1.15;   // tre dekorer inom två rutor från åket
+export const VATTEN_PRIS = 1.25;            // vattenåken ger mer när de ligger vid sjön eller dammen
+// ---------- vädret ----------
+// torrt = sekunder mellan skurarna, regn = hur länge det regnar. ute/inne = hur mycket oftare åk utan och med tak väljs i regnet
+export const VADER = { torrt: [150, 280], regn: [40, 60], stj: 1, ute: 0.3, inne: 1.9, bod: 1.3, paraply: 6, blot: 0.25, sol: 1.25 };
 // ---------- säsongerna ----------
 // fran/till = [månad, dag], påsken räknas ut för varje år. Den som bygger allt ur säsongen får ädelstenar, en gång per säsong och år.
 export const SASONGER = [

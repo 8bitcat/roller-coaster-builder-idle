@@ -1,13 +1,13 @@
 // Roller Coaster Builder: Idle – parken medan appen är öppen: besökarna (behov, val, köer, turer, skräp, ballonger),
 // attraktionernas turer och slitage, städarna, mekanikerna, maskotarna och dygnet. Allt i bildpunkter (en ruta = 16).
-import { PARAD, KOSTYMER, TYPER, TRIVS_GRANS, VILL_PER_AK, PRIS_TAL, PRIS_LUST, PRIS_MINNE, JONGLOR_RUTOR, KATALOG, GAST_MAX, GAST_BAS, GAST_PER_DRAG, FART, KO_MAX, BEHOV, SKRAP_GLAD, MORKT_GLAD, BALLONG_FLYG, GLAD_GRANS,
+import { VADER, SAS, TEMA_GLAD, TEMA_DRAG, PARAD, KOSTYMER, TYPER, TRIVS_GRANS, VILL_PER_AK, PRIS_TAL, PRIS_LUST, PRIS_MINNE, JONGLOR_RUTOR, KATALOG, GAST_MAX, GAST_BAS, GAST_PER_DRAG, FART, KO_MAX, BEHOV, SKRAP_GLAD, MORKT_GLAD, BALLONG_FLYG, GLAD_GRANS,
   SLITAGE, LAGA_SEK, LAGA_SJALV_SEK, LAGA_AUTO_SEK, SJALV_VANTA, DYGN_SEK, PERS_RADIE } from './data.js';
 import { S, spara, klar, ryktF, pris, prisF, turSek, kap, myntFaktor, dagRakna, ager, idag } from './lager.js';
-import { W, H, arVag, objekt, harKo, koLinje, utgang, faltTill, faltEntre, avst, nastaSteg, vandra, atkomstRutor, ljusPa, finPa, varldVersion, hittaObj, iKarta } from './varld.js';
+import { W, H, arVag, objekt, harKo, koLinje, utgang, faltTill, faltEntre, avst, nastaSteg, vandra, atkomstRutor, ljusPa, finPa, varldVersion, hittaObj, iKarta, tema } from './varld.js';
 import { himmel } from './natt.js';
 
 const RUTA = 16;
-export const P = { gaster: [], att: new Map(), skrap: [], korgar: new Map(), personal: [], flyg: [], tid: 0, nasta: 1, inkomst: [], glada: 0, paus: false, natt: 0, ton: 0xffffff, parad: null, paradGatt: false };
+export const P = { gaster: [], att: new Map(), skrap: [], korgar: new Map(), personal: [], flyg: [], tid: 0, nasta: 1, inkomst: [], glada: 0, paus: false, natt: 0, ton: 0xffffff, parad: null, paradGatt: false, vader: { typ: 'sol', kvar: 160, s: 0 } };
 let Hn = {};
 // utseendet avgör sorten (barn, gråhårig eller vuxen): vyn talar om det när bilderna är laddade
 let sort = () => 'vuxen';
@@ -99,10 +99,10 @@ function valj(g, nu) {
     const b = narmast(objekt().filter((o) => KATALOG[o.id]?.sitt && attLage(o).sitter.length < 2).map((o) => ({ o, d: har(o) })).filter((x) => x.d >= 0));
     if (b) return ga(g, b.o);
   }
-  const lista = kandidater((d, o) => (d.kat === 'ak' || d.kat === 'spel' || d.ger === 'ballong' || (d.ger === 'souvenir' && g.item !== 'souvenir') || (d.ger === 'mat' && g.hunger > 35) || (d.ger === 'dricka' && g.torst > 35)) && o.n !== g.senast);
+  const lista = kandidater((d, o) => (d.kat === 'ak' || d.kat === 'spel' || d.ger === 'ballong' || (d.ger === 'souvenir' && g.item !== 'souvenir') || (d.ger === 'paraply' && !g.paraply && regnar()) || (d.ger === 'mat' && g.hunger > 35) || (d.ger === 'dricka' && g.torst > 35)) && o.n !== g.senast);
   if (!lista.length) { g.vanta = slump(1, 3); g.akt -= 0.5; return null; }
   if (Math.random() < 0.08) { const v = onskar(g); if (v) bubbla(g, v, 2.4); }
-  const vikt = lista.map((x) => (KATALOG[x.o.id].drag || 0.3) * smak(g.typ, KATALOG[x.o.id]) * (prisF(x.o) < 1 ? 1 + (1 - prisF(x.o)) * PRIS_LUST : 1) * (1 + 0.1 * x.o.niva) / (1 + attLage(x.o).ko.length * 0.4) / (1 + x.d * 0.04));
+  const vikt = lista.map((x) => (KATALOG[x.o.id].drag || 0.3) * smak(g.typ, KATALOG[x.o.id]) * vaderF(KATALOG[x.o.id]) * (tema(x.o)?.klar ? TEMA_DRAG : 1) * (prisF(x.o) < 1 ? 1 + (1 - prisF(x.o)) * PRIS_LUST : 1) * (1 + 0.1 * x.o.niva) / (1 + attLage(x.o).ko.length * 0.4) / (1 + x.d * 0.04));
   let r = Math.random() * vikt.reduce((a, v) => a + v, 0);
   for (let k = 0; k < lista.length; k++) { r -= vikt[k]; if (r <= 0) return ga(g, lista[k].o); }
   return ga(g, lista[0].o);
@@ -165,7 +165,7 @@ function uppdateraGast(g, dt, nu, skrapRutor) {
   // paraden går förbi: stå kvar, titta och bli glad
   if (P.parad && paradNara(g, dt)) return;
   // behoven växer
-  g.hunger += dt * BEHOV.hunger; g.torst += dt * BEHOV.torst; g.wc += dt * BEHOV.wc; g.trott += dt * BEHOV.trott;
+  g.hunger += dt * BEHOV.hunger; g.torst += dt * BEHOV.torst * (P.natt < 0.1 && P.vader.s < 0.1 && SAS.nu !== 'vinter' ? VADER.sol : 1); g.wc += dt * BEHOV.wc; g.trott += dt * BEHOV.trott;
   if (g.fas === 'sitter') { g.trott = Math.max(0, g.trott - dt * 20); g.glad = Math.min(100, g.glad + dt * 1.5); g.sittT -= dt; if (g.sittT <= 0) { const a = attLage(g.mal); a.sitter = a.sitter.filter((x) => x !== g); g.sitter = false; g.fas = 'val'; g.senast = g.mal.n; g.mal = null; } return; }
   // skräp nära, mörka vägar och vackra saker
   if (iKarta(g.tx, g.ty)) {
@@ -174,6 +174,7 @@ function uppdateraGast(g, dt, nu, skrapRutor) {
     if (P.natt > 0.5) { if (!ljusPa(g.tx, g.ty)) { g.glad -= dt * MORKT_GLAD; if (Math.random() < dt * 0.05) bubbla(g, 'ledsen', 1.6); } else g.glad += dt * 0.25; }
     const fin = finPa(g.tx, g.ty); if (fin) g.glad += dt * Math.min(8, fin) * 0.05;
   }
+  if (regnar() && !g.paraply && g.fas !== 'sitter') { g.glad -= dt * VADER.blot; if (Math.random() < dt * 0.04) bubbla(g, 'regn', 2); if (g.fas === 'ko' && g.mal && !KATALOG[g.mal.id].tak) g.koT += dt; }
   if (g.hunger > 90 || g.torst > 90) g.glad -= dt * 0.8;
   g.glad = Math.max(0, Math.min(100, g.glad));
   // det man har i handen: äts upp, och sedan hamnar papperet i en korg eller på marken
@@ -318,7 +319,7 @@ function turKlar(o, a, d) {
     g.dold = false;
     // rätt sorts åk gör gladare, och ett fyndpris likaså
     const sm = d.kat === 'ak' ? (smak(g.typ, d) >= TRIVS_GRANS ? 1.12 : smak(g.typ, d) <= 0.5 ? 0.8 : 1) : 1, pf = prisF(o);
-    g.glad = Math.max(0, Math.min(100, g.glad + (d.glad || 0) * gladF * sm * slump(0.8, 1.1) + (pf < 1 ? (1 - pf) * 10 : (1 - pf) * 16)));
+    g.glad = Math.max(0, Math.min(100, g.glad + (d.glad || 0) * gladF * sm * (tema(o)?.klar ? TEMA_GLAD : 1) * slump(0.8, 1.1) + (pf < 1 ? (1 - pf) * 10 : (1 - pf) * 16)));
     if (pf > 1) g.tal -= (pf - 1) * PRIS_MINNE;   // plånboken krymper: nästa dyra åk lockar mindre
     g.akt -= 1; g.senast = o.n; g.fas = 'val'; g.vanta = slump(0.2, 1); g.mal = null;
     if (pf < 1 && Math.random() < 0.3) bubbla(g, 'fynd', 1.8);
@@ -328,6 +329,7 @@ function turKlar(o, a, d) {
     if (d.ger === 'mat') { g.hunger = 0; g.item = d.item; g.itemT = slump(6, 10); g.tappat = false; }
     if (d.ger === 'dricka') { g.torst = 0; g.item = d.item || 'dricka'; g.itemT = slump(5, 8); }
     if (d.pigg) g.trott = Math.max(0, g.trott - 50);
+    if (d.ger === 'paraply') { g.paraply = true; bubbla(g, 'hjarta', 2); }
     if (d.ger === 'souvenir') { g.item = 'souvenir'; g.itemT = 0; bubbla(g, 'hjarta', 2); }
     if (d.ger === 'ballong') { g.item = 'ballong'; g.ballong = (Math.random() * 6) | 0; S.ballonger++; dagRakna('ballong', 1); }
     if (d.ger === 'pris') { if (Math.random() < 0.4) { g.item = 'nalle'; g.itemT = 0; bubbla(g, 'hjarta', 2); } else bubbla(g, Math.random() < 0.5 ? 'glad' : 'pengar', 1.6); }
@@ -468,6 +470,21 @@ function avslutaHandling(p) {
   p.handling = null;
 }
 
+// ---------- vädret ----------
+// Sol, och ibland en regnskur (på vintern ett snöfall som bara är vackert). s = hur mycket det regnar just nu, 0–1.
+export const regnar = () => P.vader.s > 0.35 && SAS.nu !== 'vinter';
+export function borjaRegna(sek = slump(...VADER.regn)) { P.vader.typ = 'regn'; P.vader.kvar = sek; if (SAS.nu !== 'vinter') Hn.regn?.(true); }
+function uppdateraVader(dt) {
+  const v = P.vader; v.kvar -= dt;
+  if (v.kvar <= 0) {
+    if (v.typ === 'regn') { v.typ = 'sol'; v.kvar = slump(...VADER.torrt); Hn.regn?.(false); }
+    else if (S.guide.klar && S.stj >= VADER.stj) borjaRegna(); else v.kvar = 60;
+  }
+  const mal = v.typ === 'regn' ? 1 : 0; v.s += Math.max(-dt / 5, Math.min(dt / 5, mal - v.s));
+}
+// hur lockande något är i vädret just nu
+const vaderF = (d) => (!regnar() ? 1 : d.ger === 'paraply' ? VADER.paraply : d.kat === 'ak' ? (d.tak ? VADER.inne : VADER.ute) : VADER.bod);
+
 // ---------- paraden ----------
 // En gång per dygn, i skymningen: Pip går först med fanan, sedan maskotarna, från entrén längs vägarna till den plats som
 // ligger längst bort. Besökarna längs vägen stannar, tittar och blir gladare.
@@ -526,6 +543,7 @@ export function uppdatera(dt) {
   P.tid += dt;
   S.dygn = ((S.dygn || 0) + dt / DYGN_SEK) % 1;
   const h = himmel(S.dygn); P.natt = h.natt; P.ton = h.ton;
+  uppdateraVader(dt); if (P.vader.s > 0 && window.ARK) P.ton = window.ARK.mix(h.ton, 0x8e98b8, (SAS.nu === 'vinter' ? 0.2 : 0.55) * P.vader.s);
   if (S.dygn < 0.5) P.paradGatt = false;
   else if (!P.paradGatt && S.dygn > PARAD.start && S.dygn < PARAD.slut && S.guide.klar) { P.paradGatt = true; startaParad(); }
   uppdateraParad(dt);
@@ -566,7 +584,7 @@ export function plocka(k) { const n = P.skrap.indexOf(k); if (n < 0) return fals
 export function pigga(g) { if (!g || g.dold || g.pigg > 0 || g.fas === 'ut') return false; g.glad = Math.min(100, g.glad + 15); g.pigg = 6; bubbla(g, 'hjarta', 1.6); dagRakna('hjalp', 1); spara(); return true; }
 // vad besökaren tänker på just nu (när man trycker)
 export function tanke(g) {
-  if (g.dyrtT > 0) return 'dyrt';
+  if (g.dyrtT > 0) return 'dyrt'; if (regnar() && !g.paraply) return 'regn';
   if (g.wc > 70) return 'wc'; if (g.torst > 70) return 'torst'; if (g.hunger > 70) return 'hunger'; if (g.trott > 75) return 'trott';
   if (g.gron > 0.4) return 'yr'; { const v = onskar(g); if (v && g.id % 2) return v; } if (g.glad >= GLAD_GRANS) return 'glad'; if (g.glad < 30) return 'arg'; return 'hjarta';
 }

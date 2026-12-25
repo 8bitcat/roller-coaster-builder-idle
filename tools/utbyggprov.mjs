@@ -59,6 +59,26 @@ const DELAR = {
     const b = await q.ev(() => window.__G.senastFoto && window.__G.senastFoto.toDataURL('image/png').split(',')[1]); if (b) fs.writeFileSync(`shots/utb-${lang}-${W}-foto-BILD.png`, Buffer.from(b, 'base64')); q.koll('bilden finns', !!b);
     await q.pg.click('#foto button'); await q.tryck('foto_zoom', 700); await q.tryck('foto_stang', 500); q.koll('fotoläget stängs', await q.ev(() => !window.__G.foto && !!window.__zon('nav_bygg'))); await q.shot('efter');
   },
+  async vader() {
+    const q = await sida('vader', '2027-08-01T12:00:00');
+    await q.ev(() => { const V = window.__varld, S = window.__S; S.forsk.kand.push('paraply', 'spokhus'); S.stj = 3; for (const id of ['spokhus', 'paraply']) { const p = V.bastaPlats(id, 15, 28); if (p) V.placera(id, ...p); } for (const o of S.karta.obj) o.klar = 0; window.__sim(40); window.__S.dygn = 0.2; });
+    const r = await q.ev(() => { const P = window.__P, k = (id) => { const o = window.__S.karta.obj.find((x) => x.id === id); return o ? window.__sim$.attLage(o) : null; }; window.__sim$.borjaRegna(60); let par = 0; const ut = []; for (let i = 0; i < 12; i++) { window.__sim(3); ut.push(P.gaster.filter((g) => g.paraply).length); } return [P.vader.s, ut.join(' '), window.__S.karta.obj.map((o) => o.id).filter((x) => /spok|para/.test(x))]; });
+    q.koll('regnet och paraplyerna', r[0] > 0.9 && Math.max(...r[1].split(' ').map(Number)) > 0, JSON.stringify(r)); await q.pg.waitForTimeout(300); await q.shot('regn');
+    await q.ev(() => { window.__S.dygn = 0.8; }); await q.pg.waitForTimeout(300); await q.shot('regn-natt');
+    q.koll('regnet slutar', await q.ev(() => { window.__S.dygn = 0.2; window.__sim(40); return window.__P.vader.s === 0 && window.__P.vader.typ === 'sol'; }));
+  },
+  async sjo() {
+    const q = await sida('sjo', '2027-08-01T12:00:00');
+    const r = await q.ev(() => { const V = window.__varld, S = window.__S; S.mynt = 5e6; S.stj = 4; S.karta.omr = ['start', 'vast', 'norr', 'topp']; for (const i of ['svanbatar', 'forsranning', 'piratskepp', 'piratflagga', 'skattkista']) S.forsk.kand.push(i); V.lasVarld();
+      const ut = {}; ut.hinder = V.kanPlacera('forsranning', 14, 12).varfor; ut.tekopp = V.kanPlacera('tekoppar', 11, 1).varfor; for (let y = 20; y >= 0; y--) V.laggVag(15, y); ut.brygga = V.arVag(15, 3) && V.arVatten(15, 3);
+      const a = V.placera('svanbatar', 9, 1); ut.svan = a && a.vid; const b = V.placera('forsranning', 17, 5); ut.fors = !!b && b.vid; for (let x = 8; x > 0; x--) V.laggVag(x, 32); for (let y = 31; y > 24; y--) V.laggVag(6, y);
+      const p = V.placera('piratskepp', 16, 12); V.placera('piratflagga', 20, 12); V.placera('skattkista', 20, 13); ut.tema2 = V.tema(p).n; V.placera('piratflagga', 16, 11); ut.tema = V.tema(p).klar; window.__p = p.n; for (const o of S.karta.obj) o.klar = 0; window.__sim(5); window.__vy.visaRuta(15, 6, true); return ut; });
+    q.koll('sjön, bryggan och temat', r.hinder === 'kravvatten' && r.tekopp === 'vatten' && r.brygga && r.svan && r.fors && r.tema2 === 2 && r.tema, JSON.stringify(r));
+    await q.pg.waitForTimeout(400); await q.shot('topp'); await q.ev(() => window.__vy.visaRuta(4, 29, true)); await q.pg.waitForTimeout(300); await q.shot('damm');
+    await q.ev(() => window.__visa('obj', { n: window.__p })); await q.pg.waitForTimeout(400); await q.shot('tema'); await q.stang();
+    await q.ev(() => window.__visa('obj', { n: window.__S.karta.obj.find((o) => o.id === 'svanbatar').n })); await q.pg.waitForTimeout(400); await q.shot('vid'); await q.stang();
+    await q.ev(() => { window.__vy.visaRuta(18, 13, true); window.__vy.zooma(true); }); await q.pg.waitForTimeout(700); await q.shot('ut');
+  },
   async salj() {
     const q = await sida('salj', '2027-08-01T12:00:00');
     await q.ev(() => { window.__S.stj = 5; window.__S.gem = 77; window.__S.forsk.kand.push('hjul'); window.__lager.sokande('stadare'); window.__lager.anstall('stadare', 0); window.__visa('uppdrag'); }); await q.pg.waitForTimeout(400); await q.shot('uppdrag');
