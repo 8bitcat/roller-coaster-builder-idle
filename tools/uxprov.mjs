@@ -59,7 +59,33 @@ async function tvaFingrar(dx, dy) {
   await ev(() => { const [cx, cy, dx, dy, e] = window.__tva; e('pointerup', 12, cx + 30 + dx, cy + dy); e('pointerup', 11, cx - 30 + dx, cy + dy); });
   await pg.waitForTimeout(150);
 }
-const matt = {};
+const matt = {}, fel = [];
+const stangAllt = async () => { for (let k = 0; k < 8 && (await ev(() => !!window.__R.namn)); k++) { await ev(() => window.__stang()); await pg.waitForTimeout(150); } };
+// öppnar varje ruta (även de som kommer av sig själva) och listar tryckytorna som är lägre än 44 pt
+const UNDANTAG = /^(dimma|ram|guide_block|info|nasta_stj|hud_|tb_|nav_|zoom_|fler_\d|anst_)/;
+async function allaRutor() {
+  const ut = [];
+  await ev(() => { const L = window.__lager; L.sokande('stadare'); const p = L.anstall('stadare', 0); window.__provPers = p; window.__S.forsk.pagar = []; });
+  const tek = await ev(() => { const V = window.__varld; for (let y = 20; y < 36; y++) for (let x = 2; x < 28; x++) { const o = V.placera('tekoppar', x, y); if (o) { o.klar = 0; return o.n; } } return null; });
+  const lista = [['install'], ['sprak'], ['butik', { fran: 'prov' }], ['uppdrag'], ['gava'], ['personal'], ['sok', { typ: 'stadare' }], ['pers', 'PERS'], ['forsk'], ['mark'],
+    ['vanner'], ['kod', { s: '12' }], ['topp'], ['fler'], ['fyr'], ['erbjudande', { k: 'guldkassa' }], ['notis'], ['beloning', { text: 'Prov' }], ['info', { titel: 'Prov', text: 'Prov' }],
+    ['stjarna', { n: 2, text: 'Prov', mynt: 100, gem: 5 }], ['bort', { res: { sek: 4000, summa: 300 } }], ['obj', { n: tek }], ['gast', 'GAST']];
+  for (const [namn, data] of lista) {
+    await stangAllt();
+    await ev(([namn, data]) => {
+      let d = data;
+      if (d === 'PERS') d = { p: window.__provPers };
+      if (d === 'GAST') d = { q: window.__P.gaster.find((g) => !g.dold) || window.__P.gaster[0], tanke: ['Hi', 'Hej'] };
+      window.__visa(namn, d || {});
+    }, [namn, data]);
+    await pg.waitForTimeout(450);
+    const sm = await ev(() => { const r = document.getElementById('spel').getBoundingClientRect(), k = r.height / window.__V.H; return window.__zoner().filter((z) => z.gor).map((z) => [z.id, Math.round(z.w * k), Math.round(z.h * k * 10) / 10]); });
+    for (const [id, w, h] of sm) if (h < 43.5 && !UNDANTAG.test(id)) ut.push(`${namn}: ${id} ${w}×${h} pt`);
+    await shot('ruta-' + namn);
+  }
+  await stangAllt();
+  return ut;
+}
 try {
   await ev(() => { const S = window.__S; S.guide.klar = true; S.mynt = 90000; S.gem = 50; S.stj = 3; S.sett.placera_hjalp = true; window.__lager.spara(true); });
   for (let k = 0; k < 6 && (await ev(() => !!window.__R.namn)); k++) { await ev(() => window.__stang()); await pg.waitForTimeout(200); }
@@ -109,7 +135,14 @@ try {
   }
   matt.tillbaka = await zonPt('placera_av'); matt.bygg = await zonPt('bekrafta');
   console.log('  storlek i punkter', JSON.stringify(matt));
-} catch (e) { console.log('STOPP', e.message); await shot('stopp'); }
-console.log(errs.length ? 'FEL:\n' + [...new Set(errs)].slice(0, 12).join('\n') : 'Inga fel');
+  // u8: alla rutor – varje tryckyta ska vara minst 44 pt hög (ritad, utan den osynliga marginalen)
+  await tryck('placera_av');
+  await stangAllt();
+  const sma = await allaRutor();
+  console.log(sma.length ? `  ${sma.length} knappar under 44 pt:\n    ` + sma.join('\n    ') : '  alla knappar i rutorna är minst 44 pt');
+  if (sma.length) fel.push(sma.length + ' knappar under 44 pt');
+} catch (e) { console.log('STOPP', e.message); fel.push('STOPP'); await shot('stopp'); }
+if (errs.length) console.log('FEL:\n' + [...new Set(errs)].slice(0, 12).join('\n'));
+console.log(errs.length || fel.length ? 'Fel: ' + fel.join(', ') : 'Inga fel');
 await br.close(); srv.close();
-process.exit(errs.length ? 1 : 0);
+process.exit(errs.length || fel.length ? 1 : 0);

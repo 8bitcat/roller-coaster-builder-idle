@@ -227,6 +227,7 @@ export function baraZon(lista, ovrigt) {
   if (lista) ritas.push(...lista);
 }
 export const harZon = (id) => aktiva.some((z) => z.id === id);
+export const allaZoner = () => aktiva;
 export function zonAv(id) {
   if (!id.endsWith('*')) return aktiva.find((z) => z.id === id) || null;
   const pre = id.slice(0, -1);

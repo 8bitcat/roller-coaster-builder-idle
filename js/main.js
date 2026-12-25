@@ -1030,7 +1030,7 @@ if (lager.nySpelare) mat('ny_spelare');
   // några besökare finns redan i parken när man kommer tillbaka
   for (let i = 0; i < 40; i++) sim.uppdatera(0.5);
 })();
-Object.assign(window, { __visa: visa, __stang: stang, __V: V, __zon: skarm.zonAv, __guide: () => guide.guideSteg(), __sim: (sek) => { for (let i = 0; i < sek * 20; i++) sim.uppdatera(1 / 20); }, __varld: varld, __vy: vy, __lager: lager });
+Object.assign(window, { __visa: visa, __stang: stang, __V: V, __zon: skarm.zonAv, __zoner: skarm.allaZoner, __guide: () => guide.guideSteg(), __sim: (sek) => { for (let i = 0; i < sek * 20; i++) sim.uppdatera(1 / 20); }, __varld: varld, __vy: vy, __lager: lager });
 
 // ---------- bildrutan ----------
 let sistaRuta = performance.now(), stjT = 0, varNatt = P.natt > 0.5;
