@@ -1,4 +1,4 @@
-/* kopskydd.js (version 2, 24 dec 2026). Källa: D:\GamesProjects\appstore-oversikt\kopkollen\kopskydd.js – kopiera, ändra inte per app.
+/* kopskydd.js (version 3, 24 dec 2026). Källa: D:\GamesProjects\appstore-oversikt\kopkollen\kopskydd.js – kopiera, ändra inte per app.
  * Ska vara det FÖRSTA skriptet i <head>. Gör inget på webben. Lägger sig runt @capgo/native-purchases:
  *  1. Köp som blir klara när appen är stängd (en förälder godkänner, kortet byts, appen dog mitt i köpet) skickas av
  *     pluginen direkt vid start, innan spelet hunnit börja lyssna, och är då redan avslutade hos Apple. De fångas här,
@@ -15,7 +15,7 @@
   var C = window.Capacitor, NP;
   try { NP = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.NativePurchases; } catch (e) { return; }
   if (!NP || window.__kopskydd) return;
-  var KO = 'kopskydd:ko', lyssnare = [], X = window.__kopskydd = { version: 2 };
+  var KO = 'kopskydd:ko', lyssnare = [], X = window.__kopskydd = { version: 3 };
   var las = function () { try { var l = JSON.parse(localStorage.getItem(KO) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
   var skriv = function (l) { try { localStorage.setItem(KO, JSON.stringify(l.slice(-50))); } catch (e) { /* fullt */ } };
   var st = function (n, f) { try { window.stats8 && window.stats8.h(n, f); } catch (e) { /* ingen statistik */ } };
@@ -33,6 +33,7 @@
     var h = S.h;
     S.h = function (n, f) {
       n = String(n || ''); markera(n.replace(/^(kop_(?:start|avbrutet|fel|vantar)):.*/, '$1'));
+      if (/^kop_fel:/.test(n) && nu && nu.text && Date.now() - nu.t < 600000) return h.call(S, 'kop_fel', fyll(f));   // gamla namnet har ingen plats för Apples feltext
       if (UTFALL.test(n) && !(f && f.sku)) {
         // kop_start skickas före själva köpet: varan är inte känd än, så den väntar tills köpet börjar
         if (n === 'kop_start') { var gammal = f; setTimeout(function () { h.call(S, n, fyll(gammal)); }, 250); return; }
