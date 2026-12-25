@@ -1,13 +1,13 @@
 // Roller Coaster Builder: Idle – parken medan appen är öppen: besökarna (behov, val, köer, turer, skräp, ballonger),
 // attraktionernas turer och slitage, städarna, mekanikerna, maskotarna och dygnet. Allt i bildpunkter (en ruta = 16).
-import { TYPER, TRIVS_GRANS, VILL_PER_AK, PRIS_TAL, PRIS_LUST, PRIS_MINNE, JONGLOR_RUTOR, KATALOG, GAST_MAX, GAST_BAS, GAST_PER_DRAG, FART, KO_MAX, BEHOV, SKRAP_GLAD, MORKT_GLAD, BALLONG_FLYG, GLAD_GRANS,
+import { PARAD, KOSTYMER, TYPER, TRIVS_GRANS, VILL_PER_AK, PRIS_TAL, PRIS_LUST, PRIS_MINNE, JONGLOR_RUTOR, KATALOG, GAST_MAX, GAST_BAS, GAST_PER_DRAG, FART, KO_MAX, BEHOV, SKRAP_GLAD, MORKT_GLAD, BALLONG_FLYG, GLAD_GRANS,
   SLITAGE, LAGA_SEK, LAGA_SJALV_SEK, LAGA_AUTO_SEK, SJALV_VANTA, DYGN_SEK, PERS_RADIE } from './data.js';
-import { S, spara, klar, pris, prisF, turSek, kap, myntFaktor, dagRakna, ager, idag } from './lager.js';
+import { S, spara, klar, ryktF, pris, prisF, turSek, kap, myntFaktor, dagRakna, ager, idag } from './lager.js';
 import { W, H, arVag, objekt, harKo, koLinje, utgang, faltTill, faltEntre, avst, nastaSteg, vandra, atkomstRutor, ljusPa, finPa, varldVersion, hittaObj, iKarta } from './varld.js';
 import { himmel } from './natt.js';
 
 const RUTA = 16;
-export const P = { gaster: [], att: new Map(), skrap: [], korgar: new Map(), personal: [], flyg: [], tid: 0, nasta: 1, inkomst: [], glada: 0, paus: false, natt: 0, ton: 0xffffff };
+export const P = { gaster: [], att: new Map(), skrap: [], korgar: new Map(), personal: [], flyg: [], tid: 0, nasta: 1, inkomst: [], glada: 0, paus: false, natt: 0, ton: 0xffffff, parad: null, paradGatt: false };
 let Hn = {};
 // utseendet avgör sorten (barn, gråhårig eller vuxen): vyn talar om det när bilderna är laddade
 let sort = () => 'vuxen';
@@ -162,6 +162,8 @@ function uppdateraGast(g, dt, nu, skrapRutor) {
     if (gaSteg(g, dt, FART * 0.8)) { g.fas = 'val'; g.vanta = slump(0, 0.4); }
     return;
   }
+  // paraden går förbi: stå kvar, titta och bli glad
+  if (P.parad && paradNara(g, dt)) return;
   // behoven växer
   g.hunger += dt * BEHOV.hunger; g.torst += dt * BEHOV.torst; g.wc += dt * BEHOV.wc; g.trott += dt * BEHOV.trott;
   if (g.fas === 'sitter') { g.trott = Math.max(0, g.trott - dt * 20); g.glad = Math.min(100, g.glad + dt * 1.5); g.sittT -= dt; if (g.sittT <= 0) { const a = attLage(g.mal); a.sitter = a.sitter.filter((x) => x !== g); g.sitter = false; g.fas = 'val'; g.senast = g.mal.n; g.mal = null; } return; }
@@ -304,7 +306,7 @@ function uppdateraAtt(o, dt, nu) {
     a.ko = a.ko.filter((g) => !a.aker.includes(g));
     for (const g of a.aker) { g.fas = d.kat === 'ak' ? 'aker' : 'anvander'; g.dold = d.kat === 'ak'; g.gar = false; g.dir = 1; }
     a.fas = 'kor'; a.t = turSek(o); a.vant = 0; a.varv = 0;
-    const summa = Math.round(pris(o) * myntFaktor() * a.aker.length);
+    const summa = Math.round(pris(o) * myntFaktor() * ryktF() * a.aker.length);
     if (summa > 0) { P.inkomst[P.inkomst.length - 1][1] += summa / myntFaktor(); Hn.betalt?.(o, summa); tjanat(o, summa); }
     dagRakna('turer', a.aker.length); S.turer += a.aker.length;
   }
@@ -387,6 +389,7 @@ const iOmr = (p, x, y, r = PERS_RADIE) => !p.hem || Math.hypot(x - p.hem[0], y -
 function uppdateraPersonal(p, dt, nu, skrapRutor) {
   p.t += dt;
   if (p.hopp > 0) p.hopp -= dt;
+  if (p.parad) return;
   const fart = FART * (0.7 + 0.12 * sk(p, 0));   // städare och mekaniker: första färdigheten är farten
   if (p.hT > 0) {
     if (p.tar && p.hT < 0.4) { const m = p.tar; p.tar = null; if (!m.dold && !m.borta) { m.item = 'ballong'; m.ballong = p.ballong; m.glad = Math.min(100, m.glad + 10); bubbla(m, 'hjarta', 1.8); } }
@@ -465,12 +468,67 @@ function avslutaHandling(p) {
   p.handling = null;
 }
 
+// ---------- paraden ----------
+// En gång per dygn, i skymningen: Pip går först med fanan, sedan maskotarna, från entrén längs vägarna till den plats som
+// ligger längst bort. Besökarna längs vägen stannar, tittar och blir gladare.
+export function startaParad() {
+  const mask = P.personal.filter((p) => p.typ === 'maskot'); if (!mask.length || P.parad) return false;
+  const f = faltEntre(); let bast = null, bd = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const d = arVag(x, y) ? avst(f, x, y) : -1; if (d > bd && d <= PARAD.langst) { bd = d; bast = [x, y]; } }
+  if (bd < 6) return false;
+  const vag = [bast]; let [x, y] = bast;
+  for (let k = 0; k < 90 && avst(f, x, y) > 0; k++) { const s = nastaSteg(f, x, y); if (!s) break; [x, y] = s; vag.push(s); }
+  vag.reverse(); vag.unshift([15, H + 1], [15, H]);
+  const pts = vag.map(([a, c]) => [mitt(a), mitt(c)]), d = [0];
+  for (let i = 1; i < pts.length; i++) d.push(d[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const led = [{ typ: 'pip', fro: 0 }, ...mask.map((p) => ({ typ: 'maskot', kostym: p.kostym, fro: p.fro ?? p.nr, nr: p.nr }))];
+  for (let i = 0; led.length < PARAD.minst; i++) led.push({ typ: 'maskot', kostym: KOSTYMER[(i + mask.length) % KOSTYMER.length].id, fro: i * 7 + 3 });
+  for (const p of mask) { p.parad = true; if (p.tar) p.tar = null; p.handling = null; p.hT = 0; }
+  P.parad = { pts, d, tot: d[d.length - 1], s: 0, led, t: 0, slut: bast, nr: (P.paradNr = (P.paradNr || 0) + 1), pos: [] };
+  Hn.parad?.(true);
+  return true;
+}
+function uppdateraParad(dt) {
+  const q = P.parad; if (!q) return;
+  q.t += dt; q.s += PARAD.fart * dt;
+  q.pos = q.led.map((l, i) => {
+    const s = q.s - i * PARAD.avst; if (s < 0 || s > q.tot) return null;
+    let k = 1; while (k < q.d.length - 1 && q.d[k] < s) k++;
+    const a = q.pts[k - 1], c = q.pts[k], u = (s - q.d[k - 1]) / (q.d[k] - q.d[k - 1] || 1), dx = c[0] - a[0], dy = c[1] - a[1];
+    return { ...l, i, x: a[0] + dx * u, y: a[1] + dy * u, dir: Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 3 : 2) : dy > 0 ? 0 : 1, t: q.t + i * 0.13 };
+  });
+  if (q.s - (q.led.length - 1) * PARAD.avst < q.tot) return;
+  // framme: maskotarna går tillbaka till sina platser
+  for (const p of P.personal) if (p.parad) { p.parad = false; [p.tx, p.ty] = q.slut; p.x = mitt(p.tx); p.y = mitt(p.ty); p.steg = [p.tx, p.ty]; p.vag = []; p.slut = false; p.fran = null; p.handling = 'vinkar'; p.hT = 1.5; p.dir = 0; }
+  P.parad = null; Hn.parad?.(false);
+}
+function paradNara(g, dt) {
+  const q = P.parad; let bast = null, bd = PARAD.nara;
+  for (const p of q.pos) if (p) { const d = Math.hypot(p.x - g.x, p.y - g.y); if (d < bd) { bd = d; bast = p; } }
+  if (!bast) return false;
+  if (g.paradNr !== q.nr) { g.paradNr = q.nr; g.glad = Math.min(100, g.glad + PARAD.glad); q.glada = (q.glada || 0) + 1; if (g.id % 2) bubbla(g, 'hjarta', 2); }
+  if (g.fas !== 'gar' && g.fas !== 'val' && g.fas !== 'hem') return false;
+  // ett steg åt sidan om man står i vägen, sedan stilla med blicken mot tåget
+  const dx = bast.x - g.x, dy = bast.y - g.y;
+  if (bd < 9) { const v = 14 * dt; if (Math.abs(dy) < Math.abs(dx) || bast.dir > 1) g.y += (g.y >= bast.y ? 1 : -1) * v; else g.x += (g.x >= bast.x ? 1 : -1) * v; }
+  g.gar = false; g.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 3 : 2) : dy > 0 ? 0 : 1;
+  return true;
+}
+// parken är såld: allt som rörde sig i den gamla försvinner
+export function nollstall() {
+  Object.assign(P, { gaster: [], skrap: [], personal: [], flyg: [], inkomst: [], glada: 0, nasta: 0.5, parad: null, paradGatt: false });
+  P.att.clear(); P.korgar.clear(); koC.clear();
+}
+
 // ---------- en bildruta ----------
 export function uppdatera(dt) {
   const nu = Date.now();
   P.tid += dt;
   S.dygn = ((S.dygn || 0) + dt / DYGN_SEK) % 1;
   const h = himmel(S.dygn); P.natt = h.natt; P.ton = h.ton;
+  if (S.dygn < 0.5) P.paradGatt = false;
+  else if (!P.paradGatt && S.dygn > PARAD.start && S.dygn < PARAD.slut && S.guide.klar) { P.paradGatt = true; startaParad(); }
+  uppdateraParad(dt);
   const sek = Math.floor(P.tid);
   if (!P.inkomst.length || P.inkomst[P.inkomst.length - 1][0] !== sek) {
     P.inkomst.push([sek, 0]); if (P.inkomst.length > 61) P.inkomst.shift();

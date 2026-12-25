@@ -1,7 +1,7 @@
 // Roller Coaster Builder: Idle – det som sparas (localStorage) och ekonomin runt omkring: mynt, ädelstenar, kartan
 // (vägar och allt som står), marken, personalen, parkbetyget, Pips uppdrag, gåvan, fyrverkeriet och köpen.
 // Själva rutnätet (placera, riva, vägar, vägvisning) ligger i varld.js.
-import { PRIS_STEG, STAT_DAGAR, KATALOG, OMRADEN, NIVA_MAX, NIVA_PRIS, NIVA_FART, NIVA_KOSTF, STJ_KRAV, STJ_BELONING, PERSONAL, NAMN, SOK_ANTAL, SOK_KOST, BORTA_MAX_H, BORTA_F,
+import { SASONGER, SAS, sasongSaker, RYKTE_STJ, SALJ_START, PRIS_STEG, STAT_DAGAR, KATALOG, OMRADEN, NIVA_MAX, NIVA_PRIS, NIVA_FART, NIVA_KOSTF, STJ_KRAV, STJ_BELONING, PERSONAL, NAMN, SOK_ANTAL, SOK_KOST, BORTA_MAX_H, BORTA_F,
   FYR_TIMMAR, FYR_PAUS_H, UPPDRAG, UPPDRAG_START, UPPDRAG_GEM, UPPDRAG_ALLA_GEM, GAVOR, KOP, GEM_POT, BANK_GEM, KARTA, ENTRE,
   START_KAND, behoverForsk, forskKost, forskTid, FORSK_PLATSER } from './data.js';
 
@@ -35,7 +35,7 @@ function ny() {
     personal: [],
     forsk: { kand: [...START_KAND], pagar: [] }, extraBank: false,
     stj: 0, turer: 0, intakt: 0, takt: 0, ballonger: 0,
-    dygn: 0.12,
+    dygn: 0.12, rykte: 0, parker: 0, sas: {},
     dag: { d: '', turer: 0, bygg: 0, skrap: 0, laga: 0, glada: 0, mynt: 0, hjalp: 0, ballong: 0, klara: [], alla: false },
     gava: { i: 0, sista: '' }, svit: { n: 0, sista: '', bast: 0, forlat: '' },
     borta: Date.now(), fyr: 0, boost: 0,
@@ -306,6 +306,57 @@ export function geStjarna() {
   S.gem += bel.gem; S.mynt += bel.mynt;
   spara(true);
   return { n: S.stj, gem: bel.gem, mynt: bel.mynt };
+}
+
+// ---------- parkryktet: sälj parken och börja om ----------
+export const ryktF = () => 1 + RYKTE_STJ * (S.rykte || 0);
+export const kanSalja = () => S.stj >= STJ_KRAV.length;
+export const saljStart = () => SALJ_START * ((S.parker || 0) + 1);
+// ny äng: parken, personalen, stjärnorna och mynten börjar om. Ädelstenar, köp, uppfinningar och ryktet följer med.
+export function saljPark() {
+  if (!kanSalja()) return null;
+  const stj = S.stj, mynt = saljStart();
+  S.rykte = (S.rykte || 0) + stj; S.parker = (S.parker || 0) + 1;
+  S.karta = startKarta();
+  if (ager('mogul')) S.karta.omr = OMRADEN.map((o) => o.id);
+  Object.assign(S, { personal: [], sok: {}, mynt, takt: 0, stj: 0, dygn: 0.12 });
+  spara(true);
+  return { stj, mynt };
+}
+
+// ---------- säsongerna ----------
+function paskdag(ar) {   // Gauss/Meeus: påskdagen i den gregorianska kalendern
+  const a = ar % 19, c = (ar / 100) | 0, d = ar % 100, e = c >> 2, f = c % 4, h = (19 * a + c - e - ((c - (((c + 8) / 25) | 0) + 1) / 3 | 0) + 15) % 30, i = d >> 2, k = d % 4;
+  const l = (32 + 2 * f + 2 * i - h - k) % 7, m = ((a + 11 * h + 22 * l) / 451) | 0, n = h + l - 7 * m + 114;
+  return new Date(ar, ((n / 31) | 0) - 1, (n % 31) + 1);
+}
+// säsongen vid ett datum: { id, slut, nyckel } eller null
+export function sasongVid(d = new Date()) {
+  const ar = d.getFullYear();
+  for (const s of SASONGER) {
+    if (s.id === 'pask') { const p = paskdag(ar), fr = new Date(p), ti = new Date(p); fr.setDate(p.getDate() - 14); ti.setDate(p.getDate() + 8); if (d >= fr && d < ti) return { id: s.id, slut: ti, nyckel: s.id + ar }; continue; }
+    const over = s.fran[0] > s.till[0], md = (d.getMonth() + 1) * 100 + d.getDate(), a = s.fran[0] * 100 + s.fran[1], z = s.till[0] * 100 + s.till[1];
+    if (over ? md >= a || md <= z : md >= a && md <= z) { const slutAr = over && md >= a ? ar + 1 : ar; return { id: s.id, slut: new Date(slutAr, s.till[0] - 1, s.till[1] + 1), nyckel: s.id + slutAr }; }
+  }
+  return null;
+}
+export let sasong = null;
+export function kollaSasong() {
+  const d = globalThis.__datum ? new Date(globalThis.__datum) : new Date();
+  sasong = sasongVid(d); SAS.nu = sasong ? sasong.id : null;
+  if (sasong) sasong.dagar = Math.max(1, Math.ceil((sasong.slut - d) / DAG));
+  return sasong;
+}
+kollaSasong();
+export const sasLage = () => { if (!sasong) return null; if (!S.sas) S.sas = {}; const l = S.sas[sasong.nyckel] || (S.sas[sasong.nyckel] = { har: [], klar: false, sedd: false }); const saker = sasongSaker(sasong.id); return { ...sasong, l, saker, def: SASONGER.find((s) => s.id === sasong.id), har: saker.filter((k) => l.har.includes(k)).length }; };
+// något ur säsongen byggdes: bocka av det. Ger ädelstenarna när det sista är på plats.
+export function sasByggt(id) {
+  const s = sasLage(); if (!s || KATALOG[id].sasong !== s.id || s.l.har.includes(id)) return null;
+  s.l.har.push(id);
+  const klar2 = !s.l.klar && s.saker.every((k) => s.l.har.includes(k));
+  if (klar2) { s.l.klar = true; S.gem += s.def.gem; }
+  spara(true);
+  return { ny: true, klar: klar2, har: s.har + 1, av: s.saker.length, gem: s.def.gem, def: s.def };
 }
 
 // ---------- Pips uppdrag i dag ----------

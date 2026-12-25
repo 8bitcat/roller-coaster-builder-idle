@@ -153,13 +153,45 @@ export const KATALOG = {
   lekplats: { kat: 'dekor', gfx: 'lekplats', fot: [2, 2], kost: 1200, tid: 0, stj: 2, namn: ['Playground', 'Lekplats'], text: ['Slide, swing and sandpit.', 'Rutschkana, gunga och sandlåda.'], fin: 9 },
   karusellstaty: { kat: 'dekor', gfx: 'karusellstaty', fot: [1, 1], kost: 1800, tid: 0, stj: 3, namn: ['Music Box', 'Speldosa'], text: ['A tiny carousel that turns and twinkles.', 'En liten karusell som snurrar och tindrar.'], lampa: 2, fin: 10 },
   staty: { kat: 'dekor', gfx: 'staty', fot: [1, 1], kost: 1500, tid: 0, stj: 3, namn: ['Pip Statue', 'Pip-staty'], text: ['A statue of the park cat.', 'En staty av parkkatten.'], fin: 10 },
+
+  // säsongens saker: går bara att bygga medan säsongen pågår, men står sedan kvar i parken (gfx/sasong.js, dekorB)
+  isbana: { kat: 'ak', gfx: 'isbana', fot: [4, 3], kost: 2400, tid: 20, stj: 0, pris: 5, kap: 6, sek: 14, glad: 26, intens: 0.2, drag: 1.4, sasong: 'vinter',
+    namn: ['Ice Rink', 'Isbana'], text: ['Skate round under the fairy lights.', 'Åk skridskor under ljusslingorna.'] },
+  glogg: { kat: 'stand', gfx: 'glogg', fot: [2, 1], kost: 600, tid: 6, stj: 0, pris: 3, sek: 1.4, ger: 'dricka', item: 'kaffe', glad: 12, drag: 0.4, sasong: 'vinter',
+    namn: ['Mulled Juice', 'Glöggstånd'], text: ['Hot spiced juice and gingerbread.', 'Varm saftglögg och pepparkakor.'] },
+  julgran: { kat: 'dekor', gfx: 'julgran', fot: [1, 1], kost: 300, tid: 0, stj: 0, namn: ['Fairy-Light Tree', 'Ljusgran'], text: ['A tall tree full of lights.', 'En hög gran full av ljus.'], lampa: 3, fin: 7, sasong: 'vinter' },
+  snogubbe: { kat: 'dekor', gfx: 'snogubbe', fot: [1, 1], kost: 80, tid: 0, stj: 0, namn: ['Snowman', 'Snögubbe'], text: ['Carrot nose and a warm scarf.', 'Morotsnäsa och varm halsduk.'], fin: 4, sasong: 'vinter' },
+  honshus: { kat: 'dekor', gfx: 'honshus', fot: [2, 2], kost: 500, tid: 0, stj: 0, namn: ['Chicken Coop', 'Hönshus'], text: ['Three chicks pecking about.', 'Tre kycklingar som pickar.'], fin: 8, sasong: 'pask' },
+  paskagg: { kat: 'dekor', gfx: 'paskagg', fot: [1, 1], kost: 120, tid: 0, stj: 0, namn: ['Easter Egg', 'Påskägg'], text: ['A big painted egg.', 'Ett stort målat ägg.'], fin: 4, sasong: 'pask' },
+  paskris: { kat: 'dekor', gfx: 'paskris', fot: [1, 1], kost: 60, tid: 0, stj: 0, namn: ['Feather Twigs', 'Påskris'], text: ['Birch twigs with bright feathers.', 'Björkris med färgglada fjädrar.'], fin: 3, sasong: 'pask' },
+  jordgubbar: { kat: 'stand', gfx: 'jordgubbar', fot: [2, 1], kost: 700, tid: 6, stj: 0, pris: 4, sek: 1.5, ger: 'mat', item: 'glass', glad: 13, drag: 0.45, sasong: 'midsommar',
+    namn: ['Strawberry Stand', 'Jordgubbsstånd'], text: ['Strawberries and cake with cream.', 'Jordgubbar och tårta med grädde.'] },
+  majstang: { kat: 'dekor', gfx: 'majstang', fot: [2, 2], kost: 600, tid: 0, stj: 0, namn: ['Maypole', 'Midsommarstång'], text: ['Flowers, ribbons and dancing.', 'Blommor, band och dans.'], fin: 9, sasong: 'midsommar' },
+  godisbod: { kat: 'stand', gfx: 'godisbod', fot: [2, 1], kost: 900, tid: 8, stj: 0, pris: 4, sek: 1.5, ger: 'mat', item: 'munk', glad: 13, drag: 0.45, sasong: 'halloween',
+    namn: ['Pumpkin Sweets', 'Godispumpan'], text: ['Trick or treat, straight from the pumpkin.', 'Bus eller godis, direkt ur pumpan.'] },
+  haxkittel: { kat: 'dekor', gfx: 'haxkittel', fot: [1, 1], kost: 200, tid: 0, stj: 0, namn: ['Witch\'s Cauldron', 'Häxkittel'], text: ['It bubbles and glows green.', 'Den bubblar och lyser grönt.'], lampa: 2, fin: 5, sasong: 'halloween' },
+  spoktrad: { kat: 'dekor', gfx: 'spoktrad', fot: [1, 1], kost: 150, tid: 0, stj: 0, namn: ['Spooky Tree', 'Spökträd'], text: ['Someone is looking out of the trunk.', 'Någon tittar ut ur stammen.'], lampa: 2, fin: 5, sasong: 'halloween' },
 };
+// ---------- säsongerna ----------
+// fran/till = [månad, dag], påsken räknas ut för varje år. Den som bygger allt ur säsongen får ädelstenar, en gång per säsong och år.
+export const SASONGER = [
+  { id: 'vinter', namn: ['Winter Wonderland', 'Vinterland'], ikon: 'julgran', fran: [12, 1], till: [2, 28], gem: 25, text: ['Snow has fallen over the park!', 'Snön har fallit över parken!'] },
+  { id: 'pask', namn: ['Easter', 'Påsk'], ikon: 'paskagg', gem: 20, text: ['The chicks have hatched!', 'Kycklingarna har kläckts!'] },
+  { id: 'midsommar', namn: ['Midsummer', 'Midsommar'], ikon: 'majstang', fran: [6, 10], till: [6, 30], gem: 20, text: ['Time to dance round the maypole!', 'Dags att dansa runt stången!'] },
+  { id: 'halloween', namn: ['Halloween', 'Halloween'], ikon: 'haxkittel', fran: [10, 10], till: [11, 3], gem: 20, text: ['Something is stirring in the dark …', 'Något rör sig i mörkret …'] },
+];
+export const SAS = { nu: null };            // säsongens id just nu (lager.kollaSasong sätter det)
+export const sasongSaker = (id) => Object.keys(KATALOG).filter((k) => KATALOG[k].sasong === id);
+// ---------- parkryktet: sälj parken efter femte stjärnan och börja om med mer betalt ----------
+export const RYKTE_STJ = 0.1, SALJ_START = 5000;   // +10 % för alltid per stjärna; startbeloppet växer med varje såld park
+// ---------- paraden i skymningen ----------
+export const PARAD = { start: 0.56, slut: 0.62, fart: 24, avst: 17, langst: 46, nara: 44, glad: 12, minst: 5 };
 // ---------- forskningen ----------
 // Det spelaren kan bygga från början. Allt annat (utom entrén och köpen) forskas fram i labbet: det kostar mynt och tar
 // tid, och stjärnorna avgör hur långt man får forska. Klockan går även när spelet är stängt.
 export const START_KAND = ['karusell', 'tekoppar', 'glass', 'dricka', 'toalett', 'popcorn', 'lyckohjul',
   'bank', 'korg', 'lykta', 'trad', 'gran', 'buske', 'blommor', 'hack'];
-export const behoverForsk = (id) => !!KATALOG[id] && KATALOG[id].kat !== 'fast' && !KATALOG[id].kop && !START_KAND.includes(id);
+export const behoverForsk = (id) => !!KATALOG[id] && KATALOG[id].kat !== 'fast' && !KATALOG[id].kop && !KATALOG[id].sasong && !START_KAND.includes(id);
 export const forskKost = (id) => Math.max(80, Math.round((KATALOG[id]?.kost || 0) * 0.5 / 10) * 10);
 export const forskTid = (id) => [60, 600, 2700, 7200, 21600][KATALOG[id]?.stj || 0];
 export const FORSK_PLATSER = [1, 1, 2, 2, 3, 3];          // så många saker man forskar på samtidigt, per antal stjärnor
@@ -171,7 +203,7 @@ export const KATEGORIER = [
   { id: 'dekor', ikon: 'dekor', namn: ['Park', 'Park'] },
   { id: 'riv', ikon: 'riv', namn: ['Remove', 'Riv'], flik: ['Erase', 'Riv'] },   // flik = kortare namn under fliken
 ];
-export const listaKat = (kat) => Object.keys(KATALOG).filter((k) => KATALOG[k].kat === kat || (kat === 'stand' && KATALOG[k].kat === 'tjanst'));
+export const listaKat = (kat) => Object.keys(KATALOG).filter((k) => (KATALOG[k].kat === kat || (kat === 'stand' && KATALOG[k].kat === 'tjanst')) && (!KATALOG[k].sasong || KATALOG[k].sasong === SAS.nu));
 export const VAG_KOST = 10;
 export const RIV_TILLBAKA = 0.5;          // så stor del av priset man får tillbaka när man river
 
@@ -213,7 +245,7 @@ export const PERSONAL = {
     skill: [{ id: 'fart', namn: ['Speed', 'Fart'] }, { id: 'noggrann', namn: ['Thorough', 'Noggrann'] }] },
   mekaniker: { namn: ['Mechanic', 'Mekaniker'], text: ['Inspects the rides and fixes them when they break.', 'Ser över åkattraktionerna och lagar dem när de går sönder.'], kost: [400, 1200, 3500, 9000, 20000, 45000], ikon: 'nyckel',
     skill: [{ id: 'fart', namn: ['Speed', 'Fart'] }, { id: 'skicklig', namn: ['Skill', 'Skicklighet'] }] },
-  maskot: { namn: ['Mascot', 'Maskot'], text: ['A costumed friend who hands out balloons.', 'En figur i dräkt som delar ut ballonger.'], kost: [800, 2400, 6000, 14000, 30000, 60000], ikon: 'maskot',
+  maskot: { namn: ['Mascot', 'Maskot'], text: ['Hands out balloons and walks in the parade at dusk.', 'Delar ut ballonger och går i paraden i skymningen.'], kost: [800, 2400, 6000, 14000, 30000, 60000], ikon: 'maskot',
     skill: [{ id: 'charm', namn: ['Charm', 'Charm'] }, { id: 'givmild', namn: ['Generous', 'Givmild'] }] },
   jonglor: { namn: ['Juggler', 'Jonglör'], text: ['Entertains the queues, so waiting does not make visitors sad.', 'Underhåller köerna, så att ingen blir ledsen av att vänta.'], kost: [600, 1800, 5000, 12000, 26000, 52000], ikon: 'jonglor',
     skill: [{ id: 'racker', namn: ['Reach', 'Räckvidd'] }, { id: 'rolig', namn: ['Funny', 'Rolig'] }] },

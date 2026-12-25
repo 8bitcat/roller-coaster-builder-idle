@@ -1,0 +1,75 @@
+// Prov av utbyggnaderna i 1.1: node tools/utbyggprov.mjs [sv] [390 844 3] [del …]
+// delar: sasong (s6), parad (s8), foto (s3), salj (s5). Utan del körs alla samtidigt i var sin sida.
+import { chromium } from 'playwright';
+import { startServer } from './serve.mjs';
+import fs from 'node:fs';
+const arg = process.argv.slice(2), lang = arg[0] || 'sv', W = +(arg[1] || 390), H = +(arg[2] || 844), Dp = +(arg[3] || 3);
+const srv = await startServer(0), PORT = srv.address().port;
+const br = await chromium.launch({ args: ['--use-angle=d3d11'] });
+fs.mkdirSync('shots', { recursive: true });
+const fel = [];
+async function sida(namn, datum) {
+  const cx = await br.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: Dp, hasTouch: true }), pg = await cx.newPage();
+  pg.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) fel.push(namn + ': ' + m.text()); });
+  pg.on('pageerror', (e) => fel.push(namn + ': PAGEERROR ' + e.message + ' ' + (e.stack || '').split('\n').slice(1, 3).join(' | ')));
+  for (const [u, s] of [['stats', 204], ['appar', 503], ['coaster', 503]]) await pg.route(`**/${u}.8bitcat.io/**`, (r) => r.fulfill({ status: s, body: '' }));
+  await pg.addInitScript((d) => { if (!sessionStorage.getItem('prov')) { localStorage.clear(); sessionStorage.setItem('prov', '1'); } if (d) window.__datum = d; }, datum);
+  await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}&notch=1`);
+  for (let k = 0; !(await pg.evaluate(() => !!(window.__G && window.__zon && window.__vy))); k++) { if (fel.length || k > 300) throw new Error('startar inte'); await pg.waitForTimeout(100); }
+  const q = { pg, ev: (f, a) => pg.evaluate(f, a), shot: (n) => pg.screenshot({ path: `shots/utb-${lang}-${W}-${namn}-${n}.png` }),
+    koll: (n, ok, info = '') => { console.log(ok ? '  ok ' : '  FEL', namn, n, info); if (!ok) fel.push(namn + ' ' + n); },
+    stang: async () => { for (let k = 0; k < 8 && (await q.ev(() => !!window.__R.namn)); k++) { await q.ev(() => window.__stang()); await pg.waitForTimeout(120); } },
+    tryck: async (id, v = 400) => { const p = await q.ev((i) => { const z = window.__zon(i); if (!z) return null; const r = document.getElementById('spel').getBoundingClientRect(), k = r.height / window.__V.H; return [(z.x + z.w / 2) * k, (z.y + z.h / 2) * k]; }, id); if (!p) throw new Error('hittar inte ' + id); await pg.mouse.click(...p); await pg.waitForTimeout(v); } };
+  await q.ev(() => { const S = window.__S, V = window.__varld; S.guide.klar = true; S.sett.placera_hjalp = true; S.mynt = 90000; S.stj = 2; S.gava.sista = window.__lager.idag();
+    for (let y = 30; y > 22; y--) V.laggVag(15, y); for (let x = 9; x < 23; x++) V.laggVag(x, 25);
+    for (const [id, x, y] of [['glass', 12, 31], ['tekoppar', 19, 28], ['trad', 10, 27], ['trad', 11, 28], ['gran', 9, 29], ['buske', 13, 27], ['korsbar', 12, 29], ['hack', 13, 26]]) { if (!S.forsk.kand.includes(id)) S.forsk.kand.push(id); V.placera(id, x, y, x); }
+    for (const o of S.karta.obj) o.klar = 0; S.karta.obj.find((o) => o.id === 'karusell').niva = 3; window.__sim(40); });
+  return q;
+}
+const DELAR = {
+  async sasong() {
+    const q = await sida('sasong', '2027-01-10T12:00:00');
+    await q.pg.waitForTimeout(1600); q.koll('säsongsrutan öppnas själv', await q.ev(() => window.__R.namn === 'sasong')); await q.shot('ruta');
+    await q.tryck('sas_isbana', 700); await q.shot('placera');
+    q.koll('isbanan går att placera', await q.ev(() => window.__L.typ === 'placera' && window.__L.id === 'isbana'));
+    const gem = await q.ev(() => { const V = window.__varld, S = window.__S; window.__vy.satLage('titta'); for (const [id, x, y] of [['isbana', 16, 20], ['glogg', 12, 24], ['julgran', 13, 33], ['snogubbe', 17, 34]]) { for (let k = 0, xx = x; k < 60; k++) { const px = 8 + (xx - 8 + k) % 14, py = y + Math.floor(k / 14); const o = V.placera(id, px, py, 3); if (o) { o.klar = 0; break; } } } return S.gem; });
+    const r = await q.ev(() => ['isbana', 'glogg', 'julgran', 'snogubbe'].map((id) => window.__lager.sasByggt(id)));
+    q.koll('samlingen blir klar', r[3] && r[3].klar && (await q.ev(() => window.__S.gem)) === gem + 25, JSON.stringify(r.map((x) => x && x.har)));
+    await q.ev(() => { window.__sim(30); window.__S.dygn = 0.3; }); await q.pg.waitForTimeout(500); await q.shot('vinter-dag');
+    await q.ev(() => { window.__S.dygn = 0.8; }); await q.pg.waitForTimeout(400); await q.shot('vinter-natt'); await q.ev(() => { window.__S.dygn = 0.3; });
+    await q.ev(() => window.__vy.zooma(true)); await q.pg.waitForTimeout(700); await q.shot('vinter-ut'); await q.ev(() => window.__vy.zooma(false));
+    const d = await q.ev(() => ['2027-02-28T20:00', '2027-03-01T08:00', '2027-03-28T10:00', '2027-04-06T10:00', '2028-04-16T10:00', '2027-06-20T10:00', '2027-10-31T10:00', '2027-12-24T10:00', '2027-08-01T10:00'].map((x) => (window.__lager.sasongVid(new Date(x)) || {}).nyckel || '-').join(' '));
+    q.koll('datumen', d === 'vinter2027 - pask2027 - pask2028 midsommar2027 halloween2027 vinter2028 -', d);
+    for (const [x, n] of [['2027-03-28T10:00', 'pask'], ['2027-06-20T10:00', 'midsommar'], ['2027-10-31T10:00', 'halloween']]) { await q.ev((x) => { window.__datum = x; window.__lager.kollaSasong(); }, x); await q.stang(); await q.ev(() => window.__visa('sasong')); await q.pg.waitForTimeout(400); await q.shot(n); }
+  },
+  async parad() {
+    const q = await sida('parad', '2027-08-01T12:00:00');
+    await q.ev(() => { window.__lager.sokande('maskot'); window.__lager.anstall('maskot', 0); window.__sim(5); window.__S.dygn = 0.555; });
+    const g = await q.ev(() => { for (let i = 0; i < 40; i++) window.__sim(0.1); return !!window.__P.parad; }); q.koll('paraden startar i skymningen', g);
+    const st = await q.ev(() => { const P = window.__P; window.__sim(9); const s = P.gaster.filter((x) => x.paradNr); return [P.parad && P.parad.pos.filter(Boolean).length, s.length, P.gaster.length]; }); q.koll('besökarna stannar', st[1] > 0, JSON.stringify(st));
+    await q.ev(() => { const p = window.__P.parad.pos.find(Boolean); window.__vy.visaRuta(p.x / 16, p.y / 16 + 1, true); }); await q.pg.waitForTimeout(250); await q.shot('tag'); await q.pg.waitForTimeout(2500); await q.shot('tag2');
+    q.koll('paraden tar slut', await q.ev(() => { let k = 0; while (window.__P.parad && k++ < 80) window.__sim(1); return !window.__P.parad && window.__P.personal.every((p) => !p.parad); }));
+    q.koll('bara en gång per dygn', await q.ev(() => { window.__S.dygn = 0.57; window.__sim(1); return !window.__P.parad; }));
+  },
+  async foto() {
+    const q = await sida('foto', '2027-08-01T12:00:00');
+    await q.ev(() => window.__visa('install')); await q.pg.waitForTimeout(400); await q.shot('meny'); await q.tryck('in_foto', 600); await q.shot('lage');
+    await q.tryck('foto_ljus', 500); await q.shot('natt'); await q.tryck('foto_zoom', 800); await q.shot('ut');
+    await q.tryck('foto_ta', 900); q.koll('bilden visas när den inte kan delas', await q.ev(() => !!document.querySelector('#foto img'))); await q.shot('tagen');
+    const b = await q.ev(() => window.__G.senastFoto && window.__G.senastFoto.toDataURL('image/png').split(',')[1]); if (b) fs.writeFileSync(`shots/utb-${lang}-${W}-foto-BILD.png`, Buffer.from(b, 'base64')); q.koll('bilden finns', !!b);
+    await q.pg.click('#foto button'); await q.tryck('foto_zoom', 700); await q.tryck('foto_stang', 500); q.koll('fotoläget stängs', await q.ev(() => !window.__G.foto && !!window.__zon('nav_bygg'))); await q.shot('efter');
+  },
+  async salj() {
+    const q = await sida('salj', '2027-08-01T12:00:00');
+    await q.ev(() => { window.__S.stj = 5; window.__S.gem = 77; window.__S.forsk.kand.push('hjul'); window.__lager.sokande('stadare'); window.__lager.anstall('stadare', 0); window.__visa('uppdrag'); }); await q.pg.waitForTimeout(400); await q.shot('uppdrag');
+    await q.tryck('salj', 500); await q.shot('ruta'); await q.tryck('salj_ja', 1700); await q.shot('ny');
+    const s = await q.ev(() => { const S = window.__S; return [S.stj, S.rykte, S.parker, S.mynt, S.gem, S.personal.length, S.forsk.kand.includes('hjul'), S.karta.obj.length, window.__lager.ryktF()]; });
+    q.koll('parken börjar om med ryktet', s[0] === 0 && s[1] === 5 && s[2] === 1 && s[4] === 77 && s[5] === 0 && s[6] && s[8] === 1.5, JSON.stringify(s));
+    await q.stang(); await q.ev(() => { window.__sim(60); window.__visa('park'); }); await q.pg.waitForTimeout(400); await q.shot('park');
+    q.koll('besökarna kommer till den nya parken', await q.ev(() => window.__P.gaster.length > 3 && window.__P.inkomst.some((x) => x[1] > 0)));
+  },
+};
+const vilka = arg.slice(4).length ? arg.slice(4) : Object.keys(DELAR);
+await Promise.all(vilka.map((d) => DELAR[d]().catch((e) => fel.push(d + ' STOPP ' + e.message))));
+console.log(fel.length ? 'FEL: ' + fel.join('\n') : 'Inga fel');
+await br.close(); srv.close(); process.exit(fel.length ? 1 : 0);

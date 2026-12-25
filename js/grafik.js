@@ -110,6 +110,9 @@ const IKON = {
   forska: [ // labbets glaskolv med turkos dryck och bubblor
     '....TTTT....', '....wccC..e.', '....wccC....', '...wcccCC.e.', '..wcccccCC..', '.wEeeEEEEEC.',
     '.EeEEEEeEEf.', 'wEEEEEEEEEff', 'wEEeEEEEEEff', 'wEEEEEEeEEff', '.CffffffffC.', '............'],
+  kamera: [ // en kamera med stort objektiv och blixt
+    '............', '...kkkk.....', '.R.SSSS..yy.', 'ssssssssssYs', 'SSSSwwwwSSSS', 'kkkwbBBNwkkk',
+    'kkkwBwBNwkkk', 'kkkwBBNNwkkk', 'kkkwNNNNwkkk', 'SSSSwwwwSSSS', 'kkkkkkkkkkkk', '............'],
   // vägläget
   hand: [ // en öppen hand som flyttar kartan
     '...pp.pp....', '.pp.pp.pp...', '.pPppPppP...', '.pPppPppP...', '.pPppPppP.pp', '.pppppppppP.',

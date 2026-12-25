@@ -3,7 +3,7 @@
 // med lampor och ljuspölar, byggförhandsvisningen och fingret på kartan (titta, lägga väg, riva, placera).
 // Grafiken kommer från js/gfx/ (Fable, Drömgården-stilen). Saknas en modul ritas enkla lådor.
 import { g as skarmG, cv, V, pek, zon, nypBas } from './skarm.js';
-import { KATALOG, OMRADEN, KARTA, PERS_RADIE, LAGA_AUTO_SEK, LAGA_SJALV_SEK } from './data.js';
+import { SAS, KATALOG, OMRADEN, KARTA, PERS_RADIE, LAGA_AUTO_SEK, LAGA_SJALV_SEK } from './data.js';
 import { S, klar, turSek } from './lager.js';
 import { W, H, arVag, arAgd, objPa, objekt, vagMask, varldVersion, kanPlacera, kanFlytta, kanVag, iKarta, bastaPlats, atkomstRutor, koPa, harKo, koMask, koSlut, startKo, ingang, kanKo, hittaObj } from './varld.js';
 import { P, attLage, satSort } from './sim.js';
@@ -15,7 +15,7 @@ let g = skarmG;
 export const GFX = { SPR: {}, MARK: null, MENY: {}, FOLK: null, klar: false };
 const UTAN_NIVA = new Set();   // motiven som inte själva ritar nivå 5 och 10: de får flaggor, lampor och guldkant här
 export async function laddaGrafik() {
-  const moduler = ['mark', 'dekor', 'akA', 'akB', 'stand', 'folk', 'akC', 'akD', 'standB', 'dekorB'];
+  const moduler = ['mark', 'dekor', 'akA', 'akB', 'stand', 'folk', 'akC', 'akD', 'standB', 'dekorB', 'sasong'];
   const svar = await Promise.allSettled(moduler.map((m) => import(`./gfx/${m}.js`)));
   svar.forEach((s, i) => {
     if (s.status !== 'fulfilled') { console.warn('grafik saknas:', moduler[i], s.reason?.message); return; }
@@ -211,6 +211,7 @@ export function visaOvanfor(mx, my) {
 }
 // ett tryck på kartan
 function tryck() {
+  if (H_.bara?.()) return;   // fotoläget: bara dra och zooma
   const sx = pek.x, sy = pek.y, [mx, my] = tillKarta(sx, sy), [tx, ty] = [Math.floor(mx / RUTA), Math.floor(my / RUTA)];
   if (LAGE.typ === 'vag') { if (!LAGE.flytta) H_.vag?.(tx, ty, false); return; }
   if (LAGE.typ === 'riv') { H_.riv?.(tx, ty, false); return; }
@@ -293,7 +294,52 @@ function ritaMark() {
     const r = Array.isArray(o.r[0]) ? o.r[0] : o.r;
     MK.saljskylt(k, (r[0] + Math.floor(r[2] / 2) + M) * RUTA, (r[1] + Math.floor(r[3] / 2) + M) * RUTA);
   }
+  if (snoNu) snoa(k, bw, bh);
   markV = varldVersion(); markOmr = S.karta.omr.join();
+}
+// ---------- vintern: allt grönt på marken blir snö, granarna får vita grenar ----------
+let snoNu = false;
+const SNO = [[172, 0xffffff], [152, 0xf4f7f8], [132, 0xe2eaf0], [112, 0xc6d6e4], [92, 0x9db8cc], [70, 0x4c7c78], [0, 0x2c5654]];
+function snoa(k, w, h, grans = 0) {
+  const im = k.getImageData(0, 0, w, h), d = im.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i], gg = d[i + 1], bb = d[i + 2];
+    if (d[i + 3] < 200 || gg < r * 1.04 || gg < bb * 1.1) continue;
+    const l = (r * 3 + gg * 6 + bb) / 10;
+    if (l < grans) continue;
+    for (const [m, f] of SNO) if (l >= m) { d[i] = f >> 16; d[i + 1] = (f >> 8) & 255; d[i + 2] = f & 255; break; }
+  }
+  k.putImageData(im, 0, 0);
+}
+const SNOIGA = new Set(['trad', 'gran', 'buske', 'hack', 'korsbar']), snoBild = new Map();
+// ett träd med snö: bladens ljusa delar och varje överkant blir vita. (x, y) som för motivets egen rita()
+function ritaSnoig(id, s, x, y, L) {
+  const nr = id + (((L.fro | 0) % 9) + 9) % 9;
+  let c = snoBild.get(nr);
+  if (!c) {
+    c = document.createElement('canvas'); c.width = 48; c.height = 72;
+    const k = c.getContext('2d', { willReadFrequently: true }); s.rita(k, 16, 48, 0.01, { ...L, natt: 0, fro: (((L.fro | 0) % 9) + 9) % 9 });
+    const im = k.getImageData(0, 0, 48, 72), d = im.data, a = (i, j) => (j < 0 ? 0 : d[(j * 48 + i) * 4 + 3]);
+    const vit = [];
+    for (let i = 0; i < 48; i++) for (let j = 0; j < 60; j++) if (a(i, j) > 200) {
+      const q = (j * 48 + i) * 4, l = (d[q] * 3 + d[q + 1] * 6 + d[q + 2]) / 10, blad = d[q + 1] > d[q + 2] * 1.05 || id === 'korsbar';
+      if (l < 60 || !blad) continue;                       // konturen och stammen
+      let upp = 0; while (upp < 4 && a(i, j - 1 - upp) > 200 && (d[((j - 1 - upp) * 48 + i) * 4 + 1] > 70 || upp < 1)) upp++;
+      if (upp < 3) vit.push([q, upp < 2 ? 0xfdfdfb : 0xd6e2ec]); else if (l > 128) vit.push([q, 0xeef3f6]);
+    }
+    for (const [q, f] of vit) { d[q] = f >> 16; d[q + 1] = (f >> 8) & 255; d[q + 2] = f & 255; }
+    k.putImageData(im, 0, 0);
+    snoBild.set(nr, c);
+  }
+  g.drawImage(c, x - 16, y - 48);
+}
+// flingorna: långsamt snett neråt över hela vyn, i skärmens rutnät så att de följer med när man drar kartan lite
+function ritaSnofall(t, n) {
+  for (let i = 0; i < n; i++) {
+    const v = 9 + (i % 4) * 5, st = i % 5 === 0 ? 2 : 1;
+    const x = RV.x + ((((i * 97.3 + t * (4 + (i % 3) * 3) + Math.sin(t * 0.8 + i) * 5 - KAM.x * 0.5) % RV.w) + RV.w) % RV.w), y = RV.y + ((((i * 57.7 + t * v - KAM.y * 0.5) % RV.h) + RV.h) % RV.h);
+    g.fillStyle = i % 3 ? '#ffffff' : '#dbe6f0'; g.fillRect(Math.round(x), Math.round(y), st, st);
+  }
 }
 // skogen utanför kartan, som ett upprepat mönster (8×8 rutor), ett mönster per duk
 let skogC = null;
@@ -305,6 +351,7 @@ function skogMonster() {
     const k = skogC.getContext('2d'); k.imageSmoothingEnabled = false;
     for (let ty = 0; ty < 8; ty++) for (let tx = 0; tx < 8; tx++) { if (GFX.MARK?.skog) GFX.MARK.skog(k, tx * RUTA, ty * RUTA, tx - 8, ty - 8, 0); else fyll(k, tx * RUTA, ty * RUTA, '#386c2e'); }
   }
+  if (snoNu && !skogC.sno) { snoa(skogC.getContext('2d'), skogC.width, skogC.height); skogC.sno = true; }
   const p = g.createPattern(skogC, 'repeat');
   skogP.set(g, p);
   return p;
@@ -326,6 +373,8 @@ function zoomDuk() {
   zg.imageSmoothingEnabled = false;
   return zg;
 }
+// duken med kartan när den är utzoomad (fotot läggs ihop av den och spelets duk)
+export const zoomBild = () => (zf() !== 1 ? zcv : null);
 function zoomDukAv() { if (zcv && zcv.style.display !== 'none') zcv.style.display = 'none'; }
 // vyn på duken som ritas (RV), i kartbildpunkter: nära = skärmens vy, utzoomat = zoomdukens från (0, 0)
 const RV = { x: 0, y: 0, w: 0, h: 0 };
@@ -378,6 +427,23 @@ function ritaPersonal(p, sx, sy, t) {
   g.fillStyle = '#fff8ec'; g.fillRect(sx - 1, hy, 1, 1);
 }
 
+// paraden: Pip med fanan först, sedan maskotarna som vinkar i tur och ordning, konfetti och ett varmt sken på kvällen
+const KONF = ['#e8604c', '#f6d050', '#5a8ee0', '#86c04a', '#f6a0c0', '#fff8ec'];
+function ritaParadled(p, sx, sy) {
+  const F = GFX.FOLK; if (!F) return;
+  if (P.natt > 0.02) ljusLista.push([sx, sy - 6, 26, 0xffe0a0, 0.8]);
+  if (p.typ === 'pip') {
+    F.pip(g, sx, sy, p.t, { dir: p.dir, gar: true });
+    const v = Math.floor(p.t * 6) % 2, fx = sx + 7;
+    g.fillStyle = '#2a1c1e'; g.fillRect(fx - 1, sy - 34, 3, 28); g.fillRect(fx + 1, sy - 34, 15, 11);
+    g.fillStyle = '#d8b088'; g.fillRect(fx, sy - 33, 1, 26);
+    g.fillStyle = '#e8604c'; g.fillRect(fx + 2, sy - 33, 13, 9); g.fillStyle = '#ff9a84'; g.fillRect(fx + 2, sy - 33 + v, 13, 1); g.fillStyle = '#c23e3a'; g.fillRect(fx + 2, sy - 25, 13, 1);
+    g.fillStyle = '#f6d050'; g.fillRect(fx + 8, sy - 32, 1, 1); g.fillRect(fx + 6, sy - 31, 5, 2); g.fillRect(fx + 7, sy - 29, 3, 1); g.fillRect(fx + 6, sy - 28, 1, 1); g.fillRect(fx + 10, sy - 28, 1, 1);
+  } else F.maskot(g, sx, sy, p.t, p.kostym || 'bjorn', { fro: p.fro, dir: p.dir, gar: (p.t + p.i * 0.7) % 3 > 0.8, handling: (p.t + p.i * 0.7) % 3 > 0.8 ? null : 'vinkar', natt: P.natt });
+  // konfettin yr runt tåget
+  for (let i = 0; i < 5; i++) { const a = (p.t * 0.7 + i * 0.37 + p.i * 0.21) % 1, n = i * 13 + p.i * 29 + Math.floor(p.t * 0.7 + i * 0.37 + p.i * 0.21) * 7; g.fillStyle = KONF[n % 6]; g.fillRect(Math.round(sx - 12 + (n * 17) % 25 + Math.sin(p.t * 5 + i) * 2), Math.round(sy - 40 + a * 40), (Math.floor(p.t * 8) + i) % 2 ? 2 : 1, 1); }
+}
+
 // ---------- en bildruta av parken ----------
 const ljusLista = [], lampLista = [], animT = new Map();
 let ramDt = 0;
@@ -386,6 +452,7 @@ export function rita(t, dt) {
   styr(dt);
   zon('karta', KAM.vx, KAM.vy, KAM.vw, KAM.vh, tryck, { ljud: null, nyp: 0 });
   if (!GFX.klar) return;
+  if (snoNu !== (SAS.nu === 'vinter')) { snoNu = SAS.nu === 'vinter'; skogC = null; skogP.clear(); mark = null; }
   if (!mark || markV !== varldVersion() || markOmr !== S.karta.omr.join()) ritaMark();
   const z = zf();
   if (z !== 1) {
@@ -436,7 +503,9 @@ function ritaParken(t) {
     if (sx < RV.x - 12 || sx > RV.x + RV.w + 12 || sy < RV.y - 4 || sy > RV.y + RV.h + 40) continue;
     lista.push({ y: sy + (q.sitter ? 2 : 0), f: () => ritaGast(q, sx, sy, t) });
   }
+  if (P.parad) for (const p of P.parad.pos) if (p) { const sx = ox + Math.round(p.x), sy = oy + Math.round(p.y); lista.push({ y: sy + 1, f: () => ritaParadled(p, sx, sy) }); }
   for (const p of P.personal) {
+    if (p.parad) continue;
     const sx = ox + Math.round(p.x), sy = oy + Math.round(p.y);
     if (sx < RV.x - 14 || sx > RV.x + RV.w + 14 || sy < RV.y - 4 || sy > RV.y + RV.h + 40) continue;
     lista.push({ y: sy, f: () => ritaPersonal(p, sx, sy, t) });
@@ -467,6 +536,7 @@ function ritaParken(t) {
     for (const f of P.flyg) F.ballongFlyg(g, ox + f.x, oy + f.y - f.t * 22, f.t, f.farg);
   }
   ritaEffekter(ox, oy, t);
+  if (snoNu) ritaSnofall(t, Math.round(RV.w * RV.h / 1600));
   for (const [sx, sy] of skyltLista) ritaSkylt(sx, sy, t);
   skyltLista.length = 0;
   for (const o of objekt()) {
@@ -522,7 +592,7 @@ function ritaObj(o, d, s, x, y, t, nu, natt) {
   // det nybyggda studsar till
   const ny = nyT.get(o.n);
   if (ny != null) { if (ny > 0.55) nyT.delete(o.n); else { nyT.set(o.n, ny + ramDt); y -= Math.round(Math.abs(Math.sin(ny * 11.4)) * 5 * (1 - ny / 0.55)); } }
-  try { s.rita(g, x, y, tt, L); } catch (e) { void e; }
+  try { if (snoNu && SNOIGA.has(d.gfx)) ritaSnoig(d.gfx, s, x, y, L); else s.rita(g, x, y, tt, L); } catch (e) { void e; }
   const pynt = o.niva >= 5 && UTAN_NIVA.has(d.gfx);
   if (pynt) ritaNiva(o, d, x, y, t);
   g.globalAlpha = 1;
