@@ -17,6 +17,7 @@ fs.mkdirSync('shots', { recursive: true });
 const pre = `zoom-${lang}-${W}-`;
 for (const f of fs.readdirSync('shots')) if (f.startsWith(pre)) fs.rmSync('shots/' + f);
 await pg.addInitScript(() => { if (!sessionStorage.getItem('prov')) { localStorage.clear(); sessionStorage.setItem('prov', '1'); } });
+await pg.addInitScript(() => { window.__datum = '2026-08-15T12:00'; });   // ingen säsong, annars öppnar vinterrutan sig mitt i provet
 await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}&notch=1`);
 await pg.waitForFunction(() => window.__G && window.__zon && window.__vy, null, { timeout: 60000 });
 const n = { i: 0 };

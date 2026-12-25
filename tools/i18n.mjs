@@ -20,6 +20,7 @@ function samla() {
       const en = avEsc(m[1]), sv = avEsc(m[2]);
       if (!/[A-Za-z]/.test(en) || /^\d+$/.test(en) || /^#[0-9a-f]{3,8}$/i.test(en)) continue;
       if (f === 'main.js' && /^\d{10}$/.test(en)) continue;
+      if (/^(start|kop\w*|ljud|lugnt|tb_\w+)$/.test(en)) continue;   // namn i koden, inte texter
       if (!ut.has(en)) ut.set(en, { en, sv, fil: f });
     }
   }

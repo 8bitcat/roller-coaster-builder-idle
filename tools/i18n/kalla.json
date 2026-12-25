@@ -1,39 +1,43 @@
 [
  {
-  "en": "Brightpier",
-  "sv": "Brightpier"
+  "en": "Brightpier Meadow",
+  "sv": "Brightpierängen"
  },
  {
-  "en": "Forest Dell",
-  "sv": "Skogsdalen"
+  "en": "West Grove",
+  "sv": "Västra lunden"
  },
  {
-  "en": "Spooky Hill",
-  "sv": "Spökkullen"
+  "en": "East Field",
+  "sv": "Östra fältet"
  },
  {
-  "en": "Space Harbour",
-  "sv": "Rymdhamnen"
+  "en": "North Hill",
+  "sv": "Norra backen"
  },
  {
-  "en": "Crystal Cove",
-  "sv": "Kristallviken"
+  "en": "Corner Woods",
+  "sv": "Hörnskogarna"
+ },
+ {
+  "en": "Lakeside Top",
+  "sv": "Sjötoppen"
+ },
+ {
+  "en": "Entrance",
+  "sv": "Entré"
+ },
+ {
+  "en": "Visitors arrive here. Paths must connect to it.",
+  "sv": "Här kommer besökarna in. Vägarna måste hänga ihop med den."
  },
  {
   "en": "Carousel",
   "sv": "Karusell"
  },
  {
-  "en": "Painted horses go round and round.",
+  "en": "Painted horses that go round and round.",
   "sv": "Målade hästar som snurrar runt."
- },
- {
-  "en": "Ice Cream Stand",
-  "sv": "Glasstånd"
- },
- {
-  "en": "Hungry visitors love a cone. Some drop it.",
-  "sv": "Hungriga besökare älskar en strut. Några tappar den."
  },
  {
   "en": "Teacups",
@@ -44,12 +48,212 @@
   "sv": "Snurrande koppar. Åkarna blir lite gröna."
  },
  {
-  "en": "Popcorn Cart",
-  "sv": "Popcornvagn"
+  "en": "Ferris Wheel",
+  "sv": "Pariserhjul"
  },
  {
-  "en": "Warm, salty popcorn for hungry visitors.",
-  "sv": "Varma, salta popcorn till hungriga besökare."
+  "en": "A slow ride with a view over the whole park.",
+  "sv": "En lugn tur med utsikt över hela parken."
+ },
+ {
+  "en": "Chair Swings",
+  "sv": "Kedjekarusell"
+ },
+ {
+  "en": "The seats fly out wide when it spins fast.",
+  "sv": "Sätena flyger ut när den snurrar fort."
+ },
+ {
+  "en": "Bumper Cars",
+  "sv": "Radiobilar"
+ },
+ {
+  "en": "Bump, spin and laugh.",
+  "sv": "Krocka, snurra och skratta."
+ },
+ {
+  "en": "Pirate Ship",
+  "sv": "Piratskepp"
+ },
+ {
+  "en": "A big swinging ship. Hold on to your hat!",
+  "sv": "Ett stort gungande skepp. Håll i hatten!"
+ },
+ {
+  "en": "Ghost House",
+  "sv": "Spökhus"
+ },
+ {
+  "en": "Creaking doors and a friendly ghost. Lovely at night.",
+  "sv": "Knarrande dörrar och ett snällt spöke. Mysigast på natten."
+ },
+ {
+  "en": "Drop Tower",
+  "sv": "Fritt fall"
+ },
+ {
+  "en": "Up, up, up … and down!",
+  "sv": "Upp, upp, upp … och ner!"
+ },
+ {
+  "en": "Log Flume",
+  "sv": "Stockränna"
+ },
+ {
+  "en": "A log boat and one big splash.",
+  "sv": "En stockbåt och ett stort plask."
+ },
+ {
+  "en": "Roller Coaster",
+  "sv": "Berg- och dalbana"
+ },
+ {
+  "en": "Hills, drops and a lot of screaming.",
+  "sv": "Backar, fall och väldigt mycket skrik."
+ },
+ {
+  "en": "Dragon Coaster",
+  "sv": "Drakbergbanan"
+ },
+ {
+  "en": "Your own dragon coaster with its own roar. +25% happiness.",
+  "sv": "En egen drakbergbana med eget vrål. +25 % glädje."
+ },
+ {
+  "en": "Bouncy Castle",
+  "sv": "Hoppborg"
+ },
+ {
+  "en": "Jump, bounce and giggle.",
+  "sv": "Hoppa, studsa och fnissa."
+ },
+ {
+  "en": "Swan Boats",
+  "sv": "Svanbåtar"
+ },
+ {
+  "en": "Pedal a swan round the pond.",
+  "sv": "Trampa runt dammen i en svan."
+ },
+ {
+  "en": "Balloon Ride",
+  "sv": "Ballongkarusell"
+ },
+ {
+  "en": "Little hot-air balloons that rise as they spin.",
+  "sv": "Små luftballonger som stiger när de snurrar."
+ },
+ {
+  "en": "Mini Train",
+  "sv": "Minitåget"
+ },
+ {
+  "en": "Choo choo! A little train through a tunnel.",
+  "sv": "Tut tut! Ett litet tåg genom en tunnel."
+ },
+ {
+  "en": "Mirror Maze",
+  "sv": "Spegellabyrint"
+ },
+ {
+  "en": "Find your way past a hundred of yourself.",
+  "sv": "Hitta ut förbi hundra av dig själv."
+ },
+ {
+  "en": "Fun House",
+  "sv": "Lustiga huset"
+ },
+ {
+  "en": "Wobbly floors and a rolling barrel.",
+  "sv": "Vingliga golv och en rullande tunna."
+ },
+ {
+  "en": "Bumper Boats",
+  "sv": "Radiobåtar"
+ },
+ {
+  "en": "Bump and splash on the water.",
+  "sv": "Krocka och plaska på vattnet."
+ },
+ {
+  "en": "Go-Karts",
+  "sv": "Gokart"
+ },
+ {
+  "en": "Race round the track. Who wins?",
+  "sv": "Kör runt banan. Vem vinner?"
+ },
+ {
+  "en": "Octopus",
+  "sv": "Bläckfisken"
+ },
+ {
+  "en": "Eight wiggly arms that spin and swoop.",
+  "sv": "Vickande armar som snurrar och dyker."
+ },
+ {
+  "en": "Magic Carpet",
+  "sv": "Flygande mattan"
+ },
+ {
+  "en": "A carpet that swings all the way round.",
+  "sv": "En matta som svingar hela varvet runt."
+ },
+ {
+  "en": "Space Rockets",
+  "sv": "Rymdraketerna"
+ },
+ {
+  "en": "Blast off and circle the tower.",
+  "sv": "Lyft och flyg runt tornet."
+ },
+ {
+  "en": "Water Slide",
+  "sv": "Vattenrutschbana"
+ },
+ {
+  "en": "Round and round and SPLASH!",
+  "sv": "Runt, runt och PLASK!"
+ },
+ {
+  "en": "River Rapids",
+  "sv": "Forsränning"
+ },
+ {
+  "en": "Round rafts down a foaming river.",
+  "sv": "Runda flottar nedför en skummande flod."
+ },
+ {
+  "en": "Wild Mouse",
+  "sv": "Vilda musen"
+ },
+ {
+  "en": "Sharp turns that feel like you will fly off.",
+  "sv": "Tvära kurvor där man tror att man flyger av."
+ },
+ {
+  "en": "Your Own Coaster",
+  "sv": "Egen bana"
+ },
+ {
+  "en": "Draw the track yourself: hills, drops and turns.",
+  "sv": "Rita spåret själv: backar, fall och kurvor."
+ },
+ {
+  "en": "Ice Cream Stand",
+  "sv": "Glasstånd"
+ },
+ {
+  "en": "Hungry visitors love a cone. Some drop it.",
+  "sv": "Hungriga besökare älskar en strut. Några tappar den."
+ },
+ {
+  "en": "Lemonade Stand",
+  "sv": "Lemonadstånd"
+ },
+ {
+  "en": "Cold lemonade for thirsty visitors.",
+  "sv": "Kall lemonad till törstiga besökare."
  },
  {
   "en": "Toilets",
@@ -60,20 +264,20 @@
   "sv": "Utan toaletter går besökarna hem sura."
  },
  {
-  "en": "Ferris Wheel",
-  "sv": "Pariserhjul"
+  "en": "Popcorn Cart",
+  "sv": "Popcornvagn"
  },
  {
-  "en": "A slow ride with a view over the sea.",
-  "sv": "En lugn tur med utsikt över havet."
+  "en": "Warm, salty popcorn.",
+  "sv": "Varma, salta popcorn."
  },
  {
-  "en": "Tombola",
-  "sv": "Tombola"
+  "en": "Hot Dog Stand",
+  "sv": "Korvkiosk"
  },
  {
-  "en": "Spin the wheel and win a teddy bear.",
-  "sv": "Snurra hjulet och vinn en nalle."
+  "en": "A hot dog with mustard fills you up.",
+  "sv": "En korv med senap mättar ordentligt."
  },
  {
   "en": "Candy Floss",
@@ -84,132 +288,772 @@
   "sv": "Rosa sockermoln på en pinne."
  },
  {
-  "en": "Roller Coaster",
-  "sv": "Bergbana"
- },
- {
-  "en": "Hills, drops and a lot of screaming.",
-  "sv": "Backar, fall och väldigt mycket skrik."
- },
- {
-  "en": "Bumper Cars",
-  "sv": "Radiobilar"
- },
- {
-  "en": "Bump, spin and laugh. The pier's favourite.",
-  "sv": "Krocka, snurra och skratta. Pirens favorit."
- },
- {
-  "en": "Log Flume",
-  "sv": "Stockrännan"
- },
- {
-  "en": "A log boat and one big splash.",
-  "sv": "En stockbåt och ett stort plask."
- },
- {
-  "en": "Ghost House",
-  "sv": "Spökhus"
- },
- {
-  "en": "Creaking doors and a friendly ghost.",
-  "sv": "Knarrande dörrar och ett snällt spöke."
- },
- {
-  "en": "Rocket Ride",
-  "sv": "Rymdraket"
- },
- {
-  "en": "Little rockets that fly round a tower.",
-  "sv": "Små raketer som flyger runt ett torn."
- },
- {
-  "en": "Crystal Swings",
-  "sv": "Kristallgungorna"
- },
- {
-  "en": "Swings that fly out in a shining circle.",
-  "sv": "Gungor som flyger ut i en glittrande ring."
- },
- {
-  "en": "Dragon Coaster",
-  "sv": "Drakbergbanan"
- },
- {
-  "en": "Your own dragon coaster with its own roar. +25% happiness in the zone.",
-  "sv": "En egen drakbergbana med eget vrål. +25 % glädje i zonen."
- },
- {
-  "en": "Pumpkin Stand",
-  "sv": "Pumpastånd"
- },
- {
-  "en": "Halloween Night: pumpkin pie and lanterns.",
-  "sv": "Halloweenkväll: pumpapaj och lyktor."
- },
- {
-  "en": "Lemonade Stand",
-  "sv": "Lemonadstånd"
- },
- {
-  "en": "Summer Festival: cold lemonade with ice.",
-  "sv": "Sommarfestival: kall lemonad med is."
- },
- {
-  "en": "Cocoa Hut",
-  "sv": "Kakaostuga"
- },
- {
-  "en": "Winter Lights: hot cocoa and marshmallows.",
-  "sv": "Vinterljus: varm kakao med marshmallows."
- },
- {
   "en": "Balloon Stand",
   "sv": "Ballongstånd"
  },
  {
-  "en": "Spring Fair: a balloon for every child.",
-  "sv": "Vårmarknad: en ballong till varje barn."
+  "en": "A balloon for every child. Some fly away.",
+  "sv": "En ballong till varje barn. Några flyger iväg."
  },
  {
-  "en": "Halloween Night",
-  "sv": "Halloweenkväll"
+  "en": "Coffee Cart",
+  "sv": "Kaffevagn"
  },
  {
-  "en": "Summer Festival",
-  "sv": "Sommarfestival"
+  "en": "Hot coffee for tired grown-ups.",
+  "sv": "Varmt kaffe till trötta vuxna."
  },
  {
-  "en": "Winter Lights",
-  "sv": "Vinterljus"
+  "en": "Fries Cart",
+  "sv": "Pommesvagn"
  },
  {
-  "en": "Spring Fair",
-  "sv": "Vårmarknad"
+  "en": "Crispy fries in a paper cone.",
+  "sv": "Krispig pommes i en strut."
+ },
+ {
+  "en": "Donut Shop",
+  "sv": "Munkbod"
+ },
+ {
+  "en": "Warm sugar donuts.",
+  "sv": "Varma sockermunkar."
+ },
+ {
+  "en": "Pizza Oven",
+  "sv": "Pizzabod"
+ },
+ {
+  "en": "A slice straight from the stone oven.",
+  "sv": "En bit direkt ur stenugnen."
+ },
+ {
+  "en": "Souvenir Shop",
+  "sv": "Souvenirbod"
+ },
+ {
+  "en": "Pennants, hats and spinners to take home.",
+  "sv": "Vimplar, mössor och snurror att ta med hem."
+ },
+ {
+  "en": "Face Painting",
+  "sv": "Ansiktsmålning"
+ },
+ {
+  "en": "Become a tiger, a butterfly or a dragon.",
+  "sv": "Bli en tiger, en fjäril eller en drake."
+ },
+ {
+  "en": "Wheel of Fortune",
+  "sv": "Lyckohjul"
+ },
+ {
+  "en": "Spin the wheel and win a teddy bear.",
+  "sv": "Snurra hjulet och vinn en nalle."
+ },
+ {
+  "en": "Duck Pond",
+  "sv": "Ankdamm"
+ },
+ {
+  "en": "Fish up a duck and win a prize. Every child wins!",
+  "sv": "Fiska upp en anka och vinn ett pris. Alla barn vinner!"
+ },
+ {
+  "en": "Ring Toss",
+  "sv": "Ringkastning"
+ },
+ {
+  "en": "Land a ring on a bottle.",
+  "sv": "Få en ring runt en flaska."
+ },
+ {
+  "en": "Tin Can Alley",
+  "sv": "Burkkastning"
+ },
+ {
+  "en": "Knock the whole pyramid down!",
+  "sv": "Kasta ner hela pyramiden!"
+ },
+ {
+  "en": "High Striker",
+  "sv": "Slå på klockan"
+ },
+ {
+  "en": "Swing the hammer and ring the bell.",
+  "sv": "Svinga släggan och ring i klockan."
+ },
+ {
+  "en": "Pachinko Board",
+  "sv": "Kulspelet"
+ },
+ {
+  "en": "Drop the ball and see where it lands.",
+  "sv": "Släpp kulan och se var den hamnar."
+ },
+ {
+  "en": "Balloon Darts",
+  "sv": "Pilkastning"
+ },
+ {
+  "en": "Pop a balloon, win a prize.",
+  "sv": "Smäll en ballong och vinn ett pris."
+ },
+ {
+  "en": "Shooting Gallery",
+  "sv": "Skjutbanan"
+ },
+ {
+  "en": "Cork guns and tin ducks on parade.",
+  "sv": "Korkgevär och plåtankor på rad."
+ },
+ {
+  "en": "Water Gun Race",
+  "sv": "Vattenpistolracet"
+ },
+ {
+  "en": "Squirt the target first and win!",
+  "sv": "Spruta först på målet och vinn!"
+ },
+ {
+  "en": "Bench",
+  "sv": "Bänk"
+ },
+ {
+  "en": "Tired visitors rest here.",
+  "sv": "Trötta besökare vilar här."
+ },
+ {
+  "en": "Litter Bin",
+  "sv": "Papperskorg"
+ },
+ {
+  "en": "Visitors throw their litter here. Sweepers empty it.",
+  "sv": "Besökarna slänger skräpet här. Städarna tömmer den."
+ },
+ {
+  "en": "Lamp Post",
+  "sv": "Lyktstolpe"
+ },
+ {
+  "en": "Lights up the paths at night. Visitors feel safe and cosy.",
+  "sv": "Lyser upp vägarna på natten. Besökarna känner sig trygga och mysiga."
+ },
+ {
+  "en": "Tree",
+  "sv": "Träd"
+ },
+ {
+  "en": "Shade and birdsong.",
+  "sv": "Skugga och fågelsång."
+ },
+ {
+  "en": "Pine",
+  "sv": "Gran"
+ },
+ {
+  "en": "A tall, green pine.",
+  "sv": "En hög, grön gran."
+ },
+ {
+  "en": "Bush",
+  "sv": "Buske"
+ },
+ {
+  "en": "A round, friendly bush.",
+  "sv": "En rund och vänlig buske."
+ },
+ {
+  "en": "Flower Bed",
+  "sv": "Blomrabatt"
+ },
+ {
+  "en": "Visitors smile when they pass.",
+  "sv": "Besökarna ler när de går förbi."
+ },
+ {
+  "en": "Cherry Tree",
+  "sv": "Körsbärsträd"
+ },
+ {
+  "en": "Pink blossom all year.",
+  "sv": "Rosa blom hela året."
+ },
+ {
+  "en": "String Lights",
+  "sv": "Ljusslinga"
+ },
+ {
+  "en": "Coloured lights for magical nights.",
+  "sv": "Färgade lampor för magiska kvällar."
+ },
+ {
+  "en": "Flag Pole",
+  "sv": "Flaggstång"
+ },
+ {
+  "en": "A pennant in the wind.",
+  "sv": "En vimpel i vinden."
+ },
+ {
+  "en": "Fountain",
+  "sv": "Fontän"
+ },
+ {
+  "en": "Splashing water, lit up at night.",
+  "sv": "Porlande vatten, upplyst på natten."
+ },
+ {
+  "en": "Water lilies and a duck.",
+  "sv": "Näckrosor och en anka."
+ },
+ {
+  "en": "Hedge",
+  "sv": "Häck"
+ },
+ {
+  "en": "A neat green hedge.",
+  "sv": "En prydlig grön häck."
+ },
+ {
+  "en": "Sunflowers",
+  "sv": "Solrosor"
+ },
+ {
+  "en": "Tall and sunny.",
+  "sv": "Höga och soliga."
+ },
+ {
+  "en": "Pumpkins",
+  "sv": "Pumpor"
+ },
+ {
+  "en": "A cosy pile of pumpkins.",
+  "sv": "En mysig hög pumpor."
+ },
+ {
+  "en": "Bird Bath",
+  "sv": "Fågelbad"
+ },
+ {
+  "en": "A little bird comes to splash.",
+  "sv": "En liten fågel kommer och plaskar."
+ },
+ {
+  "en": "Rose Arch",
+  "sv": "Rosenbåge"
+ },
+ {
+  "en": "Climbing roses on a white arch.",
+  "sv": "Klätterrosor på en vit båge."
+ },
+ {
+  "en": "Balloon Arch",
+  "sv": "Ballongbåge"
+ },
+ {
+  "en": "A rainbow of balloons.",
+  "sv": "En regnbåge av ballonger."
+ },
+ {
+  "en": "Carousel Horse",
+  "sv": "Karusellhäst"
+ },
+ {
+  "en": "A painted horse on a plinth.",
+  "sv": "En målad häst på en sockel."
+ },
+ {
+  "en": "Park Clock",
+  "sv": "Parkklocka"
+ },
+ {
+  "en": "A tall clock that glows at night.",
+  "sv": "En hög klocka som lyser på natten."
+ },
+ {
+  "en": "Playground",
+  "sv": "Lekplats"
+ },
+ {
+  "en": "Slide, swing and sandpit.",
+  "sv": "Rutschkana, gunga och sandlåda."
+ },
+ {
+  "en": "Music Box",
+  "sv": "Speldosa"
+ },
+ {
+  "en": "A tiny carousel that turns and twinkles.",
+  "sv": "En liten karusell som snurrar och tindrar."
+ },
+ {
+  "en": "Pip Statue",
+  "sv": "Pip-staty"
+ },
+ {
+  "en": "A statue of the park cat.",
+  "sv": "En staty av parkkatten."
+ },
+ {
+  "en": "Pirate Flag",
+  "sv": "Piratflagga"
+ },
+ {
+  "en": "Pirate Cove: put it by the Pirate Ship or a water ride.",
+  "sv": "Piratviken: ställ den vid Piratskeppet eller ett vattenåk."
+ },
+ {
+  "en": "Treasure Chest",
+  "sv": "Skattkista"
+ },
+ {
+  "en": "Pirate Cove: full of gold, but nailed down.",
+  "sv": "Piratviken: full av guld, men fastspikad."
+ },
+ {
+  "en": "Ghost Stone",
+  "sv": "Spöksten"
+ },
+ {
+  "en": "Ghost Quarter: a small ghost peeks out.",
+  "sv": "Spökkvarteret: ett litet spöke tittar fram."
+ },
+ {
+  "en": "Twig Lantern",
+  "sv": "Kvistlykta"
+ },
+ {
+  "en": "Ghost Quarter: swings and glows at night.",
+  "sv": "Spökkvarteret: gungar och lyser på natten."
+ },
+ {
+  "en": "Space Dome",
+  "sv": "Rymdkupol"
+ },
+ {
+  "en": "Space Base: glowing plants from another planet.",
+  "sv": "Rymdbasen: lysande växter från en annan planet."
+ },
+ {
+  "en": "Space Antenna",
+  "sv": "Rymdantenn"
+ },
+ {
+  "en": "Space Base: listens for visitors from far away.",
+  "sv": "Rymdbasen: lyssnar efter besökare långt bortifrån."
+ },
+ {
+  "en": "Toadstool House",
+  "sv": "Svamphus"
+ },
+ {
+  "en": "Fairytale Wood: someone tiny lives here.",
+  "sv": "Sagoskogen: någon mycket liten bor här."
+ },
+ {
+  "en": "Palm Tree",
+  "sv": "Palm"
+ },
+ {
+  "en": "Sways in the sea breeze.",
+  "sv": "Vajar i havsbrisen."
+ },
+ {
+  "en": "Beach Umbrella",
+  "sv": "Parasoll"
+ },
+ {
+  "en": "A sunbed in the shade. Tired visitors rest here.",
+  "sv": "En solstol i skuggan. Trötta besökare vilar här."
+ },
+ {
+  "en": "Sandcastle",
+  "sv": "Sandslott"
+ },
+ {
+  "en": "With a bucket, a spade and a beach ball.",
+  "sv": "Med hink, spade och badboll."
+ },
+ {
+  "en": "Old Wreck",
+  "sv": "Gammalt vrak"
+ },
+ {
+  "en": "A rusty horse from the old carousel.",
+  "sv": "En rostig häst från den gamla karusellen."
+ },
+ {
+  "en": "Umbrella Stand",
+  "sv": "Paraplystånd"
+ },
+ {
+  "en": "When it rains, everyone wants one.",
+  "sv": "När det regnar vill alla ha ett."
+ },
+ {
+  "en": "Ice Rink",
+  "sv": "Isbana"
+ },
+ {
+  "en": "Skate round under the fairy lights.",
+  "sv": "Åk skridskor under ljusslingorna."
+ },
+ {
+  "en": "Mulled Juice",
+  "sv": "Glöggstånd"
+ },
+ {
+  "en": "Hot spiced juice and gingerbread.",
+  "sv": "Varm saftglögg och pepparkakor."
+ },
+ {
+  "en": "Fairy-Light Tree",
+  "sv": "Ljusgran"
+ },
+ {
+  "en": "A tall tree full of lights.",
+  "sv": "En hög gran full av ljus."
+ },
+ {
+  "en": "Snowman",
+  "sv": "Snögubbe"
+ },
+ {
+  "en": "Carrot nose and a warm scarf.",
+  "sv": "Morotsnäsa och varm halsduk."
+ },
+ {
+  "en": "Chicken Coop",
+  "sv": "Hönshus"
+ },
+ {
+  "en": "Three chicks pecking about.",
+  "sv": "Tre kycklingar som pickar."
+ },
+ {
+  "en": "Easter Egg",
+  "sv": "Påskägg"
+ },
+ {
+  "en": "A big painted egg.",
+  "sv": "Ett stort målat ägg."
+ },
+ {
+  "en": "Feather Twigs",
+  "sv": "Påskris"
+ },
+ {
+  "en": "Birch twigs with bright feathers.",
+  "sv": "Björkris med färgglada fjädrar."
+ },
+ {
+  "en": "Strawberry Stand",
+  "sv": "Jordgubbsstånd"
+ },
+ {
+  "en": "Strawberries and cake with cream.",
+  "sv": "Jordgubbar och tårta med grädde."
+ },
+ {
+  "en": "Maypole",
+  "sv": "Midsommarstång"
+ },
+ {
+  "en": "Flowers, ribbons and dancing.",
+  "sv": "Blommor, band och dans."
+ },
+ {
+  "en": "Pumpkin Sweets",
+  "sv": "Godispumpan"
+ },
+ {
+  "en": "Trick or treat, straight from the pumpkin.",
+  "sv": "Bus eller godis, direkt ur pumpan."
+ },
+ {
+  "en": "Witch's Cauldron",
+  "sv": "Häxkittel"
+ },
+ {
+  "en": "It bubbles and glows green.",
+  "sv": "Den bubblar och lyser grönt."
+ },
+ {
+  "en": "Spooky Tree",
+  "sv": "Spökträd"
+ },
+ {
+  "en": "Someone is looking out of the trunk.",
+  "sv": "Någon tittar ut ur stammen."
+ },
+ {
+  "en": "Sunny Cove",
+  "sv": "Solviken"
+ },
+ {
+  "en": "A beach with nothing on it but palms. Fill it with happy bathers.",
+  "sv": "En strand med bara palmer. Fyll den med glada badgäster."
+ },
+ {
+  "en": "Rusty Acres",
+  "sv": "Rostparken"
+ },
+ {
+  "en": "Closed for thirty years. Mend the rides, sweep the paths and open the gate again.",
+  "sv": "Stängd i trettio år. Laga åken, sopa vägarna och öppna porten igen."
+ },
+ {
+  "en": "Midnight Fair",
+  "sv": "Midnattstivolit"
+ },
+ {
+  "en": "The sun never rises here. Only the lamps show the way.",
+  "sv": "Här går solen aldrig upp. Bara lamporna visar vägen."
+ },
+ {
+  "en": "Lightning",
+  "sv": "Blixten"
+ },
+ {
+  "en": "Dragon's Tail",
+  "sv": "Draksvansen"
+ },
+ {
+  "en": "The Comet",
+  "sv": "Kometen"
+ },
+ {
+  "en": "Screamer",
+  "sv": "Vrålet"
+ },
+ {
+  "en": "The Whirlwind",
+  "sv": "Virvelvinden"
+ },
+ {
+  "en": "Thunder Hill",
+  "sv": "Åskbacken"
+ },
+ {
+  "en": "Pip's Express",
+  "sv": "Pips express"
+ },
+ {
+  "en": "The Zigzag",
+  "sv": "Sicksacken"
+ },
+ {
+  "en": "Moon Runner",
+  "sv": "Månlöparen"
+ },
+ {
+  "en": "Tummy Tickler",
+  "sv": "Magpirret"
+ },
+ {
+  "en": "The Wild Goose",
+  "sv": "Vildgåsen"
+ },
+ {
+  "en": "Golden Arrow",
+  "sv": "Guldpilen"
+ },
+ {
+  "en": "Pirate Cove",
+  "sv": "Piratviken"
+ },
+ {
+  "en": "Ghost Quarter",
+  "sv": "Spökkvarteret"
+ },
+ {
+  "en": "Space Base",
+  "sv": "Rymdbasen"
+ },
+ {
+  "en": "Fairytale Wood",
+  "sv": "Sagoskogen"
+ },
+ {
+  "en": "Winter Wonderland",
+  "sv": "Vinterland"
+ },
+ {
+  "en": "Snow has fallen over the park!",
+  "sv": "Snön har fallit över parken!"
+ },
+ {
+  "en": "Easter",
+  "sv": "Påsk"
+ },
+ {
+  "en": "The chicks have hatched!",
+  "sv": "Kycklingarna har kläckts!"
+ },
+ {
+  "en": "Midsummer",
+  "sv": "Midsommar"
+ },
+ {
+  "en": "Time to dance round the maypole!",
+  "sv": "Dags att dansa runt stången!"
+ },
+ {
+  "en": "Halloween",
+  "sv": "Halloween"
+ },
+ {
+  "en": "Something is stirring in the dark …",
+  "sv": "Något rör sig i mörkret …"
+ },
+ {
+  "en": "Paths",
+  "sv": "Vägar"
+ },
+ {
+  "en": "Rides",
+  "sv": "Åk"
+ },
+ {
+  "en": "Food",
+  "sv": "Mat"
+ },
+ {
+  "en": "Games",
+  "sv": "Spel"
+ },
+ {
+  "en": "Park",
+  "sv": "Park"
+ },
+ {
+  "en": "Remove",
+  "sv": "Riv"
+ },
+ {
+  "en": "Erase",
+  "sv": "Riv"
+ },
+ {
+  "en": "Child",
+  "sv": "Barn"
+ },
+ {
+  "en": "Children",
+  "sv": "Barn"
+ },
+ {
+  "en": "Teenager",
+  "sv": "Tonåring"
+ },
+ {
+  "en": "Teenagers",
+  "sv": "Tonåringar"
+ },
+ {
+  "en": "Parent",
+  "sv": "Förälder"
+ },
+ {
+  "en": "Families",
+  "sv": "Familjer"
+ },
+ {
+  "en": "Senior",
+  "sv": "Pensionär"
+ },
+ {
+  "en": "Seniors",
+  "sv": "Pensionärer"
  },
  {
   "en": "Sweeper",
-  "sv": "Sopare"
+  "sv": "Städare"
  },
  {
-  "en": "Picks up litter so visitors stay happy.",
-  "sv": "Plockar skräp så att besökarna håller sig glada."
+  "en": "Sweeps litter and empties the bins.",
+  "sv": "Sopar skräp och tömmer papperskorgarna."
+ },
+ {
+  "en": "Speed",
+  "sv": "Fart"
+ },
+ {
+  "en": "Thorough",
+  "sv": "Noggrann"
  },
  {
   "en": "Mechanic",
   "sv": "Mekaniker"
  },
  {
-  "en": "Fixes broken rides by themselves.",
-  "sv": "Lagar trasiga åkattraktioner på egen hand."
+  "en": "Inspects the rides and fixes them when they break.",
+  "sv": "Ser över åkattraktionerna och lagar dem när de går sönder."
+ },
+ {
+  "en": "Skill",
+  "sv": "Skicklighet"
  },
  {
   "en": "Mascot",
   "sv": "Maskot"
  },
  {
-  "en": "Waves at the queues: +10% happiness per mascot.",
-  "sv": "Vinkar åt köerna: +10 % glädje per maskot."
+  "en": "Hands out balloons and walks in the parade at dusk.",
+  "sv": "Delar ut ballonger och går i paraden i skymningen."
+ },
+ {
+  "en": "Charm",
+  "sv": "Charm"
+ },
+ {
+  "en": "Generous",
+  "sv": "Givmild"
+ },
+ {
+  "en": "Juggler",
+  "sv": "Jonglör"
+ },
+ {
+  "en": "Entertains the queues, so waiting does not make visitors sad.",
+  "sv": "Underhåller köerna, så att ingen blir ledsen av att vänta."
+ },
+ {
+  "en": "Reach",
+  "sv": "Räckvidd"
+ },
+ {
+  "en": "Funny",
+  "sv": "Rolig"
+ },
+ {
+  "en": "Superstar",
+  "sv": "Stjärna"
+ },
+ {
+  "en": "Good",
+  "sv": "Bra"
+ },
+ {
+  "en": "Okay",
+  "sv": "Okej"
+ },
+ {
+  "en": "A bit slow",
+  "sv": "Lite slö"
+ },
+ {
+  "en": "Bear",
+  "sv": "Björn"
+ },
+ {
+  "en": "Bunny",
+  "sv": "Kanin"
+ },
+ {
+  "en": "Cat",
+  "sv": "Katt"
  },
  {
   "en": "Give {0} rides and treats",
@@ -240,6 +1084,14 @@
   "sv": "Tryck på {0} besökare och pigga upp dem"
  },
  {
+  "en": "Hand out {0} balloons",
+  "sv": "Dela ut {0} ballonger"
+ },
+ {
+  "en": "Build {0} things in your park",
+  "sv": "Bygg {0} saker i din park"
+ },
+ {
   "en": "Grand Opening Pack",
   "sv": "Invigningspaketet"
  },
@@ -256,16 +1108,20 @@
   "sv": "80 ädelstenar som gör byggen klara direkt."
  },
  {
-  "en": "Your own dragon coaster in every zone, with its own roar. +25% happiness.",
-  "sv": "En egen drakbergbana i varje zon, med eget vrål. +25 % glädje."
- },
- {
   "en": "Golden Till",
   "sv": "Guldkassan"
  },
  {
   "en": "Double ticket income forever, also while you are away.",
   "sv": "Dubbel biljettinkomst för alltid, även när du är borta."
+ },
+ {
+  "en": "Season Pass",
+  "sv": "Säsongspasset"
+ },
+ {
+  "en": "Build every season's things all year round, four golden decorations and double season gems. Forever.",
+  "sv": "Bygg alla säsongers saker året om, fyra guldpynt och dubbla säsongsädelstenar. För alltid."
  },
  {
   "en": "Gem Vault",
@@ -280,92 +1136,440 @@
   "sv": "Parkmogulen"
  },
  {
-  "en": "Everything: Golden Till, Dragon Coaster, 1,500 gems, all five zones open (star goals stay) and golden decorations and uniforms.",
-  "sv": "Allt: Guldkassan, Drakbergbanan, 1 500 ädelstenar, alla fem zoner öppna (stjärnkraven är kvar) och guldpynt och uniformer."
+  "en": "Everything: Golden Till, Dragon Coaster, 1,500 gems, all land open (star goals stay), golden decorations, a golden carousel and staff in gold.",
+  "sv": "Allt: Guldkassan, Drakbergbanan, 1 500 ädelstenar, all mark öppen (stjärnkraven är kvar), guldpynt, guldkarusell och personal i guld."
  },
  {
-  "en": "Welcome to Brightpier! I'm Pip. Only the old carousel still spins. Tap the empty plot and build an Ice Cream Stand. The coins are on me!",
-  "sv": "Välkommen till Brightpier! Jag heter Pip. Bara den gamla karusellen snurrar. Tryck på den tomma tomten och bygg ett glasstånd. Mynten bjuder jag på!"
+  "en": "Golden Pip Statue",
+  "sv": "Guldstaty av Pip"
  },
  {
-  "en": "Visitors are coming! They queue, ride and pay for tickets. Tap a visitor to cheer them up. Save {0} coins for Teacups!",
-  "sv": "Besökarna kommer! De köar, åker och betalar biljett. Tryck på en besökare och pigga upp den. Spara {0} mynt till Tekopparna!"
+  "en": "Only in a Park Mogul's park.",
+  "sv": "Finns bara i en Parkmoguls park."
  },
  {
-  "en": "You did it! Tap the plot above the carousel and build the Teacups.",
-  "sv": "Där har du dem! Tryck på tomten ovanför karusellen och bygg Tekopparna."
+  "en": "Golden Fountain",
+  "sv": "Guldfontän"
  },
  {
-  "en": "Now let's fix up the old carousel. Tap it and upgrade it: higher ticket prices and soon more seats. Here are coins from me.",
-  "sv": "Nu fräschar vi upp den gamla karusellen. Tryck på den och uppgradera: dyrare biljetter och snart fler platser. Här är mynt från mig."
+  "en": "Shines day and night.",
+  "sv": "Glänser både dag och natt."
+ },
+ {
+  "en": "Golden Lamp Post",
+  "sv": "Guldlykta"
+ },
+ {
+  "en": "Lights up the paths in style.",
+  "sv": "Lyser upp vägarna med stil."
+ },
+ {
+  "en": "Golden Horse",
+  "sv": "Guldhäst"
+ },
+ {
+  "en": "A golden carousel horse.",
+  "sv": "En karusellhäst av guld."
+ },
+ {
+  "en": "Golden Fairy-Light Tree",
+  "sv": "Guldgran"
+ },
+ {
+  "en": "Comes with the Season Pass.",
+  "sv": "Följer med Säsongspasset."
+ },
+ {
+  "en": "Golden Egg",
+  "sv": "Guldägg"
+ },
+ {
+  "en": "Golden Maypole",
+  "sv": "Guldstång"
+ },
+ {
+  "en": "Golden Pumpkins",
+  "sv": "Guldpumpor"
+ },
+ {
+  "en": "Welcome to Brightpier! I'm Pip. This meadow is yours: you build the whole park yourself. Visitors come in through the entrance at the bottom.",
+  "sv": "Välkommen till Brightpier! Jag heter Pip. Ängen är din: du bygger hela parken själv. Besökarna kommer in genom entrén längst ner."
+ },
+ {
+  "en": "Tap Build.",
+  "sv": "Tryck på Bygg."
+ },
+ {
+  "en": "First a path. Tap Paths, then drag your finger from the path and lay three new tiles. Visitors only walk on paths.",
+  "sv": "Först en väg. Tryck på Vägar och dra sedan fingret från vägen och lägg tre nya rutor. Besökarna går bara på vägar."
+ },
+ {
+  "en": "Great! Now food. Tap Done, then Food and the Ice Cream Stand. It already stands by a path (green edge). Tap Build, or tap another spot first.",
+  "sv": "Snyggt! Nu mat. Tryck på Klar, sedan Mat och Glasstånd. Det står redan vid en väg (grön kant). Tryck på Bygg, eller på en annan plats först."
+ },
+ {
+  "en": "Everyone needs a toilet sooner or later! Tap Build and the Toilets, and put them next to a path too.",
+  "sv": "Alla behöver en toalett förr eller senare! Tryck på Bygg och Toaletter, och ställ dem också bredvid en väg."
+ },
+ {
+  "en": "Visitors are coming! They eat, ride and pay. Tap a visitor to see what they think. I chip in a little. Teacups: {1}/{0} coins.",
+  "sv": "Besökarna kommer! De äter, åker och betalar. Tryck på en besökare och se vad den tänker. Jag skjuter till lite. Tekopparna: {1}/{0} mynt."
+ },
+ {
+  "en": "Now a ride! Build, Rides, Teacups. The arrow is the entrance. The queue in front of it is green when it reaches a path.",
+  "sv": "Nu en åkattraktion! Bygg, Åk, Tekoppar. Pilen är ingången. Kön framför den är grön när den når en väg."
+ },
+ {
+  "en": "Litter makes visitors sad. There is a litter bin by the path, and you find more under Park. But someone has to sweep: tap Staff.",
+  "sv": "Skräp gör besökarna ledsna. En papperskorg står vid vägen, och fler finns under Park. Men någon måste sopa: tryck på Personal."
+ },
+ {
+  "en": "Tap Hire next to Sweeper.",
+  "sv": "Tryck på Anställ vid Städare."
+ },
+ {
+  "en": "Pick a sweeper. More stars = faster work. The coins are on me!",
+  "sv": "Välj en städare. Fler stjärnor = snabbare jobb. Mynten bjuder jag på!"
+ },
+ {
+  "en": "Tap a path where the sweeper should work. The yellow paths are fine.",
+  "sv": "Tryck på en väg där städaren ska jobba. De gula vägarna går bra."
+ },
+ {
+  "en": "Look, night is falling and the lights come on! Dark paths scare visitors, so put up lamp posts (Build, Park).",
+  "sv": "Titta, det blir natt och lamporna tänds! Mörka vägar gör besökarna rädda, så sätt ut lyktstolpar (Bygg, Park)."
+ },
+ {
+  "en": "There is much more to build! In the Research lab you invent new rides, stalls and games. It costs coins and takes a while, also while you are away.",
+  "sv": "Det finns mycket mer att bygga! I Forskningslabbet uppfinner du nya åk, stånd och spel. Det kostar mynt och tar en stund, även när du är borta."
+ },
+ {
+  "en": "You have already finished a task! Tap Collect.",
+  "sv": "Du har redan klarat ett uppdrag! Tryck på Hämta."
  },
  {
   "en": "Tap Tasks to see what the next star needs.",
   "sv": "Tryck på Uppdrag och se vad nästa stjärna kräver."
  },
  {
-  "en": "Stars open new attractions. Three stars open the Forest Dell on the pier map! I also give you three tasks every day.",
-  "sv": "Stjärnor öppnar nya attraktioner. Tre stjärnor öppnar Skogsdalen på pirkartan! Jag ger dig också tre uppdrag varje dag."
+  "en": "Skip the guide? It shows the rest in about a minute.",
+  "sv": "Hoppa över guiden? Guiden visar resten på ungefär en minut."
  },
  {
-  "en": "Next",
-  "sv": "Nästa"
+  "en": "Skip",
+  "sv": "Hoppa över"
+ },
+ {
+  "en": "Keep going",
+  "sv": "Fortsätt guiden"
  },
  {
   "en": "Skip guide",
   "sv": "Hoppa över"
  },
  {
-  "en": "guide_hoppa",
-  "sv": "guide_nasta"
+  "en": "Next",
+  "sv": "Nästa"
  },
  {
-  "en": "TICKETS",
-  "sv": "BILJETTER"
+  "en": "Close this with the cross and we carry on.",
+  "sv": "Stäng rutan med krysset, så går vi vidare."
  },
  {
-  "en": "Build here",
-  "sv": "Bygg här"
+  "en": "Welcome to {0}! Tap the goal at the top.",
+  "sv": "Välkommen till {0}! Tryck på målet högst upp."
  },
  {
-  "en": "Tap to see it",
-  "sv": "Tryck och se den"
+  "en": "On the way to {0} …",
+  "sv": "På väg till {0} …"
  },
  {
-  "en": "guldkassa",
-  "sv": "drake"
+  "en": "{0} has no park to show yet.",
+  "sv": "{0} har ingen park att visa än."
  },
  {
-  "en": "The {0} broke down! Tap it to fix it, or hire a mechanic.",
-  "sv": "{0} gick sönder! Tryck på den och laga, eller anställ en mekaniker."
+  "en": "The park could not be shown.",
+  "sv": "Parken gick inte att visa."
  },
  {
-  "en": "Oops, someone dropped their ice cream! Tap the litter to pick it up.",
-  "sv": "Hoppsan, någon tappade glassen! Tryck på skräpet och plocka upp det."
+  "en": "{0} visitors · {1}% happy",
+  "sv": "{0} besökare · {1} % glada"
+ },
+ {
+  "en": "Liked",
+  "sv": "Gillad"
+ },
+ {
+  "en": "Like",
+  "sv": "Gilla"
+ },
+ {
+  "en": "Go home",
+  "sv": "Åk hem"
+ },
+ {
+  "en": "{0} liked your park! +{1} coins",
+  "sv": "{0} gillade din park! +{1} mynt"
+ },
+ {
+  "en": "{0} friends liked your park! +{1} coins",
+  "sv": "{0} vänner gillade din park! +{1} mynt"
+ },
+ {
+  "en": "The {0} broke down! Tap it and fix it, or hire a mechanic under Staff. Left alone it takes over a minute.",
+  "sv": "{0} gick sönder! Tryck på den och laga, eller anställ en mekaniker under Personal. Annars tar det över en minut."
+ },
+ {
+  "en": "Fixed!",
+  "sv": "Lagad!"
+ },
+ {
+  "en": "Litter on the path! Tap it to pick it up, or hire a sweeper. Bins help too.",
+  "sv": "Skräp på vägen! Tryck och plocka upp det, eller anställ en städare. Papperskorgar hjälper också."
  },
  {
   "en": "A visitor needed a toilet and went home grumpy. Build Toilets!",
   "sv": "En besökare behövde en toalett och gick hem sur. Bygg toaletter!"
  },
  {
-  "en": "A dragon coaster, right here on the pier!",
-  "sv": "En drakbergbana, här på piren!"
+  "en": "It's raining! Rides with a roof fill up, and an umbrella stand sells well.",
+  "sv": "Det regnar! Åk med tak fylls, och ett paraplystånd säljer bra."
  },
  {
-  "en": "New to build: {0}.",
-  "sv": "Nytt att bygga: {0}."
+  "en": "The parade! Pip and the mascots walk through the park every evening.",
+  "sv": "Paraden! Pip och maskotarna går genom parken varje kväll."
+ },
+ {
+  "en": "Drag from the end of the queue to make it longer. Longer queue = more guests wait.",
+  "sv": "Dra från köns slut för att göra den längre. Längre kö = fler gäster kan vänta."
+ },
+ {
+  "en": "No guests can line up: the queue doesn't reach a path. Drag from its end to a path.",
+  "sv": "Inga gäster kan ställa sig i kö: kön når ingen väg. Dra från köns slut fram till en väg."
+ },
+ {
+  "en": "Drag the track from the station and back round to the other side.",
+  "sv": "Dra spåret från stationen och runt till andra sidan."
+ },
+ {
+  "en": "{0} is ready! Excitement {1}, ticket {2} coins.",
+  "sv": "{0} är klar! Spänning {1}, biljett {2} mynt."
+ },
+ {
+  "en": "No free way back to the station from here. Undo a bit or make room.",
+  "sv": "Det finns ingen fri väg tillbaka till stationen härifrån. Ångra lite eller gör plats."
+ },
+ {
+  "en": "Flat",
+  "sv": "Rakt"
+ },
+ {
+  "en": "Hill",
+  "sv": "Backe"
+ },
+ {
+  "en": "Drop",
+  "sv": "Fall"
+ },
+ {
+  "en": "Steep",
+  "sv": "Brant"
+ },
+ {
+  "en": "Thrill",
+  "sv": "Spänning"
+ },
+ {
+  "en": "Force",
+  "sv": "Intensitet"
+ },
+ {
+  "en": "Nausea",
+  "sv": "Illamående"
+ },
+ {
+  "en": "Done",
+  "sv": "Klar"
+ },
+ {
+  "en": "Close loop",
+  "sv": "Slut ihop"
+ },
+ {
+  "en": "Undo",
+  "sv": "Ångra"
+ },
+ {
+  "en": "Height {0}",
+  "sv": "Höjd {0}"
+ },
+ {
+  "en": "Something is in the way.",
+  "sv": "Något står i vägen."
+ },
+ {
+  "en": "Buy this land first.",
+  "sv": "Köp den här marken först."
+ },
+ {
+  "en": "Tap again to remove the {0}.",
+  "sv": "Tryck igen för att riva {0}."
+ },
+ {
+  "en": "The queue reaches the path. Guests can line up!",
+  "sv": "Kön når vägen. Nu kan gästerna ställa sig i kö!"
+ },
+ {
+  "en": "The queue grows from its end, next to the green squares.",
+  "sv": "Kön växer från sitt slut, vid de gröna rutorna."
+ },
+ {
+  "en": "The loop is closed. Tap Done!",
+  "sv": "Slingan är sluten. Tryck på Klar!"
+ },
+ {
+  "en": "That's the longest track there is.",
+  "sv": "Längre än så här blir ingen bana."
+ },
+ {
+  "en": "Come down to the ground before the station.",
+  "sv": "Kom ner till marken före stationen."
+ },
+ {
+  "en": "Something is in the way. From height 2 the track can cross paths.",
+  "sv": "Något är i vägen. Från höjd 2 kan banan gå över vägar."
+ },
+ {
+  "en": "Drag from the green square.",
+  "sv": "Dra från den gröna rutan."
+ },
+ {
+  "en": "Let go on a path. Staff walk on the paths.",
+  "sv": "Släpp på en väg. Personalen går på vägarna."
+ },
+ {
+  "en": "{0} works here now!",
+  "sv": "{0} jobbar här nu!"
+ },
+ {
+  "en": "I really need a toilet!",
+  "sv": "Jag måste verkligen gå på toa!"
+ },
+ {
+  "en": "I'm so thirsty…",
+  "sv": "Jag är så törstig …"
+ },
+ {
+  "en": "I'm hungry!",
+  "sv": "Jag är hungrig!"
+ },
+ {
+  "en": "My feet hurt. Is there a bench?",
+  "sv": "Jag har ont i fötterna. Finns det en bänk?"
+ },
+ {
+  "en": "Everything is spinning…",
+  "sv": "Allt snurrar …"
+ },
+ {
+  "en": "What a lovely park!",
+  "sv": "Vilken härlig park!"
+ },
+ {
+  "en": "This park is no fun.",
+  "sv": "Den här parken är inte rolig."
+ },
+ {
+  "en": "I like it here.",
+  "sv": "Jag trivs här."
+ },
+ {
+  "en": "I'm getting soaked!",
+  "sv": "Jag blir alldeles blöt!"
+ },
+ {
+  "en": "That ticket is way too expensive!",
+  "sv": "Den biljetten är alldeles för dyr!"
+ },
+ {
+  "en": "Isn't there anything scary here?",
+  "sv": "Finns det inget läskigt här?"
+ },
+ {
+  "en": "I wish there was one more gentle ride.",
+  "sv": "Jag önskar att det fanns ett lugnt åk till."
+ },
+ {
+  "en": "I want to play a game and win a teddy!",
+  "sv": "Jag vill spela ett spel och vinna en nalle!"
+ },
+ {
+  "en": "The park is open, and Pip adds {0} coins!",
+  "sv": "Parken är öppen, och Pip lägger till {0} mynt!"
+ },
+ {
+  "en": "Mascots in costume hand out balloons now: tap Staff.",
+  "sv": "Nu kan maskotar i dräkt dela ut ballonger: tryck på Personal."
+ },
+ {
+  "en": "New to research: {0}.",
+  "sv": "Nytt att forska fram: {0}."
  },
  {
   "en": "Visitors love your park!",
   "sv": "Besökarna älskar din park!"
  },
  {
-  "en": "{0} can now be opened on the pier map!",
-  "sv": "{0} går nu att öppna på pirkartan!"
+  "en": "The finest park around! Under Tasks you can sell it now and start a new one with +{0}% on every ticket, forever.",
+  "sv": "Finaste parken i trakten! Under Uppdrag kan du nu sälja den och börja om med +{0} % på varje biljett, för alltid."
  },
  {
-  "en": "A one-time offer for your grand opening!",
-  "sv": "Ett engångserbjudande till din invigning!"
+  "en": "Three stars! Open all the land at once.",
+  "sv": "Tre stjärnor! Öppna all mark på en gång."
+ },
+ {
+  "en": "{0}: {1} of {2} collected!",
+  "sv": "{0}: {1} av {2} samlade!"
+ },
+ {
+  "en": "Everything of the season is in your park! Here are {0} gems.",
+  "sv": "Allt från säsongen står i din park! Här är {0} ädelstenar."
+ },
+ {
+  "en": "My park in Roller Coaster Builder",
+  "sv": "Min park i Roller Coaster Builder"
+ },
+ {
+  "en": "Your park is on its way!",
+  "sv": "Din park är på väg!"
+ },
+ {
+  "en": "Day",
+  "sv": "Dag"
+ },
+ {
+  "en": "Night",
+  "sv": "Natt"
+ },
+ {
+  "en": "Take photo",
+  "sv": "Ta bild"
+ },
+ {
+  "en": "A new meadow!",
+  "sv": "En ny äng!"
+ },
+ {
+  "en": "Your park reputation is now +{0}% on every ticket. You start with {1} coins, and everything you invented comes along.",
+  "sv": "Ditt parkrykte ger nu +{0} % på varje biljett. Du börjar med {1} mynt, och allt du har uppfunnit följer med."
+ },
+ {
+  "en": "Only {0}% are happy. Worst: {1}. Tap the smiley to see where.",
+  "sv": "Bara {0} % är glada. Värst: {1}. Tryck på smilisen och se var."
+ },
+ {
+  "en": "+{0} gems if you get it within {1}.",
+  "sv": "+{0} ädelstenar om du köper inom {1}."
  },
  {
   "en": "In the app",
@@ -384,6 +1588,22 @@
   "sv": "Köpet gick inte igenom."
  },
  {
+  "en": "Find it under Build → Rides.",
+  "sv": "Du hittar den under Bygg → Åk."
+ },
+ {
+  "en": "Your Ferris wheels are golden now.",
+  "sv": "Dina pariserhjul är av guld nu."
+ },
+ {
+  "en": "The golden things are under Build → Decor.",
+  "sv": "Guldpyntet finns under Bygg → Dekor."
+ },
+ {
+  "en": "All seasons are under Build now.",
+  "sv": "Alla säsonger finns under Bygg nu."
+ },
+ {
   "en": "Thank you!",
   "sv": "Tack!"
  },
@@ -392,52 +1612,8 @@
   "sv": "{0} är din. Lycka till med parken!"
  },
  {
-  "en": "No connection right now.",
-  "sv": "Inget nät just nu."
- },
- {
-  "en": "Your till was full! The Golden Till doubles every ticket, also while you are away.",
-  "sv": "Kassan var full! Guldkassan dubblar varje biljett, även när du är borta."
- },
- {
-  "en": "{0} is open!",
-  "sv": "{0} har öppnat!"
- },
- {
-  "en": "The builders start on the {0}. Ready in {1}.",
-  "sv": "Byggarna börjar på {0}. Klart om {1}."
- },
- {
-  "en": "Don't want to wait {0}? Gems finish builds right away.",
-  "sv": "Vill du inte vänta {0}? Ädelstenar gör byggen klara direkt."
- },
- {
-  "en": "Level {0}! Tickets cost more now.",
-  "sv": "Nivå {0}! Biljetterna kostar mer nu."
- },
- {
-  "en": "Done! The builders worked extra fast.",
-  "sv": "Klart! Byggarna jobbade extra fort."
- },
- {
-  "en": "{0} {1} starts working!",
-  "sv": "{0} {1} börjar jobba!"
- },
- {
-  "en": "Welcome to {0}!",
-  "sv": "Välkommen till {0}!"
- },
- {
-  "en": "A new part of the coast, with bigger tickets. Your old zones keep earning money for you.",
-  "sv": "En ny del av kusten, med dyrare biljetter. Dina gamla zoner fortsätter att tjäna pengar åt dig."
- },
- {
-  "en": "The Dragon Coaster can be seen from the whole coast!",
-  "sv": "Drakbergbanan syns från hela kusten!"
- },
- {
-  "en": "+{0} gems and {1} coins from Pip!",
-  "sv": "+{0} ädelstenar och {1} mynt från Pip!"
+  "en": "Double my coins",
+  "sv": "Dubbla mynten"
  },
  {
   "en": "You need {0} more coins.",
@@ -448,8 +1624,180 @@
   "sv": "Inte tillräckligt med mynt än."
  },
  {
+  "en": "Invented!",
+  "sv": "Uppfunnet!"
+ },
+ {
+  "en": "{0} is ready. Find it in Build.",
+  "sv": "{0} är klar. Du hittar den under Bygg."
+ },
+ {
+  "en": "Build it",
+  "sv": "Bygg den"
+ },
+ {
+  "en": "Nothing to undo.",
+  "sv": "Inget att ångra."
+ },
+ {
+  "en": "A dragon coaster for your park!",
+  "sv": "En drakbergbana till din park!"
+ },
+ {
+  "en": "{0} comes with it.",
+  "sv": "{0} följer med."
+ },
+ {
+  "en": "You already have one.",
+  "sv": "Du har redan en."
+ },
+ {
+  "en": "Tap where it should stand, then Build.",
+  "sv": "Tryck där den ska stå och sedan på Bygg."
+ },
+ {
+  "en": "On a path",
+  "sv": "Står på väg"
+ },
+ {
+  "en": "On a queue",
+  "sv": "Står på en kö"
+ },
+ {
+  "en": "Something is in the way",
+  "sv": "Något står i vägen"
+ },
+ {
+  "en": "Buy the land first",
+  "sv": "Köp marken först"
+ },
+ {
+  "en": "The queue needs your land",
+  "sv": "Kön behöver din mark"
+ },
+ {
+  "en": "The queue needs room",
+  "sv": "Kön behöver plats"
+ },
+ {
+  "en": "The track has no room",
+  "sv": "Spåret får inte plats"
+ },
+ {
+  "en": "In the water",
+  "sv": "Står i vattnet"
+ },
+ {
+  "en": "Must be next to water",
+  "sv": "Måste ligga vid vatten"
+ },
+ {
+  "en": "Research it first",
+  "sv": "Forska fram först"
+ },
+ {
+  "en": "You already have one",
+  "sv": "Du har redan en"
+ },
+ {
+  "en": "Can't build here",
+  "sv": "Går inte att bygga här"
+ },
+ {
+  "en": "Only water rides can stand in the water. Paths become a bridge.",
+  "sv": "Bara vattenåk kan stå i vattnet. Vägar blir en brygga."
+ },
+ {
+  "en": "This ride needs water. There is a pond in West Grove and a lake at Lakeside Top.",
+  "sv": "Åket behöver vatten. Det finns en damm i Västra lunden och en sjö i Sjötoppen."
+ },
+ {
+  "en": "Buy this land first (Land).",
+  "sv": "Köp den här marken först (Mark)."
+ },
+ {
+  "en": "The queue needs two squares of your own land in front of the arrow.",
+  "sv": "Kön behöver två rutor egen mark framför pilen."
+ },
+ {
+  "en": "The queue needs two free squares in front of the arrow.",
+  "sv": "Kön behöver två lediga rutor framför pilen."
+ },
+ {
+  "en": "Can't build here.",
+  "sv": "Går inte att bygga här."
+ },
+ {
+  "en": "The red queue doesn't reach a path. Tap a spot closer to one.",
+  "sv": "Den röda kön når ingen väg. Tryck på en plats närmare en väg."
+ },
+ {
+  "en": "No path reaches it there. Tap a spot next to a path.",
+  "sv": "Ingen väg når fram dit. Tryck på en plats bredvid en väg."
+ },
+ {
+  "en": "The queue doesn't reach a path. Tap the sign to build a longer queue.",
+  "sv": "Kön når ingen väg. Tryck på skylten för att bygga en längre kö."
+ },
+ {
+  "en": "No path reaches it yet. Lay a path to its front.",
+  "sv": "Ingen väg når fram än. Lägg en väg till framsidan."
+ },
+ {
+  "en": "The builders start on the {0}. Ready in {1}.",
+  "sv": "Byggarna börjar på {0}. Klart om {1}."
+ },
+ {
+  "en": "{0}! The riders of {1} get 20% happier.",
+  "sv": "{0}! Åkarna på {1} blir 20 % gladare."
+ },
+ {
+  "en": "Don't want to wait {0}? Gems finish builds right away.",
+  "sv": "Vill du inte vänta {0}? Ädelstenar gör byggen klara direkt."
+ },
+ {
+  "en": "No connection right now.",
+  "sv": "Inget nät just nu."
+ },
+ {
+  "en": "Level {0}! Tickets cost more now.",
+  "sv": "Nivå {0}! Biljetterna kostar mer nu."
+ },
+ {
+  "en": "Done! The builders worked extra fast.",
+  "sv": "Klart! Byggarna jobbade extra fort."
+ },
+ {
+  "en": "All lab benches are busy. More benches with more stars.",
+  "sv": "Alla labbänkar är upptagna. Fler bänkar med fler stjärnor."
+ },
+ {
+  "en": "{0} needs {1} stars. Tap Tasks to see how.",
+  "sv": "{0} kräver {1} stjärnor. Tryck på Uppdrag och se hur."
+ },
+ {
+  "en": "Removed. You got {0} coins back.",
+  "sv": "Riven. Du fick tillbaka {0} mynt."
+ },
+ {
+  "en": "Thanks for the work!",
+  "sv": "Tack för jobbet!"
+ },
+ {
   "en": "Fireworks! Double income for one hour.",
   "sv": "Fyrverkeri! Dubbel inkomst i en timme."
+ },
+ {
+  "en": "A celebrity is here! {0} coins at the gate, and fans are on their way.",
+  "sv": "En kändis är här! {0} mynt i entrén, och fansen är på väg."
+ },
+ {
+  "en": "{0} in gold, now and forever!",
+  "sv": "{0} i guld, nu och för alltid!"
+ },
+ {
+  "en": "+{0} gems and {1} coins from Pip!",
+  "sv": "+{0} ädelstenar och {1} mynt från Pip!"
  },
  {
   "en": "{0} coins and {1} gems!",
@@ -481,11 +1829,11 @@
  },
  {
   "en": "Friend code erased. You got a new one.",
-  "sv": "Kompiskoden är raderad. Du har fått en ny."
+  "sv": "Vänkoden är raderad. Du har fått en ny."
  },
  {
   "en": "Friend added!",
-  "sv": "Kompis tillagd!"
+  "sv": "Vän tillagd!"
  },
  {
   "en": "No player has that code.",
@@ -497,7 +1845,15 @@
  },
  {
   "en": "Your friend list is full.",
-  "sv": "Kompislistan är full."
+  "sv": "Vänlistan är full."
+ },
+ {
+  "en": "New land!",
+  "sv": "Ny mark!"
+ },
+ {
+  "en": "{0} is part of your park now. Lay paths and build!",
+  "sv": "{0} är en del av din park nu. Lägg vägar och bygg!"
  },
  {
   "en": "From Pip",
@@ -512,60 +1868,188 @@
   "sv": "Bygg"
  },
  {
+  "en": "Research",
+  "sv": "Forska"
+ },
+ {
   "en": "Staff",
   "sv": "Personal"
  },
  {
-  "en": "Pier map",
-  "sv": "Pirkarta"
+  "en": "Land",
+  "sv": "Mark"
  },
  {
   "en": "Tasks",
   "sv": "Uppdrag"
  },
  {
+  "en": "Goals",
+  "sv": "Mål"
+ },
+ {
+  "en": "Home",
+  "sv": "Hem"
+ },
+ {
+  "en": "Whole park",
+  "sv": "Hela parken"
+ },
+ {
   "en": "+{0}/s",
   "sv": "+{0}/s"
- },
- {
-  "en": "Queue: {0}",
-  "sv": "Kö: {0}"
- },
- {
-  "en": "Your park",
-  "sv": "Din park"
- },
- {
-  "en": "The park earns about {0} coins per second. {1} visitors are happy right now. The till keeps selling tickets for up to 8 hours while you are away.",
-  "sv": "Parken tjänar ungefär {0} mynt per sekund. {1} besökare är glada just nu. Kassan säljer biljetter i upp till 8 timmar medan du är borta."
  },
  {
   "en": "Gift",
   "sv": "Gåva"
  },
  {
-  "en": "Fireworks",
-  "sv": "Fyrverkeri"
+  "en": "Ready!",
+  "sv": "Redo!"
  },
  {
-  "en": "Friends",
-  "sv": "Vänner"
+  "en": "Later",
+  "sv": "Senare"
+ },
+ {
+  "en": "All goals done!",
+  "sv": "Alla mål klara!"
+ },
+ {
+  "en": "Star {0}: all done!",
+  "sv": "Stjärna {0}: allt klart!"
  },
  {
   "en": "The next star is ready!",
   "sv": "Nästa stjärna är klar!"
  },
  {
-  "en": "5 stars! Open the next zone.",
-  "sv": "5 stjärnor! Öppna nästa zon."
+  "en": "5 stars! Sell the park?",
+  "sv": "5 stjärnor! Sälja parken?"
  },
  {
   "en": "Shop",
   "sv": "Butik"
  },
  {
+  "en": "{0}–{1} of {2} · drag for more",
+  "sv": "{0}–{1} av {2} · dra för fler"
+ },
+ {
+  "en": "{0}–{1} of {2}",
+  "sv": "{0}–{1} av {2}"
+ },
+ {
+  "en": "Tap where it should stand, then Move.",
+  "sv": "Tryck där det ska stå och sedan på Flytta."
+ },
+ {
+  "en": "Moved! The queue doesn't reach a path yet. Tap the sign to build a longer queue.",
+  "sv": "Flyttat! Kön når ingen väg än. Tryck på skylten för att bygga en längre kö."
+ },
+ {
+  "en": "Moved! No path reaches it yet.",
+  "sv": "Flyttat! Ingen väg når fram än."
+ },
+ {
+  "en": "Moved! The queue was shortened, you got {0} coins back.",
+  "sv": "Flyttat! Kön blev kortare, du fick tillbaka {0} mynt."
+ },
+ {
+  "en": "Moved!",
+  "sv": "Flyttat!"
+ },
+ {
+  "en": "{0} new tiles · {1} coins",
+  "sv": "{0} nya rutor · {1} mynt"
+ },
+ {
+  "en": "Paths · {0} coins per tile",
+  "sv": "Väg · {0} mynt per ruta"
+ },
+ {
+  "en": "Lay path",
+  "sv": "Lägg väg"
+ },
+ {
+  "en": "Move map",
+  "sv": "Flytta karta"
+ },
+ {
+  "en": "Drag = move the map",
+  "sv": "Dra = flytta kartan"
+ },
+ {
+  "en": "Drag = lay path · two fingers = move",
+  "sv": "Dra = lägg väg · två fingrar = flytta"
+ },
+ {
+  "en": "Locked",
+  "sv": "Låst"
+ },
+ {
+  "en": "Back",
+  "sv": "Tillbaka"
+ },
+ {
+  "en": "Buy {0} first",
+  "sv": "Köp {0} först"
+ },
+ {
+  "en": "Tap what should go",
+  "sv": "Tryck på det som ska bort"
+ },
+ {
+  "en": "Queue · {0} squares · {1} each",
+  "sv": "Kö · {0} rutor · {1} st"
+ },
+ {
+  "en": "Reaches the path",
+  "sv": "Når vägen"
+ },
+ {
+  "en": "Drag to a path",
+  "sv": "Dra fram till en väg"
+ },
+ {
+  "en": "Tap a path where {0} should work",
+  "sv": "Tryck på en väg där {0} ska jobba"
+ },
+ {
+  "en": "Yellow paths work · or drag",
+  "sv": "De gula vägarna går · eller dra"
+ },
+ {
+  "en": "{0} works in the whole park for now.",
+  "sv": "{0} jobbar i hela parken så länge."
+ },
+ {
+  "en": "Move",
+  "sv": "Flytta"
+ },
+ {
+  "en": "Move · free",
+  "sv": "Flytta · gratis"
+ },
+ {
+  "en": "Tap where it goes · tap again = move",
+  "sv": "Tryck där det ska stå · tryck igen = flytta"
+ },
+ {
+  "en": "Tap where it goes · tap again = build",
+  "sv": "Tryck där det ska stå · tryck igen = bygg"
+ },
+ {
   "en": "update ready",
   "sv": "uppdatering klar"
+ },
+ {
+  "en": "A brand new park!",
+  "sv": "En helt ny park!"
+ },
+ {
+  "en": "Brightpier has moved to a big meadow, and now you build everything yourself: paths, rides, stalls and lights. Your coins and gems came along, plus 1,000 coins and 20 gems as a thank you.",
+  "sv": "Brightpier har flyttat till en stor äng, och nu bygger du allt själv: vägar, åk, stånd och lampor. Dina mynt och ädelstenar följde med, plus 1 000 mynt och 20 ädelstenar som tack."
  },
  {
   "en": "Welcome back!",
@@ -574,6 +2058,18 @@
  {
   "en": "The visitors missed you! A welcome-back gift: {0} coins and 10 gems.",
   "sv": "Besökarna har saknat dig! En välkommen-tillbaka-gåva: {0} mynt och 10 ädelstenar."
+ },
+ {
+  "en": "Night falls and the lights come on. Dark paths make visitors uneasy: put up lamp posts!",
+  "sv": "Det blir natt och lamporna tänds. Mörka vägar gör besökarna oroliga: sätt ut lyktstolpar!"
+ },
+ {
+  "en": "The park is full! Upgrade your rides or double the tickets.",
+  "sv": "Parken är full! Uppgradera åken eller dubbla biljetterna."
+ },
+ {
+  "en": "The park is full! Upgrade your rides to earn more.",
+  "sv": "Parken är full! Uppgradera åken för att tjäna mer."
  },
  {
   "en": "The carousel is spinning and the visitors are queuing. Your daily gift is waiting!",
@@ -624,156 +2120,660 @@
   "sv": "Bygg {0}"
  },
  {
-  "en": "{0} attractions",
-  "sv": "{0} attraktioner"
+  "en": "{0} rides",
+  "sv": "{0} åkattraktioner"
  },
  {
-  "en": "{0} rides and treats",
-  "sv": "{0} turer och godsaker"
+  "en": "{0} visitors in the park",
+  "sv": "{0} besökare i parken"
  },
  {
-  "en": "{0} happy visitors at once",
-  "sv": "{0} glada besökare samtidigt"
+  "en": "{0}% happy visitors",
+  "sv": "{0} % glada besökare"
  },
  {
-  "en": "An attraction at level {0}",
-  "sv": "En attraktion på nivå {0}"
+  "en": "Hire a {0}",
+  "sv": "Anställ en {0}"
  },
  {
-  "en": "{0} levels in total",
-  "sv": "{0} nivåer totalt"
+  "en": "{0} lamps",
+  "sv": "{0} lampor"
  },
  {
-  "en": "Level {0}",
-  "sv": "Nivå {0}"
+  "en": "Buy {0} pieces of land",
+  "sv": "Köp {0} markbitar"
  },
  {
-  "en": "max",
-  "sv": "max"
+  "en": "{0} happy visitors",
+  "sv": "{0} glada besökare"
  },
  {
-  "en": "Ticket {0}",
-  "sv": "Biljett {0}"
+  "en": "{0} water rides by the sea",
+  "sv": "{0} vattenåk vid havet"
  },
  {
-  "en": "{0} riders",
-  "sv": "{0} åkare"
+  "en": "Fix {0} old rides",
+  "sv": "Laga {0} gamla åk"
  },
  {
-  "en": "+{0} joy",
-  "sv": "+{0} glädje"
+  "en": "Clean up {0} pieces of litter",
+  "sv": "Städa upp {0} skräp"
  },
  {
-  "en": "In the queue: {0}",
-  "sv": "I kön: {0}"
+  "en": "Bronze",
+  "sv": "Brons"
+ },
+ {
+  "en": "Silver",
+  "sv": "Silver"
+ },
+ {
+  "en": "Gold",
+  "sv": "Guld"
+ },
+ {
+  "en": "ticket {0} → {1}",
+  "sv": "biljett {0} → {1}"
+ },
+ {
+  "en": "+1 seat",
+  "sv": "+1 plats"
+ },
+ {
+  "en": "more pick it",
+  "sv": "fler väljer åket"
+ },
+ {
+  "en": "more visitors stop",
+  "sv": "fler stannar"
+ },
+ {
+  "en": "Gives: ",
+  "sv": "Ger: "
+ },
+ {
+  "en": "litter on the paths ({0})",
+  "sv": "skräp på vägarna ({0})"
+ },
+ {
+  "en": "dark paths ({0} tiles)",
+  "sv": "mörka vägar ({0} rutor)"
+ },
+ {
+  "en": "broken rides ({0})",
+  "sv": "trasiga åk ({0})"
+ },
+ {
+  "en": "long wait in line ({0})",
+  "sv": "lång väntan i kön ({0})"
+ },
+ {
+  "en": "tickets too expensive ({0})",
+  "sv": "för dyra biljetter ({0})"
+ },
+ {
+  "en": "need a toilet ({0})",
+  "sv": "behöver en toalett ({0})"
+ },
+ {
+  "en": "hungry ({0})",
+  "sv": "hungriga ({0})"
+ },
+ {
+  "en": "thirsty ({0})",
+  "sv": "törstiga ({0})"
+ },
+ {
+  "en": "tired, need a bench ({0})",
+  "sv": "trötta, behöver en bänk ({0})"
+ },
+ {
+  "en": "Sun",
+  "sv": "Sön"
+ },
+ {
+  "en": "Mon",
+  "sv": "Mån"
+ },
+ {
+  "en": "Tue",
+  "sv": "Tis"
+ },
+ {
+  "en": "Wed",
+  "sv": "Ons"
+ },
+ {
+  "en": "Thu",
+  "sv": "Tor"
+ },
+ {
+  "en": "Fri",
+  "sv": "Fre"
+ },
+ {
+  "en": "Sat",
+  "sv": "Lör"
+ },
+ {
+  "en": "Too expensive",
+  "sv": "För dyrt"
+ },
+ {
+  "en": "The line was too long",
+  "sv": "Kön var för lång"
+ },
+ {
+  "en": "The ride was broken",
+  "sv": "Åket var trasigt"
+ },
+ {
+  "en": "Found no toilet",
+  "sv": "Hittade ingen toalett"
+ },
+ {
+  "en": "{0} want another thrill ride",
+  "sv": "{0} vill ha ett fartfyllt åk till"
+ },
+ {
+  "en": "{0} want another gentle ride",
+  "sv": "{0} vill ha ett lugnt åk till"
+ },
+ {
+  "en": "{0} children want another game",
+  "sv": "{0} barn vill ha ett spel till"
+ },
+ {
+  "en": "{0} visitors in the park, {1} of them happy. {2} rides and treats so far.",
+  "sv": "{0} besökare i parken, {1} av dem glada. {2} turer och godsaker hittills."
+ },
+ {
+  "en": "Building… {0}",
+  "sv": "Byggs … {0}"
+ },
+ {
+  "en": "Finish now: {0} gems",
+  "sv": "Klart nu: {0} ädelstenar"
+ },
+ {
+  "en": "Finish now: free",
+  "sv": "Klart nu: gratis"
+ },
+ {
+  "en": "Price: {0} coins",
+  "sv": "Pris: {0} mynt"
+ },
+ {
+  "en": "A bargain! Longer queues.",
+  "sv": "Fynd! Längre köer."
+ },
+ {
+  "en": "Visitors: just right",
+  "sv": "Besökarna: lagom"
+ },
+ {
+  "en": "A few say no",
+  "sv": "Några säger nej"
+ },
+ {
+  "en": "Half say no",
+  "sv": "Hälften säger nej"
+ },
+ {
+  "en": "Too expensive for most",
+  "sv": "För dyrt för de flesta"
+ },
+ {
+  "en": "Favourite of",
+  "sv": "Favorit hos"
+ },
+ {
+  "en": "everyone",
+  "sv": "alla"
+ },
+ {
+  "en": "Seats · ride",
+  "sv": "Platser · tur"
+ },
+ {
+  "en": "+20% happier",
+  "sv": "+20 % gladare"
+ },
+ {
+  "en": "{0} of {1} decorations",
+  "sv": "{0} av {1} dekorer"
+ },
+ {
+  "en": "By the water",
+  "sv": "Vid vattnet"
+ },
+ {
+  "en": "+25% ticket",
+  "sv": "+25 % biljett"
+ },
+ {
+  "en": "Level · queue",
+  "sv": "Nivå · kö"
+ },
+ {
+  "en": "Earned today",
+  "sv": "Tjänat i dag"
+ },
+ {
+  "en": "coins",
+  "sv": "mynt"
+ },
+ {
+  "en": "Wear",
+  "sv": "Slitage"
+ },
+ {
+  "en": "Full",
+  "sv": "Fullhet"
+ },
+ {
+  "en": "{0} sitting",
+  "sv": "{0} sitter"
+ },
+ {
+  "en": "Broken!",
+  "sv": "Trasig!"
+ },
+ {
+  "en": "Fixing…",
+  "sv": "Lagas …"
  },
  {
   "en": "Fix it",
-  "sv": "Laga den"
+  "sv": "Laga"
  },
  {
-  "en": "Next level: ticket {0} → {1}",
-  "sv": "Nästa nivå: biljett {0} → {1}"
+  "en": "Sure?",
+  "sv": "Säker?"
  },
  {
-  "en": ", one more seat",
-  "sv": ", en plats till"
+  "en": "Level {0}: {1}",
+  "sv": "Nivå {0}: {1}"
  },
  {
-  "en": "Upgrade · {0}",
-  "sv": "Uppgradera · {0}"
+  "en": "Change the track",
+  "sv": "Bygg om spåret"
  },
  {
-  "en": "You need {0} more coins",
-  "sv": "Du saknar {0} mynt"
+  "en": "Draw the track",
+  "sv": "Rita spåret"
  },
  {
-  "en": "Fully upgraded!",
-  "sv": "Fullt uppgraderad!"
+  "en": "Queue: {0} places · make longer",
+  "sv": "Kö: {0} platser · gör längre"
  },
  {
-  "en": "This week: {0}",
-  "sv": "Veckans tema: {0}"
+  "en": "No queue reaches a path · build queue",
+  "sv": "Kön når ingen väg · bygg kö"
  },
  {
-  "en": "Ticket {0} · {1} riders",
-  "sv": "Biljett {0} · {1} åkare"
+  "en": "A golden look for every {0} you build, also in your next park.",
+  "sv": "Guldutseende på alla {0} du bygger, även i nästa park."
  },
  {
-  "en": "Built",
-  "sv": "Byggd"
+  "en": "In gold",
+  "sv": "I guld"
  },
  {
-  "en": "1 star",
-  "sv": "1 stjärna"
+  "en": "{0} gems",
+  "sv": "{0} ädelstenar"
  },
  {
-  "en": "{0} stars",
-  "sv": "{0} stjärnor"
+  "en": "More rides, higher levels and happier visitors earn more. The till also sells tickets for up to 8 hours while you are away.",
+  "sv": "Fler åk, högre nivåer och gladare besökare ger mer. Kassan säljer också biljetter i upp till 8 timmar medan du är borta."
  },
  {
-  "en": "The builders are at work. Ready in {0}.",
-  "sv": "Byggarna jobbar. Klart om {0}."
+  "en": "Your park",
+  "sv": "Din park"
  },
  {
-  "en": "You have {0} gems",
-  "sv": "Du har {0} ädelstenar"
+  "en": "+{0} coins per second",
+  "sv": "+{0} mynt per sekund"
  },
  {
-  "en": "Finish now · {0}",
-  "sv": "Gör klart nu · {0}"
+  "en": "Golden Till: double coins",
+  "sv": "Guldkassan: dubbla mynt"
  },
  {
-  "en": "Gem Pouch · {0}",
-  "sv": "Ädelstensficka · {0}"
+  "en": "{0} of {1} visitors · {2}% happy",
+  "sv": "{0} av {1} besökare · {2} % glada"
  },
  {
-  "en": "Wait",
-  "sv": "Vänta"
+  "en": "This makes them sad:",
+  "sv": "Det här gör dem ledsna:"
  },
  {
-  "en": "All hired",
-  "sv": "Alla anställda"
+  "en": "Everyone is having a good time!",
+  "sv": "Alla har det bra!"
  },
  {
-  "en": "Hire · {0}",
-  "sv": "Anställ · {0}"
+  "en": "Nothing bothers them. Rides and food cheer them up.",
+  "sv": "Inget stör dem. Åk och mat gör dem gladare."
  },
  {
-  "en": "Litter on the paths: {0}",
-  "sv": "Skräp på stigarna: {0}"
+  "en": "Show",
+  "sv": "Visa"
  },
  {
-  "en": "{0}/s",
-  "sv": "{0}/s"
+  "en": "The celebrity is in your park",
+  "sv": "Kändisen är i din park"
  },
  {
-  "en": "You are here",
-  "sv": "Du är här"
+  "en": "Invite a celebrity: {0}",
+  "sv": "Bjud in en kändis: {0}"
  },
  {
-  "en": "Go",
+  "en": "Statistics",
+  "sv": "Statistik"
+ },
+ {
+  "en": "A celebrity strolls around your park for four minutes. {0} coins right away at the gate, more visitors come to look, and everyone nearby gets happier.",
+  "sv": "En kändis strosar i din park i fyra minuter. {0} mynt direkt i entrén, fler besökare kommer för att titta och alla i närheten blir gladare."
+ },
+ {
+  "en": "Celebrity visit",
+  "sv": "Kändisbesök"
+ },
+ {
+  "en": "These can only be built now, but stay in your park.",
+  "sv": "Det här går bara att bygga nu, men står kvar i parken."
+ },
+ {
+  "en": "Last day!",
+  "sv": "Sista dagen!"
+ },
+ {
+  "en": "{0} days left",
+  "sv": "{0} dagar kvar"
+ },
+ {
+  "en": "Collected! Well done.",
+  "sv": "Alla samlade! Bra jobbat."
+ },
+ {
+  "en": "Build them all: {0} gems",
+  "sv": "Bygg alla: {0} ädelstenar"
+ },
+ {
+  "en": "Season Pass: all year round",
+  "sv": "Säsongspasset: året om"
+ },
+ {
+  "en": "Park reputation: +{0}% on every ticket, forever",
+  "sv": "Parkrykte: +{0} % på varje biljett, för alltid"
+ },
+ {
+  "en": "You start with {0} coins",
+  "sv": "Du börjar med {0} mynt"
+ },
+ {
+  "en": "Gems, purchases and inventions come along",
+  "sv": "Ädelstenar, köp och uppfinningar följer med"
+ },
+ {
+  "en": "Rides, land, staff, stars and coins start over",
+  "sv": "Åk, mark, personal, stjärnor och mynt börjar om"
+ },
+ {
+  "en": "A family wants to buy your five-star park. You move on to an empty meadow, and people have heard of you.",
+  "sv": "En familj vill köpa din femstjärniga park. Du flyttar till en tom äng, och folk har hört talas om dig."
+ },
+ {
+  "en": "Sell the park",
+  "sv": "Sälj parken"
+ },
+ {
+  "en": "Sell and start over",
+  "sv": "Sälj och börja om"
+ },
+ {
+  "en": "Keep my park",
+  "sv": "Behåll min park"
+ },
+ {
+  "en": "Income per day",
+  "sv": "Inkomst per dag"
+ },
+ {
+  "en": "Today",
+  "sv": "I dag"
+ },
+ {
+  "en": "Nothing yet",
+  "sv": "Inget än"
+ },
+ {
+  "en": "Earned most today",
+  "sv": "Drog in mest i dag"
+ },
+ {
+  "en": "Earned least today",
+  "sv": "Drog in minst i dag"
+ },
+ {
+  "en": "Complaints today",
+  "sv": "Klagomål i dag"
+ },
+ {
+  "en": "OK",
+  "sv": "OK"
+ },
+ {
+  "en": "Happy",
+  "sv": "Glad"
+ },
+ {
+  "en": "Hungry",
+  "sv": "Hungrig"
+ },
+ {
+  "en": "Thirsty",
+  "sv": "Törstig"
+ },
+ {
+  "en": "Toilet",
+  "sv": "Kissnödig"
+ },
+ {
+  "en": "Tired",
+  "sv": "Trött"
+ },
+ {
+  "en": "Cheer up",
+  "sv": "Pigga upp"
+ },
+ {
+  "en": "Happy now!",
+  "sv": "Glad nu!"
+ },
+ {
+  "en": "Full team",
+  "sv": "Fullt lag"
+ },
+ {
+  "en": "Hire",
+  "sv": "Anställ"
+ },
+ {
+  "en": "Food and shops",
+  "sv": "Mat och bodar"
+ },
+ {
+  "en": "Research lab",
+  "sv": "Forskningslabbet"
+ },
+ {
+  "en": "Invented {0} of {1}",
+  "sv": "Uppfunnet {0} av {1}"
+ },
+ {
+  "en": "Extra bench forever",
+  "sv": "En extra bänk för alltid"
+ },
+ {
+  "en": "Another bench at {0} stars",
+  "sv": "En bänk till vid {0} stjärnor"
+ },
+ {
+  "en": "Free",
+  "sv": "Gratis"
+ },
+ {
+  "en": "Free bench: pick something below",
+  "sv": "Ledig bänk: välj något här under"
+ },
+ {
+  "en": "You have invented everything! More is coming.",
+  "sv": "Du har uppfunnit allt! Mer kommer."
+ },
+ {
+  "en": "In the lab",
+  "sv": "I labbet"
+ },
+ {
+  "en": "Applicants: {0}",
+  "sv": "Sökande: {0}"
+ },
+ {
+  "en": "Only the best · {0}",
+  "sv": "Bara de bästa · {0}"
+ },
+ {
+  "en": "New applicants · {0}",
+  "sv": "Nya sökande · {0}"
+ },
+ {
+  "en": "Sweeping up litter.",
+  "sv": "Sopar upp skräp."
+ },
+ {
+  "en": "Fixing a ride.",
+  "sv": "Lagar en attraktion."
+ },
+ {
+  "en": "Emptying a bin.",
+  "sv": "Tömmer en papperskorg."
+ },
+ {
+  "en": "Handing out a balloon!",
+  "sv": "Delar ut en ballong!"
+ },
+ {
+  "en": "Waving to the visitors.",
+  "sv": "Vinkar till besökarna."
+ },
+ {
+  "en": "Walking around.",
+  "sv": "Går omkring."
+ },
+ {
+  "en": "Works around the spot where you put them.",
+  "sv": "Jobbar runt platsen där du ställde hen."
+ },
+ {
+  "en": "Works all over the park. Move them to give them a spot.",
+  "sv": "Jobbar i hela parken. Flytta hen för att ge hen en plats."
+ },
+ {
+  "en": "Let go",
+  "sv": "Säg upp"
+ },
+ {
+  "en": "Show on the map",
+  "sv": "Visa på kartan"
+ },
+ {
+  "en": "More parks",
+  "sv": "Fler parker"
+ },
+ {
+  "en": "Build a park with goals of its own. Your park waits at home and keeps earning.",
+  "sv": "Bygg en park med egna mål. Din park väntar hemma och tjänar mynt så länge."
+ },
+ {
+  "en": "No medal yet",
+  "sv": "Ingen medalj än"
+ },
+ {
+  "en": "Continue",
+  "sv": "Fortsätt"
+ },
+ {
+  "en": "Play again",
+  "sv": "Spela igen"
+ },
+ {
+  "en": "Go there",
   "sv": "Åk dit"
  },
  {
-  "en": "{0} stars in {1}",
-  "sv": "{0} stjärnor i {1}"
+  "en": "Opens at {0} stars",
+  "sv": "Öppnar vid {0} stjärnor"
  },
  {
-  "en": "Open",
-  "sv": "Öppna"
+  "en": "Day {0}",
+  "sv": "Dygn {0}"
  },
  {
-  "en": "Reach {0} stars in {1} first.",
-  "sv": "Nå {0} stjärnor i {1} först."
+  "en": "{0} days",
+  "sv": "{0} dygn"
  },
  {
-  "en": "In the fog…",
-  "sv": "I dimman …"
+  "en": "Any time",
+  "sv": "När som"
  },
  {
-  "en": "Collection: weekly themes",
-  "sv": "Samlingen: veckans teman"
+  "en": "Go home, continue later",
+  "sv": "Åk hem, fortsätt sen"
+ },
+ {
+  "en": "Done in {0} days. Nobody has done it faster!",
+  "sv": "Klart på {0} dygn. Snabbare än så går det knappt!"
+ },
+ {
+  "en": "Done in {0} days. Come back and try for gold!",
+  "sv": "Klart på {0} dygn. Kom tillbaka och försök ta guld!"
+ },
+ {
+  "en": "Palms, beach umbrellas and sandcastles can now be built at home too.",
+  "sv": "Palmer, parasoller och sandslott går nu att bygga hemma också."
+ },
+ {
+  "en": "gems",
+  "sv": "ädelstenar"
+ },
+ {
+  "en": "Stay a while",
+  "sv": "Stanna kvar en stund"
+ },
+ {
+  "en": "Buy land",
+  "sv": "Köp mark"
+ },
+ {
+  "en": "Yours",
+  "sv": "Din"
+ },
+ {
+  "en": "{0} × {1} tiles · show →",
+  "sv": "{0} × {1} rutor · visa →"
+ },
+ {
+  "en": "Park Mogul opens all land",
+  "sv": "Parkmogulen öppnar all mark"
+ },
+ {
+  "en": "More parks: continue",
+  "sv": "Fler parker: fortsätt"
+ },
+ {
+  "en": "More parks with goals",
+  "sv": "Fler parker med mål"
  },
  {
   "en": "Pip's tasks",
@@ -784,8 +2784,12 @@
   "sv": "Nästa stjärna kräver:"
  },
  {
-  "en": "Five stars! The best park on the coast.",
-  "sv": "Fem stjärnor! Kustens finaste park."
+  "en": "Five stars! The best park in the land.",
+  "sv": "Fem stjärnor! Landets finaste park."
+ },
+ {
+  "en": "Sell the park …",
+  "sv": "Sälj parken …"
  },
  {
   "en": "Today's tasks",
@@ -808,20 +2812,20 @@
   "sv": "Dagens gåva: i morgon"
  },
  {
-  "en": "No subscriptions and no ads. Every zone and almost every attraction can be reached with coins and time; purchases only make it faster and prettier.",
-  "sv": "Inga prenumerationer och ingen reklam. Varje zon och nästan varje attraktion går att nå med mynt och tid; köpen gör det bara snabbare och vackrare."
+  "en": "+{0} gems for {1} more.",
+  "sv": "+{0} ädelstenar i {1} till."
  },
  {
-  "en": "{0} left",
-  "sv": "{0} kvar"
+  "en": "No subscriptions and no ads. All land and almost every attraction can be reached with coins and time; purchases only make it faster and prettier.",
+  "sv": "Inga prenumerationer och ingen reklam. All mark och nästan varje attraktion går att nå med mynt och tid; köpen gör det bara snabbare och vackrare."
+ },
+ {
+  "en": "You have {0} gems",
+  "sv": "Du har {0} ädelstenar"
  },
  {
   "en": "Best value",
   "sv": "Bäst värde"
- },
- {
-  "en": "Popular",
-  "sv": "Populärast"
  },
  {
   "en": "Owned",
@@ -832,20 +2836,16 @@
   "sv": "Återställ köp"
  },
  {
+  "en": "A new gift waits every day you open the park. One missed day a week is forgiven.",
+  "sv": "En ny gåva väntar varje dag du öppnar parken. En missad dag i veckan förlåts."
+ },
+ {
   "en": "Daily gift",
   "sv": "Dagens gåva"
  },
  {
-  "en": "Day {0}",
-  "sv": "Dag {0}"
- },
- {
   "en": "Streak: {0} days · +{1}% coins",
   "sv": "Svit: {0} dagar · +{1} % mynt"
- },
- {
-  "en": "A new gift waits every day you open the park. One missed day a week is forgiven.",
-  "sv": "En ny gåva väntar varje dag du öppnar parken. En missad dag i veckan förlåts."
  },
  {
   "en": "Take it",
@@ -860,8 +2860,12 @@
   "sv": "Du var borta i {0} h {1} min. Kassan sålde biljetter hela tiden."
  },
  {
-  "en": "Your other zones earned {0}.",
-  "sv": "Dina andra zoner tjänade {0}."
+  "en": "Welcome back",
+  "sv": "Välkommen tillbaka"
+ },
+ {
+  "en": "While you were away",
+  "sv": "Medan du var borta"
  },
  {
   "en": "The till is full!",
@@ -884,8 +2888,12 @@
   "sv": "Underbart!"
  },
  {
+  "en": "Friends",
+  "sv": "Vänner"
+ },
+ {
   "en": "Your friend code",
-  "sv": "Din kompiskod"
+  "sv": "Din vänkod"
  },
  {
   "en": "Invite",
@@ -896,8 +2904,12 @@
   "sv": "Lägg till"
  },
  {
-  "en": "No friends yet. Share your code and see whose park gives the most rides this week.",
-  "sv": "Inga kompisar än. Dela din kod, så ser du vems park som ger flest turer den här veckan."
+  "en": "No friends yet. Share your code, visit each other's parks and see who gives the most rides this week.",
+  "sv": "Inga vänner än. Dela din kod, besök varandras parker och se vem som ger flest turer den här veckan."
+ },
+ {
+  "en": "Visit",
+  "sv": "Besök"
  },
  {
   "en": "Top list",
@@ -917,7 +2929,7 @@
  },
  {
   "en": "Friend code",
-  "sv": "Kompiskod"
+  "sv": "Vänkod"
  },
  {
   "en": "Weekly top list",
@@ -932,10 +2944,6 @@
   "sv": "Hämtar …"
  },
  {
-  "en": "{0} rides",
-  "sv": "{0} turer"
- },
- {
   "en": "Nobody is on the list this week yet. Open the gates and be first!",
   "sv": "Ingen står på listan den här veckan än. Öppna grindarna och bli först!"
  },
@@ -948,12 +2956,16 @@
   "sv": "(utan nät)"
  },
  {
+  "en": "Roller Coaster Builder collects anonymous statistics (no name, no tracking) to make the game better.",
+  "sv": "Roller Coaster Builder samlar anonym statistik (inget namn, ingen spårning) för att göra spelet bättre."
+ },
+ {
   "en": "Menu",
   "sv": "Meny"
  },
  {
-  "en": "Continue",
-  "sv": "Fortsätt"
+  "en": "Photo",
+  "sv": "Fotoläge"
  },
  {
   "en": "Music",
@@ -966,6 +2978,18 @@
  {
   "en": "Notifications",
   "sv": "Notiser"
+ },
+ {
+  "en": "ON",
+  "sv": "PÅ"
+ },
+ {
+  "en": "OFF",
+  "sv": "AV"
+ },
+ {
+  "en": "Language: {0}",
+  "sv": "Språk: {0}"
  },
  {
   "en": "How to play",
@@ -992,20 +3016,12 @@
   "sv": "Fler spel"
  },
  {
-  "en": "Roller Coaster Builder collects anonymous statistics (no name, no tracking) to make the game better.",
-  "sv": "Roller Coaster Builder samlar anonym statistik (inget namn, ingen spårning) för att göra spelet bättre."
- },
- {
   "en": "Language",
   "sv": "Språk"
  },
  {
   "en": "Special offer",
   "sv": "Erbjudande"
- },
- {
-  "en": "Offer ends in {0}",
-  "sv": "Erbjudandet slutar om {0}"
  },
  {
   "en": "Not now",
@@ -1017,11 +3033,15 @@
  },
  {
   "en": "Want a note when the till is full or a ride breaks down? Friends can also cheer you on.",
-  "sv": "Vill du få veta när kassan är full eller ett åk går sönder? Kompisar kan också heja på dig."
+  "sv": "Vill du få veta när kassan är full eller ett åk går sönder? Vänner kan också heja på dig."
  },
  {
   "en": "Yes please",
   "sv": "Ja tack"
+ },
+ {
+  "en": "Fireworks",
+  "sv": "Fyrverkeri"
  },
  {
   "en": "The sky is full of fireworks! Double income for {0} more.",
@@ -1040,6 +3060,10 @@
   "sv": "Invigningsbonus: ×2 i {0}."
  },
  {
+  "en": "Light them now: {0}",
+  "sv": "Tänd nu: {0}"
+ },
+ {
   "en": "Light them!",
   "sv": "Tänd det!"
  },
@@ -1050,6 +3074,14 @@
  {
   "en": "Nice!",
   "sv": "Toppen!"
+ },
+ {
+  "en": "Press and hold the picture to save or share it.",
+  "sv": "Håll fingret på bilden för att spara eller dela den."
+ },
+ {
+  "en": "Close",
+  "sv": "Stäng"
  },
  {
   "en": "Build a theme park with me in Roller Coaster Builder! Add my friend code {0} and let's see whose park gives the most rides this week.",
