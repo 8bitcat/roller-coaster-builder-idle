@@ -892,24 +892,29 @@ const RUTA = {
 
   // kompisarna och koden
   vanner(d) {
-    const antalV = Math.min(6, ((H.vanLista && H.vanLista()) || []).length);
-    const r = ark(230, 16 + 40 + knappH() + (antalV ? antalV * 22 + 4 : 50) + 2 * knappH() + 18, T(['Friends', 'Vänner']));
+    const lista = (H.vanLista && H.vanLista()) || [], kh = knappH(), rh = kh + 5, plats = V.H - V.top - V.bot - 30;
+    const fast = 16 + 40 + kh + 2 * kh + 18, lh = lista.length ? Math.min(lista.length * rh, Math.max(rh * 1.6, Math.min(rh * 4.5, plats - fast - 6))) : 50;
+    const r = ark(230, fast + lh + 4, T(['Friends', 'Vänner']));
     const kod = String((H.minKod && H.minKod()) || '······');
     skriv(T(['Your friend code', 'Din vänkod']), V.W / 2, r.iy, { align: 'c', color: ink2 });
     rect(r.ix + 30, r.iy + 9, r.iw - 60, 19, PAL.gul1); rect(r.ix + 30, r.iy + 9, r.iw - 60, 1, PAL.gul0);
     skriv(kod.replace(/(\d{3})(\d{3})/, '$1 $2'), V.W / 2, r.iy + 12, { align: 'c', color: PAL.kontur, scale: 2 });
-    const halv = (r.iw >> 1) - 2, kh = knappH();
+    const halv = (r.iw >> 1) - 2;
     knapp('bjud', r.ix, r.iy + 33, halv, kh, T(['Invite', 'Bjud in']), () => H.bjudIn && H.bjudIn(), { farg: 'gron', ikon: GR.ikon('dela') });
     knapp('laggtill', r.ix + halv + 4, r.iy + 33, halv, kh, T(['Add code', 'Lägg till']), () => ovanpa('kod', { s: '' }), { farg: 'papp' });
-    let y = r.iy + 40 + kh;
-    const lista = (H.vanLista && H.vanLista()) || [];
-    if (!lista.length) stycke(T(['No friends yet. Share your code and see whose park gives the most rides this week.', 'Inga vänner än. Dela din kod, så ser du vems park som ger flest turer den här veckan.']), r.ix, y, r.iw, { color: ink2, align: 'c' });
-    lista.slice(0, 6).forEach((v) => {
-      bricka(r.ix - 2, y, r.iw + 4, 20, false, v.inne ? PAL.filt2 : PAL.gr3);
-      skriv(v.namn, r.ix + 6, y + 6, { color: ink });
-      skriv('★'.repeat(Math.max(0, Math.min(5, (v.rang || 1) - 1))) || '·', r.ix + r.iw - 2, y + 6, { align: 'r', color: v.idag ? PAL.filt3 : PAL.gr4 });
-      y += 22;
-    });
+    const y0 = r.iy + 38 + kh;
+    if (!lista.length) stycke(T(['No friends yet. Share your code, visit each other\'s parks and see who gives the most rides this week.', 'Inga vänner än. Dela din kod, besök varandras parker och se vem som ger flest turer den här veckan.']), r.ix, y0 + 2, r.iw, { color: ink2, align: 'c' });
+    else {
+      const u = rulla(r.ix, y0, r.iw, lh, lista.length * rh); let y = y0 + u.dy;
+      for (const v of lista) {
+        bricka(r.ix - 2, y, r.iw + 4, rh - 2, false, v.inne ? PAL.filt2 : PAL.gr3);
+        const w = 62; skriv(kort(v.namn, r.iw - w - 12), r.ix + 6, y + 5, { color: ink });
+        skriv('★'.repeat(Math.max(0, Math.min(5, (v.rang || 1) - 1))) || '·', r.ix + 6, y + 16, { color: PAL.ora2 });
+        if (v.park) knapp('besok_' + v.kod, r.ix + r.iw - w, y + 1, w, kh, T(['Visit', 'Besök']), () => H.besokVan && H.besokVan(v), { farg: 'gron' });
+        y += rh;
+      }
+      rullaKlar(u);
+    }
     const nollstall = () => { if (d.bek) { d.bek = false; if (H.nollstall) H.nollstall(); } else d.bek = true; };
     knapp('topp_v', r.ix, nerY(r, 2), halv, kh, T(['Top list', 'Topplista']), () => ovanpa('topp'), { farg: 'gul', ikon: GR.ikon('topp') });
     knapp('nollstall', r.ix + halv + 4, nerY(r, 2), halv, kh, d.bek ? T(['Tap again', 'Tryck igen']) : T(['New code', 'Ny kod']), nollstall, { farg: d.bek ? 'ora' : 'papp' });

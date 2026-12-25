@@ -9,6 +9,7 @@ import { ikon, stor } from './grafik.js';
 import * as lager from './lager.js';
 import * as D from './data.js';
 import { scenKarta } from './scen.js';
+import { packa, rensa } from './besok.js';
 import * as varld from './varld.js';
 import * as sim from './sim.js';
 import { P } from './sim.js';
@@ -33,7 +34,7 @@ const { S } = lager;
 const { visa, stang, oppen, R } = rutor;
 
 uppd.startaAppuppdatering();
-function mat(h) { try { if (window.stats8) window.stats8.h(h); } catch { /* utan nät */ } }
+function mat(h) { if (lager.paBesok() && !/^van_/.test(h)) return; try { if (window.stats8) window.stats8.h(h); } catch { /* utan nät */ } }
 try { if (window.stats8) window.stats8.start(APPNAMN, { version: VERSION, befintlig: false, forsta: new Date(S.skapad).toISOString().slice(0, 10) }); } catch { /* ok */ }
 await vy.laddaGrafik();
 varld.lasVarld(); scenSkrap();
@@ -92,6 +93,67 @@ function kollaScen() {
   setTimeout(() => visa('scenklar', { ...v, dag }), 900);
 }
 
+// ---------- besök hos en vän ----------
+let hamtar = false, turerVid = S.turer;
+async function besokVan(v) {
+  if (hamtar || lager.paBesok()) return;
+  hamtar = true; meddela(T(['On the way to {0} …', 'På väg till {0} …'], v.namn), PAL.vit, { d: 5 });
+  const r = await kompisar.park(v.kod, lager.idag()); hamtar = false;
+  if (!r || !r.ok) { mat('van_besok_fel'); meddela(r && r.fel === 'tom' ? T(['{0} has no park to show yet.', '{0} har ingen park att visa än.'], v.namn) : utanNat(), PAL.ora0); return; }
+  const p = rensa(r.park);
+  if (!p || guide.guideAktiv()) { meddela(T(['The park could not be shown.', 'Parken gick inte att visa.']), PAL.ora0); return; }
+  if (spel.foto) spel.foto = null;
+  lager.besokStart(p); spel.besok = { kod: v.kod, namn: v.namn, gillad: !!r.gillad };
+  try { bytPark(); for (let i = 0; i < 60; i++) sim.uppdatera(0.5); } catch (e) { console.warn('besök', e); besokHem(); return; }
+  mat('van_besok'); ljud.spela('unlock');
+}
+// hem igen. Kan också ske av sig själv: ett köp som blir klart avslutar besöket (lager.geProdukt)
+function besokHem() {
+  lager.besokSlut(); spel.besok = null; bytPark(); turerVid = S.turer;
+  for (let i = 0; i < 40; i++) sim.uppdatera(0.5);
+}
+function gillaPark() {
+  const B = spel.besok; if (!B || B.gillad) return;
+  B.gillad = true; mat('van_gilla'); ljud.spela('levelup'); fest();
+  const [x, y] = vy.tillKarta(V.W / 2, V.H / 2); for (let i = 0; i < 9; i++) siffra(x + (i - 4) * 11, y + ((i * 37) % 40) - 10, '♥', i % 2 ? PAL.rod1 : PAL.rod0);
+  kompisar.gilla(B.kod, lager.idag());
+}
+function ritaBesok(t, dt) {
+  const B = spel.besok, kh = KNAPP_H(), by = V.H - V.bot - kh - 6, topp = V.top + SKYLT_H + 8;
+  rect(0, 0, V.W, V.H, PAL.plo4);
+  vy.vy(topp, by - 5); vy.rita(t, dt); ritaFyrverkeri(dt, topp, by - 5); ritaSiffror(dt);
+  tra(0, 0, V.W, topp); rect(0, topp - 1, V.W, 1, PAL.kontur);
+  panel(6, V.top + 3, V.W - 12, 29);
+  const n = P.gaster.length, pct = n ? Math.round(100 * P.glada / n) : 0;
+  let s = B.namn; while (textW(s) > V.W - 90 && s.length > 4) s = s.slice(0, -1);
+  skriv(s, 13, V.top + 8, { color: PAL.ink }); skriv('★'.repeat(S.stj), V.W - 13, V.top + 8, { align: 'r', color: PAL.gul3 });
+  skriv(T(['{0} visitors · {1}% happy', '{0} besökare · {1} % glada'], n, pct), 13, V.top + 19, { color: PAL.ink2 });
+  tra(0, by - 5, V.W, V.H - by + 5); rect(0, by - 5, V.W, 1, PAL.kontur);
+  const w = Math.floor((V.W - 16) / 2);
+  knapp('besok_gilla', 6, by, w, kh, B.gillad ? T(['Liked', 'Gillad']) + ' ♥' : T(['Like', 'Gilla']) + ' ♥', gillaPark, { farg: 'gron', av: B.gillad, ljud: null });
+  knapp('besok_hem', 10 + w, by, w, kh, T(['Go home', 'Åk hem']), () => { mat('van_hem'); besokHem(); ljud.spela('page'); visa('vanner'); }, { farg: 'papp', ljud: null });
+  if (vy.kanZooma()) knapp('besok_zoom', V.W - kh - 4, topp + 4, kh, kh, vy.utzoomad() ? '+' : '–', () => vy.zooma(!vy.utzoomad()), { farg: 'papp', ljud: 'tap' });
+}
+// min park till servern så att vännerna ser den som den är nu: bara när jag har vänner, när något har ändrats och högst var tionde minut
+let parkT = 0, parkSand = '';
+async function skickaPark(nu = false) {
+  if (lager.paBesok() || guide.guideAktiv() || !((kompisar.cachad() || {}).vanner || []).length || (!nu && Date.now() - parkT < 6e5)) return;
+  const h = S.hem || S, p = packa(h.karta, h.personal, S.stj, lager.ager('mogul')), s = JSON.stringify(p);
+  if (s === parkSand) return;
+  parkT = Date.now(); if (await kompisar.sparaPark(p)) parkSand = s;
+}
+// vänner som har gillat parken sedan sist: 50 mynt var, mer med fler stjärnor
+async function hamtaGillor() {
+  if (document.hidden || lager.paBesok() || guide.guideAktiv() || !((kompisar.cachad() || {}).vanner || []).length) return;
+  tackaGillor(await kompisar.gillor());
+}
+function tackaGillor(namn) {
+  if (!namn.length) return;
+  if (lager.paBesok()) { setTimeout(tackaGillor, 1500, namn); return; }   // efter besöket
+  const m = Math.round(D.GILLA_MYNT * lager.skala()) * namn.length; lager.hemMynt(m); lager.spara(true); mat('van_gillad'); ljud.spela('gift');
+  meddela(namn.length === 1 ? T(['{0} liked your park! +{1} coins', '{0} gillade din park! +{1} mynt'], namn[0], tal(m)) : T(['{0} friends liked your park! +{1} coins', '{0} vänner gillade din park! +{1} mynt'], namn.length, tal(m)), PAL.gul0, { d: 6 });
+}
+
 // ---------- parken ----------
 sim.simHandelser({
   betalt(o, summa) {
@@ -113,7 +175,7 @@ sim.simHandelser({
     ljud.spela('warn'); mat('trasig');
     if (forsta('trasig')) meddela(T(['The {0} broke down! Tap it and fix it, or hire a mechanic under Staff. Left alone it takes over a minute.', '{0} gick sönder! Tryck på den och laga, eller anställ en mekaniker under Personal. Annars tar det över en minut.'], namnPa(o.id)), PAL.ora1, { d: 5 });
   },
-  lagad(o, sjalv) { if (synlig(o) || sjalv) ljud.spela(sjalv ? 'levelup' : 'pling'); vy.effektPa('lagad', o); if (synlig(o)) { const [x, y] = vy.mittPa(o); siffra(x, y - 44, T(['Fixed!', 'Lagad!'])); } },
+  lagad(o, sjalv) { if (spel.besok) return;  if (synlig(o) || sjalv) ljud.spela(sjalv ? 'levelup' : 'pling'); vy.effektPa('lagad', o); if (synlig(o)) { const [x, y] = vy.mittPa(o); siffra(x, y - 44, T(['Fixed!', 'Lagad!'])); } },
   skrap() { if (S.guide.klar && forsta('skrap')) meddela(T(['Litter on the path! Tap it to pick it up, or hire a sweeper. Bins help too.', 'Skräp på vägen! Tryck och plocka upp det, eller anställ en städare. Papperskorgar hjälper också.']), PAL.gul0, { d: 5 }); },
   ingenWc() { if (S.guide.klar && forsta('ingen_wc')) meddela(T(['A visitor needed a toilet and went home grumpy. Build Toilets!', 'En besökare behövde en toalett och gick hem sur. Bygg toaletter!']), PAL.ora1, { d: 5 }); },
   gick() { mat('besok_gick'); },
@@ -200,7 +262,7 @@ function ritaSparBar(y) {
 }
 vy.vyHandelser({
   blockerad: () => oppen(),
-  bara: () => !!spel.foto,
+  bara: () => !!spel.foto || !!spel.besok,
   byggKlar(o) { if (synlig(o)) ljud.spela('pling'); },
   vag(tx, ty, drag) {
     if (varld.arVag(tx, ty)) return;
@@ -717,10 +779,10 @@ rutor.handlingar({
   },
   minKod: () => kompisar.kod(),
   bjudIn() { const kod = kompisar.kod(); if (!kod) return meddela(utanNat()); mat('bjud_in'); delaKod(kod); },
-  vanLista: () => spel.kompisar,
+  vanLista: () => spel.kompisar, besokVan,
   async laggTill(kod) {
     const svar = await kompisar.laggTill(kod);
-    if (svar && svar.ok) { spel.kompisar = svar.vanner || spel.kompisar; meddela(T(['Friend added!', 'Vän tillagd!']), PAL.gul0); mat('van_tillagd'); return; }
+    if (svar && svar.ok) { spel.kompisar = svar.vanner || spel.kompisar; skickaPark(true); meddela(T(['Friend added!', 'Vän tillagd!']), PAL.gul0); mat('van_tillagd'); return; }
     const fel = { kod: T(['No player has that code.', 'Ingen spelare har den koden.']), egen: T(['That is your own code.', 'Det är din egen kod.']), full: T(['Your friend list is full.', 'Vänlistan är full.']) };
     meddela(fel[svar && svar.fel] || utanNat(), PAL.rod0);
   },
@@ -763,12 +825,13 @@ guide.guideHandlingar({
 // veckans turer till kompisservern (högst var 20:e sekund)
 let senastSkickad = 0;
 function skickaVecka() {
+  if (lager.paBesok()) return;
+  skickaPark(); hamtaGillor();
   if (Date.now() - senastSkickad < 2e4) return;
   senastSkickad = Date.now();
   const v = lager.veckaNu(), d = S.vecka && S.vecka.v === v ? S.vecka.n : 0;
   try { kompisar.rapportera({ dag: lager.idag(), stjarnor: d, tips: S.turer, ledtradar: S.stj, streak: lager.svitNu(), rang: S.stj + 1 }); } catch { /* inget nät */ }
 }
-let turerVid = S.turer;
 function raknaVecka() {
   const v = lager.veckaNu();
   if (!S.vecka || S.vecka.v !== v) S.vecka = { v, n: 0 };
@@ -807,6 +870,7 @@ const KNAPP_H = skarm.knappH;
 const lageH = () => (LAGE.typ === 'vag' ? 30 + KNAPP_H() : LAGE.typ === 'placera' ? 26 + KNAPP_H() : LAGE.typ === 'spar' ? 34 + 2 * KNAPP_H() : Math.max(LAGE.typ === 'pers' ? 36 : 34, 9 + KNAPP_H()));
 const nedreH = () => (spel.meny ? menyH() : LAGE.typ !== 'titta' ? lageH() : BORD_H);
 function ritaAllt(t, dt) {
+  if (spel.besok) { ritaBesok(t, dt); return; }
   if (spel.foto) { ritaFoto(t, dt); return; }
   const sy = V.top + SKYLT_H + RAD_H, bordY = V.H - V.bot - nedreH();
   rect(0, 0, V.W, V.H, PAL.plo4);
@@ -1315,7 +1379,7 @@ function saldoAttVisa() {
 function ritaMeddelande(nu) {
   const m = spel.meddelande;
   if (!m) return;
-  if (spel.foto && !m.foto) { spel.meddelande = null; return; }
+  if (spel.besok || (spel.foto && !m.foto)) { spel.meddelande = null; return; }
   if (oppen()) { m.t = nu - Math.min(0.15, (nu - m.t) / 1000) * 1000; return; }
   const a = (nu - m.t) / 1000;
   if (a > m.d) { spel.meddelande = null; return; }
@@ -1370,7 +1434,7 @@ if (lager.nySpelare) mat('ny_spelare');
   // några besökare finns redan i parken när man kommer tillbaka
   for (let i = 0; i < 40; i++) sim.uppdatera(0.5);
 })();
-Object.assign(window, { __visa: visa, __stang: stang, __V: V, __zon: skarm.zonAv, __zoner: skarm.allaZoner, __guide: () => guide.guideSteg(), __sim: (sek) => { for (let i = 0; i < sek * 20; i++) sim.uppdatera(1 / 20); }, __varld: varld, __bana: banModul, __vy: vy, __lager: lager, __sim$: sim, __fyr: fyrverkeri, __H: { scenStart, scenHem } });
+Object.assign(window, { __visa: visa, __stang: stang, __V: V, __zon: skarm.zonAv, __zoner: skarm.allaZoner, __guide: () => guide.guideSteg(), __sim: (sek) => { for (let i = 0; i < sek * 20; i++) sim.uppdatera(1 / 20); }, __varld: varld, __bana: banModul, __vy: vy, __lager: lager, __sim$: sim, __fyr: fyrverkeri, __H: { scenStart, scenHem, besokVan, skickaVecka } });
 
 // ---------- bildrutan ----------
 let sistaRuta = performance.now(), stjT = 0, varNatt = P.natt > 0.5;
@@ -1380,17 +1444,18 @@ function ruta(nu) {
   const pausad = oppen();
   if (!pausad) sim.uppdatera(dt);
   if (spel.foto) { const h = himmel(spel.foto.natt ? 0.8 : 0.3); P.natt = h.natt; P.ton = h.ton; }
-  if (window.balans8 && !document.hidden) window.balans8.tick(dt);
+  if (window.balans8 && !document.hidden && !spel.besok) window.balans8.tick(dt);
   // guidens natt: skymningen spolas fram medan Pip berättar, och natten får gå i lugn takt sedan
   if (guide.guideSteg() === 'natt' && !pausad && S.dygn < 0.7) S.dygn = Math.max(S.dygn, 0.5) + dt * 0.035;
   vy.TIPS.vag = guide.guideSteg() === 'vag' && LAGE.typ === 'vag' ? (vy.TIPS.vag || varld.forslagVag()) : null;
-  raknaVecka();
-  stjT += dt;
+  if (spel.besok && !lager.paBesok()) besokHem();
+  if (!spel.besok) raknaVecka();
+  stjT += spel.besok ? 0 : dt;
   if (stjT > 1) { stjT = 0; kollaSasong(); kollaHumor(); kollaStjarna(); kollaGuideMynt(); kollaForskning(); }
   const natt = P.natt > 0.5;
   if (natt !== varNatt) { varNatt = natt; spelaMusik(); if (natt && forsta('natt_forsta')) mat('natt_forsta'); if (natt && forsta('forsta_natt') && S.guide.klar) meddela(T(['Night falls and the lights come on. Dark paths make visitors uneasy: put up lamp posts!', 'Det blir natt och lamporna tänds. Mörka vägar gör besökarna oroliga: sätt ut lyktstolpar!']), PAL.bla0, { d: 5 }); }
   // parken är full: fler biljetter kommer bara av högre nivåer eller dubbla mynt. Visas en gång
-  if (P.gaster.length >= D.GAST_MAX && !S.sett.park_full && !S.scen && S.guide.klar && !oppen() && !spel.foto && !spel.meny && LAGE.typ === 'titta' && !guide.guideAktiv()) {
+  if (P.gaster.length >= D.GAST_MAX && !S.sett.park_full && !S.scen && !spel.besok && S.guide.klar && !oppen() && !spel.foto && !spel.meny && LAGE.typ === 'titta' && !guide.guideAktiv()) {
     S.sett.park_full = true; lager.spara(); mat('park_full');
     const s = T(['The park is full! Upgrade your rides or double the tickets.', 'Parken är full! Uppgradera åken eller dubbla biljetterna.']);
     if (lager.ager('guldkassa')) meddela(T(['The park is full! Upgrade your rides to earn more.', 'Parken är full! Uppgradera åken för att tjäna mer.']), PAL.gul0, { d: 5 }); else erbjud('guldkassa', { fraga: true, plats: 'park_full', skal: s });
@@ -1408,3 +1473,5 @@ window.addEventListener('resize', skarm.anpassa);
 spelaMusik();
 requestAnimationFrame(ruta);
 setInterval(() => { if (!document.hidden) skickaVecka(); }, 12e4);
+// vännerna kan ha lagt till mig sedan sist: hämta listan, skicka upp parken och ta emot gillningarna
+setTimeout(async () => { if (!kompisar.kod()) return; try { const l = await kompisar.lista(lager.idag()); if (l) spel.kompisar = l.vanner || []; } catch { /* inget nät */ } skickaPark(true); hamtaGillor(); }, 4000);

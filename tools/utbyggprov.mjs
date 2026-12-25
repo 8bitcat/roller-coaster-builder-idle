@@ -127,6 +127,34 @@ const DELAR = {
     await q.pg.waitForTimeout(500); await q.shot('mogul-park'); q.koll('bonusen 300', await q.ev(() => window.__S.gem === 810 + 1800), await q.ev(() => window.__S.gem));
     await q.ev(() => { window.__datum = '2027-01-10T12:00:00'; window.__lager.kollaSasong(); });
   },
+  async van() {
+    const q = await sida('van', '2027-08-01T12:00:00'), cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+    let uppladdad = null, gillat = 0, gillor = ['Merry Boss 12'];
+    await q.pg.unroute('**/coaster.8bitcat.io/**'); await q.pg.route('**/coaster.8bitcat.io/**', async (r) => {
+      const u = new URL(r.request().url()), b = JSON.parse(r.request().postData() || '{}'), ok = (j) => r.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify(j) });
+      if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
+      const vanner = [['111111', 'Sunny Captain 42', 5, true], ['222222', 'Dizzy Mechanic 77', 3, false], ['333333', 'Lucky Rider 10', 2, true], ['444444', 'Zippy Clown 55', 1, true]].map(([kod, namn, rang, park], i) => ({ kod, namn, rang, park, inne: !i, streak: 1, idag: null }));
+      if (u.pathname === '/vanner') return ok({ kod: '123456', vanner }); if (u.pathname === '/reg') return ok({ kod: '123456' });
+      if (u.pathname === '/park' && b.park) { uppladdad = b.park; return ok({ ok: true }); }
+      if (u.pathname === '/park') { const kod = u.searchParams.get('kod'); return ok(kod === '333333' ? { ok: false, fel: 'tom' } : kod === '444444' ? { ok: true, namn: 'x', park: { vag: 'x', obj: [] } } : { ok: true, namn: 'Sunny Captain 42', park: { ...uppladdad, stj: 4, mogul: 1, obj: [...uppladdad.obj, { id: 'skurk', x: 1, y: 1 }, { id: 'hjul', x: 9, y: 32, niva: 3, guld: 1, ko: [[10, 34], [99, 1]] }, { id: 'trad', x: 90, y: 2 }] }, gillad: false }); }
+      if (u.pathname === '/gilla') { gillat++; return ok({ ok: true, ny: true }); } if (u.pathname === '/gillor') { const n = gillor; gillor = []; return ok({ ok: true, namn: n }); }
+      return ok({ ok: true });
+    });
+    await q.ev(() => { window.__lager.sokande('maskot'); window.__lager.anstall('maskot', 0); window.__visa('vanner'); }); await q.pg.waitForTimeout(900); await q.shot('lista'); await q.stang();
+    await q.ev(() => { window.__lager.spara(true); }); const m0 = await q.ev(() => window.__S.mynt); await q.ev(() => window.__H.skickaVecka()); await q.pg.waitForTimeout(700); await q.shot('gillad');
+    q.koll('parken skickas till servern', !!uppladdad && uppladdad.obj.length > 8 && uppladdad.vag.length === 1280, uppladdad && JSON.stringify(uppladdad).length + ' tecken'); q.koll('gillningen ger mynt', (await q.ev(() => window.__S.mynt)) >= m0 + 128);
+    const fore = await q.ev(() => JSON.stringify([window.__S.karta, window.__S.personal, window.__S.stj, window.__S.gem]));
+    await q.ev(() => window.__visa('vanner')); await q.pg.waitForTimeout(500); await q.tryck('besok_111111', 1500);
+    q.koll('besöket öppnas, med bara kända saker', await q.ev(() => window.__lager.paBesok() && window.__S.stj === 4 && window.__S.karta.obj.some((o) => o.id === 'hjul' && o.ko.length === 1) && !window.__S.karta.obj.some((o) => o.id === 'skurk' || o.x > 31))); await q.shot('besok');
+    await q.ev(() => window.__vy.zooma(true)); await q.pg.waitForTimeout(700); await q.shot('ut'); await q.ev(() => window.__vy.zooma(false)); await q.pg.waitForTimeout(500);
+    await q.tryck('besok_gilla', 500); await q.shot('gilla'); q.koll('gillningen skickas en gång', gillat === 1);
+    q.koll('inget sparas under besöket', await q.ev(() => { window.__sim(30); window.__lager.spara(true); return JSON.parse(localStorage.getItem('coaster.spar')).stj === 2; }));
+    await q.tryck('besok_hem', 900); q.koll('den egna parken är orörd', fore === await q.ev(() => JSON.stringify([window.__S.karta, window.__S.personal, window.__S.stj, window.__S.gem])) || (await q.ev(() => window.__S.stj === 2 && !window.__S.karta.obj.some((o) => o.id === 'hjul')))); await q.shot('hemma');
+    await q.stang(); await q.ev(() => window.__H.besokVan({ kod: '333333', namn: 'Lucky Rider 10' })); await q.pg.waitForTimeout(500); await q.shot('tom'); q.koll('en vän utan park', await q.ev(() => !window.__lager.paBesok()));
+    await q.ev(() => window.__H.besokVan({ kod: '444444', namn: 'x' })); await q.pg.waitForTimeout(500); q.koll('en trasig park visas inte', await q.ev(() => !window.__lager.paBesok()));
+    await q.ev(() => window.__H.besokVan({ kod: '111111', namn: 'Sunny Captain 42' })); await q.pg.waitForTimeout(900); const g = await q.ev(() => { const g0 = window.__S.gem; window.__lager.geProdukt('ficka'); return [g0, window.__S.gem, window.__lager.paBesok(), JSON.parse(localStorage.getItem('coaster.spar')).gem]; });
+    await q.pg.waitForTimeout(400); q.koll('ett köp under besöket hamnar hemma', g[1] > g[0] && !g[2] && g[3] === g[1] && await q.ev(() => !!window.__zon('nav_bygg')), JSON.stringify(g));
+  },
   async scen() {
     const q = await sida('scen', '2027-08-01T12:00:00');
     // roboten: bygger billigast först nära vägen, plockar, lagar och anställer

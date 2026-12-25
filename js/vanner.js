@@ -179,6 +179,16 @@ export const vanner = {
   async bytSvar(bid, ja) { const j = await anrop('POST', '/byte/svar', { id: this.id(), bid, ja: !!ja }); return !!(j && j.ok); },
   async bytKlar(bid) { const j = await anrop('POST', '/byte/klar', { id: this.id(), bid }); return !!(j && j.ok); },
 
+  // besök hos vänner: min park upp till servern, en väns park ner, och gillningarna
+  async sparaPark(park) {
+    let j = await anrop('POST', '/park', { id: this.id(), park });
+    if (j && j.fel === 'id' && (await this.reg())) j = await anrop('POST', '/park', { id: this.id(), park });
+    return !!(j && j.ok);
+  },
+  async park(kod, dag) { return anrop('GET', `/park?id=${encodeURIComponent(this.id())}&kod=${siffror(kod)}&dag=${dag || idagLokalt()}`); },
+  async gilla(kod, dag) { const j = await anrop('POST', '/gilla', { id: this.id(), kod: siffror(kod), dag: dag || idagLokalt() }); return !!(j && j.ok); },
+  async gillor() { const j = await anrop('POST', '/gillor', { id: this.id() }); return j && j.ok && Array.isArray(j.namn) ? j.namn : []; },
+
   delaLank() { const k = this.kod(); return k ? `${SERVER}/v/${k}` : null; },
   kodUrLank(text) {
     const s = String(text ?? ''), m = s.match(/\/v\/(\d{6})(?!\d)/) || s.trim().match(/^(\d{3})[\s-]?(\d{3})$/);

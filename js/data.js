@@ -341,6 +341,7 @@ export const STJ_KRAV = [
 export const STJ_BELONING = [{ gem: 10, mynt: 300 }, { gem: 15, mynt: 1000 }, { gem: 20, mynt: 3000 }, { gem: 25, mynt: 8000 }, { gem: 40, mynt: 20000 }];
 
 // ---------- kassan, fyrverkeriet och tiden borta ----------
+export const GILLA_MYNT = 50;               // när en vän gillar parken: mynt, gånger parkens storlek
 export const BORTA_MAX_H = 8;
 export const BORTA_F = 0.035;
 export const FYR_TIMMAR = 1;

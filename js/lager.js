@@ -81,7 +81,26 @@ const lasad = typeof localStorage === 'undefined' ? null : lasIn();
 export const S = lasad || ny();
 export const nySpelare = !lasad;
 let sparTimer = 0;
+// besök hos en vän: S lånas ut till vännens park, och den egna ligger orörd i hemma. Inget sparas under tiden.
+let hemma = null;
+export const paBesok = () => !!hemma;
+export function besokStart(p) {
+  if (hemma) return false;
+  S.borta = Date.now(); spara(true);
+  hemma = { ...S };   // de egna delarna behålls som de är, besöket får kopior
+  for (const k of Object.keys(S)) if (S[k] && typeof S[k] === 'object' && !['ljud', 'kop'].includes(k)) S[k] = JSON.parse(JSON.stringify(S[k]));
+  delete S.scen; delete S.hem; delete S.scenPaus;
+  Object.assign(S, { karta: p.karta, personal: p.personal, stj: p.stj, sok: {}, takt: 0, rykte: 0, vanMogul: p.mogul });
+  return true;
+}
+export function besokSlut() {
+  if (!hemma) return false;
+  for (const k of Object.keys(S)) delete S[k];
+  Object.assign(S, hemma); hemma = null;
+  return true;
+}
 export function spara(direkt = false) {
+  if (hemma) return;
   const gor = () => { try { localStorage.setItem(NYCKEL, JSON.stringify(S)); } catch { /* fullt */ } };
   clearTimeout(sparTimer);
   if (direkt) { gor(); return; }
@@ -152,6 +171,7 @@ export const mogulKvar = (nu = Date.now()) => (ager('mogul') || !S.erbj.mogul ? 
 export const myntFaktor = (nu = Date.now()) => Math.min(4, (ager('guldkassa') ? 2 : 1) * (fyrKvar(nu) > 0 ? 2 : 1) * (boostKvar(nu) > 0 ? 2 : 1));
 export function geMynt(n) { n = Math.round(n); S.mynt += n; if (n > 0) { S.intakt += n; dagRakna('mynt', n); } spara(); }
 export function geProdukt(k) {
+  besokSlut();   // ett köp som blir klart under ett besök hör till den egna parken
   const p = KOP[k];
   if (!p) return false;
   if (p.forbruk) { S.gem += p.gem || 0; S.kop.antal = (S.kop.antal || 0) + 1; spara(true); return true; }
@@ -357,7 +377,7 @@ export function saljPark() {
 // S.scen = parken man är i nu { id, d (dygn), lagade, stadat, int0, klar }, S.hem = hemmaparken undanlagd (t = när man åkte),
 // S.scenPaus = en påbörjad park man åkt hem ifrån, S.medalj = bästa medaljen per park (1 brons, 2 silver, 3 guld)
 export const scenDef = () => (S.scen ? SCEN.find((s) => s.id === S.scen.id) : null);
-function hemMynt(n) { if (S.hem) S.hem.mynt += n; else S.mynt += n; }
+export function hemMynt(n) { if (S.hem) S.hem.mynt += n; else S.mynt += n; }
 const undan = () => ({ karta: S.karta, personal: S.personal, sok: S.sok || {}, mynt: S.mynt, takt: S.takt, dygn: S.dygn });
 export const scenKan = (id) => !S.scen && S.stj >= SCEN.find((s) => s.id === id).stj;
 export function scenStart(id, karta) {
@@ -470,6 +490,7 @@ export const uppdragRedo = () => uppdragIdag().some((u) => !u.tagen && u.har >= 
 // ---------- medan spelaren var borta: kassan samlar biljetter i upp till 8 timmar ----------
 // S.takt = mynt per sekund som parken faktiskt tjänade senast (glidande medel, utan myntfaktorn)
 export function bortaKassa(nu = Date.now()) {
+  if (hemma) return null;
   if (S.scen) { S.borta = nu; return null; }   // hemmaparken räknas när man åker hem
   const sek = Math.min(BORTA_MAX_H * 3600, Math.max(0, (nu - (S.borta || nu)) / 1000));
   S.borta = nu;

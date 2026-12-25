@@ -4,7 +4,7 @@
 // Grafiken kommer från js/gfx/ (Fable, Drömgården-stilen). Saknas en modul ritas enkla lådor.
 import { g as skarmG, cv, V, pek, zon, nypBas } from './skarm.js';
 import { SAS, KATALOG, OMRADEN, KARTA, PERS_RADIE, LAGA_AUTO_SEK, LAGA_SJALV_SEK } from './data.js';
-import { S, klar, turSek, ager } from './lager.js';
+import { paBesok, S, klar, turSek, ager } from './lager.js';
 import { W, H, arVag, arAgd, objPa, objekt, vagMask, varldVersion, kanPlacera, kanFlytta, kanVag, iKarta, arVatten, sparPa, bastaPlats, atkomstRutor, koPa, harKo, koMask, koSlut, startKo, ingang, kanKo, hittaObj } from './varld.js';
 import { P, attLage, satSort } from './sim.js';
 import { nattTon, glod } from './natt.js';
@@ -486,7 +486,7 @@ function ritaRegn(t, s) {
 function ritaPersonal(p, sx, sy, t) {
   const F = GFX.FOLK;
   if (!F) { g.fillStyle = p.typ === 'stadare' ? '#4c8a36' : p.typ === 'mekaniker' ? '#3d6cb8' : '#c98e52'; g.fillRect(sx - 4, sy - 16, 8, 16); return; }
-  const L = { fro: p.fro ?? p.nr, dir: p.dir, gar: p.gar, handling: p.handling === 'ger' && !p.tar ? 'vinkar' : p.handling, ballong: p.ballong || 0, natt: P.natt, guld: ager('mogul') };
+  const L = { fro: p.fro ?? p.nr, dir: p.dir, gar: p.gar, handling: p.handling === 'ger' && !p.tar ? 'vinkar' : p.handling, ballong: p.ballong || 0, natt: P.natt, guld: (paBesok() ? S.vanMogul : ager('mogul')) };
   if (p.typ === 'maskot') F.maskot(g, sx, sy, p.t, p.kostym || 'bjorn', L); else F.personal(g, sx, sy, p.t, p.typ, L);
   // ett litet märke över huvudet så att personalen syns bland besökarna (hoppar när hen just placerats)
   const hy = sy - (p.typ === 'maskot' ? 30 : 25) - (p.hopp > 0 ? Math.round(Math.abs(Math.sin(p.hopp * 12)) * 3) : 0);
