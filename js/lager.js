@@ -2,7 +2,7 @@
 // (vägar och allt som står), marken, personalen, parkbetyget, Pips uppdrag, gåvan, fyrverkeriet och köpen.
 // Själva rutnätet (placera, riva, vägar, vägvisning) ligger i varld.js.
 import { KATALOG, OMRADEN, NIVA_MAX, NIVA_PRIS, NIVA_FART, NIVA_KOSTF, STJ_KRAV, STJ_BELONING, PERSONAL, NAMN, SOK_ANTAL, SOK_KOST, BORTA_MAX_H, BORTA_F,
-  FYR_TIMMAR, FYR_PAUS_H, UPPDRAG, UPPDRAG_GEM, UPPDRAG_ALLA_GEM, GAVOR, KOP, GEM_PER_MIN, KARTA, ENTRE,
+  FYR_TIMMAR, FYR_PAUS_H, UPPDRAG, UPPDRAG_GEM, UPPDRAG_ALLA_GEM, GAVOR, KOP, GEM_POT, BANK_GEM, KARTA, ENTRE,
   START_KAND, behoverForsk, forskKost, forskTid, FORSK_PLATSER } from './data.js';
 
 const NYCKEL = 'coaster.spar';
@@ -32,7 +32,7 @@ function ny() {
     v: 2, skapad: Date.now(), mynt: 400, gem: 0,
     karta: startKarta(),
     personal: [],
-    forsk: { kand: [...START_KAND], pagar: [] },
+    forsk: { kand: [...START_KAND], pagar: [] }, extraBank: false,
     stj: 0, turer: 0, intakt: 0, takt: 0, ballonger: 0,
     dygn: 0.12,
     dag: { d: '', turer: 0, bygg: 0, skrap: 0, laga: 0, glada: 0, mynt: 0, hjalp: 0, ballong: 0, klara: [], alla: false },
@@ -45,11 +45,14 @@ function ny() {
   };
 }
 // Från 1.0 (piren med tomter): mynt, ädelstenar, köp, svit, gåva och inställningar följer med. Parken börjar om på
-// ängen, och som tack får spelaren 1 000 mynt och 20 ädelstenar extra.
+// ängen, och som tack får spelaren (efter omräkning av mynten) 1 000 mynt och 20 ädelstenar extra.
 function franV1(s) {
   const b = ny();
   for (const k of ['skapad', 'gem', 'gava', 'svit', 'kop', 'erbj', 'dagar', 'sessioner', 'nick', 'ljud', 'namnNr', 'ab', 'turer', 'intakt', 'fyr', 'boost']) if (s[k] !== undefined) b[k] = s[k];
-  b.mynt = Math.max(0, Math.round(s.mynt || 0)) + 1000;
+  // mynten i 1.0 var värda mycket mindre (zoner för 60 miljoner). Upp till 5 000 följer med rakt av, resten räknas om så att
+  // den som har mer alltid får mer, men ingen kan köpa all mark första minuten: 5 miljoner → 20 000, 15 miljarder → cirka 37 000
+  const m = Math.max(0, Number(s.mynt) || 0);
+  b.mynt = Math.round(m <= 5000 ? m : 5000 * (1 + Math.log10(m / 5000))) + 1000;
   b.gem += 20;
   b.sett = { franV1: true };
   return b;
@@ -110,7 +113,7 @@ function svitIdag() {
   S.svit.sista = d; S.svit.bast = Math.max(S.svit.bast, S.svit.n);
 }
 // parkens storlek styr gåvor och belöningar: 1 + stjärnorna
-export const skala = () => Math.pow(2.2, S.stj);
+export const skala = () => Math.pow(1.6, S.stj);
 export const gavaKlar = () => S.gava.sista !== idag();
 export const gavaMynt = (gv) => Math.round(gv.mynt * skala());
 export function taGava() {
@@ -178,8 +181,8 @@ export function uppgr(o) {
   S.mynt -= c; o.niva++; dagRakna('bygg', 1); spara(true);
   return true;
 }
-// ädelstenar gör ett bygge klart direkt: en per påbörjad minut
-export const skyndaKost = (o, nu = Date.now()) => (o && o.klar > nu ? Math.max(1, Math.ceil((o.klar - nu) / 60000 * GEM_PER_MIN)) : 0);
+// ädelstenar gör ett bygge klart direkt, med mängdrabatt på lång väntan
+export const skyndaKost = (o, nu = Date.now()) => (o && o.klar > nu ? Math.max(1, Math.ceil(Math.pow((o.klar - nu) / 60000, GEM_POT))) : 0);
 export function skynda(o) {
   const c = skyndaKost(o);
   if (!c || S.gem < c) return false;
@@ -189,7 +192,12 @@ export function skynda(o) {
 
 // ---------- forskningen ----------
 export const kand = (id) => !behoverForsk(id) || S.forsk.kand.includes(id);
-export const forskPlatser = () => FORSK_PLATSER[Math.min(S.stj, FORSK_PLATSER.length - 1)];
+export const forskPlatser = () => FORSK_PLATSER[Math.min(S.stj, FORSK_PLATSER.length - 1)] + (S.extraBank ? 1 : 0);
+export function kopBank() {
+  if (S.extraBank || S.gem < BANK_GEM) return false;
+  S.gem -= BANK_GEM; S.extraBank = true; spara(true);
+  return true;
+}
 export const forskar = (id) => S.forsk.pagar.find((f) => f.id === id);
 export const kvarAttForska = () => Object.keys(KATALOG).filter((k) => !kand(k));
 // varför man inte kan börja forska på något just nu ('ok' = det går)

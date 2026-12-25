@@ -193,7 +193,7 @@ function kollaStjarna() {
   if (oppen() || guide.guideAktiv() || !lager.stjarnaKlar(sim.parkLage())) return;
   const res = lager.geStjarna();
   if (!res) return;
-  mat(`stjarna_${res.n}`); ljud.spela('cheer'); fest();
+  mat(`stjarna_${res.n}`); if (window.balans8) window.balans8.niva(res.n); ljud.spela('cheer'); fest();
   const nya = Object.keys(D.KATALOG).filter((k) => D.KATALOG[k].stj === res.n && !lager.kand(k)).map(namnPa);
   const text = nya.length ? T(['New to research: {0}.', 'Nytt att forska fram: {0}.'], nya.slice(0, 6).join(', ') + (nya.length > 6 ? ' …' : '')) : T(['Visitors love your park!', 'Besökarna älskar din park!']);
   setTimeout(() => visa('stjarna', { n: res.n, mynt: res.mynt, gem: res.gem, text, sedan() {
@@ -205,8 +205,11 @@ function kollaStjarna() {
 
 // ---------- erbjudandena ----------
 function startpaketKvar() { return S.erbj.start ? Math.max(0, S.erbj.start + D.START_TIMMAR * 36e5 - Date.now()) : 0; }
+// ett erbjudande som visar sig självt kommer högst en gång per spelpass; data.fraga = spelaren tryckte själv
+let erbjudet = false;
 function erbjud(k, data = {}) {
   if (lager.ager(k)) return;
+  if (!data.fraga) { if (erbjudet) return; erbjudet = true; }
   mat('erbjudande_visat'); mat('erbj_' + k);
   visa('erbjudande', Object.assign({ k }, data));
 }
@@ -214,9 +217,9 @@ function visaErbjudande() {
   if (oppen() || guide.guideAktiv() || lager.ager('startpaket')) return;
   const fran = S.ab === 'b' ? 2 : 3;
   if (!S.erbj.start && S.stj >= 1 && S.sessioner >= fran) { S.erbj.start = Date.now(); lager.spara(); }
-  if (!startpaketKvar() || S.erbj.startSedd) return;
+  if (!startpaketKvar() || S.erbj.startSedd || erbjudet) return;
   S.erbj.startSedd = true; lager.spara();
-  erbjud('startpaket', { kvar: startpaketKvar, skal: T(['A one-time offer for your grand opening!', 'Ett engångserbjudande till din invigning!']) });
+  erbjud('startpaket');
 }
 
 // ---------- köpen ----------
@@ -248,6 +251,7 @@ function saknas(c) {
   meddela(c ? T(['You need {0} more coins.', 'Du saknar {0} mynt.'], tal(c - S.mynt)) : T(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), PAL.ora0, { d: 3 });
   mat('mynt_saknas');
 }
+function valutaSlut() { if (window.balans8) window.balans8.valutaSlut(); }
 
 // en liten mätare på byggkortet medan något forskas fram
 function stapelLiten(x, y, w, del) { rect(x, y, w, 4, PAL.kontur); rect(x + 1, y + 1, w - 2, 2, PAL.pap3); rect(x + 1, y + 1, Math.round((w - 2) * Math.max(0, Math.min(1, del))), 2, PAL.filt1); }
@@ -289,7 +293,7 @@ function angraVag() {
 function vagKlar() { vagDragKlar(); vy.satLage('titta'); spel.meny = true; spel.kat = spel.katFore || 'ak'; spel.mrull = 0; }
 function valjSak(id) {
   const d = D.KATALOG[id];
-  if (d.kop && !lager.ager(d.kop)) { erbjud(d.kop, { skal: T(['A dragon coaster for your park!', 'En drakbergbana till din park!']) }); return; }
+  if (d.kop && !lager.ager(d.kop)) { erbjud(d.kop, { fraga: true, skal: T(['A dragon coaster for your park!', 'En drakbergbana till din park!']) }); return; }
   if (!lager.kand(id)) { spel.meny = false; visa('forsk', { fokus: id }); return; }
   if (d.max && S.karta.obj.filter((o) => o.id === id).length >= d.max) { meddela(T(['You already have one.', 'Du har redan en.']), PAL.ora0); return; }
   // guiden ger mynten till sina byggen
@@ -351,7 +355,7 @@ function byggHar() {
   if (d.kat === 'dekor') { LAGE.fro = (Math.random() * 1000) | 0; return; }   // fortsätt plantera
   vy.satLage('titta'); spel.meny = !guide.guideAktiv() && k.vagOk !== false;
   // ädelstensfickan: när ett bygge har några minuter kvar och ädelstenarna inte räcker
-  if (d.tid >= 120 && S.gem < lager.skyndaKost(o) && S.erbj.ficka !== lager.idag() && S.guide.klar && !lager.ager('mogul')) {
+  if (d.tid >= 120 && S.gem < lager.skyndaKost(o) && S.erbj.ficka !== lager.idag() && S.guide.klar && !lager.ager('mogul') && !erbjudet) {
     S.erbj.ficka = lager.idag(); lager.spara();
     setTimeout(() => erbjud('ficka', { skal: T(['Don\'t want to wait {0}? Gems finish builds right away.', 'Vill du inte vänta {0}? Ädelstenar gör byggen klara direkt.'], rutor.tidText(d.tid)) }), 900);
   }
@@ -371,7 +375,7 @@ rutor.handlingar({
   },
   stangd(namn, data) {
     if (namn === 'erbjudande' && data && data.k && !lager.ager(data.k)) mat('erbjudande_nej_' + data.k);
-    if (namn === 'bort' && data && data.res && (data.res.full || data.res.sek >= 2 * 3600) && !S.erbj.guldkassa && !lager.ager('guldkassa') && S.guide.klar) {
+    if (namn === 'bort' && data && data.res && (data.res.full || data.res.sek >= 2 * 3600) && !S.erbj.guldkassa && !lager.ager('guldkassa') && S.guide.klar && !erbjudet) {
       S.erbj.guldkassa = true; lager.spara();
       setTimeout(() => erbjud('guldkassa', { skal: T(['Your till was full! The Golden Till doubles every ticket, also while you are away.', 'Kassan var full! Guldkassan dubblar varje biljett, även när du är borta.']) }), 300);
       return;
@@ -386,7 +390,7 @@ rutor.handlingar({
     meddela(T(['Level {0}! Tickets cost more now.', 'Nivå {0}! Biljetterna kostar mer nu.'], o.niva), PAL.gul0);
     if (o.niva === 5 || o.niva === 10) gladStund('niva', lager.speldagar());
   },
-  skynda(o) { if (lager.skynda(o)) { ljud.spela('shine'); mat('skynda'); stang(); meddela(T(['Done! The builders worked extra fast.', 'Klart! Byggarna jobbade extra fort.']), PAL.gul0); } else { ljud.spela('warn'); visa('butik', { fran: 'skynda', markera: 'ficka' }); } },
+  skynda(o) { if (lager.skynda(o)) { ljud.spela('shine'); mat('skynda'); stang(); meddela(T(['Done! The builders worked extra fast.', 'Klart! Byggarna jobbade extra fort.']), PAL.gul0); } else { ljud.spela('warn'); valutaSlut(); visa('butik', { fran: 'skynda', markera: 'ficka' }); } },
   forska(id) {
     const l = lager.forskLage(id);
     if (l === 'mynt') return saknas(D.forskKost(id));
@@ -394,7 +398,11 @@ rutor.handlingar({
     if (l === 'stj') { ljud.spela('warn'); meddela(T(['{0} needs {1} stars. Tap Tasks to see how.', '{0} kräver {1} stjärnor. Tryck på Uppdrag och se hur.'], namnPa(id), D.KATALOG[id].stj), PAL.ora0, { d: 3.5 }); return; }
     if (lager.startaForsk(id)) { ljud.spela('pling'); mat('forsk_' + id); }
   },
-  skyndaForsk(id) { if (lager.skyndaForsk(id)) { ljud.spela('shine'); mat('forsk_skynda'); stang(); kollaForskningNu(); } else { ljud.spela('warn'); visa('butik', { fran: 'skynda', markera: 'ficka' }); } },
+  kopBank() {
+    if (lager.kopBank()) { ljud.spela('shine'); mat('extrabank'); fest(); return; }
+    ljud.spela('warn'); valutaSlut(); visa('butik', { fran: 'bank' });
+  },
+  skyndaForsk(id) { if (lager.skyndaForsk(id)) { ljud.spela('shine'); mat('forsk_skynda'); stang(); kollaForskningNu(); } else { ljud.spela('warn'); valutaSlut(); visa('butik', { fran: 'skynda', markera: 'ficka' }); } },
   laga(o) { if (sim.laga(o)) { ljud.spela('laga'); mat('laga'); } },
   koObj(o) { stang(); koLage(o); },
   flyttaObj: (o) => flyttaObj(o),
@@ -726,12 +734,6 @@ function ritaBord(t, y) {
   bild(ikon('gem'), bx + butikW / 2 - 14, by + 17);
   bild(ikon('gava'), bx + butikW / 2 + 2, by + 17);
   zon('nav_butik', bx - 2, y + 2, butikW + 4, 40, () => visa('butik', { fran: 'knapp' }));
-  const kvar = startpaketKvar();
-  if (kvar && !lager.ager('startpaket')) {
-    const s = rutor.timmar(kvar).replace(/ \d+ min$/, ''), lw = textW(s) + 5;
-    rect(bx + butikW - lw, y - 2, lw, 9, PAL.kontur); rect(bx + butikW - lw + 1, y - 1, lw - 2, 7, PAL.ora2);
-    skriv(s, bx + butikW - lw / 2, y - 1, { align: 'c', color: PAL.vit });
-  }
   void t;
 }
 // byggmenyn: flikarna med namn överst, sakerna som kort med namn och pris i en rad som går att dra i sidled,
@@ -1039,6 +1041,7 @@ function ruta(nu) {
   sistaRuta = nu;
   const pausad = oppen();
   if (!pausad) sim.uppdatera(dt);
+  if (window.balans8 && !document.hidden) window.balans8.tick(dt);
   raknaVecka();
   stjT += dt;
   if (stjT > 1) { stjT = 0; kollaStjarna(); kollaGuideMynt(); kollaForskning(); }

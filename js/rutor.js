@@ -6,7 +6,7 @@ import * as GR from './grafik.js';
 import { S, ager, klar, pris, turSek, kap, uppgrKost, skyndaKost, antal, folkKost, sokande, sokKost, omradeAgt, omradeKan, gavaKlar, gavaMynt, svitNu, uppdragIdag,
   fyrKvar, fyrOm, boostKvar, nastaKrav, kravLage, forskar, forskPlatser, forskLage, kvarAttForska, skyndaForskKost } from './lager.js';
 import { KATALOG, OMRADEN, PERSONAL, PERSONAL_ORDNING, KOSTYMER, KOP, GAVOR, KOPORDNING, NIVA_MAX, RIV_TILLBAKA, NAMN, SOK_KOST, omdome,
-  behoverForsk, forskKost, forskTid, FORSK_PLATSER } from './data.js';
+  behoverForsk, forskKost, forskTid, FORSK_PLATSER, BANK_GEM } from './data.js';
 import { hittaObj, harKo, koSlut } from './varld.js';
 import { koInfo } from './sim.js';
 import { P, attLage, parkLage, tjanatIdag } from './sim.js';
@@ -113,6 +113,15 @@ function konfetti(r, t) {
 // en rad som inte får plats kortas med en punkt på slutet
 const kort = (s, w) => { if (textW(s) <= w) return s; while (s.length > 3 && textW(s + '.') > w) s = s.slice(0, -1); return s.trimEnd() + '.'; };
 const pris$ = (k) => (H.pris && H.pris(k)) || KOP[k].usd;
+// vad ädelstenar motsvarar i pengar, räknat på Ädelstensfickan i spelarens egen valuta. Tomt om priset inte går att läsa.
+function iPengar(n) {
+  const s = pris$('ficka'), m = s.match(/\d[\d.,\s\u00a0\u202f]*\d|\d/);
+  if (!m) return '';
+  const d = m[0].match(/[.,](\d{1,2})$/), v = Number(d ? m[0].slice(0, -d[0].length).replace(/\D/g, '') + '.' + d[1] : m[0].replace(/\D/g, ''));
+  if (!(v > 0)) return '';
+  const t = (v / KOP.ficka.gem) * n;
+  return s.replace(m[0], d || t < 10 ? t.toFixed(2).replace('.', d ? d[0][0] : '.') : String(Math.round(t)));
+}
 const KOPIKON = { startpaket: 'gava', ficka: 'gem', drake: 'drake', guldkassa: 'mynt', valv: 'gem', mogul: 'stjarna' };
 const kopIkon = (k) => GR.ikon(KOPIKON[k] || 'mynt');
 const stor = (s, x, y, f) => skriv(s, x, y, { color: f, scale: 2 });
@@ -226,7 +235,8 @@ const RUTA = {
       const kvar = Math.max(0, (o.klar - nu) / 1000), del = df.tid ? 1 - kvar / df.tid : 1;
       skriv(T(['Building… {0}', 'Byggs … {0}'], tidText(kvar)), r.ix, y, { color: ink }); y += 11;
       stapel(r.ix, y, r.iw, 7, del, PAL.gul2, PAL.pap3); y += 14;
-      const c = skyndaKost(o);
+      const c = skyndaKost(o), vard = iPengar(c);
+      if (vard) skriv(`${c} = ${vard}`, r.ix + r.iw, y, { align: 'r', color: ink2 });
       knapp('skynda', r.ix, r.y + r.h - 10 - kh, r.iw, kh, T(['Finish now: {0} gems', 'Klart nu: {0} ädelstenar'], c), () => H.skynda && H.skynda(o), { farg: S.gem >= c ? 'bla' : 'gra', ikon: GR.ikon('gem'), ljud: null });
       return;
     }
@@ -313,7 +323,7 @@ const RUTA = {
   },
   // labbet: det som forskas fram just nu (bänkarna) och allt som finns kvar att forska på, per sort
   forsk(d, t) {
-    const nu = Date.now(), platser = forskPlatser(), maxP = FORSK_PLATSER[FORSK_PLATSER.length - 1], kvar = kvarAttForska();
+    const nu = Date.now(), platser = forskPlatser(), maxP = FORSK_PLATSER[FORSK_PLATSER.length - 1] + 1, kvar = kvarAttForska();
     const GRUPPER = [['ak', ['Rides', 'Åk']], ['stand', ['Food and shops', 'Mat och bodar']], ['spel', ['Games', 'Spel']], ['dekor', ['Park', 'Park']]];
     const lista = [];
     for (const [k, namn] of GRUPPER) {
@@ -331,8 +341,15 @@ const RUTA = {
     let y = r.iy + 8;
     for (let i = 0; i < maxP; i++) {
       const f = S.forsk.pagar[i];
-      if (i >= platser) {
-        const n = FORSK_PLATSER.findIndex((v) => v > i);
+      if (i === maxP - 1 && !S.extraBank) {
+        // en bänk till för ädelstenar: den enda bänken som inte kräver stjärnor
+        bricka(r.ix - 2, y, r.iw + 4, BANK - 2, false, PAL.pap3);
+        bild(GR.ikon('forska'), r.ix + 6, y + 7);
+        skriv(T(['Extra bench forever', 'En extra bänk för alltid']), r.ix + 24, y + 4, { color: ink });
+        if (iPengar(BANK_GEM)) skriv(`${BANK_GEM} = ${iPengar(BANK_GEM)}`, r.ix + 24, y + 14, { color: ink2 });
+        knapp('extrabank', r.ix + r.iw - 60, y + 2, 58, 21, String(BANK_GEM), () => H.kopBank && H.kopBank(), { farg: S.gem >= BANK_GEM ? 'bla' : 'gra', ikon: GR.ikon('gem'), ljud: null, tryckAv: true });
+      } else if (i >= platser) {
+        const n = FORSK_PLATSER.findIndex((v) => v + (S.extraBank ? 1 : 0) > i);
         bricka(r.ix - 2, y, r.iw + 4, BANK - 2, false, PAL.sten2);
         bild(GR.ikon('las'), r.ix + 6, y + 7);
         skriv(T(['Another bench at {0} stars', 'En bänk till vid {0} stjärnor'], n), r.ix + 24, y + 9, { color: ink2 });
@@ -484,7 +501,9 @@ const RUTA = {
     const r = ark(bredd, Math.min(V.H - V.top - V.bot - 36, innehall + 34), T(['Shop', 'Butik']));
     const rr = rulla(r.ix - 2, r.iy + 4, r.iw + 4, r.h - 28, innehall);
     let y = r.iy + 4 + rr.dy;
-    skriv(T(['You have {0} gems', 'Du har {0} ädelstenar'], tal(S.gem)), r.ix, y, { color: PAL.bla4 }); y += 14;
+    skriv(T(['You have {0} gems', 'Du har {0} ädelstenar'], tal(S.gem)), r.ix, y, { color: PAL.bla4 });
+    if (iPengar(10)) skriv(`10 = ${iPengar(10)}`, r.ix + r.iw, y, { align: 'r', color: ink2 }), bild(GR.ikon('gem'), r.ix + r.iw - textW(`10 = ${iPengar(10)}`) - 14, y - 2);
+    y += 14;
     for (const k of ordning) {
       const p = KOP[k], ag = ager(k), h = radH(k);
       const lyft = !ag && (d.markera === k || p.basta || (k === 'startpaket' && klocka));
@@ -494,9 +513,7 @@ const RUTA = {
       bild(kopIkon(k), r.ix + 4, y + 4);
       skriv(T(p.namn), r.ix + 20, y + 4, { color: ink });
       let lapp = null;
-      if (k === 'startpaket' && klocka) lapp = T(['{0} left', '{0} kvar'], timmar(klocka).replace(/ \d+ min$/, ''));
-      else if (p.basta) lapp = T(['Best value', 'Bäst värde']);
-      else if (p.popular) lapp = T(['Popular', 'Populärast']);
+      if (p.basta) lapp = T(['Best value', 'Bäst värde']);
       if (lapp && !ag) { const lw = textW(lapp) + 6, lx = r.ix + r.iw - lw; rect(lx, y + 3, lw, 10, PAL.rod2); skriv(lapp, lx + lw / 2, y + 4, { align: 'c', color: PAL.vit }); }
       if (CHIPS[k]) CHIPS[k]().reduce((cx, [ik, s]) => cx + chip(cx, y + 18, ik, s) + 3, r.ix + 20);
       else stycke(kopText(k), r.ix + 20, y + 16, textB, { color: ink2 });
@@ -699,7 +716,6 @@ const RUTA = {
     skriv(T(p.namn), V.W / 2, y, { align: 'c', color: ink }); y += 12;
     if (d.skal) y += stycke(d.skal, r.ix, y, r.iw, { color: PAL.ora3, align: 'c' }) + 3;
     stycke(T(p.text), r.ix, y, r.iw, { color: ink2, align: 'c' });
-    if (d.kvar) skriv(T(['Offer ends in {0}', 'Erbjudandet slutar om {0}'], timmar(d.kvar())), V.W / 2, r.y + r.h - 70, { align: 'c', color: PAL.rod2 });
     knapp('erbj_kop', r.ix, r.y + r.h - 58, r.iw, 24, pris$(d.k), () => H.kop && H.kop(d.k, 'erbjudande'), { farg: 'gron', ljud: null });
     knapp('erbj_nej', r.ix, r.y + r.h - 30, r.iw, 20, T(['Not now', 'Inte nu']), stang, { farg: 'papp' });
   },

@@ -12,11 +12,11 @@ export const ENTRE = { x: 13, y: 38, w: 5, h: 2, port: 15 }; // entrén nederst;
 // marken: start + fem områden att köpa (Parkmogulen öppnar alla). kraver = område som måste vara köpt först
 export const OMRADEN = [
   { id: 'start', namn: ['Brightpier Meadow', 'Brightpierängen'], r: [8, 22, 16, 18], kost: 0 },
-  { id: 'vast', namn: ['West Grove', 'Västra lunden'], r: [0, 22, 8, 18], kost: 2500, kraver: 'start' },
-  { id: 'ost', namn: ['East Field', 'Östra fältet'], r: [24, 22, 8, 18], kost: 6000, kraver: 'start' },
-  { id: 'norr', namn: ['North Hill', 'Norra backen'], r: [8, 8, 16, 14], kost: 20000, kraver: 'start' },
-  { id: 'horn', namn: ['Corner Woods', 'Hörnskogarna'], r: [[0, 8, 8, 14], [24, 8, 8, 14]], kost: 60000, kraver: 'norr' },
-  { id: 'topp', namn: ['Lakeside Top', 'Sjötoppen'], r: [0, 0, 32, 8], kost: 180000, kraver: 'norr' },
+  { id: 'vast', namn: ['West Grove', 'Västra lunden'], r: [0, 22, 8, 18], kost: 6000, kraver: 'start' },
+  { id: 'ost', namn: ['East Field', 'Östra fältet'], r: [24, 22, 8, 18], kost: 20000, kraver: 'start' },
+  { id: 'norr', namn: ['North Hill', 'Norra backen'], r: [8, 8, 16, 14], kost: 60000, kraver: 'start' },
+  { id: 'horn', namn: ['Corner Woods', 'Hörnskogarna'], r: [[0, 8, 8, 14], [24, 8, 8, 14]], kost: 140000, kraver: 'norr' },
+  { id: 'topp', namn: ['Lakeside Top', 'Sjötoppen'], r: [0, 0, 32, 8], kost: 600000, kraver: 'norr' },
 ];
 
 // ---------- allt som går att bygga ----------
@@ -32,52 +32,52 @@ export const KATALOG = {
     namn: ['Carousel', 'Karusell'], text: ['Painted horses that go round and round.', 'Målade hästar som snurrar runt.'] },
   tekoppar: { kat: 'ak', gfx: 'tekoppar', fot: [3, 3], kost: 300, tid: 6, stj: 0, pris: 4, kap: 8, sek: 9, glad: 20, intens: 0.55, drag: 1.0,
     namn: ['Teacups', 'Tekoppar'], text: ['Spinning cups. Riders come off a little green.', 'Snurrande koppar. Åkarna blir lite gröna.'] },
-  hjul: { kat: 'ak', gfx: 'hjul', fot: [3, 2], kost: 1400, tid: 20, stj: 1, pris: 6, kap: 8, sek: 15, glad: 26, intens: 0.05, drag: 1.5,
+  hjul: { kat: 'ak', gfx: 'hjul', fot: [3, 2], kost: 2800, tid: 20, stj: 1, pris: 6, kap: 8, sek: 15, glad: 26, intens: 0.05, drag: 1.5,
     namn: ['Ferris Wheel', 'Pariserhjul'], text: ['A slow ride with a view over the whole park.', 'En lugn tur med utsikt över hela parken.'] },
-  kedjeflyg: { kat: 'ak', gfx: 'kedjeflyg', fot: [3, 3], kost: 2600, tid: 30, stj: 1, pris: 7, kap: 8, sek: 12, glad: 28, intens: 0.4, drag: 1.4,
+  kedjeflyg: { kat: 'ak', gfx: 'kedjeflyg', fot: [3, 3], kost: 5200, tid: 30, stj: 1, pris: 7, kap: 8, sek: 12, glad: 28, intens: 0.4, drag: 1.4,
     namn: ['Chair Swings', 'Kedjekarusell'], text: ['The seats fly out wide when it spins fast.', 'Sätena flyger ut när den snurrar fort.'] },
-  radiobil: { kat: 'ak', gfx: 'radiobil', fot: [4, 3], kost: 4200, tid: 45, stj: 2, pris: 8, kap: 6, sek: 12, glad: 30, intens: 0.2, drag: 1.6,
+  radiobil: { kat: 'ak', gfx: 'radiobil', fot: [4, 3], kost: 16800, tid: 45, stj: 2, pris: 8, kap: 6, sek: 12, glad: 30, intens: 0.2, drag: 1.6,
     namn: ['Bumper Cars', 'Radiobilar'], text: ['Bump, spin and laugh.', 'Krocka, snurra och skratta.'] },
-  piratskepp: { kat: 'ak', gfx: 'piratskepp', fot: [4, 2], kost: 6500, tid: 60, stj: 2, pris: 9, kap: 8, sek: 13, glad: 32, intens: 0.6, drag: 1.7,
+  piratskepp: { kat: 'ak', gfx: 'piratskepp', fot: [4, 2], kost: 26000, tid: 60, stj: 2, pris: 9, kap: 8, sek: 13, glad: 32, intens: 0.6, drag: 1.7,
     namn: ['Pirate Ship', 'Piratskepp'], text: ['A big swinging ship. Hold on to your hat!', 'Ett stort gungande skepp. Håll i hatten!'] },
-  spokhus: { kat: 'ak', gfx: 'spokhus', fot: [3, 3], kost: 9000, tid: 90, stj: 3, pris: 10, kap: 6, sek: 14, glad: 34, intens: 0.15, drag: 1.8,
+  spokhus: { kat: 'ak', gfx: 'spokhus', fot: [3, 3], kost: 63000, tid: 90, stj: 3, pris: 10, kap: 6, sek: 14, glad: 34, intens: 0.15, drag: 1.8,
     namn: ['Ghost House', 'Spökhus'], text: ['Creaking doors and a friendly ghost. Lovely at night.', 'Knarrande dörrar och ett snällt spöke. Mysigast på natten.'] },
-  falltorn: { kat: 'ak', gfx: 'falltorn', fot: [2, 2], kost: 14000, tid: 120, stj: 3, pris: 12, kap: 8, sek: 12, glad: 38, intens: 0.8, drag: 2.0,
+  falltorn: { kat: 'ak', gfx: 'falltorn', fot: [2, 2], kost: 98000, tid: 120, stj: 3, pris: 12, kap: 8, sek: 12, glad: 38, intens: 0.8, drag: 2.0,
     namn: ['Drop Tower', 'Fritt fall'], text: ['Up, up, up … and down!', 'Upp, upp, upp … och ner!'] },
-  stockranna: { kat: 'ak', gfx: 'stockranna', fot: [5, 4], kost: 22000, tid: 180, stj: 4, pris: 13, kap: 6, sek: 16, glad: 40, intens: 0.35, drag: 2.2,
+  stockranna: { kat: 'ak', gfx: 'stockranna', fot: [5, 4], kost: 264000, tid: 180, stj: 4, pris: 13, kap: 6, sek: 16, glad: 40, intens: 0.35, drag: 2.2,
     namn: ['Log Flume', 'Stockränna'], text: ['A log boat and one big splash.', 'En stockbåt och ett stort plask.'] },
-  bergbana: { kat: 'ak', gfx: 'bergbana', fot: [6, 4], kost: 35000, tid: 240, stj: 4, pris: 15, kap: 9, sek: 18, glad: 46, intens: 0.75, drag: 2.6,
+  bergbana: { kat: 'ak', gfx: 'bergbana', fot: [6, 4], kost: 420000, tid: 240, stj: 4, pris: 15, kap: 9, sek: 18, glad: 46, intens: 0.75, drag: 2.6,
     namn: ['Roller Coaster', 'Berg- och dalbana'], text: ['Hills, drops and a lot of screaming.', 'Backar, fall och väldigt mycket skrik.'] },
   drakbergbana: { kat: 'ak', gfx: 'drakbergbana', fot: [6, 4], kost: 0, tid: 0, stj: 0, pris: 20, kap: 10, sek: 18, glad: 55, intens: 0.7, drag: 3.2, kop: 'drake', max: 1,
     namn: ['Dragon Coaster', 'Drakbergbanan'], text: ['Your own dragon coaster with its own roar. +25% happiness.', 'En egen drakbergbana med eget vrål. +25 % glädje.'] },
   // nya åk som forskas fram (akC: lugna, akD: fartfyllda)
   hoppborg: { kat: 'ak', gfx: 'hoppborg', fot: [3, 2], kost: 800, tid: 12, stj: 0, pris: 4, kap: 6, sek: 10, glad: 22, intens: 0.2, drag: 1.1,
     namn: ['Bouncy Castle', 'Hoppborg'], text: ['Jump, bounce and giggle.', 'Hoppa, studsa och fnissa.'] },
-  svanbatar: { kat: 'ak', gfx: 'svanbatar', fot: [4, 3], kost: 1800, tid: 25, stj: 1, pris: 5, kap: 8, sek: 16, glad: 24, intens: 0.02, drag: 1.3,
+  svanbatar: { kat: 'ak', gfx: 'svanbatar', fot: [4, 3], kost: 3600, tid: 25, stj: 1, pris: 5, kap: 8, sek: 16, glad: 24, intens: 0.02, drag: 1.3,
     namn: ['Swan Boats', 'Svanbåtar'], text: ['Pedal a swan round the pond.', 'Trampa runt dammen i en svan.'] },
-  ballongkarusell: { kat: 'ak', gfx: 'ballongkarusell', fot: [3, 3], kost: 2200, tid: 28, stj: 1, pris: 6, kap: 8, sek: 12, glad: 26, intens: 0.15, drag: 1.4,
+  ballongkarusell: { kat: 'ak', gfx: 'ballongkarusell', fot: [3, 3], kost: 4400, tid: 28, stj: 1, pris: 6, kap: 8, sek: 12, glad: 26, intens: 0.15, drag: 1.4,
     namn: ['Balloon Ride', 'Ballongkarusell'], text: ['Little hot-air balloons that rise as they spin.', 'Små luftballonger som stiger när de snurrar.'] },
-  minitag: { kat: 'ak', gfx: 'minitag', fot: [5, 3], kost: 3200, tid: 40, stj: 1, pris: 6, kap: 10, sek: 18, glad: 26, intens: 0.05, drag: 1.5,
+  minitag: { kat: 'ak', gfx: 'minitag', fot: [5, 3], kost: 6400, tid: 40, stj: 1, pris: 6, kap: 10, sek: 18, glad: 26, intens: 0.05, drag: 1.5,
     namn: ['Mini Train', 'Minitåget'], text: ['Choo choo! A little train through a tunnel.', 'Tut tut! Ett litet tåg genom en tunnel.'] },
-  labyrint: { kat: 'ak', gfx: 'labyrint', fot: [3, 3], kost: 3800, tid: 45, stj: 2, pris: 7, kap: 6, sek: 16, glad: 28, intens: 0.05, drag: 1.5,
+  labyrint: { kat: 'ak', gfx: 'labyrint', fot: [3, 3], kost: 15200, tid: 45, stj: 2, pris: 7, kap: 6, sek: 16, glad: 28, intens: 0.05, drag: 1.5,
     namn: ['Mirror Maze', 'Spegellabyrint'], text: ['Find your way past a hundred of yourself.', 'Hitta ut förbi hundra av dig själv.'] },
-  lustigahuset: { kat: 'ak', gfx: 'lustigahuset', fot: [3, 3], kost: 5200, tid: 60, stj: 2, pris: 8, kap: 6, sek: 14, glad: 30, intens: 0.25, drag: 1.6,
+  lustigahuset: { kat: 'ak', gfx: 'lustigahuset', fot: [3, 3], kost: 20800, tid: 60, stj: 2, pris: 8, kap: 6, sek: 14, glad: 30, intens: 0.25, drag: 1.6,
     namn: ['Fun House', 'Lustiga huset'], text: ['Wobbly floors and a rolling barrel.', 'Vingliga golv och en rullande tunna.'] },
-  radiobatar: { kat: 'ak', gfx: 'radiobatar', fot: [4, 3], kost: 5800, tid: 60, stj: 2, pris: 8, kap: 6, sek: 12, glad: 30, intens: 0.2, drag: 1.6,
+  radiobatar: { kat: 'ak', gfx: 'radiobatar', fot: [4, 3], kost: 23200, tid: 60, stj: 2, pris: 8, kap: 6, sek: 12, glad: 30, intens: 0.2, drag: 1.6,
     namn: ['Bumper Boats', 'Radiobåtar'], text: ['Bump and splash on the water.', 'Krocka och plaska på vattnet.'] },
-  gokart: { kat: 'ak', gfx: 'gokart', fot: [5, 4], kost: 8000, tid: 80, stj: 2, pris: 10, kap: 4, sek: 14, glad: 34, intens: 0.35, drag: 1.8,
+  gokart: { kat: 'ak', gfx: 'gokart', fot: [5, 4], kost: 32000, tid: 80, stj: 2, pris: 10, kap: 4, sek: 14, glad: 34, intens: 0.35, drag: 1.8,
     namn: ['Go-Karts', 'Gokart'], text: ['Race round the track. Who wins?', 'Kör runt banan. Vem vinner?'] },
-  blackfisk: { kat: 'ak', gfx: 'blackfisk', fot: [3, 3], kost: 9500, tid: 90, stj: 3, pris: 10, kap: 6, sek: 12, glad: 34, intens: 0.6, drag: 1.8,
+  blackfisk: { kat: 'ak', gfx: 'blackfisk', fot: [3, 3], kost: 66500, tid: 90, stj: 3, pris: 10, kap: 6, sek: 12, glad: 34, intens: 0.6, drag: 1.8,
     namn: ['Octopus', 'Bläckfisken'], text: ['Eight wiggly arms that spin and swoop.', 'Vickande armar som snurrar och dyker.'] },
-  flygmatta: { kat: 'ak', gfx: 'flygmatta', fot: [4, 2], kost: 12000, tid: 110, stj: 3, pris: 11, kap: 8, sek: 12, glad: 36, intens: 0.7, drag: 1.9,
+  flygmatta: { kat: 'ak', gfx: 'flygmatta', fot: [4, 2], kost: 84000, tid: 110, stj: 3, pris: 11, kap: 8, sek: 12, glad: 36, intens: 0.7, drag: 1.9,
     namn: ['Magic Carpet', 'Flygande mattan'], text: ['A carpet that swings all the way round.', 'En matta som svingar hela varvet runt.'] },
-  raketer: { kat: 'ak', gfx: 'raketer', fot: [3, 3], kost: 15000, tid: 130, stj: 3, pris: 12, kap: 6, sek: 12, glad: 38, intens: 0.5, drag: 2.0,
+  raketer: { kat: 'ak', gfx: 'raketer', fot: [3, 3], kost: 105000, tid: 130, stj: 3, pris: 12, kap: 6, sek: 12, glad: 38, intens: 0.5, drag: 2.0,
     namn: ['Space Rockets', 'Rymdraketerna'], text: ['Blast off and circle the tower.', 'Lyft och flyg runt tornet.'] },
-  vattenrutschbana: { kat: 'ak', gfx: 'vattenrutschbana', fot: [3, 4], kost: 18000, tid: 150, stj: 4, pris: 12, kap: 4, sek: 10, glad: 40, intens: 0.45, drag: 2.0,
+  vattenrutschbana: { kat: 'ak', gfx: 'vattenrutschbana', fot: [3, 4], kost: 216000, tid: 150, stj: 4, pris: 12, kap: 4, sek: 10, glad: 40, intens: 0.45, drag: 2.0,
     namn: ['Water Slide', 'Vattenrutschbana'], text: ['Round and round and SPLASH!', 'Runt, runt och PLASK!'] },
-  forsranning: { kat: 'ak', gfx: 'forsranning', fot: [5, 4], kost: 26000, tid: 200, stj: 4, pris: 14, kap: 6, sek: 16, glad: 42, intens: 0.4, drag: 2.3,
+  forsranning: { kat: 'ak', gfx: 'forsranning', fot: [5, 4], kost: 312000, tid: 200, stj: 4, pris: 14, kap: 6, sek: 16, glad: 42, intens: 0.4, drag: 2.3,
     namn: ['River Rapids', 'Forsränning'], text: ['Round rafts down a foaming river.', 'Runda flottar nedför en skummande flod.'] },
-  vildamusen: { kat: 'ak', gfx: 'vildamusen', fot: [5, 3], kost: 30000, tid: 220, stj: 4, pris: 14, kap: 6, sek: 15, glad: 44, intens: 0.8, drag: 2.4,
+  vildamusen: { kat: 'ak', gfx: 'vildamusen', fot: [5, 3], kost: 28000, tid: 60, stj: 2, pris: 14, kap: 6, sek: 15, glad: 44, intens: 0.8, drag: 2.4,
     namn: ['Wild Mouse', 'Vilda musen'], text: ['Sharp turns that feel like you will fly off.', 'Tvära kurvor där man tror att man flyger av.'] },
 
   // mat och dryck (stand)
@@ -90,43 +90,43 @@ export const KATALOG = {
     namn: ['Toilets', 'Toaletter'], text: ['Without toilets, visitors go home grumpy.', 'Utan toaletter går besökarna hem sura.'] },
   popcorn: { kat: 'stand', gfx: 'popcorn', fot: [2, 1], kost: 260, tid: 5, stj: 0, pris: 3, sek: 1.6, ger: 'mat', item: 'popcorn', glad: 9, drag: 0.4,
     namn: ['Popcorn Cart', 'Popcornvagn'], text: ['Warm, salty popcorn.', 'Varma, salta popcorn.'] },
-  korv: { kat: 'stand', gfx: 'korv', fot: [2, 1], kost: 600, tid: 10, stj: 1, pris: 4, sek: 1.8, ger: 'mat', item: 'korv', glad: 10, drag: 0.4,
+  korv: { kat: 'stand', gfx: 'korv', fot: [2, 1], kost: 1200, tid: 10, stj: 1, pris: 4, sek: 1.8, ger: 'mat', item: 'korv', glad: 10, drag: 0.4,
     namn: ['Hot Dog Stand', 'Korvkiosk'], text: ['A hot dog with mustard fills you up.', 'En korv med senap mättar ordentligt.'] },
-  sockervadd: { kat: 'stand', gfx: 'sockervadd', fot: [2, 1], kost: 1200, tid: 15, stj: 2, pris: 5, sek: 2, ger: 'mat', item: 'sockervadd', glad: 14, drag: 0.5,
+  sockervadd: { kat: 'stand', gfx: 'sockervadd', fot: [2, 1], kost: 4800, tid: 15, stj: 2, pris: 5, sek: 2, ger: 'mat', item: 'sockervadd', glad: 14, drag: 0.5,
     namn: ['Candy Floss', 'Sockervadd'], text: ['Pink clouds of sugar on a stick.', 'Rosa sockermoln på en pinne.'] },
-  ballongstand: { kat: 'stand', gfx: 'ballongstand', fot: [2, 1], kost: 900, tid: 10, stj: 1, pris: 4, sek: 1.4, ger: 'ballong', item: 'ballong', glad: 16, drag: 0.5,
+  ballongstand: { kat: 'stand', gfx: 'ballongstand', fot: [2, 1], kost: 1800, tid: 10, stj: 1, pris: 4, sek: 1.4, ger: 'ballong', item: 'ballong', glad: 16, drag: 0.5,
     namn: ['Balloon Stand', 'Ballongstånd'], text: ['A balloon for every child. Some fly away.', 'En ballong till varje barn. Några flyger iväg.'] },
   kaffe: { kat: 'stand', gfx: 'kaffe', fot: [2, 1], kost: 450, tid: 6, stj: 0, pris: 3, sek: 1.3, ger: 'dricka', item: 'kaffe', glad: 8, drag: 0.3,
     namn: ['Coffee Cart', 'Kaffevagn'], text: ['Hot coffee for tired grown-ups.', 'Varmt kaffe till trötta vuxna.'], pigg: true },
-  pommes: { kat: 'stand', gfx: 'pommes', fot: [2, 1], kost: 700, tid: 8, stj: 1, pris: 4, sek: 1.6, ger: 'mat', item: 'pommes', glad: 10, drag: 0.4,
+  pommes: { kat: 'stand', gfx: 'pommes', fot: [2, 1], kost: 1400, tid: 8, stj: 1, pris: 4, sek: 1.6, ger: 'mat', item: 'pommes', glad: 10, drag: 0.4,
     namn: ['Fries Cart', 'Pommesvagn'], text: ['Crispy fries in a paper cone.', 'Krispig pommes i en strut.'] },
-  munkar: { kat: 'stand', gfx: 'munkar', fot: [2, 1], kost: 1000, tid: 12, stj: 1, pris: 4, sek: 1.6, ger: 'mat', item: 'munk', glad: 12, drag: 0.45,
+  munkar: { kat: 'stand', gfx: 'munkar', fot: [2, 1], kost: 2000, tid: 12, stj: 1, pris: 4, sek: 1.6, ger: 'mat', item: 'munk', glad: 12, drag: 0.45,
     namn: ['Donut Shop', 'Munkbod'], text: ['Warm sugar donuts.', 'Varma sockermunkar.'] },
-  pizza: { kat: 'stand', gfx: 'pizza', fot: [2, 1], kost: 1600, tid: 16, stj: 2, pris: 6, sek: 2, ger: 'mat', item: 'pizza', glad: 13, drag: 0.5,
+  pizza: { kat: 'stand', gfx: 'pizza', fot: [2, 1], kost: 6400, tid: 16, stj: 2, pris: 6, sek: 2, ger: 'mat', item: 'pizza', glad: 13, drag: 0.5,
     namn: ['Pizza Oven', 'Pizzabod'], text: ['A slice straight from the stone oven.', 'En bit direkt ur stenugnen.'] },
-  souvenir: { kat: 'stand', gfx: 'souvenir', fot: [2, 1], kost: 2200, tid: 20, stj: 2, pris: 7, sek: 2.2, ger: 'souvenir', item: 'souvenir', glad: 16, drag: 0.5,
+  souvenir: { kat: 'stand', gfx: 'souvenir', fot: [2, 1], kost: 8800, tid: 20, stj: 2, pris: 7, sek: 2.2, ger: 'souvenir', item: 'souvenir', glad: 16, drag: 0.5,
     namn: ['Souvenir Shop', 'Souvenirbod'], text: ['Pennants, hats and spinners to take home.', 'Vimplar, mössor och snurror att ta med hem.'] },
-  ansikte: { kat: 'stand', gfx: 'ansikte', fot: [2, 1], kost: 2600, tid: 22, stj: 2, pris: 6, sek: 3, ger: 'pris', glad: 22, drag: 0.6,
+  ansikte: { kat: 'stand', gfx: 'ansikte', fot: [2, 1], kost: 10400, tid: 22, stj: 2, pris: 6, sek: 3, ger: 'pris', glad: 22, drag: 0.6,
     namn: ['Face Painting', 'Ansiktsmålning'], text: ['Become a tiger, a butterfly or a dragon.', 'Bli en tiger, en fjäril eller en drake.'] },
 
   // spel och priser (stand.js)
   lyckohjul: { kat: 'spel', gfx: 'lyckohjul', fot: [2, 1], kost: 700, tid: 8, stj: 0, pris: 4, sek: 3, ger: 'pris', glad: 20, drag: 0.7,
     namn: ['Wheel of Fortune', 'Lyckohjul'], text: ['Spin the wheel and win a teddy bear.', 'Snurra hjulet och vinn en nalle.'] },
-  ankdamm: { kat: 'spel', gfx: 'ankdamm', fot: [2, 1], kost: 1000, tid: 10, stj: 1, pris: 3, sek: 2.6, ger: 'pris', glad: 18, drag: 0.6,
+  ankdamm: { kat: 'spel', gfx: 'ankdamm', fot: [2, 1], kost: 2000, tid: 10, stj: 1, pris: 3, sek: 2.6, ger: 'pris', glad: 18, drag: 0.6,
     namn: ['Duck Pond', 'Ankdamm'], text: ['Fish up a duck and win a prize. Every child wins!', 'Fiska upp en anka och vinn ett pris. Alla barn vinner!'] },
-  ringkast: { kat: 'spel', gfx: 'ringkast', fot: [2, 1], kost: 1600, tid: 15, stj: 1, pris: 5, sek: 3, ger: 'pris', glad: 20, drag: 0.6,
+  ringkast: { kat: 'spel', gfx: 'ringkast', fot: [2, 1], kost: 3200, tid: 15, stj: 1, pris: 5, sek: 3, ger: 'pris', glad: 20, drag: 0.6,
     namn: ['Ring Toss', 'Ringkastning'], text: ['Land a ring on a bottle.', 'Få en ring runt en flaska.'] },
-  burkkast: { kat: 'spel', gfx: 'burkkast', fot: [2, 1], kost: 2400, tid: 20, stj: 2, pris: 5, sek: 2.8, ger: 'pris', glad: 22, drag: 0.7,
+  burkkast: { kat: 'spel', gfx: 'burkkast', fot: [2, 1], kost: 9600, tid: 20, stj: 2, pris: 5, sek: 2.8, ger: 'pris', glad: 22, drag: 0.7,
     namn: ['Tin Can Alley', 'Burkkastning'], text: ['Knock the whole pyramid down!', 'Kasta ner hela pyramiden!'] },
-  klocka: { kat: 'spel', gfx: 'klocka', fot: [1, 1], kost: 3200, tid: 25, stj: 2, pris: 6, sek: 2.4, ger: 'pris', glad: 24, drag: 0.8,
+  klocka: { kat: 'spel', gfx: 'klocka', fot: [1, 1], kost: 12800, tid: 25, stj: 2, pris: 6, sek: 2.4, ger: 'pris', glad: 24, drag: 0.8,
     namn: ['High Striker', 'Slå på klockan'], text: ['Swing the hammer and ring the bell.', 'Svinga släggan och ring i klockan.'] },
-  kulspel: { kat: 'spel', gfx: 'kulspel', fot: [1, 1], kost: 1200, tid: 12, stj: 1, pris: 3, sek: 2.4, ger: 'pris', glad: 18, drag: 0.6,
+  kulspel: { kat: 'spel', gfx: 'kulspel', fot: [1, 1], kost: 2400, tid: 12, stj: 1, pris: 3, sek: 2.4, ger: 'pris', glad: 18, drag: 0.6,
     namn: ['Pachinko Board', 'Kulspelet'], text: ['Drop the ball and see where it lands.', 'Släpp kulan och se var den hamnar.'] },
-  pilkast: { kat: 'spel', gfx: 'pilkast', fot: [2, 1], kost: 2000, tid: 18, stj: 1, pris: 4, sek: 2.6, ger: 'pris', glad: 20, drag: 0.65,
+  pilkast: { kat: 'spel', gfx: 'pilkast', fot: [2, 1], kost: 4000, tid: 18, stj: 1, pris: 4, sek: 2.6, ger: 'pris', glad: 20, drag: 0.65,
     namn: ['Balloon Darts', 'Pilkastning'], text: ['Pop a balloon, win a prize.', 'Smäll en ballong och vinn ett pris.'] },
-  skjutbana: { kat: 'spel', gfx: 'skjutbana', fot: [2, 1], kost: 3600, tid: 28, stj: 2, pris: 6, sek: 2.8, ger: 'pris', glad: 24, drag: 0.8,
+  skjutbana: { kat: 'spel', gfx: 'skjutbana', fot: [2, 1], kost: 14400, tid: 28, stj: 2, pris: 6, sek: 2.8, ger: 'pris', glad: 24, drag: 0.8,
     namn: ['Shooting Gallery', 'Skjutbanan'], text: ['Cork guns and tin ducks on parade.', 'Korkgevär och plåtankor på rad.'] },
-  vattenrace: { kat: 'spel', gfx: 'vattenrace', fot: [3, 1], kost: 5000, tid: 36, stj: 3, pris: 7, sek: 3, ger: 'pris', glad: 28, drag: 0.9,
+  vattenrace: { kat: 'spel', gfx: 'vattenrace', fot: [3, 1], kost: 35000, tid: 36, stj: 3, pris: 7, sek: 3, ger: 'pris', glad: 28, drag: 0.9,
     namn: ['Water Gun Race', 'Vattenpistolracet'], text: ['Squirt the target first and win!', 'Spruta först på målet och vinn!'] },
 
   // dekor (dekor.js). bank/korg/lykta har en uppgift, resten gör parken vackrare (+glädje runt omkring)
@@ -161,7 +161,7 @@ export const START_KAND = ['karusell', 'tekoppar', 'glass', 'dricka', 'toalett',
   'bank', 'korg', 'lykta', 'trad', 'gran', 'buske', 'blommor', 'hack'];
 export const behoverForsk = (id) => !!KATALOG[id] && KATALOG[id].kat !== 'fast' && !KATALOG[id].kop && !START_KAND.includes(id);
 export const forskKost = (id) => Math.max(80, Math.round((KATALOG[id]?.kost || 0) * 0.5 / 10) * 10);
-export const forskTid = (id) => Math.max(20, Math.min(1800, Math.round(20 + (KATALOG[id]?.kost || 0) / 25)));   // sekunder
+export const forskTid = (id) => [60, 600, 2700, 7200, 21600][KATALOG[id]?.stj || 0];
 export const FORSK_PLATSER = [1, 1, 2, 2, 3, 3];          // så många saker man forskar på samtidigt, per antal stjärnor
 export const KATEGORIER = [
   { id: 'vag', ikon: 'vag', namn: ['Paths', 'Vägar'] },
@@ -223,16 +223,16 @@ export const DYGN_SEK = 360;              // ett dygn i parken = 6 minuter
 // personal: anställd av typen · lampor: lampor i parken · omrade: köpta områden · ren: högst n skräp
 export const STJ_KRAV = [
   [{ typ: 'har', id: 'glass' }, { typ: 'har', id: 'toalett' }, { typ: 'gaster', n: 12 }],
-  [{ typ: 'ak', n: 3 }, { typ: 'personal', id: 'stadare', n: 1 }, { typ: 'lampor', n: 4 }, { typ: 'gaster', n: 25 }],
-  [{ typ: 'ak', n: 5 }, { typ: 'personal', id: 'mekaniker', n: 1 }, { typ: 'omrade', n: 2 }, { typ: 'glada', n: 60 }],
-  [{ typ: 'ak', n: 7 }, { typ: 'personal', id: 'maskot', n: 1 }, { typ: 'gaster', n: 60 }, { typ: 'lampor', n: 12 }],
-  [{ typ: 'ak', n: 9 }, { typ: 'omrade', n: 4 }, { typ: 'glada', n: 75 }, { typ: 'gaster', n: 90 }],
+  [{ typ: 'ak', n: 4 }, { typ: 'personal', id: 'stadare', n: 1 }, { typ: 'lampor', n: 4 }, { typ: 'gaster', n: 25 }],
+  [{ typ: 'ak', n: 8 }, { typ: 'personal', id: 'mekaniker', n: 1 }, { typ: 'omrade', n: 2 }, { typ: 'glada', n: 60 }],
+  [{ typ: 'ak', n: 13 }, { typ: 'personal', id: 'maskot', n: 1 }, { typ: 'omrade', n: 3 }, { typ: 'gaster', n: 60 }, { typ: 'lampor', n: 12 }],
+  [{ typ: 'ak', n: 18 }, { typ: 'omrade', n: 4 }, { typ: 'glada', n: 75 }, { typ: 'gaster', n: 90 }],
 ];
-export const STJ_BELONING = [{ gem: 10, mynt: 300 }, { gem: 15, mynt: 1500 }, { gem: 20, mynt: 5000 }, { gem: 25, mynt: 15000 }, { gem: 40, mynt: 50000 }];
+export const STJ_BELONING = [{ gem: 10, mynt: 300 }, { gem: 15, mynt: 1000 }, { gem: 20, mynt: 3000 }, { gem: 25, mynt: 8000 }, { gem: 40, mynt: 20000 }];
 
 // ---------- kassan, fyrverkeriet och tiden borta ----------
 export const BORTA_MAX_H = 8;
-export const BORTA_F = 0.5;
+export const BORTA_F = 0.035;
 export const FYR_TIMMAR = 1;
 export const FYR_PAUS_H = 6;
 
@@ -258,11 +258,12 @@ export const GAVOR = [
 export const KOP = {
   startpaket: { namn: ['Grand Opening Pack', 'Invigningspaketet'], text: ['150 gems, a golden Ferris wheel and double income for 24 hours.', '150 ädelstenar, ett guldpariserhjul och dubbel inkomst i 24 timmar.'], usd: '$1.99', gem: 150 },
   ficka: { namn: ['Gem Pouch', 'Ädelstensficka'], text: ['80 gems to finish builds right away.', '80 ädelstenar som gör byggen klara direkt.'], usd: '$0.99', forbruk: true, gem: 80 },
-  drake: { namn: ['Dragon Coaster', 'Drakbergbanan'], text: ['Your own dragon coaster with its own roar. +25% happiness.', 'En egen drakbergbana med eget vrål. +25 % glädje.'], usd: '$3.99', popular: true },
+  drake: { namn: ['Dragon Coaster', 'Drakbergbanan'], text: ['Your own dragon coaster with its own roar. +25% happiness.', 'En egen drakbergbana med eget vrål. +25 % glädje.'], usd: '$3.99' },
   guldkassa: { namn: ['Golden Till', 'Guldkassan'], text: ['Double ticket income forever, also while you are away.', 'Dubbel biljettinkomst för alltid, även när du är borta.'], usd: '$5.99' },
   valv: { namn: ['Gem Vault', 'Ädelstensvalvet'], text: ['1,200 gems.', '1 200 ädelstenar.'], usd: '$9.99', forbruk: true, gem: 1200 },
   mogul: { namn: ['Park Mogul', 'Parkmogulen'], text: ['Everything: Golden Till, Dragon Coaster, 1,500 gems, all land open (star goals stay) and golden decorations.', 'Allt: Guldkassan, Drakbergbanan, 1 500 ädelstenar, all mark öppen (stjärnkraven är kvar) och guldpynt.'], usd: '$24.99', gem: 1500, basta: true },
 };
 export const KOPORDNING = ['mogul', 'startpaket', 'guldkassa', 'drake', 'valv', 'ficka'];
-export const GEM_PER_MIN = 1;             // ädelstenar som gör en byggminut klar
+export const BANK_GEM = 150;              // en extra forskningsbänk för alltid, köps med ädelstenar
+export const GEM_POT = 0.7;                // ädelstenar som gör ett bygge klart: minuterna upphöjt till detta (lång väntan kostar mindre per minut)
 export const START_TIMMAR = 72;

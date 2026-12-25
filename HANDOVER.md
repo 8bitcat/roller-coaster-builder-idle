@@ -66,3 +66,5 @@
 - Uppladdningen av skärmbilder: `shots/_asc-bilder.log`.
 - Genomspelningar: `shots/sv-*.png`, `shots/fi-*.png` (`node tools/prov.mjs <språk>`, «Inga fel»).
 - Commits: `5c7e585` (inskick) och `bd3f815` (eget formspråk).
+
+- **1.0.2 släppt 23 dec** (3af9825, självuppdatering från balans-live). Ta med vid 1.1: sparfiler från 1.0.2 har `S.bal`, och mynten kan vara 10–14 miljoner (Guldkassan ca 670 miljoner) efter 24 dagar. Kontrollera omräkningen i `franV1` mot det innan 1.1 byggs.

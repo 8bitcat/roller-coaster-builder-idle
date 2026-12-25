@@ -279,4 +279,5 @@ export default {
   "tr": "Türkçe",
   "id": "Bahasa Indonesia",
   "ms": "Bahasa Melayu",
+  "Extra bench forever": "En ekstra bænk for altid",
 };

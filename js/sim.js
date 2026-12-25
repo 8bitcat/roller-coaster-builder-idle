@@ -329,14 +329,14 @@ function uppdateraPersonal(p, dt, nu, skrapRutor) {
   const fart = FART * (0.7 + 0.12 * sk(p, 0));   // städare och mekaniker: första färdigheten är farten
   if (p.hT > 0) { p.hT -= dt; p.gar = false; if (p.hT <= 0) avslutaHandling(p); return; }
   // gå längs den planerade vägen
-  if (p.vag.length) {
-    if (gaSteg(p, dt, p.typ === 'maskot' ? FART * 0.9 : fart * (p.typ === 'mekaniker' ? 1.25 : 1.05))) { p.steg = p.vag.shift() || p.steg; if (!p.vag.length) framPersonal(p, nu, skrapRutor); }
+  if (p.vag.length || p.slut) {
+    if (gaSteg(p, dt, p.typ === 'maskot' ? FART * 0.9 : fart * (p.typ === 'mekaniker' ? 1.25 : 1.05))) { if (p.vag.length) { p.steg = p.vag.shift(); p.slut = true; } else { p.slut = false; framPersonal(p, nu, skrapRutor); } }
     return;
   }
   // nytt jobb
   if (p.typ === 'stadare') {
     const v = sokVag(p.tx, p.ty, (x, y) => iOmr(p, x, y) && (skrapRutor.has(y * W + x) || objekt().some((o) => KATALOG[o.id]?.korg && (P.korgar.get(o.n) || 0) >= 5 && atkomstRutor(o).some(([ax, ay]) => ax === x && ay === y))));
-    if (v) { p.vag = v; p.steg = v.shift() || [p.tx, p.ty]; if (!v.length) framPersonal(p, nu, skrapRutor); return; }
+    if (v) { p.slut = v.length > 0; p.vag = v; p.steg = v.shift() || [p.tx, p.ty]; if (!p.slut) framPersonal(p, nu, skrapRutor); return; }
   } else if (p.typ === 'mekaniker') {
     const trasiga = objekt().filter((o) => P.att.get(o.n)?.trasig && !(P.att.get(o.n).mek && P.att.get(o.n).mek !== p.nr) && P.att.get(o.n).laga <= 0);
     const slitna = objekt().filter((o) => KATALOG[o.id]?.kat === 'ak' && (P.att.get(o.n)?.slit || 0) > 0.55 && !P.att.get(o.n)?.trasig && !P.att.get(o.n)?.mek);
@@ -345,7 +345,7 @@ function uppdateraPersonal(p, dt, nu, skrapRutor) {
       for (const o of lista) for (const [x, y] of atkomstRutor(o)) if (iOmr(p, x, y, PERS_RADIE + 3)) mal.set(y * W + x, o);
       if (!mal.size) continue;
       const v = sokVag(p.tx, p.ty, (x, y) => mal.has(y * W + x));
-      if (v) { const sl = v.length ? v[v.length - 1] : [p.tx, p.ty]; p.jobb = mal.get(sl[1] * W + sl[0]); attLage(p.jobb).mek = p.nr; p.vag = v; p.steg = v.shift() || [p.tx, p.ty]; if (!v.length) framPersonal(p, nu, skrapRutor); return; }
+      if (v) { const sl = v.length ? v[v.length - 1] : [p.tx, p.ty]; p.jobb = mal.get(sl[1] * W + sl[0]); attLage(p.jobb).mek = p.nr; p.slut = v.length > 0; p.vag = v; p.steg = v.shift() || [p.tx, p.ty]; if (!p.slut) framPersonal(p, nu, skrapRutor); return; }
     }
   } else if (p.typ === 'maskot') {
     p.giv -= dt;
