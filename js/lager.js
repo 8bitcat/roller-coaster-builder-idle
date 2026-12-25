@@ -2,7 +2,7 @@
 // (vägar och allt som står), marken, personalen, parkbetyget, Pips uppdrag, gåvan, fyrverkeriet och köpen.
 // Själva rutnätet (placera, riva, vägar, vägvisning) ligger i varld.js.
 import { KATALOG, OMRADEN, NIVA_MAX, NIVA_PRIS, NIVA_FART, NIVA_KOSTF, STJ_KRAV, STJ_BELONING, PERSONAL, NAMN, SOK_ANTAL, SOK_KOST, BORTA_MAX_H, BORTA_F,
-  FYR_TIMMAR, FYR_PAUS_H, UPPDRAG, UPPDRAG_GEM, UPPDRAG_ALLA_GEM, GAVOR, KOP, GEM_POT, BANK_GEM, KARTA, ENTRE,
+  FYR_TIMMAR, FYR_PAUS_H, UPPDRAG, UPPDRAG_START, UPPDRAG_GEM, UPPDRAG_ALLA_GEM, GAVOR, KOP, GEM_POT, BANK_GEM, KARTA, ENTRE,
   START_KAND, behoverForsk, forskKost, forskTid, FORSK_PLATSER } from './data.js';
 
 const NYCKEL = 'coaster.spar';
@@ -23,13 +23,14 @@ function startKarta() {
     { n: 6, id: 'trad', x: 20, y: 35, niva: 1, klar: 0, fro: 8 },
     { n: 7, id: 'buske', x: 12, y: 35, niva: 1, klar: 0, fro: 2 },
     { n: 8, id: 'blommor', x: 18, y: 34, niva: 1, klar: 0, fro: 5 },
+    { n: 9, id: 'korg', x: 13, y: 33, niva: 1, klar: 0 },
   ];
-  return { vag: vag.join(''), obj, omr: ['start'], nr: 9 };
+  return { vag: vag.join(''), obj, omr: ['start'], nr: 10 };
 }
 
 function ny() {
   return {
-    v: 2, skapad: Date.now(), mynt: 400, gem: 0,
+    v: 2, skapad: Date.now(), dag1: idag(), mynt: 400, gem: 0,
     karta: startKarta(),
     personal: [],
     forsk: { kand: [...START_KAND], pagar: [] }, extraBank: false,
@@ -86,7 +87,7 @@ export function spara(direkt = false) {
 if (typeof window !== 'undefined') window.addEventListener?.('pagehide', () => { S.borta = Date.now(); spara(true); });
 
 // ---------- dagar (telefonens lokala datum) ----------
-export const idag = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+export function idag(t = Date.now()) { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 const dagSkillnad = (a, b) => Math.round((Date.parse(b + 'T12:00:00') - Date.parse(a + 'T12:00:00')) / DAG);
 export function markeraDag() {
   const d = idag();
@@ -315,7 +316,9 @@ export function uppdragIdag() {
   let h = 17; for (const c of d.d) h = (h * 31 + c.charCodeAt(0)) | 0;
   const val = [], idx = [...UPPDRAG.keys()];
   for (let k = 0; k < 3; k++) { h = (h * 1103515245 + 12345) | 0; val.push(idx.splice(Math.abs(h) % idx.length, 1)[0]); }
-  return val.map((u, k) => { const df = UPPDRAG[u], mal = Math.round(df.n(S.stj)); return { k, typ: df.typ, text: df.text, mal, har: Math.min(mal, d[df.typ] || 0), tagen: !!d.klara[k] }; });
+  // första dagen: det första uppdraget är bygget från guiden, så att spelaren får hämta sin första belöning där
+  if (S.dag1 === d.d) val[0] = 'start';
+  return val.map((u, k) => { const df = u === 'start' ? UPPDRAG_START : UPPDRAG[u], mal = Math.round(df.n(S.stj)); return { k, typ: df.typ, text: df.text, mal, har: Math.min(mal, d[df.typ] || 0), tagen: !!d.klara[k] }; });
 }
 export function taUppdrag(k) {
   const u = uppdragIdag()[k], d = dagNy();

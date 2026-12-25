@@ -26,7 +26,8 @@ await pg.route('**/coaster.8bitcat.io/**', (r) => r.fulfill({ status: 503, body:
 fs.mkdirSync('shots', { recursive: true });
 await pg.addInitScript(() => { if (!sessionStorage.getItem('prov')) { localStorage.clear(); sessionStorage.setItem('prov', '1'); } });
 await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}&notch=1`);
-await pg.waitForFunction(() => window.__G && window.__zon && window.__vy, null, { timeout: 60000 });
+// ett startfel ska synas direkt, inte efter en minut
+for (let k = 0; !(await pg.evaluate(() => !!(window.__G && window.__zon && window.__vy))); k++) { if (errs.length || k > 300) { console.log('STARTAR INTE', errs.join('\n')); process.exit(1); } await pg.waitForTimeout(200); }
 const n = { i: 0 };
 const shot = async (name, vanta = 300) => { await pg.waitForTimeout(vanta); await pg.screenshot({ path: `shots/ux-${lang}-${W}-${DEL}-${String(++n.i).padStart(2, '0')}-${name}.png` }); };
 const ev = (f, a) => pg.evaluate(f, a);
@@ -77,7 +78,8 @@ async function allaRutor() {
   const tek = await ev(() => { const V = window.__varld; for (let y = 20; y < 36; y++) for (let x = 2; x < 28; x++) { const o = V.placera('tekoppar', x, y); if (o) { o.klar = 0; return o.n; } } return null; });
   const lista = [['install'], ['sprak'], ['butik', { fran: 'prov' }], ['uppdrag'], ['gava'], ['personal'], ['sok', { typ: 'stadare' }], ['pers', 'PERS'], ['forsk'], ['mark'],
     ['vanner'], ['kod', { s: '12' }], ['topp'], ['fler'], ['fyr'], ['erbjudande', { k: 'guldkassa' }], ['notis'], ['beloning', { text: 'Prov' }], ['info', { titel: 'Prov', text: 'Prov' }],
-    ['stjarna', { n: 2, text: 'Prov', mynt: 100, gem: 5 }], ['bort', { res: { sek: 4000, summa: 300 } }], ['obj', { n: tek }], ['gast', 'GAST']];
+    ['stjarna', { n: 2, text: 'Prov', mynt: 100, gem: 5 }], ['bort', { res: { sek: 4000, summa: 300 } }], ['obj', { n: tek }], ['gast', 'GAST'], ['park'],
+    ['bort', { res: { sek: 14000, summa: 5300 }, valk: { mynt: 400, gem: 10 }, gava: { mynt: 250, gem: 2 } }]];
   const halva = Math.ceil(lista.length / 2);
   for (const [namn, data] of DEL === 'rutor1' ? lista.slice(0, halva) : lista.slice(halva)) {
     await stangAllt();
@@ -90,7 +92,7 @@ async function allaRutor() {
     await pg.waitForTimeout(280);
     const sm = await ev(() => { const r = document.getElementById('spel').getBoundingClientRect(), k = r.height / window.__V.H; return window.__zoner().filter((z) => z.gor && !z.klippt).map((z) => [z.id, Math.round(z.w * k), Math.round(z.h * k * 10) / 10]); });
     for (const [id, w, h] of sm) if (h < 43.5 && !UNDANTAG.test(id)) ut.push(`${namn}: ${id} ${w}×${h} pt`);
-    await shot('ruta-' + namn, 30);
+    await shot('ruta-' + namn + (data?.valk ? '-allt' : ''), 30);
   }
   await stangAllt();
   return ut;
@@ -143,7 +145,14 @@ try {
     console.log('  placera', namn, JSON.stringify(await ev(() => window.__varld.kanPlacera(window.__L.id, window.__L.gx, window.__L.gy))));
     await shot('placera-' + namn);
   }
-  matt.tillbaka = await zonPt('placera_av'); matt.bygg = await zonPt('bekrafta');
+  matt.bygg = await zonPt('bekrafta');
+  await tryck('placera_av');
+  // marken: Visa ramar in området på kartan
+  await stangAllt(); await ev(() => window.__visa('mark')); await pg.waitForTimeout(300);
+  await tryck(await ev(() => window.__zoner().find((z) => z.id.startsWith('visamark_')).id), 900); await shot('mark-visad');
+  if (await ev(() => window.__L.typ) !== 'mark') fel.push('marken visas inte på kartan');
+  matt.markKop = await zonPt('mark_kop');
+  matt.tillbaka = await zonPt('mark_tillbaka');
   console.log('  storlek i punkter', JSON.stringify(matt));
   } else {
   // u8: alla rutor – varje tryckyta ska vara minst 44 pt hög (ritad, utan den osynliga marginalen)

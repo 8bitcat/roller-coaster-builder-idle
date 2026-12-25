@@ -130,6 +130,35 @@ export function kanPlacera(id, x, y) {
   if (harKo(id)) return { ok: true, vagOk: !!koSlut(startKo(id, x, y)), ko: true };
   return { ok: true, vagOk: d.kat === 'dekor' || atkomstRutor({ id, x, y }).length > 0 };
 }
+// rutan närmast (cx, cy) där motivet får stå och når en väg (kön eller disken). null = ingen sådan plats.
+export function bastaPlats(id, cx, cy, max = 12) {
+  const d = KATALOG[id]; let bast = null, bd = 1e9;
+  for (let y = Math.max(0, Math.floor(cy) - max); y < Math.min(H, cy + max); y++) for (let x = Math.max(0, Math.floor(cx) - max); x < Math.min(W, cx + max); x++) {
+    const av = Math.hypot(x + d.fot[0] / 2 - cx, y + d.fot[1] / 2 - cy);
+    if (av >= bd) continue;
+    let fri = true;
+    for (let j = 0; j < d.fot[1] && fri; j++) for (let i = 0; i < d.fot[0]; i++) if (!ledig(x + i, y + j)) { fri = false; break; }
+    if (!fri) continue;
+    if (harKo(id)) { const ko = startKo(id, x, y); if (!ko.every(([a, b]) => ledig(a, b)) || !koSlut(ko)) continue; }
+    // ståndens disk vetter nedåt: vägen ska helst ligga framför den
+    else if (d.kat !== 'dekor') { let fram = false; for (let i = 0; i < d.fot[0]; i++) if (arVag(x + i, y + d.fot[1])) fram = true; if (!fram) continue; }
+    bast = [x, y]; bd = av;
+  }
+  return bast;
+}
+// guidens första väg: tre lediga rutor i rad från en väg, helst uppåt från tvärvägen
+export function forslagVag() {
+  let bast = null, bd = 1e9;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (!arVag(x, y)) continue;
+    for (const [dx, dy, p] of [[0, -1, 0], [-1, 0, 4], [1, 0, 4], [0, 1, 8]]) {
+      const r = [1, 2, 3].map((k) => [x + dx * k, y + dy * k]);
+      const av = Math.hypot(x - 15, y - 31) + p;
+      if (av < bd && r.every(([a, b]) => ledig(a, b))) { bd = av; bast = [[x, y], ...r]; }
+    }
+  }
+  return bast;
+}
 export function placera(id, x, y, fro) {
   if (!kanPlacera(id, x, y).ok) return null;
   const d = KATALOG[id], tid = byggTid(id);

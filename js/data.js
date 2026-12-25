@@ -214,6 +214,7 @@ export const NAMN = ['Bo', 'Ada', 'Tim', 'Ines', 'Omar', 'Lova', 'Pelle', 'Saga'
 export const SLITAGE = 0.012;             // slitage per tur (1 = går sönder)
 export const LAGA_SEK = 4;                // mekanikern lagar
 export const LAGA_SJALV_SEK = 8;          // spelaren trycker själv
+export const SJALV_VANTA = 60, LAGA_AUTO_SEK = 20;   // ingen mekaniker: efter en minut lagar åket sig självt på 20 sekunder
 
 // ---------- dygnet ----------
 export const DYGN_SEK = 360;              // ett dygn i parken = 6 minuter
@@ -247,6 +248,7 @@ export const UPPDRAG = [
   { typ: 'hjalp', text: ['Tap {0} visitors to cheer them up', 'Tryck på {0} besökare och pigga upp dem'], n: () => 10 },
   { typ: 'ballong', text: ['Hand out {0} balloons', 'Dela ut {0} ballonger'], n: () => 15 },
 ];
+export const UPPDRAG_START = { typ: 'bygg', text: ['Build {0} things in your park', 'Bygg {0} saker i din park'], n: () => 3 };
 export const UPPDRAG_GEM = 5, UPPDRAG_ALLA_GEM = 10;
 
 // ---------- dagens gåva (sju dagar, sedan börjar det om) ----------

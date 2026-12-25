@@ -3,9 +3,9 @@
 // med lampor och ljuspölar, byggförhandsvisningen och fingret på kartan (titta, lägga väg, riva, placera).
 // Grafiken kommer från js/gfx/ (Fable, Drömgården-stilen). Saknas en modul ritas enkla lådor.
 import { g as skarmG, cv, V, pek, zon, nypBas } from './skarm.js';
-import { KATALOG, OMRADEN, KARTA, PERS_RADIE } from './data.js';
+import { KATALOG, OMRADEN, KARTA, PERS_RADIE, LAGA_AUTO_SEK, LAGA_SJALV_SEK } from './data.js';
 import { S, klar, turSek } from './lager.js';
-import { W, H, arVag, arAgd, objPa, objekt, vagMask, varldVersion, kanPlacera, kanFlytta, kanVag, iKarta, koPa, harKo, koMask, koSlut, startKo, ingang, kanKo, hittaObj } from './varld.js';
+import { W, H, arVag, arAgd, objPa, objekt, vagMask, varldVersion, kanPlacera, kanFlytta, kanVag, iKarta, bastaPlats, atkomstRutor, koPa, harKo, koMask, koSlut, startKo, ingang, kanKo, hittaObj } from './varld.js';
 import { P, attLage } from './sim.js';
 import { nattTon, glod } from './natt.js';
 
@@ -107,6 +107,8 @@ export function satLage(typ, id = null, flyttN = null) {
     const d = KATALOG[id], [cx, cy] = [KAM.x + vwK() / 2, KAM.y + vhK() * 0.5];
     LAGE.gx = Math.round(cx / RUTA - d.fot[0] / 2); LAGE.gy = Math.round(cy / RUTA - d.fot[1] / 2);
     LAGE.fro = (Math.random() * 1000) | 0;
+    const p = flyttN == null && KATALOG[id].kat !== 'dekor' && bastaPlats(id, cx / RUTA, cy / RUTA);
+    if (p) { LAGE.gx = p[0]; LAGE.gy = p[1]; if (!iVyn(...tillSkarm(p[0] * RUTA + 8, p[1] * RUTA + 8))) visaRuta(p[0] + d.fot[0] / 2, p[1] + d.fot[1] / 2); }
     const o = flyttN != null && hittaObj(flyttN);
     if (o) { LAGE.gx = o.x; LAGE.gy = o.y; LAGE.fro = o.fro ?? o.n; }
   }
@@ -114,7 +116,7 @@ export function satLage(typ, id = null, flyttN = null) {
 
 let malade = null;   // rutan som senast fick väg medan fingret drogs
 // glider kartan vidare efter ett svep? Inte i lägena där fingret lägger väg, river, drar kö eller placerar personal.
-const glider = () => LAGE.typ === 'titta' || LAGE.typ === 'placera' || (LAGE.typ === 'vag' && LAGE.flytta);
+const glider = () => LAGE.typ === 'titta' || LAGE.typ === 'mark' || LAGE.typ === 'placera' || (LAGE.typ === 'vag' && LAGE.flytta);
 function styr(dt) {
   zoomSteg();
   const inne = iVyn(pek.x0, pek.y0), z = zf();
@@ -213,6 +215,7 @@ function tryck() {
   if (LAGE.typ === 'ko') { H_.ko?.(tx, ty, false); return; }
   // placera personal: ett tryck på en väg räcker (håller fingret kvar en bildruta sköts släppet i styr())
   if (LAGE.typ === 'pers') { if (!LAGE.drag) H_.slapp?.(tx, ty); return; }
+  if (LAGE.typ === 'mark') return;
   if (LAGE.typ === 'placera') {
     const d = KATALOG[LAGE.id], nx = tx - Math.floor((d.fot[0] - 1) / 2), ny = ty - Math.floor((d.fot[1] - 1) / 2);
     if (nx === LAGE.gx && ny === LAGE.gy) { H_.bekrafta?.(); return; }
@@ -404,7 +407,7 @@ function ritaParken(t) {
   }
   g.drawImage(mark, ox - M * RUTA, oy - M * RUTA);
   // rutnätet i byggläget
-  if (LAGE.typ !== 'titta') rutnat(ox, oy);
+  if (LAGE.typ !== 'titta' && LAGE.typ !== 'mark') rutnat(ox, oy);
   // pilen vid varje ingång (under besökarna som står först i kön)
   for (const o of objekt()) {
     if (!harKo(o.id)) continue;
@@ -444,6 +447,8 @@ function ritaParken(t) {
   for (const o of objekt()) { const r = skyltRuta(o); if (r) skyltLista.push([ox + r[0] * RUTA + 8, oy + r[1] * RUTA + 2]); }
   // förhandsvisningen
   if (LAGE.typ === 'placera') ritaSpoke(ox, oy, t);
+  if (LAGE.typ === 'vag' && TIPS.vag) ritaVagTips(ox, oy, t);
+  if (LAGE.typ === 'mark') ritaMarkRam(ox, oy, t);
   if (LAGE.typ === 'riv' && LAGE.rivMal) { const [rx, ry, rw, rh] = LAGE.rivMal; g.globalAlpha = 0.35 + 0.15 * Math.sin(t * 8); g.fillStyle = '#e8604c'; g.fillRect(ox + rx * RUTA, oy + ry * RUTA, rw * RUTA, rh * RUTA); g.globalAlpha = 1; }
   // natten: mörkret, ljuspölarna och det som lyser
   if (natt > 0.02) {
@@ -464,7 +469,7 @@ function ritaParken(t) {
     const a = P.att.get(o.n); if (!a || !a.trasig) continue;
     const d = KATALOG[o.id], s = GFX.SPR[d.gfx], x = ox + o.x * RUTA + d.fot[0] * 8, y = oy + o.y * RUTA - Math.min(30, (s && s.hojd) || 10);
     if (F) { F.rok(g, x, y + 6, t); F.verktyg(g, x, y - 6, t); }
-    if (a.laga > 0) { g.fillStyle = '#2a1c1e'; g.fillRect(x - 13, y + 12, 26, 4); g.fillStyle = '#86c04a'; g.fillRect(x - 12, y + 13, Math.round(24 * (1 - a.laga / 8)), 2); }
+    if (a.laga > 0) { g.fillStyle = '#2a1c1e'; g.fillRect(x - 13, y + 12, 26, 4); g.fillStyle = '#86c04a'; g.fillRect(x - 12, y + 13, Math.round(24 * (1 - Math.min(1, a.laga / (a.auto ? LAGA_AUTO_SEK : LAGA_SJALV_SEK)))), 2); }
   }
   g.restore();
 }
@@ -525,6 +530,36 @@ function rutnat(ox, oy) {
     const [tx, ty] = rutaUnder(pek.x, pek.y);
     g.fillStyle = kanVag(tx, ty) || arVag(tx, ty) ? 'rgba(168,214,90,0.45)' : 'rgba(232,96,76,0.45)';
     g.fillRect(ox + tx * RUTA, oy + ty * RUTA, RUTA, RUTA);
+  }
+}
+// guidens första väg: tre streckade rutor och en hand som drar längs dem
+export const TIPS = { vag: null };
+function streckRam(x, y, w, h, t) {
+  const o = Math.floor(t * 8);
+  for (let i = 0; i < w; i++) if (((i + o) >> 1) % 3 < 2) { g.fillRect(x + i, y, 1, 1); g.fillRect(x + w - 1 - i, y + h - 1, 1, 1); }
+  for (let i = 0; i < h; i++) if (((i + o) >> 1) % 3 < 2) { g.fillRect(x + w - 1, y + i, 1, 1); g.fillRect(x, y + h - 1 - i, 1, 1); }
+}
+const HAND = ['....kk......', '...kvvk.....', '...kvvk.....', '...kvvk.....', '...kvvkkk...', '.kkkvvkvvkk.', 'kvvkvvkvvkvk', 'kvvvvvvvvvvk', '.kvvvvvvvvvk', '..kvvvvvvvvk', '...kvvvvvvk.', '...kbbbbbbk.', '...kbbbbbbk.', '...kkkkkkkk.'];
+function ritaHand(x, y) { const F = { k: '#2a1c1e', v: '#fff8ec', b: '#5a8ee0' }; HAND.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (F[r[i]]) { g.fillStyle = F[r[i]]; g.fillRect(x + i, y + j, 1, 1); } }); }
+function ritaVagTips(ox, oy, t) {
+  const v = TIPS.vag, kvar = v.slice(1).filter(([x, y]) => !arVag(x, y));
+  g.globalAlpha = 0.28 + 0.12 * Math.sin(t * 5); g.fillStyle = '#ffe85a';
+  for (const [x, y] of kvar) g.fillRect(ox + x * RUTA + 1, oy + y * RUTA + 1, RUTA - 2, RUTA - 2);
+  g.globalAlpha = 1; g.fillStyle = '#fff8ec';
+  for (const [x, y] of kvar) streckRam(ox + x * RUTA + 1, oy + y * RUTA + 1, RUTA - 2, RUTA - 2, t);
+  if (pek.ner || !kvar.length) return;
+  const f = (t * 0.55) % 1.35, a = Math.min(1, f), i = Math.min(v.length - 2, Math.floor(a * (v.length - 1))), u = a * (v.length - 1) - i;
+  if (f > 1.2) return;
+  const x = v[i][0] + (v[i + 1][0] - v[i][0]) * u, y = v[i][1] + (v[i + 1][1] - v[i][1]) * u;
+  ritaHand(Math.round(ox + x * RUTA + 4), Math.round(oy + y * RUTA + 6));
+}
+// marken som går att köpa: en ram runt varje bit av området
+function ritaMarkRam(ox, oy, t) {
+  const o = OMRADEN.find((q) => q.id === LAGE.id); if (!o) return;
+  for (const [x, y, w, h] of Array.isArray(o.r[0]) ? o.r : [o.r]) {
+    g.globalAlpha = 0.16 + 0.06 * Math.sin(t * 4); g.fillStyle = '#ffe85a'; g.fillRect(ox + x * RUTA, oy + y * RUTA, w * RUTA, h * RUTA); g.globalAlpha = 1;
+    g.fillStyle = '#2a1c1e'; streckRam(ox + x * RUTA + 1, oy + y * RUTA + 1, w * RUTA, h * RUTA, t);
+    g.fillStyle = '#ffe85a'; streckRam(ox + x * RUTA, oy + y * RUTA, w * RUTA, h * RUTA, t); streckRam(ox + x * RUTA + 1, oy + y * RUTA, w * RUTA - 2, h * RUTA - 1, t);
   }
 }
 const skyltLista = [];
@@ -588,7 +623,8 @@ function ritaSpoke(ox, oy, t) {
       let m = riktning(tx, ty, fore[0], fore[1]);
       if (efter) m |= riktning(tx, ty, efter[0], efter[1]);
       ritaKoRuta(g, ox + tx * RUTA, oy + ty * RUTA, m, tx, ty);
-      if (!ok) { g.fillStyle = 'rgba(232,96,76,0.5)'; g.fillRect(ox + tx * RUTA, oy + ty * RUTA, RUTA, RUTA); }
+      // köns rutor: gröna när kön når en väg, röda annars
+      g.fillStyle = ok && slut ? 'rgba(134,212,74,0.45)' : 'rgba(232,96,76,0.5)'; g.fillRect(ox + tx * RUTA, oy + ty * RUTA, RUTA, RUTA);
     });
     g.globalAlpha = 1;
     ritaPil(ox + ko[0][0] * RUTA, oy + ko[0][1] * RUTA, t);
@@ -597,6 +633,12 @@ function ritaSpoke(ox, oy, t) {
   g.globalAlpha = 0.75 + 0.15 * Math.sin(t * 6);
   if (s) try { s.rita(g, x, y, t, { kor: 0, fas: 0, trasig: false, natt: 0, akare: 0, niva: 1, fro: LAGE.fro, full: false }); } catch (e) { void e; }
   g.globalAlpha = 1;
+  // disken: en grön kant där besökarna når den från vägen, en röd när ingen väg når fram
+  if (d.kat !== 'dekor' && d.kat !== 'ak') {
+    const nar = ok && k.vagOk !== false, at = nar ? atkomstRutor({ id: LAGE.id, x: LAGE.gx, y: LAGE.gy }) : [];
+    g.fillStyle = nar ? '#a8d65a' : '#e8604c'; g.fillRect(x, y + h, w, 2);
+    for (const [ax, ay] of at.slice(0, d.fot[0])) { g.globalAlpha = 0.35 + 0.2 * Math.sin(t * 6); g.fillRect(ox + ax * RUTA + 1, oy + ay * RUTA + 1, RUTA - 2, RUTA - 2); g.globalAlpha = 1; }
+  }
   // ram med hörn
   g.fillStyle = ok ? '#fff8ec' : '#ff9a84';
   for (const [cx, cy] of [[x, y], [x + w - 4, y], [x, y + h - 1], [x + w - 4, y + h - 1]]) g.fillRect(cx, cy, 4, 1);

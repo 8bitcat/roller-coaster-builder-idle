@@ -26,12 +26,13 @@ await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '
 await pg.route('**/appar.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
 await pg.route('**/coaster.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
 fs.mkdirSync('shots', { recursive: true });
-for (const f of fs.readdirSync('shots')) if (f.startsWith(`fri-${lang}-${DEL}-`)) fs.rmSync('shots/' + f);
+for (const f of fs.readdirSync('shots')) if (f.startsWith(`fri-${lang}-${W}-${DEL}-`)) fs.rmSync('shots/' + f);
 await pg.addInitScript(() => { if (!sessionStorage.getItem('prov')) { localStorage.clear(); sessionStorage.setItem('prov', '1'); } });
 await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}&notch=1`);
-await pg.waitForFunction(() => window.__G && window.__zon && window.__vy, null, { timeout: 60000 });
+// ett startfel ska synas direkt, inte efter en minut
+for (let k = 0; !(await pg.evaluate(() => !!(window.__G && window.__zon && window.__vy))); k++) { if (errs.length || k > 300) { console.log('STARTAR INTE', errs.join('\n')); process.exit(1); } await pg.waitForTimeout(200); }
 const n = { i: 0, t0: Date.now() };
-const shot = async (name) => { await pg.waitForTimeout(350); await pg.screenshot({ path: `shots/fri-${lang}-${DEL}-${String(++n.i).padStart(2, '0')}-${name}.png` }); };
+const shot = async (name) => { await pg.waitForTimeout(350); await pg.screenshot({ path: `shots/fri-${lang}-${W}-${DEL}-${String(++n.i).padStart(2, '0')}-${name}.png` }); };
 const ev = (f, a) => pg.evaluate(f, a);
 const skala = () => ev(() => { const v = window.__V, r = document.getElementById('spel').getBoundingClientRect(); return [r.width / v.W, r.height / v.H]; });
 async function tryck(id, vanta = 300) {
@@ -67,7 +68,7 @@ async function bygg(id, tx, ty) {
     // rulla tills kortet syns helt och inte ligger under pilarna i kanterna
     const synligt = (id) => ev((id) => { const z = window.__zon('item_' + id), v = window.__V; if (!z) return false; const p = window.__zon('meny_hoger'), q = window.__zon('meny_vanster');
       return z.w >= 40 && (!p || z.x + z.w <= p.x) && (!q || z.x >= q.x + q.w); }, id);
-    for (let k = 0; k < 80 && !(await synligt(id)); k++) { await ev(() => { window.__G.mrull += 40; }); await pg.waitForTimeout(35); }
+    for (let k = 0; k < 80 && !(await synligt(id)); k++) await ev(() => new Promise((ok) => { window.__G.mrull += 30; requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(ok))); }));
     await tryck('item_' + id, 300);
   }
   await tryckRuta(tx, ty);
@@ -85,7 +86,7 @@ try {
   if ((await guide()) !== 'valkommen') throw new Error('guiden slutade efter Fortsätt guiden');
   await tryck('guide_nasta');
   await tryck('nav_bygg'); await shot('meny');
-  await tryck('kat_vag');
+  await tryck('kat_vag'); await shot('vag-tips', 900);
   await draRutor([[15, 31], [15, 30], [15, 29], [15, 28]]); await shot('vag');
   await logg('efter väg');
   await tryck('vag_klar');
@@ -99,7 +100,14 @@ try {
   await shot('tjana');
   await logg('efter tjäna');
   await tryck('nav_bygg'); await tryck('kat_ak');
-  await bygg('tekoppar', 20, 28); await shot('tekoppar');
+  // förslaget når redan en väg; en plats utan väg ska vägras i guiden
+  await tryck('item_tekoppar', 400); await shot('tekoppar-forslag');
+  const forslag = await ev(() => { const L = window.__L; return { x: L.gx, y: L.gy, k: window.__varld.kanPlacera('tekoppar', L.gx, L.gy) }; });
+  console.log('  förslag', JSON.stringify(forslag));
+  if (!forslag.k.ok || !forslag.k.vagOk) throw new Error('förslaget når ingen väg');
+  await tryckRuta(20, 28); await tryck('bekrafta', 400); await shot('tekoppar-vagras');
+  if ((await guide()) !== 'tekopp' || (await ev(() => window.__L.typ)) !== 'placera') throw new Error('guiden lät tekopparna byggas utan väg');
+  await tryckRuta(forslag.x + 1, forslag.y + 1); await tryck('bekrafta', 500); await shot('tekoppar');
   if (await ev(() => !!window.__zon('meny_stang'))) await tryck('meny_stang');
   await tryck('nav_personal'); await shot('personal');
   await tryck('anstall_stadare', 500); await shot('sokande');
@@ -110,6 +118,8 @@ try {
   await tryckRuta(15, 29);
   console.log('  städaren', JSON.stringify(await ev(() => window.__S.personal.map((p) => ({ namn: p.namn, s: p.s, hem: p.hem }))), ), 'läge', await ev(() => window.__L.typ));
   await logg('efter städare');
+  await pg.waitForTimeout(6500); await shot('natt');
+  console.log('  dygnet i nattsteget', await ev(() => window.__S.dygn.toFixed(2)));
   await tryck('guide_nasta');
   // forskningen: öppna labbet, forska fram hoppborgen och låt den bli klar
   await tryck('nav_forska'); await shot('forsk');
@@ -125,29 +135,17 @@ try {
   }
   await ev(() => { for (const f of window.__S.forsk.pagar) f.klar = Date.now(); });
   await tryck('nav_uppdrag'); await shot('uppdrag');
-  await tryck('guide_nasta');
+  // första dagens uppdrag är redan klart: guiden slutar när spelaren hämtar det
+  if (await ev(() => !!window.__zon('guide_nasta'))) throw new Error('inget uppdrag att hämta i guidens sista steg');
+  await tryck('upp_0', 900); await shot('guide-slut');
+  if (await guide()) throw new Error('guiden slutade inte vid Hämta');
+  for (let k = 0; k < 6 && (await ev(() => window.__R.namn && window.__R.namn !== 'stjarna')); k++) { await ev(() => window.__stang()); await pg.waitForTimeout(500); }
+  await shot('stjarnan');
   for (let k = 0; k < 6 && (await ev(() => !!window.__R.namn)); k++) { await ev(() => window.__stang()); await pg.waitForTimeout(250); }
   await pg.waitForTimeout(1500);
   console.log('  uppfunnet hoppborg:', await ev(() => window.__lager.kand('hoppborg')), '| ruta', await ev(() => window.__R.namn));
   if (await ev(() => window.__R.namn === 'beloning')) await shot('uppfunnen');
   await logg('guiden klar');
-  // kön: tekopparnas kö når ingen väg, skylten står på köns slut. Tryck på den och dra kön fram till vägen.
-  const koFore = await ev(() => { const o = window.__S.karta.obj.find((q) => q.id === 'tekoppar'); return { ko: o && o.ko, slut: o && window.__varld.koSlut(o.ko) }; });
-  console.log('  tekopparnas kö', JSON.stringify(koFore));
-  // stjärnan och gåvorna kan dyka upp en stund efter guiden: stäng dem först
-  await pg.waitForTimeout(1500);
-  for (let k = 0; k < 6 && (await ev(() => !!window.__R.namn)); k++) { await ev(() => window.__stang()); await pg.waitForTimeout(400); }
-  await tryckRuta(20, 31); await shot('ko-lage');
-  await tryckRuta(19, 31);
-  const koEfter = await ev(() => { const o = window.__S.karta.obj.find((q) => q.id === 'tekoppar'); return { lage: window.__L.typ, ko: o.ko, slut: window.__varld.koSlut(o.ko) }; });
-  console.log('  efter köbygget', JSON.stringify(koEfter));
-  await shot('ko-klar');
-  for (let k = 0; k < 6 && (await ev(() => !!window.__R.namn)); k++) { await ev(() => window.__stang()); await pg.waitForTimeout(250); }
-  await tryck('ko_klar');
-  await ev(() => window.__sim(30));
-  console.log('  i kö till tekopparna:', await ev(() => { const o = window.__S.karta.obj.find((q) => q.id === 'tekoppar'); return window.__P.att.get(o.n)?.ko.length || 0; }));
-  await ev(() => window.__vy.visaRuta(18.5, 29.5, true)); await shot('ko-gaster');
-  for (let k = 0; k < 6 && (await ev(() => !!window.__R.namn)); k++) { await ev(() => window.__stang()); await pg.waitForTimeout(250); }
   await logg('guidens del slut');
  } else {
   // parkens del börjar där guiden slutar: samma väg, stånd, tekoppar med kö och en städare
@@ -160,6 +158,23 @@ try {
     window.__lager.spara(true);
   });
   for (let k = 0; k < 8 && (await ev(() => !!window.__R.namn)); k++) { await ev(() => window.__stang()); await pg.waitForTimeout(250); }
+  // kön: tekopparnas kö når ingen väg, skylten står på köns slut. Tryck på den och dra kön fram till vägen.
+  const koFore = await ev(() => { const o = window.__S.karta.obj.find((q) => q.id === 'tekoppar'); return { ko: o && o.ko, slut: o && window.__varld.koSlut(o.ko) }; });
+  console.log('  tekopparnas kö', JSON.stringify(koFore));
+  // stjärnan och gåvorna kan dyka upp en stund efter guiden: stäng dem först
+  await pg.waitForTimeout(1500);
+  for (let k = 0; k < 6 && (await ev(() => !!window.__R.namn)); k++) { await ev(() => window.__stang()); await pg.waitForTimeout(400); }
+  await tryckRuta(21, 32); await shot('ko-lage');
+  await tryckRuta(20, 32);
+  const koEfter = await ev(() => { const o = window.__S.karta.obj.find((q) => q.id === 'tekoppar'); return { lage: window.__L.typ, ko: o.ko, slut: window.__varld.koSlut(o.ko) }; });
+  console.log('  efter köbygget', JSON.stringify(koEfter));
+  await shot('ko-klar');
+  for (let k = 0; k < 6 && (await ev(() => !!window.__R.namn)); k++) { await ev(() => window.__stang()); await pg.waitForTimeout(250); }
+  await tryck('ko_klar');
+  await ev(() => window.__sim(30));
+  console.log('  i kö till tekopparna:', await ev(() => { const o = window.__S.karta.obj.find((q) => q.id === 'tekoppar'); const a = window.__P.att.get(o.n); return a ? `${a.ko.length} i kö, ${window.__P.gaster.filter((g) => g.obj === o.n || g.mal?.n === o.n || g.dold === o.n).length} på väg eller i åket, turer ${o.turer || a.turer || 0}` : "ingen"; }));
+  await ev(() => window.__vy.visaRuta(18.5, 29.5, true)); await shot('ko-gaster');
+  for (let k = 0; k < 6 && (await ev(() => !!window.__R.namn)); k++) { await ev(() => window.__stang()); await pg.waitForTimeout(250); }
   // en större park
   await ev(() => { window.__S.mynt += 80000; window.__S.gem += 40; window.__S.stj = 3; window.__S.forsk.kand.push(...window.__lager.kvarAttForska()); if (!window.__S.karta.omr.includes('norr')) window.__S.karta.omr.push('norr'); window.__varld.lasVarld(); window.__lager.spara(true); });
   await tryck('nav_bygg'); await tryck('kat_vag');
@@ -179,7 +194,7 @@ try {
   await bygg('lyckohjul', 8, 24);
   await bygg('ankdamm', 21, 24);
   await tryck('kat_stand');
-  await bygg('popcorn', 16, 33);
+  await bygg('popcorn', ...(await ev(() => { for (const y of [30, 29, 34, 35]) for (let x = 12; x < 24; x++) { const k = window.__varld.kanPlacera('popcorn', x, y); if (k.ok && k.vagOk !== false) return [x, y]; } return [16, 35]; })));
   await bygg('ballongstand', ...(await ev(() => { for (const y of [31, 33, 30, 29]) for (let x = 12; x < 24; x++) { const k = window.__varld.kanPlacera('ballongstand', x, y); if (k.ok && k.vagOk !== false) return [x, y]; } return [21, 31]; })));
   await tryck('kat_dekor');
   for (const [id, x, y] of [['lykta', 14, 26], ['lykta', 16, 26], ['lykta', 14, 31], ['korg', 16, 31], ['bank', 14, 24], ['slinga', 16, 24], ['blommor', 13, 26], ['trad', 9, 28], ['korsbar', 10, 28]]) await bygg(id, x, y);

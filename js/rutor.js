@@ -4,12 +4,12 @@
 import { g, V, PAL, rect, px, panel, band, knapp, zon, skriv, stycke, textW, wrap, LINE, stapel, pek, zonAntal, klippZoner, bild, knappH, knappRita } from './skarm.js';
 import * as GR from './grafik.js';
 import { S, ager, klar, pris, turSek, kap, uppgrKost, skyndaKost, antal, folkKost, sokande, sokKost, omradeAgt, omradeKan, gavaKlar, gavaMynt, svitNu, uppdragIdag,
-  fyrKvar, fyrOm, boostKvar, nastaKrav, kravLage, forskar, forskPlatser, forskLage, kvarAttForska, skyndaForskKost } from './lager.js';
+  fyrKvar, fyrOm, boostKvar, myntFaktor, nastaKrav, kravLage, forskar, forskPlatser, forskLage, kvarAttForska, skyndaForskKost } from './lager.js';
 import { KATALOG, OMRADEN, PERSONAL, PERSONAL_ORDNING, KOSTYMER, KOP, GAVOR, KOPORDNING, NIVA_MAX, RIV_TILLBAKA, NAMN, SOK_KOST, omdome,
-  behoverForsk, forskKost, forskTid, FORSK_PLATSER, BANK_GEM } from './data.js';
+  behoverForsk, forskKost, GAST_MAX, forskTid, FORSK_PLATSER, BANK_GEM } from './data.js';
 import { hittaObj, harKo, koSlut } from './varld.js';
 import { koInfo } from './sim.js';
-import { P, attLage, parkLage, tjanatIdag } from './sim.js';
+import { P, attLage, parkLage, tjanatIdag, orsaker, inkomstPerSek } from './sim.js';
 import { GFX } from './vy.js';
 import { T, tal, SPRAKLISTA, SPRAK, sprakNamn, bytSprak } from './sprak.js';
 
@@ -191,6 +191,22 @@ function nastaNiva(o) {
   return T(['Gives: ', 'Ger: ']) + delar.join(' · ');
 }
 
+// orsakerna till att besökarna är ledsna: ikon och text
+const ORSAK = { skrap: 'kvast', morkt: 'fyr', trasigt: 'nyckel', ko: 'personal', wc: 'glad', hunger: 'glad', torst: 'glad', trott: 'glad' };
+export function orsakText(o) {
+  switch (o.id) {
+    case 'skrap': return T(['litter on the paths ({0})', 'skräp på vägarna ({0})'], o.n);
+    case 'morkt': return T(['dark paths ({0} tiles)', 'mörka vägar ({0} rutor)'], o.n);
+    case 'trasigt': return T(['broken rides ({0})', 'trasiga åk ({0})'], o.n);
+    case 'ko': return T(['long wait in line ({0})', 'lång väntan i kön ({0})'], o.n);
+    case 'wc': return T(['need a toilet ({0})', 'behöver en toalett ({0})'], o.n);
+    case 'hunger': return T(['hungry ({0})', 'hungriga ({0})'], o.n);
+    case 'torst': return T(['thirsty ({0})', 'törstiga ({0})'], o.n);
+    default: return T(['tired, need a bench ({0})', 'trötta, behöver en bänk ({0})'], o.n);
+  }
+}
+const stort = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
 // ---------- ritningen ----------
 export function ritaRuta(t) {
   const nu = performance.now();
@@ -278,6 +294,34 @@ const RUTA = {
       const nar = koSlut(o.ko), info = koInfo(o);
       knapp('bygg_ko', r.ix, by, r.iw, kh, nar ? T(['Queue: {0} places · make longer', 'Kö: {0} platser · gör längre'], info.plats) : T(['No queue reaches a path · build queue', 'Kön når ingen väg · bygg kö'], 0), () => H.koObj && H.koObj(o), { farg: nar ? 'papp' : 'gul' });
     }
+  },
+
+  // Din park: inkomsten och vad som höjer den, besökarna och vad som gör dem ledsna (tryck = kartan visar var det är värst)
+  park(d) {
+    const nu = performance.now();
+    if (!d.or || nu - d.orT > 1500) { d.or = orsaker().slice(0, 3); d.orT = nu; }
+    const kh = knappH(), n = P.gaster.length, pct = n ? Math.round(100 * P.glada / n) : 0, f = myntFaktor(), guld = ager('guldkassa');
+    const tips = T(['More rides, higher levels and happier visitors earn more. The till also sells tickets for up to 8 hours while you are away.', 'Fler åk, högre nivåer och gladare besökare ger mer. Kassan säljer också biljetter i upp till 8 timmar medan du är borta.']);
+    const r = ark(230, 16 + 16 + wrap(tips, 210).length * LINE + 6 + (guld ? 0 : kh + 6) + 8 + 28 + 14 + Math.max(1, d.or.length) * (kh + 3) + 8, T(['Your park', 'Din park']));
+    let y = r.iy;
+    bild(GR.ikon('mynt'), r.ix, y - 2); skriv(T(['+{0} coins per second', '+{0} mynt per sekund'], tal(Math.round(inkomstPerSek() * 10) / 10)), r.ix + 16, y, { color: ink });
+    if (f > 1) skriv('×' + f, r.ix + r.iw, y, { align: 'r', color: PAL.rod2 });
+    y += 15;
+    y += stycke(tips, r.ix, y, r.iw, { color: ink2 }) + 4;
+    if (!guld) { knapp('park_guld', r.ix, y, r.iw, kh, T(['Golden Till: double coins', 'Guldkassan: dubbla mynt']), () => H.guldkassan && H.guldkassan(), { farg: 'gron', ikon: GR.ikon('mynt') }); y += kh + 6; }
+    rect(r.ix, y, r.iw, 1, PAL.pap3); y += 6;
+    bild(GR.ikon('glad'), r.ix, y - 1); skriv(T(['{0} of {1} visitors · {2}% happy', '{0} av {1} besökare · {2} % glada'], n, GAST_MAX, pct), r.ix + 16, y + 1, { color: ink }); y += 14;
+    stapel(r.ix, y, r.iw, 6, pct / 100, pct >= 60 ? PAL.filt1 : pct >= 30 ? PAL.gul2 : PAL.rod1, PAL.pap3); y += 12;
+    stycke(d.or.length ? T(['This makes them sad:', 'Det här gör dem ledsna:']) : pct >= 60 ? T(['Everyone is having a good time!', 'Alla har det bra!']) : T(['Nothing bothers them. Rides and food cheer them up.', 'Inget stör dem. Åk och mat gör dem gladare.']), r.ix, y, r.iw, { color: d.or.length ? ink : PAL.filt3 }); y += 13;
+    d.or.forEach((o, i) => {
+      bricka(r.ix - 2, y, r.iw + 4, kh + 1, false, PAL.rod1);
+      const my = y + ((kh - 9) >> 1);
+      bild(GR.ikon(ORSAK[o.id]), r.ix + 4, my - 2);
+      skriv(kort(stort(orsakText(o)), r.iw - 62), r.ix + 20, my, { color: ink });
+      skriv(T(['Show', 'Visa']) + ' →', r.ix + r.iw - 2, my, { align: 'r', color: PAL.bla4 });
+      zon('orsak_' + i, r.ix - 2, y, r.iw + 4, kh, () => H.visaPlats && H.visaPlats(o.x, o.y), { nyp: 1 });
+      y += kh + 3;
+    });
   },
 
   // en besökare: vad den tänker och behöver
@@ -455,8 +499,10 @@ const RUTA = {
       bricka(r.ix - 2, y, r.iw + 4, kh + 8, false, agd ? PAL.filt2 : kan ? PAL.gul2 : PAL.sten2);
       bild(GR.ikon(agd ? 'bock' : kan ? 'karta' : 'las'), r.ix + 4, y + 9);
       skriv(T(o.namn), r.ix + 20, y + 5, { color: agd || kan ? ink : PAL.gr4 });
-      const under = agd ? T(['Yours', 'Din']) : kan ? T(['{0} × {1} tiles', '{0} × {1} rutor'], ...(Array.isArray(o.r[0]) ? [o.r[0][2] * 2, o.r[0][3]] : [o.r[2], o.r[3]])) : T(['Buy {0} first', 'Köp {0} först'], T(OMRADEN.find((x) => x.id === o.kraver).namn));
-      skriv(under, r.ix + 20, y + 16, { color: ink2 });
+      const under = agd ? T(['Yours', 'Din']) : kan ? T(['{0} × {1} tiles · show →', '{0} × {1} rutor · visa →'], ...(Array.isArray(o.r[0]) ? [o.r[0][2] * 2, o.r[0][3]] : [o.r[2], o.r[3]])) : T(['Buy {0} first', 'Köp {0} först'], T(OMRADEN.find((x) => x.id === o.kraver).namn));
+      skriv(kort(under, r.iw - (kan ? 98 : 60)), r.ix + 20, y + 16, { color: kan ? PAL.bla4 : ink2 });
+      // raden visar var marken ligger, knappen köper
+      if (!agd) { zon('visamark_' + o.id, r.ix - 2, y, r.iw + 4, kh + 6, () => H.visaMark && H.visaMark(o.id), { nyp: 1 }); if (!kan) skriv(T(['Show', 'Visa']) + ' →', r.ix + r.iw - 4, y + (kh >> 1), { align: 'r', color: PAL.bla4 }); }
       if (!agd && kan) knapp('kopmark_' + o.id, r.ix + r.iw - 76, y + 3, 74, kh, tal(o.kost), () => H.kopMark && H.kopMark(o.id), { farg: S.mynt >= o.kost ? 'gron' : 'gra', ikon: GR.ikon('mynt'), ljud: null, tryckAv: true });
       y += kh + 11;
     }
@@ -567,12 +613,22 @@ const RUTA = {
     const kedja = '';
     const visaGuld = res.summa > 0 && !ager('guldkassa') && S.erbj.guldDag !== new Date().toDateString() && S.guide.klar;
     if (d.guld == null) { d.guld = visaGuld; if (visaGuld) { S.erbj.guldDag = new Date().toDateString(); if (H.mat) H.mat('kassa_guld_visad'); } }
-    const textH = wrap(forst, 196).length * LINE + (kedja ? wrap(kedja, 196).length * LINE + 4 : 0);
+    // välkomstgåvan och dagens gåva ligger i samma ark, som egna rader
+    const rader = [d.valk && [T(['Welcome back', 'Välkommen tillbaka']), d.valk], d.gava && [T(['Daily gift', 'Dagens gåva']), d.gava]].filter(Boolean);
+    const textH = wrap(forst, 196).length * LINE + (kedja ? wrap(kedja, 196).length * LINE + 4 : 0) + rader.length * 15 + (rader.length ? 4 : 0);
     const kh = knappH(), gH = d.guld ? kh + 14 : 0;
-    const r = ark(212, 100 + plus() + textH + gH, res.full ? T(['The till is full!', 'Kassan är full!']) : T(['The till', 'Kassan']), { stang: false });
+    const r = ark(212, 100 + plus() + textH + gH, rader.length ? T(['While you were away', 'Medan du var borta']) : res.full ? T(['The till is full!', 'Kassan är full!']) : T(['The till', 'Kassan']), { stang: false });
     let y = r.iy + 2;
     y += stycke(forst, r.ix, y, r.iw, { color: ink, align: 'c' }) + 4;
     if (res.summa) y += storSumma(res.summa, y);
+    if (rader.length) y += 4;
+    for (const [namn, v] of rader) {
+      skriv(namn, r.ix, y, { color: ink });
+      let x = r.ix + r.iw; const hoger = (ik, s2, f2) => { x -= textW(s2); skriv(s2, x, y, { color: f2 }); x -= 14; bild(GR.ikon(ik), x, y - 2); x -= 6; };
+      if (v.gem) hoger('gem', '+' + v.gem, PAL.bla4);
+      hoger('mynt', '+' + tal(v.mynt), PAL.ora3);
+      y += 15;
+    }
     if (kedja) stycke(kedja, r.ix, y, r.iw, { color: PAL.filt3, align: 'c' });
     const by = nerY(r) - gH;
     knapp('bort_ok', r.ix + 26, by, r.iw - 52, kh, T(['Collect', 'Ta emot']), stang, { farg: 'gul' });
