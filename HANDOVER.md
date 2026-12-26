@@ -1,19 +1,18 @@
 # Överlämning – Roller Coaster Builder: Idle (26 dec 2026)
 
 ## Läget nu
-- **1.0.1 är ute**, med självuppdatering 1.0.3. **1.1 (den fria parken) byggs på grenen `fri-park`.** Ingen version ligger hos Apple.
-- 57 av 60 förslag är klara. s15 väntar på servern, p5 och p6 väntar tills 1.1 är ute. p9 är överhoppad.
-- Alla texter finns på 15 språk (`node tools/i18n.mjs koll`), och guiden är provkörd på alla (`friprov.mjs <språk> 375 667 2 guide`).
-- Köpet `sasongspass` är skapat. `drake` och `mogul` har en ny version med rättad text. Alla tre ska med i inskicket.
-- Butikstexterna, «Nyheter» och 180 skärmbilder är klara lokalt men inte uppladdade.
+- **1.1 (4) ligger hos App Review** (WAITING_FOR_REVIEW), inskickad 26 dec kl. 03:23. reviewSubmission `b37d3af4-1b57-4eaa-93b1-aa6103f590f3`, AFTER_APPROVAL.
+  - Köpen `sasongspass` (nytt, 3,99 USD), `drake` och `mogul` (rättad text) är med i samma inskick.
+- TestFlight: bygge 4 är IN_BETA_TESTING och Carl står som INSTALLED. Inga kraschrapporter.
+- **Inget testköp i TestFlight är gjort.** Köpen är bara provade mot en låtsad butik (kopkollen 7 av 7).
+- Startprovet är gjort på det byggda paketet i Safaris motor på datorn, inte på en riktig iPhone.
+- 1.0.1 är ute, med självuppdatering 1.0.3. **Ingen självuppdatering medan 1.1 granskas.** Ändringar byggs som 1.1 (5) till TestFlight.
+- Grenen är `fri-park`. 57 av 60 förslag är klara. s15 väntar på servern, p5 och p6 på att 1.1 är ute. p9 är överhoppad.
 
-## Kvar till 1.1
-1. KLART 26 dec: balanssiffrorna är inne och mätta, I BALANS 17 av 17 (se BESLUT.md). Ändras `js/data.js` eller ekonomin i `js/lager.js` måste det mätas om.
-2. `node D:/GamesProjects/appstore-oversikt/kopkollen/kolla-kop.mjs .` och `node prov.mjs rollercoasterbuilderidle` i kopkollen.
-3. Bygg via byggkön: `bash /mnt/d/GamesProjects/roller-coaster-builder-idle/ios-linux/bygg.sh coaster 1.1`.
-4. TestFlight: IN_BETA_TESTING och Carl INSTALLED. Startprov.
-5. `asc-app.mjs nyversion 1.1`, `version`, `bilder --om`, `granskning`, `bygge` och `skicka` med köpen.
-6. Efter godkännandet: merga fri-park till master, sedan p5 och p6.
+## Nästa steg
+1. Godkänd: merga fri-park till master, sedan p5 och p6. Kolla `kop_fel_rader` i `stats.8bitcat.io/r` dagen efter.
+2. Avslag: läs med `node app/tools/asc-app.mjs inskick`, rätta och bygg med `ios-linux/kor-bygg.sh 1.1` via byggkön.
+3. Ändras `js/data.js` eller ekonomin i `js/lager.js` måste balansen mätas om (nu I BALANS 17 av 17).
 
 ## Väntar på Carl
 - Driftsättning av coaster-servern (vänbesöken): `bash tools/server-deploy.sh` och `node server/test.mjs`. Auto-läget stoppade den.

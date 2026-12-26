@@ -99,3 +99,8 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-19: «fråga inte
 - `FORSK_PLATSER` [1,1,2,2,3,3] → [1,1,1,1,1,2], `BORTA_F` 0,035 → 0,032, vattenrutschbanan 216 000 → 150 000 mynt.
 - Ädelstenarna och priserna på köpen är oförändrade.
 - Labbet skriver «6 h» i stället för «6 h 0 min» (bara `tidText` i js/rutor.js, som balansmätningen inte använder; filen är kopierad till kopior/coaster11 utan ny mätning).
+
+## 26 dec 03:23: 1.1 (4) inskickad
+- Bygge 4 är VALID och IN_BETA_TESTING. inskickskoll 0 fel, I BALANS 17 av 17, köpskydd och mätning är med, likhet mot Car Wash 6 %.
+- Inskick b37d3af4 med sasongspass, drake och mogul. AFTER_APPROVAL.
+- Vänbesöken (s15) följer med avstängda tills servern är driftsatt.
