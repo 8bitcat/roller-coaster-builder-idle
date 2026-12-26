@@ -42,7 +42,7 @@ export function stang() {
 }
 export function oppen() { return R.namn != null; }
 export function timmar(ms) { const min = Math.max(0, Math.floor(ms / 60000)); return `${Math.floor(min / 60)} h ${min % 60} min`; }
-export const tidText = (sek) => { sek = Math.max(0, Math.round(sek)); if (sek < 60) return `${sek} s`; if (sek < 3600) return `${Math.floor(sek / 60)} min${sek % 60 ? ' ' + (sek % 60) + ' s' : ''}`; return `${Math.floor(sek / 3600)} h ${Math.floor(sek / 60) % 60} min`; };
+export const tidText = (sek) => { sek = Math.max(0, Math.round(sek)); if (sek < 60) return `${sek} s`; if (sek < 3600) return `${Math.floor(sek / 60)} min${sek % 60 ? ' ' + (sek % 60) + ' s' : ''}`; const min = Math.floor(sek / 60) % 60; return `${Math.floor(sek / 3600)} h${min ? ` ${min} min` : ''}`; };
 
 // ---------- arkets ram ----------
 const GLID = 170;

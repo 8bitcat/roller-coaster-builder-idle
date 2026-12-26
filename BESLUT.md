@@ -98,3 +98,4 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-19: «fråga inte
 - `forskTid`: 1 min, 10 min, 45 min, 2 h, 6 h och 12 h efter stjärnor och pris. Förut högst 6 h. Rekommenderat val: 12 h på de största åken, så att ungefär ett nytt åk blir klart per dag.
 - `FORSK_PLATSER` [1,1,2,2,3,3] → [1,1,1,1,1,2], `BORTA_F` 0,035 → 0,032, vattenrutschbanan 216 000 → 150 000 mynt.
 - Ädelstenarna och priserna på köpen är oförändrade.
+- Labbet skriver «6 h» i stället för «6 h 0 min» (bara `tidText` i js/rutor.js, som balansmätningen inte använder; filen är kopierad till kopior/coaster11 utan ny mätning).
