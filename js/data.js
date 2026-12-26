@@ -73,7 +73,7 @@ export const KATALOG = {
     namn: ['Magic Carpet', 'Flygande mattan'], text: ['A carpet that swings all the way round.', 'En matta som svingar hela varvet runt.'] },
   raketer: { kat: 'ak', gfx: 'raketer', fot: [3, 3], kost: 105000, tid: 130, stj: 3, pris: 12, kap: 6, sek: 12, glad: 38, intens: 0.5, drag: 2.0,
     namn: ['Space Rockets', 'Rymdraketerna'], text: ['Blast off and circle the tower.', 'Lyft och flyg runt tornet.'] },
-  vattenrutschbana: { kat: 'ak', gfx: 'vattenrutschbana', fot: [3, 4], kost: 216000, tid: 150, stj: 4, pris: 12, kap: 4, sek: 10, glad: 40, intens: 0.45, drag: 2.0,
+  vattenrutschbana: { kat: 'ak', gfx: 'vattenrutschbana', fot: [3, 4], kost: 150000, tid: 150, stj: 4, pris: 12, kap: 4, sek: 10, glad: 40, intens: 0.45, drag: 2.0,
     namn: ['Water Slide', 'Vattenrutschbana'], text: ['Round and round and SPLASH!', 'Runt, runt och PLASK!'] },
   forsranning: { kat: 'ak', vatten: 'kraver', gfx: 'forsranning', fot: [5, 4], kost: 312000, tid: 200, stj: 4, pris: 14, kap: 6, sek: 16, glad: 42, intens: 0.4, drag: 2.3,
     namn: ['River Rapids', 'Forsränning'], text: ['Round rafts down a foaming river.', 'Runda flottar nedför en skummande flod.'] },
@@ -252,8 +252,8 @@ export const START_KAND = ['karusell', 'tekoppar', 'glass', 'dricka', 'toalett',
   'bank', 'korg', 'lykta', 'trad', 'gran', 'buske', 'blommor', 'hack'];
 export const behoverForsk = (id) => !!KATALOG[id] && KATALOG[id].kat !== 'fast' && !KATALOG[id].kop && !KATALOG[id].sasong && !KATALOG[id].scen && !START_KAND.includes(id);
 export const forskKost = (id) => Math.max(80, Math.round((KATALOG[id]?.kost || 0) * 0.5 / 10) * 10);
-export const forskTid = (id) => [60, 600, 2700, 7200, 21600][KATALOG[id]?.stj || 0];
-export const FORSK_PLATSER = [1, 1, 2, 2, 3, 3];          // så många saker man forskar på samtidigt, per antal stjärnor
+export const forskTid = (id) => { const k = KATALOG[id]?.kost || 0, s = KATALOG[id]?.stj || 0; return s === 0 ? 60 : s === 1 ? (k < 4000 ? 600 : 2700) : s === 2 ? (k < 12000 ? 7200 : 21600) : 43200; };
+export const FORSK_PLATSER = [1, 1, 1, 1, 1, 2];          // så många saker man forskar på samtidigt, per antal stjärnor
 export const KATEGORIER = [
   { id: 'vag', ikon: 'vag', namn: ['Paths', 'Vägar'] },
   { id: 'ak', ikon: 'ak', namn: ['Rides', 'Åk'] },
@@ -343,7 +343,7 @@ export const STJ_BELONING = [{ gem: 10, mynt: 300 }, { gem: 15, mynt: 1000 }, { 
 // ---------- kassan, fyrverkeriet och tiden borta ----------
 export const GILLA_MYNT = 50;               // när en vän gillar parken: mynt, gånger parkens storlek
 export const BORTA_MAX_H = 8;
-export const BORTA_F = 0.035;
+export const BORTA_F = 0.032;
 export const FYR_TIMMAR = 1;
 export const FYR_PAUS_H = 6;
 

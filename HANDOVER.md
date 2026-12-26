@@ -8,7 +8,7 @@
 - Butikstexterna, «Nyheter» och 180 skärmbilder är klara lokalt men inte uppladdade.
 
 ## Kvar till 1.1
-1. För in balanssiffrorna från appstore-oversikt, kopiera `js/` till `balansagenten/kopior/coaster11/js`, kör `node agent.mjs coaster11 --fron 3 --samtidigt 4` och `node krav.mjs coaster11`. Målet är I BALANS.
+1. KLART 26 dec: balanssiffrorna är inne och mätta, I BALANS 17 av 17 (se BESLUT.md). Ändras `js/data.js` eller ekonomin i `js/lager.js` måste det mätas om.
 2. `node D:/GamesProjects/appstore-oversikt/kopkollen/kolla-kop.mjs .` och `node prov.mjs rollercoasterbuilderidle` i kopkollen.
 3. Bygg via byggkön: `bash /mnt/d/GamesProjects/roller-coaster-builder-idle/ios-linux/bygg.sh coaster 1.1`.
 4. TestFlight: IN_BETA_TESTING och Carl INSTALLED. Startprov.

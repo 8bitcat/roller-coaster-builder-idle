@@ -92,3 +92,9 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-19: «fråga inte
 - **Balansen, första mätningen av dagens kod (`coaster11` i balansagenten):** 14 av 17 mål.
   - Missar: nytt 10 av 14 dagar, bortavaron 2,1 gånger spelandet (högst 2), gratisspelaren tjänar 87 % av ädelstenarna (mål 35–65 %).
   - Skickade till balans fixaren, som lämnade över till appstore-oversikt. Siffrorna förs in och mäts om före bygget.
+
+## 2026-12-26 – Balansen för 1.1 (balans fixaren)
+- Allt var uppfunnet för fort: 10 av 14 dagar hade något nytt och bortavaron gav 2,1 gånger spelandet. Nu 17 av 17 mål (14 av 14 dagar, 1,9 gånger, allt upplåst dag 25).
+- `forskTid`: 1 min, 10 min, 45 min, 2 h, 6 h och 12 h efter stjärnor och pris. Förut högst 6 h. Rekommenderat val: 12 h på de största åken, så att ungefär ett nytt åk blir klart per dag.
+- `FORSK_PLATSER` [1,1,2,2,3,3] → [1,1,1,1,1,2], `BORTA_F` 0,035 → 0,032, vattenrutschbanan 216 000 → 150 000 mynt.
+- Ädelstenarna och priserna på köpen är oförändrade.
